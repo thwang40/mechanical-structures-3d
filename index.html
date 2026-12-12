@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="Interactive 3D mechanical structures: light bulb & switch, rotary telephone, pin tumbler lock, retractable pen and clock escapement, in 5 languages with read-aloud." />
+<meta name="theme-color" content="#070b14" />
+<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+<title>3D Mechanical Structures</title>
+</head>
+<body class="drawer-open">
+<canvas id="scene" aria-label="3D mechanism viewer"></canvas>
+<div id="loading">Loading…</div>
+<header class="topbar">
+  <button id="menu-btn" class="icon-btn" data-i18n-title="menu">☰</button>
+  <div class="brand"><img src="./favicon.svg" width="28" height="28" alt="" /><div><h1 data-i18n="title">3D Mechanical Structures</h1><p data-i18n="subtitle"></p></div></div>
+  <label class="lang"><span data-i18n="language">Language</span><select id="lang"></select></label>
+</header>
+<nav id="mechbar" aria-label="mechanisms"></nav>
+<aside id="sidebar">
+  <div class="panel-head"><h2 data-i18n="categories">Categories</h2></div>
+  <ul id="cat-list"></ul>
+  <div class="panel-head parts-head"><h2><span data-i18n="parts">Parts</span> · <span id="mech-title"></span></h2>
+    <div class="row-btns"><button id="show-all" class="btn" data-i18n="showAll">Show All</button><button id="hide-all" class="btn ghost" data-i18n="hideAll">Hide All</button></div>
+  </div>
+  <div id="iso-banner" hidden><span data-i18n="isolating">Isolated view</span><button id="exit-iso" class="btn sm" data-i18n="exitIsolate">Show everything</button></div>
+  <ul id="part-list" class="organs"></ul>
+  <div class="display">
+    <h3 data-i18n="display">Display</h3>
+    <label class="switch"><input type="checkbox" id="animate" checked /><span class="slider"></span><span data-i18n="animate">Animate mechanism</span></label>
+    <label class="switch"><input type="checkbox" id="autorotate" /><span class="slider"></span><span data-i18n="autoRotate">Auto-rotate</span></label>
+    <label class="range"><span data-i18n="shellOpacity">Outer housing opacity</span><input type="range" id="shell" min="0" max="1" step="0.01" value="0.3" /></label>
+  </div>
+  <p class="disclaimer" data-i18n="disclaimer"></p>
+</aside>
+<div id="scrim"></div>
+<nav class="views" aria-label="views">
+  <button class="view-btn" data-view="full" data-i18n="view_full">Full</button>
+  <button class="view-btn" data-view="front" data-i18n="view_front">Front</button>
+  <button class="view-btn" data-view="side" data-i18n="view_side">Side</button>
+  <button class="view-btn" data-view="cutaway" data-i18n="view_cutaway">Cutaway</button>
+  <button class="view-btn" data-view="close" data-i18n="view_close">Close-up</button>
+</nav>
+<section id="info" hidden>
+  <div class="info-head"><h2 id="info-name"></h2><button id="info-close" class="icon-btn" data-i18n-title="close">✕</button></div>
+  <p id="info-sys" class="info-sys"></p>
+  <h4 id="info-fn-h"></h4>
+  <p id="info-fn"></p>
+  <h4 id="info-how-h" data-i18n="how"></h4>
+  <p id="info-how" class="muted"></p>
+  <h4 data-i18n="facts"></h4>
+  <ul id="info-facts"></ul>
+  <div class="row-btns wrap"><button id="info-focus" class="btn sm" data-i18n="focus">Focus</button><button id="info-iso" class="btn sm ghost" data-i18n="isolate">Isolate</button><button id="info-hide" class="btn sm ghost">Hide</button><button id="info-tts" class="btn sm tts" hidden></button></div>
+</section>
+<p class="hint" data-i18n="hint"></p>
+<div id="tooltip" hidden></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
