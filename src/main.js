@@ -8,11 +8,13 @@ import "./i18n2.js";
 import "./i18n3.js";
 import "./i18n4.js";
 import "./i18n5.js";
+import "./i18n6.js";
+import { buildPowerBank, buildButaneStove } from "./mechanisms6.js";
 import { buildElevator, buildEscalator, buildInductionCooktop, buildElectricOven, buildEspressoMachine } from "./mechanisms5.js";
 import { mechText, partText, stepText } from "./speechText.js";
 import { buildDoorCloser, buildTapeMeasure, buildFoldingUmbrella, buildZipper, buildNailClipper } from "./mechanisms4.js";
 import { buildToiletTank, buildMixerFaucet, buildCircuitBreaker, buildToaster, buildRiceCooker, buildCompressor } from "./mechanisms3.js";
-Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper, elevator: buildElevator, escalator: buildEscalator, inductionCooktop: buildInductionCooktop, electricOven: buildElectricOven, espressoMachine: buildEspressoMachine });
+Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper, elevator: buildElevator, escalator: buildEscalator, inductionCooktop: buildInductionCooktop, electricOven: buildElectricOven, espressoMachine: buildEspressoMachine, powerBank: buildPowerBank, butaneStove: buildButaneStove });
 import "./style.css";
 
 const LS_KEY = "ms3d.lang", MECH_KEY = "ms3d.mech";
