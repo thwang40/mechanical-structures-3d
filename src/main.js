@@ -111,7 +111,7 @@ function views() {
     front: { target: c.toArray(), pos: [c.x, c.y + d * 0.05, c.z + d] },
     side: { target: c.toArray(), pos: [c.x + d, c.y + d * 0.08, c.z] },
     cutaway: { target: c.toArray(), pos: [c.x + d * 0.3, c.y + d * 0.2, c.z + d * 0.72] },
-    close: { target: cc.toArray(), pos: [cc.x + cr * 1.2, cc.y + cr * 0.9, cc.z + cr * 3.4] },
+    close: { target: cc.toArray(), pos: ((k) => [cc.x + cr * k[0], cc.y + cr * k[1], cc.z + cr * k[2]])(M.closeDir || [1.2, 0.9, 3.4]) },
   };
 }
 let tween = null;
