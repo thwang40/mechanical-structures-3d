@@ -602,7 +602,7 @@ function cardRender() {
   const vs = vocabSet(); vocabList = vs === "en" ? vocabForCard(state.mech, m, pid) : []; ijList = vs === "en" ? [] : vocabForCardIJ(vs, m, pid);
   const slots = narrSlots(m, pid, lang); let i = 0;
   const wrap = (arr, f = hl) => arr.map((s) => '<span class="narr-seg" data-seg="' + i++ + '">' + f(s) + "</span>").join(cjkLang() ? "" : " ");
-  $("#info-name").innerHTML = (pid ? "" : esc(m.icon) + " ") + wrap(slots.name, esc);
+  $("#info-name").innerHTML = (pid ? "" : esc(m.icon) + " ") + wrap(slots.name, (x) => esc(x.replace(/[.。]\s*$/, "")));
   if (pid) { $("#info-fn").innerHTML = wrap(slots.fn); $("#info-how").innerHTML = hl(m.summary[lang]); }
   else $("#info-how").innerHTML = wrap(slots.fn);
   $("#info-facts").innerHTML = (pid ? m.parts[pid] : m).facts.map((f, k) => "<li>" + wrap(slots["fact" + k] || []) + "</li>").join("");
