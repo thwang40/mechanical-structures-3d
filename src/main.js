@@ -402,7 +402,7 @@ function updateLabels() {
   { const h = lines.join(""); if (h !== _lastLines) { _lastLines = h; $("#label-lines").innerHTML = h; } }
 }
 
-// ---------- Speech: pre-generated Edge-TTS neural MP3 (primary) + Web Speech API (fallback) ----------
+// ---------- Speech: pre-generated neural MP3 (Edge-TTS; Indonesian = Pocket TTS, 4 rotating voices) (primary) + Web Speech API (fallback) ----------
 const synth = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window ? window.speechSynthesis : null;
 const SPEEDS = [0.85, 1, 1.25], SPEED_KEY = "ms3d.speed";
 let speed = SPEEDS.includes(+localStorage.getItem(SPEED_KEY)) ? +localStorage.getItem(SPEED_KEY) : 1;
