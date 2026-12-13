@@ -2,7 +2,10 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { BUILDERS } from "./mechanisms.js";
+import { buildVacuum, buildFan, buildDryer } from "./mechanisms2.js";
 import { LANGS, UI, CATEGORIES, MECHS } from "./i18n.js";
+import "./i18n2.js";
+Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer });
 import "./style.css";
 
 const LS_KEY = "ms3d.lang", MECH_KEY = "ms3d.mech";
@@ -20,6 +23,8 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.localClippingEnabled = true;
+const clipPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 10);
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -46,7 +51,7 @@ const floorG = new THREE.Group(); scene.add(floorG);
   floor.raycast = ring.raycast = () => {};
 }
 
-const state = { mech: MECHS[localStorage.getItem(MECH_KEY)] ? localStorage.getItem(MECH_KEY) : "lock", vis: {}, isolated: null, selected: null, overview: false, animate: true, autoRotate: false, shell: 0.3, mt: 0 };
+const state = { mech: MECHS[localStorage.getItem(MECH_KEY)] ? localStorage.getItem(MECH_KEY) : "lock", vis: {}, isolated: null, selected: null, overview: false, animate: true, autoRotate: false, shell: 0.3, mt: 0, explode: 0, section: false, sectionV: 0.5, labels: false, flows: true, stepMode: false, step: 0, stepT: 0, rt: 0 };
 let M = null, allMeshes = [], bbox = new THREE.Box3();
 const mech = () => MECHS[state.mech];
 const partIds = () => Object.keys(mech().parts);
@@ -61,7 +66,8 @@ function loadMech(id) {
   allMeshes = []; state.vis = {}; state.isolated = null; state.selected = null; state.mt = 0;
   for (const pid of partIds()) { state.vis[pid] = true; for (const m of M.K.parts[pid]?.meshes || []) { allMeshes.push(m); const mt = m.material; if (!mt.userData.base && mt.emissive) mt.userData.base = { e: mt.emissive.clone(), i: mt.emissiveIntensity }; } }
   M.K.root.updateMatrixWorld(true);
-  bbox = new THREE.Box3().setFromObject(M.K.root);
+  bbox = new THREE.Box3(); for (const m of allMeshes) bbox.expandByObject(m);
+  state.step = 0; state.stepT = 0; applyExplode(); applySection(); buildStepBar(); buildLabels();
   floorG.position.y = bbox.min.y - 0.01;
   const s = bbox.getSize(new THREE.Vector3()); floorG.scale.setScalar(Math.max(s.x, s.z) * 0.85);
   applyShell(); applyVisibility(); buildMechBar(); buildCats(); renderTexts();
@@ -69,9 +75,20 @@ function loadMech(id) {
   state.overview = window.innerWidth > 860; renderInfo();
 }
 
+function applyExplode() {
+  if (!M) return; const ex = M.explode || {};
+  for (const pid of partIds()) { const p = M.K.parts[pid]; if (!p) continue; const o = ex[pid] || [0, 0, 0]; p.obj.position.set(o[0] * state.explode, o[1] * state.explode, o[2] * state.explode); }
+}
+function eachMat(fn) { M.K.root.traverse((o) => { if ((o.isMesh || o.isInstancedMesh) && !o.userData.flow) (Array.isArray(o.material) ? o.material : [o.material]).forEach(fn); }); }
+function applySection() {
+  if (!M) return;
+  clipPlane.constant = THREE.MathUtils.lerp(bbox.max.z + 0.02, bbox.min.z + (bbox.max.z - bbox.min.z) * 0.15, state.sectionV);
+  const planes = state.section ? [clipPlane] : [];
+  eachMat((m) => { if ((m.clippingPlanes?.length || 0) !== planes.length) { m.clippingPlanes = planes; m.clipShadows = true; m.needsUpdate = true; } });
+}
 function applyShell() {
   if (!M) return;
-  for (const m of M.K.housing) { m.opacity = state.shell * 0.75; m.transparent = true; }
+  for (const m of M.K.housing) { m.opacity = Math.min(1, state.shell * (m.userData.hk ?? 0.75)); m.transparent = true; }
   for (const id of M.K.housingIds) M.K.parts[id].obj.userData.fadeHidden = state.shell < 0.02;
   applyVisibility();
 }
@@ -84,7 +101,9 @@ function isShown(obj) { for (let o = obj; o; o = o.parent) if (!o.visible) retur
 
 // ---------- camera ----------
 function views() {
-  const c = bbox.getCenter(new THREE.Vector3()), r = bbox.getSize(new THREE.Vector3()).length() * 0.5, d = r * 2.9;
+  const c = bbox.getCenter(new THREE.Vector3()), r = bbox.getSize(new THREE.Vector3()).length() * 0.5;
+  const fv = THREE.MathUtils.degToRad(camera.fov) / 2, fh = Math.atan(Math.tan(fv) * camera.aspect), ui = window.innerWidth > 860 ? 1.12 : 1.0;
+  const d = (r / Math.sin(Math.min(fv, fh))) * 1.08 * ui;
   const cl = M.K.parts[M.closeup]?.obj; let cc = c.clone(), cr = r * 0.5;
   if (cl) { const b = new THREE.Box3().setFromObject(cl); if (!b.isEmpty()) { cc = b.getCenter(new THREE.Vector3()); cr = Math.max(b.getSize(new THREE.Vector3()).length() * 0.5, 0.08); } }
   return {
@@ -97,7 +116,7 @@ function views() {
 }
 let tween = null;
 function flyTo(pos, target, dur = 900) {
-  const aspectK = camera.aspect < 0.75 ? Math.min(1.6, 0.7 / Math.max(camera.aspect, 0.4)) : 1;
+  const aspectK = 1;
   const tgt = new THREE.Vector3(...target), p = new THREE.Vector3(...pos).sub(tgt).multiplyScalar(aspectK).add(tgt);
   tween = { t0: performance.now(), dur, fromP: camera.position.clone(), fromT: controls.target.clone(), toP: p, toT: tgt };
 }
@@ -153,7 +172,7 @@ canvas.addEventListener("pointerleave", () => (tip.hidden = true));
 
 // ---------- UI ----------
 function buildLangSelect() { const s = $("#lang"); s.innerHTML = LANGS.map((l) => '<option value="' + l.code + '">' + l.label + "</option>").join(""); s.value = lang; s.onchange = () => setLang(s.value); }
-function setLang(l) { lang = l; localStorage.setItem(LS_KEY, l); stopSpeech(); renderTexts(); buildMechBar(); buildCats(); renderInfo(); }
+function setLang(l) { lang = l; localStorage.setItem(LS_KEY, l); stopSpeech(); renderTexts(); buildMechBar(); buildCats(); renderInfo(); buildStepBar(); buildLabels(); }
 function renderTexts() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
@@ -207,21 +226,70 @@ $("#info-focus").onclick = () => frameObjects([state.selected ? M.K.parts[state.
 $("#info-iso").onclick = () => state.selected && isolate(state.selected);
 $("#info-hide").onclick = () => { if (!state.selected) return; state.vis[state.selected] = !state.vis[state.selected]; applyVisibility(); };
 
+$("#explode").oninput = (e) => { state.explode = +e.target.value; applyExplode(); };
+$("#section").onchange = (e) => { state.section = e.target.checked; $("#section-v").disabled = !state.section; applySection(); };
+$("#section-v").oninput = (e) => { state.sectionV = +e.target.value; applySection(); };
+$("#labels-t").onchange = (e) => { state.labels = e.target.checked; $("#labels").hidden = !state.labels; if (state.labels) buildLabels(); };
+$("#flows-t").onchange = (e) => (state.flows = e.target.checked);
+
+// ---------- Step bar ----------
+function buildStepBar() {
+  const n = M.steps ? M.steps.length : 0, st = mech().steps || [];
+  $("#mode-play").classList.toggle("active", !state.stepMode); $("#mode-step").classList.toggle("active", state.stepMode);
+  $("#step-pills").innerHTML = state.stepMode ? Array.from({ length: n }, (_, i) => '<button class="pill' + (i === state.step ? " active" : "") + '" data-s="' + i + '">' + (i + 1) + "</button>").join("") : "";
+  $("#step-pills").querySelectorAll(".pill").forEach((b) => (b.onclick = () => goStep(+b.dataset.s)));
+  $("#step-prev").hidden = $("#step-next").hidden = !state.stepMode;
+  const cap = $("#step-cap"); cap.hidden = !state.stepMode || !st[state.step];
+  if (!cap.hidden) { $("#step-title").textContent = t("step") + " " + (state.step + 1) + " · " + st[state.step].title[lang]; $("#step-text").textContent = st[state.step].text[lang]; }
+  $("#step-tts").hidden = !synth || !state.stepMode;
+  $("#step-tts").textContent = speaking && speakingStep ? "⏹" : "🔊";
+}
+function goStep(i) { const n = M.steps.length; state.step = (i + n) % n; state.stepT = 0; stopSpeech(); buildStepBar(); }
+$("#mode-play").onclick = () => { state.stepMode = false; stopSpeech(); buildStepBar(); };
+$("#mode-step").onclick = () => { state.stepMode = true; state.stepT = 0; buildStepBar(); };
+$("#step-prev").onclick = () => goStep(state.step - 1);
+$("#step-next").onclick = () => goStep(state.step + 1);
+let speakingStep = false;
+$("#step-tts").onclick = () => { if (speaking) { stopSpeech(); return; } const s = mech().steps[state.step]; speakText(s.title[lang] + ". " + s.text[lang]); speakingStep = true; buildStepBar(); };
+
+// ---------- 3D labels ----------
+let labelEls = {};
+function buildLabels() {
+  const box = $("#labels"); box.innerHTML = '<svg id="label-lines"></svg>'; labelEls = {};
+  if (!M || !state.labels) return;
+  for (const id of partIds()) { const el = document.createElement("button"); el.className = "lbl"; el.innerHTML = '<span class="ldot" style="background:' + mech().parts[id].color + '"></span>' + esc(mech().parts[id].name[lang]); el.onclick = () => select(id); box.appendChild(el); labelEls[id] = el; }
+}
+const _b = new THREE.Box3(), _v = new THREE.Vector3();
+function updateLabels() {
+  const W = window.innerWidth, H = window.innerHeight, lines = []; const cx = W / 2, cy = H / 2;
+  for (const id of partIds()) {
+    const el = labelEls[id], p = M.K.parts[id]; if (!el || !p) continue;
+    if (!isShown(p.obj) || (M.K.housingIds.has(id) && state.shell < 0.05)) { el.style.display = "none"; continue; }
+    _b.makeEmpty(); for (const m of p.meshes) if (!m.isInstancedMesh) _b.expandByObject(m); if (_b.isEmpty()) { el.style.display = "none"; continue; }
+    _b.getCenter(_v).project(camera); if (_v.z > 1) { el.style.display = "none"; continue; }
+    const x = (_v.x * 0.5 + 0.5) * W, y = (-_v.y * 0.5 + 0.5) * H; const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1;
+    const lx = x + (dx / l) * 46, ly = y + (dy / l) * 34;
+    el.style.display = ""; el.style.transform = "translate(" + (dx < 0 ? "calc(" + lx + "px - 100%)" : lx + "px") + "," + (ly - 11) + "px)"; el.classList.toggle("sel", id === state.selected);
+    lines.push('<line x1="' + x + '" y1="' + y + '" x2="' + lx + '" y2="' + ly + '"/><circle cx="' + x + '" cy="' + y + '" r="3"/>');
+  }
+  $("#label-lines").innerHTML = lines.join("");
+}
+
 // ---------- Speech (Web Speech API) ----------
 const synth = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window ? window.speechSynthesis : null;
 let speaking = false;
 function voiceFor(code) { const vs = synth.getVoices(); const lc = code.toLowerCase(); return vs.find((v) => v.lang.toLowerCase().replace("_", "-") === lc) || vs.find((v) => v.lang.toLowerCase().startsWith(lc.split("-")[0])) || null; }
-function stopSpeech() { if (synth && (speaking || synth.speaking)) synth.cancel(); speaking = false; updateTtsBtn(); }
+function stopSpeech() { if (synth && (speaking || synth.speaking)) synth.cancel(); speaking = false; speakingStep = false; updateTtsBtn(); if (M) buildStepBar(); }
 function speakText(text) {
   if (!synth) return; synth.cancel();
   const code = LANGS.find((l) => l.code === lang).voice, v = voiceFor(code);
   const chunks = text.split(/(?<=[.!?。！？])\s*/).map((s) => s.trim()).filter(Boolean);
   speaking = true; updateTtsBtn();
-  chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c); u.lang = code; if (v) u.voice = v; u.rate = lang === "en" ? 0.98 : 1; if (i === chunks.length - 1) { u.onend = u.onerror = () => { speaking = false; updateTtsBtn(); }; } synth.speak(u); });
+  chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c); u.lang = code; if (v) u.voice = v; u.rate = lang === "en" ? 0.98 : 1; if (i === chunks.length - 1) { u.onend = u.onerror = () => { speaking = false; speakingStep = false; updateTtsBtn(); buildStepBar(); }; } synth.speak(u); });
 }
 function updateTtsBtn() { const b = $("#info-tts"); b.hidden = !synth; b.classList.toggle("playing", speaking); b.textContent = speaking ? "⏹ " + t("stop") : "🔊 " + t("read"); }
 if (synth) synth.onvoiceschanged = () => synth.getVoices();
-$("#info-tts").onclick = () => { if (speaking) { stopSpeech(); return; } speakText(cardText()); };
+$("#info-tts").onclick = () => { if (speaking) { stopSpeech(); return; } speakText(cardText()); speakingStep = false; };
 function cardText() {
   const m = mech();
   if (state.selected) { const p = m.parts[state.selected]; return [p.name[lang] + ".", p.fn[lang], ...p.facts.map((f) => f[lang])].join(" "); }
@@ -265,8 +333,13 @@ const clock = new THREE.Clock();
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05), now = performance.now(), et = clock.elapsedTime;
   if (tween) { const k = Math.min(1, (now - tween.t0) / tween.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; camera.position.lerpVectors(tween.fromP, tween.toP, e); controls.target.lerpVectors(tween.fromT, tween.toT, e); if (k >= 1) tween = null; }
-  if (state.animate) state.mt += dt;
-  M.animate(state.mt, dt);
+  state.rt += dt;
+  let mt;
+  if (state.stepMode && M.steps) { const [a, b] = M.steps[state.step]; if (state.animate) state.stepT += dt; mt = a + (state.stepT % Math.max(0.05, b - a)); state.mt = mt; }
+  else { if (state.animate) state.mt += dt; mt = state.mt; }
+  M.animate(mt, state.animate ? dt : 0);
+  M.K.updateFlows(mt, state.rt, state.flows && state.explode < 0.05);
+  if (state.labels) updateLabels();
   if (state.selected) { for (const m of new Set(M.K.parts[state.selected].meshes.map((x) => x.material))) if (m.emissive) m.emissiveIntensity = 0.22 + 0.18 * Math.sin(et * 4); }
   controls.update();
   renderer.render(scene, camera);
@@ -274,4 +347,4 @@ function frame() {
 }
 $("#loading").remove();
 frame();
-window.__mech = { loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };
+window.__mech = { goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };

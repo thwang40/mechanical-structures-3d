@@ -4,17 +4,46 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const sm = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
+let TEX = null;
+function heightToNormal(h, N, strength) {
+  const c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"), img = x.createImageData(N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const hl = h[j * N + ((i - 1 + N) % N)], hr = h[j * N + ((i + 1) % N)], hu = h[((j - 1 + N) % N) * N + i], hd = h[((j + 1) % N) * N + i];
+    let nx = (hl - hr) * strength, ny = (hu - hd) * strength, nz = 1; const l = Math.hypot(nx, ny, nz); const k = (j * N + i) * 4;
+    img.data[k] = (nx / l * 0.5 + 0.5) * 255; img.data[k + 1] = (ny / l * 0.5 + 0.5) * 255; img.data[k + 2] = (nz / l * 0.5 + 0.5) * 255; img.data[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function grayTex(h, N, lo, hi) {
+  const c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"), img = x.createImageData(N, N);
+  for (let k = 0; k < N * N; k++) { const v = (lo + (hi - lo) * h[k]) * 255; img.data[k * 4] = img.data[k * 4 + 1] = img.data[k * 4 + 2] = v; img.data[k * 4 + 3] = 255; }
+  x.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function textures() {
+  if (TEX) return TEX;
+  const N = 256, rnd = (() => { let s = 11; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+  const brushed = new Float32Array(N * N); for (let j = 0; j < N; j++) { let row = rnd(); for (let i = 0; i < N; i++) { row = row * 0.97 + rnd() * 0.03; brushed[j * N + i] = 0.6 * row + 0.4 * rnd() * 0.3; } }
+  const frost = new Float32Array(N * N).map(() => rnd());
+  const knurl = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = Math.abs(((i + j) % 16) - 8) / 8, b = Math.abs(((i - j + 1024) % 16) - 8) / 8; knurl[j * N + i] = Math.min(a, b); }
+  const machined = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const r = Math.hypot(i - N / 2, j - N / 2); machined[j * N + i] = 0.5 + 0.5 * Math.sin(r * 1.7) * 0.5 + rnd() * 0.15; }
+  const mk = (h, s, lo, hi, rep) => { const n = heightToNormal(h, N, s), r = grayTex(h, N, lo, hi); n.repeat.set(rep, rep); r.repeat.set(rep, rep); return { n, r }; };
+  TEX = { brushed: mk(brushed, 2.5, 0.22, 0.42, 3), frost: mk(frost, 1.2, 0.4, 0.6, 6), knurl: mk(knurl, 3, 0.3, 0.5, 8), machined: mk(machined, 1.5, 0.15, 0.32, 2) };
+  return TEX;
+}
+const withTex = (m, kind, ns = 0.35) => { const t = textures()[kind]; m.normalMap = t.n; m.normalScale = new THREE.Vector2(ns, ns); m.roughnessMap = t.r; return m; };
 const MAT = {
-  brass: () => new THREE.MeshPhysicalMaterial({ color: 0xd6a94e, metalness: 1, roughness: 0.3, clearcoat: 0.25 }),
-  steel: () => new THREE.MeshPhysicalMaterial({ color: 0xc9ced6, metalness: 1, roughness: 0.22 }),
-  dark: () => new THREE.MeshPhysicalMaterial({ color: 0x5b6270, metalness: 0.9, roughness: 0.35 }),
+  brass: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xd6a94e, metalness: 1, roughness: 1, clearcoat: 0.25 }), "brushed"),
+  steel: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xc9ced6, metalness: 1, roughness: 1 }), "machined", 0.25),
+  knurl: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xb8bec8, metalness: 1, roughness: 1 }), "knurl", 0.8),
+  wire: () => new THREE.MeshPhysicalMaterial({ color: 0xdfe4ea, metalness: 1, roughness: 0.18, transparent: true, opacity: 1 }),
+  dark: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0x5b6270, metalness: 0.9, roughness: 1 }), "machined", 0.3),
   blued: () => new THREE.MeshPhysicalMaterial({ color: 0x3557a8, metalness: 1, roughness: 0.25 }),
-  copper: () => new THREE.MeshPhysicalMaterial({ color: 0xd27a45, metalness: 1, roughness: 0.28 }),
-  white: () => new THREE.MeshPhysicalMaterial({ color: 0xf2efe8, roughness: 0.45, clearcoat: 0.4 }),
-  black: () => new THREE.MeshPhysicalMaterial({ color: 0x1d1f24, roughness: 0.4, clearcoat: 0.5 }),
-  red: () => new THREE.MeshPhysicalMaterial({ color: 0xc8352e, roughness: 0.45, clearcoat: 0.3 }),
-  blue: () => new THREE.MeshPhysicalMaterial({ color: 0x2a5fc8, roughness: 0.4, clearcoat: 0.5 }),
-  orange: () => new THREE.MeshPhysicalMaterial({ color: 0xf0a030, roughness: 0.45, clearcoat: 0.3 }),
+  copper: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xd27a45, metalness: 1, roughness: 1 }), "brushed", 0.5),
+  white: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xf2efe8, roughness: 0.45, clearcoat: 0.4 }), "frost", 0.12),
+  black: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0x1d1f24, roughness: 0.4, clearcoat: 0.5 }), "frost", 0.12),
+  red: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xc8352e, roughness: 0.45, clearcoat: 0.3 }), "frost", 0.12),
+  blue: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0x2a5fc8, roughness: 0.4, clearcoat: 0.5 }), "frost", 0.12),
+  orange: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xf0a030, roughness: 0.45, clearcoat: 0.3 }), "frost", 0.12),
   ink: () => new THREE.MeshPhysicalMaterial({ color: 0x1d3fbf, roughness: 0.3 }),
   ruby: () => new THREE.MeshPhysicalMaterial({ color: 0xd0103a, roughness: 0.08, clearcoat: 1, emissive: 0x300008 }),
   tungsten: () => new THREE.MeshPhysicalMaterial({ color: 0x6a6560, metalness: 1, roughness: 0.4, emissive: 0xff8a2a, emissiveIntensity: 0 }),
@@ -24,8 +53,28 @@ const MAT = {
   glass: (tint = 0xcfe8ff) => new THREE.MeshPhysicalMaterial({ color: tint, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, clearcoat: 1, clearcoatRoughness: 0.03, ior: 1.5, specularIntensity: 1, envMapIntensity: 1.6 }),
 };
 
-class Kit {
-  constructor() { this.root = new THREE.Group(); this.parts = {}; this.housing = []; this.housingIds = new Set(); this.cache = {}; }
+export class Kit {
+  constructor() { this.root = new THREE.Group(); this.parts = {}; this.housing = []; this.housingIds = new Set(); this.cache = {}; this.flows = []; }
+  flow({ pts, c0 = 0x5fb8ff, c1 = null, n = 22, speed = 0.3, size = 0.018, parent = this.root, active = () => 1 }) {
+    const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+    const geo = new THREE.ConeGeometry(size * 0.55, size * 1.9, 10); geo.rotateX(Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false });
+    const im = new THREE.InstancedMesh(geo, mat, n); im.raycast = () => {}; im.frustumCulled = false; im.renderOrder = 30; im.userData.flow = true;
+    for (let i = 0; i < n; i++) im.setColorAt(i, new THREE.Color(c0));
+    parent.add(im); this.flows.push({ curve, im, n, speed, active, ca: new THREE.Color(c0), cb: new THREE.Color(c1 ?? c0), len: curve.getLength() });
+  }
+  updateFlows(mt, rt, show) {
+    const d = new THREE.Object3D(), Z = new THREE.Vector3(0, 0, 1), c = new THREE.Color();
+    for (const f of this.flows) {
+      const a = show ? clamp(f.active(mt), 0, 1) : 0; f.im.visible = a > 0.01; if (!f.im.visible) continue; f.im.material.opacity = 0.92 * a;
+      for (let i = 0; i < f.n; i++) {
+        const u = (((i / f.n) + (rt * f.speed) / f.len) % 1 + 1) % 1;
+        d.position.copy(f.curve.getPointAt(u)); d.quaternion.setFromUnitVectors(Z, f.curve.getTangentAt(u)); d.scale.setScalar(0.6 + 0.6 * Math.sin(u * Math.PI)); d.updateMatrix();
+        f.im.setMatrixAt(i, d.matrix); f.im.setColorAt(i, c.copy(f.ca).lerp(f.cb, u));
+      }
+      f.im.instanceMatrix.needsUpdate = true; f.im.instanceColor.needsUpdate = true;
+    }
+  }
   group(id, parent = this.root, housing = false) {
     if (!this.parts[id]) { const g = new THREE.Group(); g.userData.part = id; parent.add(g); this.parts[id] = { obj: g, meshes: [] }; if (housing) this.housingIds.add(id); }
     return this.parts[id].obj;
@@ -34,7 +83,7 @@ class Kit {
     const k = id + ":" + key + ":" + (arg ?? "");
     if (!this.cache[k]) {
       const m = MAT[key](arg); m.userData.baseEmissive = m.emissive ? m.emissive.clone() : null; m.userData.baseEI = m.emissiveIntensity ?? 0;
-      if (key === "glass") { m.userData.housing = true; this.housing.push(m); }
+      if (key === "glass" || key === "wire") { m.userData.housing = true; m.userData.hk = key === "wire" ? 3 : 0.75; this.housing.push(m); }
       this.cache[k] = m;
     }
     return this.cache[k];
@@ -42,7 +91,7 @@ class Kit {
   add(id, geo, key, parent, arg) {
     const g = parent || this.group(id);
     const m = new THREE.Mesh(geo, this.mat(id, key, arg)); m.userData.part = id; g.add(m); this.parts[id].meshes.push(m);
-    if (key === "glass") m.renderOrder = 10;
+    if (key === "glass" || key === "wire") m.renderOrder = 10;
     return m;
   }
 }
@@ -57,7 +106,8 @@ function gearShape(z, m, { hole = 0, windows = 0, wr = 0 } = {}) {
   }
   s.closePath();
   if (hole) { const h = new THREE.Path(); h.absarc(0, 0, hole, 0, TAU, true); s.holes.push(h); }
-  for (let i = 0; i < windows; i++) { const a = (i / windows) * TAU, h = new THREE.Path(); h.absarc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, wr || r * 0.25, 0, TAU, true); s.holes.push(h); }
+  const r1 = Math.max(hole * 2.2, r * 0.22), r2 = rf - Math.max(m * 1.2, r * 0.1), sp = 0.16 + 0.5 / windows;
+  for (let i = 0; i < windows && r2 > r1 + 0.004; i++) { const a0 = (i / windows) * TAU + sp, a1 = ((i + 1) / windows) * TAU - sp; const h = new THREE.Path(); h.absarc(0, 0, r2, a0, a1, false); h.absarc(0, 0, r1, a1, a0, true); h.closePath(); s.holes.push(h); }
   return s;
 }
 function extrude(shape, depth, bevel = 0.002, seg = 6) {
@@ -137,8 +187,13 @@ function buildBulb() {
   const wires = K.group("wires");
   K.add("wires", tube([[bx + 0.04, -0.5, 0], [bx + 0.15, -0.55, 0.02], [0.2, -0.45, 0], [0.48, -0.25, -0.06], [0.52, -0.08, -0.06]], 0.009), "red", wires);
   K.add("wires", tube([[bx - 0.02, -0.4, 0.08], [bx + 0.1, -0.5, 0.1], [0.3, -0.5, 0.06], [0.55, -0.2, -0.04], [0.52, 0.12, -0.06]], 0.009), "black", wires);
-  let glowV = 0;
-  return { K, closeup: "filament", animate(t, dt) {
+  for (const s of [-1, 1]) { const b = K.add("switchHousing", cyl(0.016, 0.03, 24), "glass", hs, 0xf4f8ff); b.rotation.x = Math.PI / 2; b.position.set(0, s * 0.19, 0.06); const sc = K.add("switchHousing", cyl(0.012, 0.006, 24), "steel", hs); sc.rotation.x = Math.PI / 2; sc.position.set(0, s * 0.19, 0.083); K.add("switchHousing", box(0.018, 0.003, 0.003), "dark", hs).position.set(0, s * 0.19, 0.087); }
+  for (const s of [-1, 1]) { const sl = K.add("terminals", box(0.003, 0.03, 0.006), "dark", term); sl.position.set(0.141, s * 0.1, -0.06); }
+  let glowV = 0, on = () => glowV;
+  K.flow({ pts: [[0.52, 0.12, -0.06], [0.55, -0.2, -0.04], [0.3, -0.5, 0.06], [bx + 0.1, -0.5, 0.1], [bx - 0.02, -0.4, 0.08], [bx - 0.04, -0.2, 0], [bx - 0.06, 0.1, 0], [bx - 0.07, 0.3, 0], [bx, 0.36, 0.012], [bx + 0.07, 0.3, 0], [bx + 0.05, 0.0, 0], [bx + 0.02, -0.47, 0], [bx + 0.15, -0.55, 0.02], [0.2, -0.45, 0], [0.48, -0.25, -0.06], [0.52, -0.08, -0.06]], c0: 0xffe066, c1: 0xffa53a, n: 40, speed: 0.35, size: 0.02, active: () => on() });
+  return { K, closeup: "filament", steps: [[2.4, 3.8], [3.85, 4.3], [4.3, 5.0], [4.8, 5.9]],
+    explode: { glass: [-0.15, 0.35, 0], filament: [-0.15, 0.22, 0.12], stem: [-0.15, 0.08, 0.2], base: [-0.15, -0.25, 0], switchHousing: [0.15, 0, 0.35], rocker: [0.15, 0, 0.22], leaf: [0.15, 0, 0.0], terminals: [0.3, 0, -0.15], wires: [0, -0.2, 0] },
+    animate(t, dt) {
     const p = t % 4, k = p < 2 ? sm(p / 0.2) : 1 - sm((p - 2) / 0.2);
     rk.rotation.x = lerp(0.2, -0.2, k);
     const lk = sm((k - 0.4) / 0.2); leafG.rotation.x = lerp(0.12, -0.04, lk);
@@ -153,18 +208,21 @@ function buildPhone() {
   const K = new Kit(), S = 1.3;
   const prof = [[-0.3, 0], [0.3, 0], [0.26, 0.12], [0.12, 0.3], [-0.22, 0.32], [-0.3, 0.2]].map(([z, y]) => new THREE.Vector2(z * S, y * S));
   const sg = extrude(new THREE.Shape(prof), 0.62, 0.03); sg.rotateY(-Math.PI / 2);
-  K.add("shell", sg, "glass", K.group("shell", K.root, true), 0xffd0d0).position.y = 0.0;
+  const shellM = K.add("shell", sg, "glass", K.group("shell", K.root, true), 0xfff0f0); shellM.material.side = THREE.FrontSide; shellM.material.userData.hk = 0.4; shellM.material.envMapIntensity = 1.2;
   // dial
   const face = new THREE.Vector3(0, 0.21 * S, 0.19 * S), ang = Math.atan2(0.14, 0.18);
   const dial = new THREE.Group(); dial.position.copy(face).add(new THREE.Vector3(0, Math.sin(ang), Math.cos(ang)).multiplyScalar(0.03)); dial.rotation.x = -ang; K.root.add(dial);
   const wheelP = K.group("wheel", dial);
-  K.add("wheel", cyl(0.125, 0.006, 64), "white", wheelP).rotation.x = Math.PI / 2;
+  { const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d"); x.fillStyle = "#f4f1ea"; x.fillRect(0, 0, 512, 512); x.fillStyle = "#1d1f24"; x.font = "bold 46px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
+    ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].forEach((d, i) => { const a = Math.PI / 3 + (i / 10) * (TAU * 0.8); x.fillText(d, 256 + 190 * Math.cos(a), 256 - 190 * Math.sin(a)); });
+    x.strokeStyle = "#c8352e"; x.lineWidth = 6; x.beginPath(); x.arc(256, 256, 120, 0, TAU); x.stroke();
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const np = new THREE.Mesh(new THREE.CircleGeometry(0.125, 64), new THREE.MeshPhysicalMaterial({ map: tx, roughness: 0.5, clearcoat: 0.4 })); np.userData.part = "wheel"; wheelP.add(np); K.parts.wheel.meshes.push(np); np.material.userData.base = null; }
   const wheel = new THREE.Group(); wheel.position.z = 0.01; wheelP.add(wheel);
   const ws = new THREE.Shape(); ws.absarc(0, 0, 0.135, 0, TAU, false); const wh = new THREE.Path(); wh.absarc(0, 0, 0.05, 0, TAU, true); ws.holes.push(wh);
   for (let i = 0; i < 10; i++) { const a = Math.PI / 3 + (i / 10) * (TAU * 0.8); const h = new THREE.Path(); h.absarc(0.095 * Math.cos(a), 0.095 * Math.sin(a), 0.018, 0, TAU, true); ws.holes.push(h); }
   K.add("wheel", extrude(ws, 0.008, 0.002, 24), "steel", wheel);
   K.add("wheel", cyl(0.045, 0.012, 48), "white", wheel).rotation.x = Math.PI / 2;
-  const stop = K.add("wheel", box(0.012, 0.05, 0.03), "steel", wheelP); stop.position.set(0.11 * Math.cos(-0.5), 0.11 * Math.sin(-0.5), 0.025); stop.rotation.z = -0.5;
+  const stop = K.add("wheel", new THREE.TorusGeometry(0.035, 0.005, 10, 24, Math.PI * 0.9), "steel", wheelP); stop.position.set(0.15 * Math.cos(-0.5), 0.15 * Math.sin(-0.5), 0.02); stop.rotation.z = -0.5 + Math.PI * 0.55;
   K.add("mainSpring", spiral(0.012, 0.06, 7, 0.002), "blued", K.group("mainSpring", dial)).position.z = -0.03;
   const gov = K.group("governor", dial);
   const g1 = new THREE.Group(); g1.position.z = -0.06; gov.add(g1); K.add("governor", gear(40, 0.004, 0.008, { hole: 0.006, windows: 5 }), "brass", g1);
@@ -201,8 +259,15 @@ function buildPhone() {
   for (const s of [-1, 1]) { const c = K.add("handset", lathe([[0.02, 0.06], [0.05, 0.03], [0.065, 0], [0.065, -0.02], [0.06, -0.025], [0.001, -0.025]], 48, 30), "glass", hsG, 0xffd0d0); c.position.set(s * 0.27, -0.02, 0); }
   const dia = K.group("diaphragm", hm);
   for (const s of [-1, 1]) { const d = K.add("diaphragm", cyl(0.048, 0.004, 40), "steel", dia); d.position.set(s * 0.27, -0.025, 0); const c2 = K.add("diaphragm", cyl(0.02, 0.012, 24), s < 0 ? "dark" : "copper", dia); c2.position.set(s * 0.27, -0.01, 0); }
+{ const base = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.42, 0.12, 0.05), new THREE.Vector3(-0.5, 0.15, 0.18), new THREE.Vector3(-0.45, 0.32, 0.2), new THREE.Vector3(-0.33, 0.5, 0.0)]); const pts = []; for (let i = 0; i <= 900; i++) { const s = i / 900, P = base.getPointAt(s), T = base.getTangentAt(s); const n1 = new THREE.Vector3().crossVectors(T, new THREE.Vector3(0, 1, 0.3)).normalize(), n2 = new THREE.Vector3().crossVectors(T, n1); const a = s * TAU * 45; pts.push(P.clone().addScaledVector(n1, 0.014 * Math.cos(a)).addScaledVector(n2, 0.014 * Math.sin(a))); } K.add("handset", new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1800, 0.0032, 6, false), "black", K.group("handset")); }
   const k = 40, retDur = 1.8;
-  return { K, closeup: "governor", animate(t) {
+  const arc = []; for (let i = 0; i <= 24; i++) { const a = -0.3 + (i / 24) * 4.6; arc.push([0.16 * Math.cos(a), 0.16 * Math.sin(a), 0.03]); }
+  K.flow({ pts: arc, c0: 0xffd27a, n: 16, speed: 0.25, parent: dial, active: (t) => { const p = t % 7; return p > 1.6 && p < 3.4 ? 1 : 0; } });
+  K.flow({ pts: [[-0.02, 0.2, -0.1], [-0.15, 0.13, -0.1]], c0: 0xffa040, n: 6, speed: 0.2, active: (t) => { const p = t % 7; return p > 4.2 && p < 6.7 ? 1 : 0; } });
+  K.flow({ pts: [[0.02, 0.2, -0.1], [0.15, 0.13, -0.1]], c0: 0xffa040, n: 6, speed: 0.2, active: (t) => { const p = t % 7; return p > 4.2 && p < 6.7 ? 1 : 0; } });
+  return { K, closeup: "governor", steps: [[0, 0.9], [0.6, 1.6], [1.6, 3.4], [3.4, 4.1], [4.2, 6.7]],
+    explode: { shell: [0, -0.3, -0.1], handset: [0, 0.35, 0], diaphragm: [0, 0.25, 0.15], wheel: [0, 0.12, 0.35], mainSpring: [0, 0.08, 0.22], governor: [0.25, 0.05, 0.15], pulse: [-0.2, 0.05, 0.15], ringer: [0, 0, -0.3], clapper: [0, 0.15, -0.1], bells: [0, -0.05, 0.1], hook: [0, 0.2, -0.15] },
+    animate(t) {
     const c = Math.floor(t / 7), p = t % 7;
     const lift = p < 0.6 ? sm(p / 0.6) : p < 3.4 ? 1 : 1 - sm((p - 3.4) / 0.6);
     hm.position.y = topY + 0.085 + lift * 0.14; hm.rotation.z = lift * 0.15;
@@ -256,8 +321,19 @@ function buildLock() {
   const boltG = K.group("bolt"); const bolt = new THREE.Group(); boltG.add(bolt);
   K.add("bolt", box(0.1, 0.09, 0.5), "steel", bolt); K.add("bolt", box(0.03, 0.04, 0.04), "dark", bolt).position.set(0, 0.055, -0.1);
   bolt.position.set(-L / 2 - 0.04, -0.27, 0);
+K.add("key", box(0.6, 0.016, 0.006), "dark", keyG).position.set(-0.04, -0.035, zP + 0.0145);
+  K.add("key", box(0.6, 0.012, 0.006), "dark", keyG).position.set(-0.04, 0.015, zP - 0.0145);
+  const clip = new THREE.TorusGeometry(R - 0.01, 0.006, 8, 48, TAU * 0.85); clip.rotateY(Math.PI / 2); K.add("plug", clip, "blued", plugG).position.x = -L / 2 + 0.01;
+  const kw = K.add("plug", box(0.02, 0.2, 0.034), "dark", plugG); kw.position.set(L / 2 + 0.035, 0.0, zP);
+  xs.forEach((x) => { const ch = cyl(0.027, chTop - R, 24, 0.027, true); const c = K.add("housing", ch, "glass", hg); c.position.set(x, R + (chTop - R) / 2, zP); });
   const rest = -0.035;
-  return { K, closeup: "keyPins", animate(t) {
+  K.flow({ pts: [[0.9, -0.2, zP], [0.45, -0.2, zP]], c0: 0x5fb8ff, n: 6, speed: 0.25, size: 0.03, active: (t) => { const p = t % 8; return p < 1.6 ? 1 : 0; } });
+  const rarc = []; for (let i = 0; i <= 16; i++) { const a = Math.PI / 2 - (i / 16) * Math.PI / 2; rarc.push([L / 2 + 0.08, 0.28 * Math.sin(a), 0.28 * Math.cos(a)]); }
+  K.flow({ pts: rarc, c0: 0xffd27a, n: 8, speed: 0.25, size: 0.03, active: (t) => { const p = t % 8; return p > 2.0 && p < 3.2 ? 1 : 0; } });
+  K.flow({ pts: [[-L / 2 - 0.04, -0.4, 0.3], [-L / 2 - 0.04, -0.4, -0.05]], c0: 0x4dff9a, n: 6, speed: 0.2, size: 0.03, active: (t) => { const p = t % 8; return p > 2.1 && p < 3.3 ? 1 : 0; } });
+  return { K, closeup: "keyPins", steps: [[0, 1.6], [1.6, 2.1], [2.1, 3.1], [2.6, 4.4], [4.4, 7.1]],
+    explode: { housing: [0, 0.35, -0.25], key: [0.45, -0.15, 0.1], plug: [0, -0.25, 0], keyPins: [0, 0.05, 0.25], driverPins: [0, 0.25, 0.25], springs: [0, 0.45, 0.25], shear: [0, 0, 0], cam: [-0.25, -0.1, 0], bolt: [-0.25, -0.25, 0.1] },
+    animate(t) {
     const p = t % 8;
     const ins = p < 1.6 ? sm(p / 1.6) : p < 5.6 ? 1 : p < 7.1 ? 1 - sm((p - 5.6) / 1.5) : 0;
     const d = (1 - ins) * 0.75; keyG.position.x = d;
@@ -304,7 +380,14 @@ function buildPen() {
   K.add("refill", new THREE.SphereGeometry(0.0035, 16, 12), "steel", rf).position.y = -0.6;
   K.add("refill", cyl(0.024, 0.01, 32), "clearPlastic", rf).position.y = -0.36;
   const spr = K.add("spring", helix(0.02, 1, 10, 0.0028), "steel", K.group("spring")); spr.position.y = -0.5;
-  return { K, closeup: "ratchet", animate(t) {
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; const f = K.add("plunger", box(0.006, 0.12, 0.006), "blue", plG); f.position.set(Math.sin(a) * 0.031, 0.48, Math.cos(a) * 0.031); f.rotation.y = a; }
+  K.add("barrel", lathe([[0.012, -0.625], [0.02, -0.6], [0.04, -0.54], [0.056, -0.47], [0.057, -0.455], [0.05, -0.455]], 64), "steel", bg);
+  const grip = K.add("barrel", cyl(0.06, 0.16, 64, 0.06, true), "knurl", bg); grip.position.y = -0.36; grip.material.transparent = true; grip.material.opacity = 0.55; grip.material.depthWrite = false;
+  K.flow({ pts: [[0, 0.75, 0], [0, 0.58, 0]], c0: 0x5fb8ff, n: 5, speed: 0.25, size: 0.03, active: (t) => { const p = t % 2; return p < 0.45 ? 1 : 0; } });
+  K.flow({ pts: [[0.09, -0.48, 0], [0.09, -0.34, 0]], c0: 0x4dff9a, n: 5, speed: 0.2, size: 0.025, active: (t) => { const p = t % 2; return p > 0.4 && p < 0.9 ? 1 : 0; } });
+  return { K, closeup: "ratchet", steps: [[0, 0.4], [0.25, 0.85], [0.9, 2.0], [2.0, 3.0]],
+    explode: { barrel: [0.25, 0, 0], plunger: [0, 0.35, 0], thrustCam: [0, 0.22, 0], ratchet: [0, 0.1, 0], ribs: [0.15, 0.1, 0], refill: [-0.15, -0.05, 0], spring: [-0.08, -0.15, 0.1] },
+    animate(t) {
     const n = Math.floor(t / 2), pt = t % 2;
     const press = pt < 0.4 ? 0.08 * sm(pt / 0.4) : pt < 0.9 ? 0.08 * (1 - sm((pt - 0.4) / 0.5)) : 0;
     const prev = n % 2 === 1 ? 0.06 : 0, next = n % 2 === 0 ? 0.06 : 0, hold = pt < 0.5 ? prev : next;
@@ -370,7 +453,10 @@ function buildClock() {
   const hand = (len, w, back = 0.04) => { const s = new THREE.Shape(); s.moveTo(-w * 0.5, -back); s.lineTo(w * 0.5, -back); s.lineTo(w * 0.35, len * 0.85); s.lineTo(0, len); s.lineTo(-w * 0.35, len * 0.85); s.closePath(); return extrude(s, 0.004, 0.001); };
   K.add("hands", hand(0.5, 0.03), "blued", minute); K.add("hands", hand(0.32, 0.045), "blued", hour); K.add("hands", hand(0.11, 0.008, 0.03), "red", sec);
   K.add("hands", cyl(0.018, 0.02, 24), "blued", minute).rotation.x = Math.PI / 2;
-  return { K, closeup: "escape", animate(t) {
+  K.flow({ pts: [[Pb.x, Pb.y, 0.04], [C.x, C.y, 0.04], [P3.x, P3.y, 0.06], [P4.x, P4.y, 0.09], [Pe.x, Pe.y, 0.12], [Pp.x, Pp.y, 0.13], [Pbal.x, Pbal.y, 0.15]], c0: 0xffd27a, c1: 0xff6a3a, n: 28, speed: 0.15, size: 0.022 });
+  return { K, closeup: "escape", steps: [[0, 4], [0, 1], [0.15, 0.45], [0, 6]],
+    explode: { case: [0, 0, -0.35], barrel: [-0.2, -0.15, 0.05], train: [0, 0, 0.15], escape: [0.1, 0.1, 0.3], pallet: [0.12, 0.2, 0.4], balance: [-0.1, 0.25, 0.5], hands: [0, 0, 0.65] },
+    animate(t) {
     const T = 1, theta = 1.7 * Math.cos((TAU * t) / T);
     balG.rotation.z = theta; hair.rotation.z = theta * 0.6; hair.scale.setScalar(1 + 0.04 * Math.sin((TAU * t) / T));
     const s = (t - T / 4) / (T / 2), n = Math.floor(s), f = s - n, k = sm(f / 0.12), par = ((n % 2) + 2) % 2;
@@ -382,3 +468,5 @@ function buildClock() {
 }
 
 export const BUILDERS = { bulb: buildBulb, phone: buildPhone, lock: buildLock, pen: buildPen, clock: buildClock };
+
+export { MAT, gear, gearShape, extrude, helix, spiral, lathe, cyl, box, bar, tube, rbox, thread, glowSprite, sm, lerp, clamp, TAU, Helix };

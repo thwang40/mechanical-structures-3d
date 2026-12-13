@@ -29,7 +29,12 @@
     <h3 data-i18n="display">Display</h3>
     <label class="switch"><input type="checkbox" id="animate" checked /><span class="slider"></span><span data-i18n="animate">Animate mechanism</span></label>
     <label class="switch"><input type="checkbox" id="autorotate" /><span class="slider"></span><span data-i18n="autoRotate">Auto-rotate</span></label>
+    <label class="switch"><input type="checkbox" id="flows-t" checked /><span class="slider"></span><span data-i18n="flows">Flow arrows</span></label>
+    <label class="switch"><input type="checkbox" id="labels-t" /><span class="slider"></span><span data-i18n="labels">3D labels</span></label>
     <label class="range"><span data-i18n="shellOpacity">Outer housing opacity</span><input type="range" id="shell" min="0" max="1" step="0.01" value="0.3" /></label>
+    <label class="range"><span data-i18n="explode">Exploded view</span><input type="range" id="explode" min="0" max="1" step="0.01" value="0" /></label>
+    <label class="switch"><input type="checkbox" id="section" /><span class="slider"></span><span data-i18n="section">Section cutaway</span></label>
+    <label class="range"><input type="range" id="section-v" min="0" max="1" step="0.01" value="0.5" disabled /></label>
   </div>
   <p class="disclaimer" data-i18n="disclaimer"></p>
 </aside>
@@ -41,6 +46,12 @@
   <button class="view-btn" data-view="cutaway" data-i18n="view_cutaway">Cutaway</button>
   <button class="view-btn" data-view="close" data-i18n="view_close">Close-up</button>
 </nav>
+<div id="stepbar">
+  <div id="step-cap" hidden><div class="cap-head"><b id="step-title"></b><button id="step-tts" class="icon-btn sm" hidden>🔊</button></div><p id="step-text"></p></div>
+  <div class="step-row"><div class="seg"><button id="mode-play" class="seg-btn active" data-i18n="play">Continuous</button><button id="mode-step" class="seg-btn" data-i18n="stepMode">Step-by-step</button></div>
+  <button id="step-prev" class="btn sm ghost" data-i18n="prev" hidden>Prev</button><span id="step-pills"></span><button id="step-next" class="btn sm" data-i18n="next" hidden>Next</button></div>
+</div>
+<div id="labels" hidden></div>
 <section id="info" hidden>
   <div class="info-head"><h2 id="info-name"></h2><button id="info-close" class="icon-btn" data-i18n-title="close">✕</button></div>
   <p id="info-sys" class="info-sys"></p>
