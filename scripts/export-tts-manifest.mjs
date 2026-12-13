@@ -1,0 +1,20 @@
+// Dumps every text the app reads aloud, per language, to scripts/tts-manifest.json
+import { writeFileSync } from "node:fs";
+import { MECHS, CATEGORIES } from "../src/i18n.js";
+import "../src/i18n2.js"; import "../src/i18n3.js"; import "../src/i18n4.js";
+import { mechText, partText, stepText } from "../src/speechText.js";
+const LANGS = ["en", "zh-TW", "id", "ja", "fr"];
+const out = {}; let n = 0;
+const ids = CATEGORIES.flatMap((c) => c.mechanisms);
+for (const lang of LANGS) {
+  const o = (out[lang] = {});
+  for (const id of ids) {
+    const m = MECHS[id];
+    o["mech_" + id] = mechText(m, lang);
+    for (const pid of Object.keys(m.parts)) o["part_" + id + "_" + pid] = partText(m.parts[pid], lang);
+    (m.steps || []).forEach((s, i) => (o["step_" + id + "_" + i] = stepText(s, lang)));
+    n += Object.keys(o).length;
+  }
+}
+writeFileSync(new URL("./tts-manifest.json", import.meta.url), JSON.stringify(out, null, 1));
+console.log("mechs", ids.length, "clips per lang", Object.keys(out.en).length, "total", LANGS.length * Object.keys(out.en).length);

@@ -7,6 +7,7 @@ import { LANGS, UI, CATEGORIES, MECHS } from "./i18n.js";
 import "./i18n2.js";
 import "./i18n3.js";
 import "./i18n4.js";
+import { mechText, partText, stepText } from "./speechText.js";
 import { buildDoorCloser, buildTapeMeasure, buildFoldingUmbrella, buildZipper, buildNailClipper } from "./mechanisms4.js";
 import { buildToiletTank, buildMixerFaucet, buildCircuitBreaker, buildToaster, buildRiceCooker, buildCompressor } from "./mechanisms3.js";
 Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper });
@@ -61,7 +62,7 @@ const mech = () => MECHS[state.mech];
 const partIds = () => Object.keys(mech().parts);
 
 function dispose(o) { o.traverse((m) => { if (m.isMesh || m.isSprite) { m.geometry?.dispose(); const mats = Array.isArray(m.material) ? m.material : [m.material]; mats.forEach((x) => { x.map?.dispose(); x.dispose(); }); } }); }
-function loadMech(id) {
+function loadMech(id) { if (ttsReady) stopSpeech();
   stopSpeech();
   if (M) { scene.remove(M.K.root); dispose(M.K.root); }
   state.mech = id; localStorage.setItem(MECH_KEY, id);
@@ -152,7 +153,7 @@ function setHighlight(pid, on) {
     if (on) { m.emissive.set("#ffd27a"); m.emissiveIntensity = 0.35; } else if (m.userData.base) { m.emissive.copy(m.userData.base.e); m.emissiveIntensity = m.userData.base.i; }
   }
 }
-function select(pid) {
+function select(pid) { if (ttsReady && pid !== state.selected) stopSpeech();
   stopSpeech();
   if (state.selected) setHighlight(state.selected, false);
   state.selected = pid; state.overview = false;
@@ -246,6 +247,7 @@ $("#section-v").oninput = (e) => { state.sectionV = +e.target.value; applySectio
 $("#labels-t").onchange = (e) => { state.labels = e.target.checked; $("#labels").hidden = !state.labels; if (state.labels) buildLabels(); };
 $("#flows-t").onchange = (e) => (state.flows = e.target.checked);
 
+var ttsReady = false;
 // ---------- Step bar ----------
 function buildStepBar() {
   const n = M.steps ? M.steps.length : 0, st = mech().steps || [];
@@ -255,7 +257,7 @@ function buildStepBar() {
   $("#step-prev").hidden = $("#step-next").hidden = !state.stepMode;
   const cap = $("#step-cap"); cap.hidden = !state.stepMode || !st[state.step];
   if (!cap.hidden) { $("#step-title").textContent = t("step") + " " + (state.step + 1) + " · " + st[state.step].title[lang]; $("#step-text").textContent = st[state.step].text[lang]; }
-  $("#step-tts").hidden = !synth || !state.stepMode;
+  $("#step-tts").hidden = !state.stepMode;
   $("#step-tts").textContent = speaking && speakingStep ? "⏹" : "🔊";
 }
 function goStep(i) { const n = M.steps.length; state.step = (i + n) % n; state.stepT = 0; stopSpeech(); buildStepBar(); }
@@ -264,7 +266,7 @@ $("#mode-step").onclick = () => { state.stepMode = true; state.stepT = 0; buildS
 $("#step-prev").onclick = () => goStep(state.step - 1);
 $("#step-next").onclick = () => goStep(state.step + 1);
 let speakingStep = false;
-$("#step-tts").onclick = () => { if (speaking) { stopSpeech(); return; } const s = mech().steps[state.step]; speakText(s.title[lang] + ". " + s.text[lang]); speakingStep = true; buildStepBar(); };
+$("#step-tts").onclick = () => { if (speaking && speakingStep) { stopSpeech(); return; } playClip("step_" + state.mech + "_" + state.step, stepText(mech().steps[state.step], lang)); speakingStep = true; updateTtsBtn(); buildStepBar(); };
 
 // ---------- Hair dryer cold / warm / hot mode ----------
 const DM_ICON = { cold: "❄️", warm: "🌤️", hot: "🔥" };
@@ -302,26 +304,45 @@ function updateLabels() {
   { const h = lines.join(""); if (h !== _lastLines) { _lastLines = h; $("#label-lines").innerHTML = h; } }
 }
 
-// ---------- Speech (Web Speech API) ----------
+// ---------- Speech: pre-generated Edge-TTS neural MP3 (primary) + Web Speech API (fallback) ----------
 const synth = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window ? window.speechSynthesis : null;
-let speaking = false;
+const SPEEDS = [0.75, 1, 1.25], SPEED_KEY = "ms3d.speed";
+let speed = SPEEDS.includes(+localStorage.getItem(SPEED_KEY)) ? +localStorage.getItem(SPEED_KEY) : 1;
+const audio = new Audio(); audio.preload = "auto";
+let speaking = false, playToken = 0, lastAudio = { key: "", url: "", src: "" };
 function voiceFor(code) { const vs = synth.getVoices(); const lc = code.toLowerCase(); return vs.find((v) => v.lang.toLowerCase().replace("_", "-") === lc) || vs.find((v) => v.lang.toLowerCase().startsWith(lc.split("-")[0])) || null; }
-function stopSpeech() { if (synth && (speaking || synth.speaking)) synth.cancel(); speaking = false; speakingStep = false; updateTtsBtn(); if (M) buildStepBar(); }
-function speakText(text) {
-  if (!synth) return; synth.cancel();
+function speechDone(tok) { if (tok !== playToken) return; speaking = false; speakingStep = false; updateTtsBtn(); if (M) buildStepBar(); }
+function stopSpeech() {
+  playToken++;
+  if (!audio.paused) audio.pause();
+  if (synth && (speaking || synth.speaking)) synth.cancel();
+  speaking = false; speakingStep = false; updateTtsBtn(); if (M) buildStepBar();
+}
+function speakText(text, tok = playToken) {
+  if (!synth) { speechDone(tok); return; } synth.cancel();
   const code = LANGS.find((l) => l.code === lang).voice, v = voiceFor(code);
   const chunks = text.split(/(?<=[.!?。！？])\s*/).map((s) => s.trim()).filter(Boolean);
-  speaking = true; updateTtsBtn();
-  chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c); u.lang = code; if (v) u.voice = v; u.rate = lang === "en" ? 0.98 : 1; if (i === chunks.length - 1) { u.onend = u.onerror = () => { speaking = false; speakingStep = false; updateTtsBtn(); buildStepBar(); }; } synth.speak(u); });
+  speaking = true; updateTtsBtn(); lastAudio.src = "speech";
+  chunks.forEach((c, i) => { const u = new SpeechSynthesisUtterance(c); u.lang = code; if (v) u.voice = v; u.rate = (lang === "en" ? 0.98 : 1) * speed; if (i === chunks.length - 1) u.onend = u.onerror = () => speechDone(tok); synth.speak(u); });
 }
-function updateTtsBtn() { const b = $("#info-tts"); b.hidden = !synth; b.classList.toggle("playing", speaking); b.textContent = speaking ? "⏹ " + t("stop") : "🔊 " + t("read"); }
+function playClip(key, text) {
+  stopSpeech();
+  const tok = ++playToken, url = import.meta.env.BASE_URL + "audio/" + lang + "/" + key + ".mp3";
+  speaking = true; updateTtsBtn(); lastAudio = { key, url, src: "mp3" };
+  let fell = false; const fallback = () => { if (fell || tok !== playToken) return; fell = true; audio.pause(); speakText(text, tok); };
+  audio.onended = () => speechDone(tok); audio.onerror = fallback;
+  audio.src = url; audio.playbackRate = speed; audio.defaultPlaybackRate = speed;
+  const pr = audio.play(); if (pr) pr.catch((e) => { if (e && e.name === "AbortError") return; fallback(); });
+}
+function setSpeed(s) { speed = s; localStorage.setItem(SPEED_KEY, String(s)); audio.playbackRate = s; audio.defaultPlaybackRate = s; renderSpeed(); }
+function renderSpeed() { document.querySelectorAll(".speed-seg button").forEach((b) => { b.classList.toggle("active", +b.dataset.r === speed); b.setAttribute("aria-pressed", +b.dataset.r === speed); }); }
+document.querySelectorAll(".speed-seg").forEach((seg) => { seg.innerHTML = SPEEDS.map((s) => '<button type="button" data-r="' + s + '">' + s + "×</button>").join(""); seg.querySelectorAll("button").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); setSpeed(+b.dataset.r); })); });
+renderSpeed(); ttsReady = true;
+function updateTtsBtn() { const b = $("#info-tts"); b.hidden = false; b.classList.toggle("playing", speaking && !speakingStep); b.textContent = speaking && !speakingStep ? "⏹ " + t("stop") : "🔊 " + t("read"); }
 if (synth) synth.onvoiceschanged = () => synth.getVoices();
-$("#info-tts").onclick = () => { if (speaking) { stopSpeech(); return; } speakText(cardText()); speakingStep = false; };
-function cardText() {
-  const m = mech();
-  if (state.selected) { const p = m.parts[state.selected]; return [p.name[lang] + ".", p.fn[lang], ...p.facts.map((f) => f[lang])].join(" "); }
-  return [m.name[lang] + ".", m.summary[lang], ...m.facts.map((f) => f[lang])].join(" ");
-}
+$("#info-tts").onclick = () => { if (speaking && !speakingStep) { stopSpeech(); return; } playClip(cardKey(), cardText()); speakingStep = false; updateTtsBtn(); };
+function cardKey() { return state.selected ? "part_" + state.mech + "_" + state.selected : "mech_" + state.mech; }
+function cardText() { const m = mech(); return state.selected ? partText(m.parts[state.selected], lang) : mechText(m, lang); }
 
 function renderInfo() {
   const p = $("#info"), m = mech();
@@ -380,4 +401,4 @@ function frame() {
 }
 $("#loading").remove();
 frame();
-window.__mech = { setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };
+window.__mech = { audio: () => ({ el: audio, speed, rate: audio.playbackRate, last: lastAudio, speaking }), setSpeed,  setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };
