@@ -14,6 +14,8 @@ import "./i18n8.js";
 import "./i18n9.js";
 import "./i18n10.js";
 import "./i18n11.js";
+import "./i18n12.js";
+import { buildRobotVacuum, buildAirPurifier, buildSteamIron, buildElectricToothbrush, buildElectricShaver, buildSprayBottle } from "./mechanisms12.js";
 import { buildRangeHood, buildBlender, buildCoffeeGrinder, buildWingCorkscrew, buildGasWaterHeater, buildPTrap } from "./mechanisms11.js";
 import { buildLotionPump, buildStapler, buildCombinationLock, buildDynamicSpeaker, buildDigitalScale } from "./mechanisms10.js";
 import { buildBidetSeat, buildThermostaticFaucet, buildWaterMeter, buildOfficeChairLift, buildSoftCloseHinge } from "./mechanisms9.js";
@@ -24,7 +26,7 @@ import { buildElevator, buildEscalator, buildInductionCooktop, buildElectricOven
 import { mechText, partText, stepText } from "./speechText.js";
 import { buildDoorCloser, buildTapeMeasure, buildFoldingUmbrella, buildZipper, buildNailClipper } from "./mechanisms4.js";
 import { buildToiletTank, buildMixerFaucet, buildCircuitBreaker, buildToaster, buildRiceCooker, buildCompressor } from "./mechanisms3.js";
-Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper, elevator: buildElevator, escalator: buildEscalator, inductionCooktop: buildInductionCooktop, electricOven: buildElectricOven, espressoMachine: buildEspressoMachine, powerBank: buildPowerBank, butaneStove: buildButaneStove, airConditioner: buildAirConditioner, refrigerator: buildRefrigerator, thermosFlask: buildThermosFlask, electricKettle: buildElectricKettle, gasStove: buildGasStove, dehumidifier: buildDehumidifier, microwaveOven: buildMicrowaveOven, washingMachine: buildWashingMachine, dishwasher: buildDishwasher, airFryer: buildAirFryer, pressureCooker: buildPressureCooker, roPurifier: buildRoPurifier, bidetSeat: buildBidetSeat, thermostaticFaucet: buildThermostaticFaucet, waterMeter: buildWaterMeter, officeChairLift: buildOfficeChairLift, softCloseHinge: buildSoftCloseHinge, lotionPump: buildLotionPump, stapler: buildStapler, combinationLock: buildCombinationLock, dynamicSpeaker: buildDynamicSpeaker, digitalScale: buildDigitalScale, rangeHood: buildRangeHood, blender: buildBlender, coffeeGrinder: buildCoffeeGrinder, wingCorkscrew: buildWingCorkscrew, gasWaterHeater: buildGasWaterHeater, pTrap: buildPTrap });
+Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper, elevator: buildElevator, escalator: buildEscalator, inductionCooktop: buildInductionCooktop, electricOven: buildElectricOven, espressoMachine: buildEspressoMachine, powerBank: buildPowerBank, butaneStove: buildButaneStove, airConditioner: buildAirConditioner, refrigerator: buildRefrigerator, thermosFlask: buildThermosFlask, electricKettle: buildElectricKettle, gasStove: buildGasStove, dehumidifier: buildDehumidifier, microwaveOven: buildMicrowaveOven, washingMachine: buildWashingMachine, dishwasher: buildDishwasher, airFryer: buildAirFryer, pressureCooker: buildPressureCooker, roPurifier: buildRoPurifier, bidetSeat: buildBidetSeat, thermostaticFaucet: buildThermostaticFaucet, waterMeter: buildWaterMeter, officeChairLift: buildOfficeChairLift, softCloseHinge: buildSoftCloseHinge, lotionPump: buildLotionPump, stapler: buildStapler, combinationLock: buildCombinationLock, dynamicSpeaker: buildDynamicSpeaker, digitalScale: buildDigitalScale, rangeHood: buildRangeHood, blender: buildBlender, coffeeGrinder: buildCoffeeGrinder, wingCorkscrew: buildWingCorkscrew, gasWaterHeater: buildGasWaterHeater, pTrap: buildPTrap, robotVacuum: buildRobotVacuum, airPurifier: buildAirPurifier, steamIron: buildSteamIron, electricToothbrush: buildElectricToothbrush, electricShaver: buildElectricShaver, sprayBottle: buildSprayBottle });
 import "./style.css";
 
 const LS_KEY = "ms3d.lang", MECH_KEY = "ms3d.mech";
@@ -176,7 +178,7 @@ function views() {
   const cl = M.K.parts[M.closeup]?.obj; let cc = c.clone(), cr = r * 0.5;
   if (cl) { const b = new THREE.Box3().setFromObject(cl); if (!b.isEmpty()) { cc = b.getCenter(new THREE.Vector3()); cr = Math.max(b.getSize(new THREE.Vector3()).length() * 0.5, 0.08); } }
   return {
-    full: { target: c.toArray(), pos: [c.x + d * 0.5, c.y + d * 0.35, c.z + d * 0.8] },
+    full: { target: [c.x, c.y + r * 0.12, c.z], pos: [c.x + d * 0.54, c.y + r * 0.12 + d * 0.378, c.z + d * 0.864] },
     front: { target: c.toArray(), pos: [c.x, c.y + d * 0.05, c.z + d] },
     side: { target: c.toArray(), pos: [c.x + d, c.y + d * 0.08, c.z] },
     cutaway: { target: c.toArray(), pos: [c.x + d * 0.3, c.y + d * 0.2, c.z + d * 0.72] },
