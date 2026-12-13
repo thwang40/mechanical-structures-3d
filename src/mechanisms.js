@@ -171,21 +171,37 @@ function buildBulb() {
   const hs = K.group("switchHousing", sw, true);
   K.add("switchHousing", rbox(0.3, 0.46, 0.02, 0.03), "glass", hs, 0xf4f8ff).position.z = 0.07;
   K.add("switchHousing", rbox(0.22, 0.36, 0.16, 0.02), "glass", hs, 0xf4f8ff).position.z = -0.03;
+  // v13: rocker with a spring plunger that rides over a seesaw contact leaf (over-centre snap action)
+  for (const m of hs.children) if (m.material && m.material.transparent) { m.material.opacity = 0.12; m.material.userData.hk = 0.35; }
   const rk = new THREE.Group(); rk.position.z = 0.05; K.group("rocker", sw).add(rk);
-  const paddle = new THREE.Shape(); paddle.moveTo(-0.055, -0.11); paddle.lineTo(0.055, -0.11); paddle.lineTo(0.055, 0.11); paddle.lineTo(-0.055, 0.11); paddle.closePath();
   const pg = new THREE.BoxGeometry(0.11, 0.22, 0.03, 1, 12, 1); { const p = pg.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setZ(i, p.getZ(i) + 0.03 - 1.2 * y * y); } pg.computeVertexNormals(); }
   K.add("rocker", pg, "white", rk).position.z = 0.025;
   const pin = K.add("rocker", cyl(0.008, 0.14, 16), "steel", rk); pin.rotation.z = Math.PI / 2;
-  K.add("rocker", box(0.02, 0.02, 0.08), "white", rk).position.set(0, 0, -0.03);
-  K.add("rocker", helix(0.008, 0.04, 6, 0.0015), "steel", rk).rotation.x = Math.PI / 2;
-  const leafG = new THREE.Group(); leafG.position.z = -0.075; K.group("leaf", sw).add(leafG);
-  K.add("leaf", box(0.035, 0.24, 0.006), "copper", leafG);
-  K.add("leaf", cyl(0.012, 0.01, 20), "steel", leafG).position.set(0, 0.11, -0.006); leafG.children.at(-1).rotation.x = Math.PI / 2;
+  const BAR = 0.024; // plunger barrel length (rocker lug)
+  const barrel = K.add("rocker", cyl(0.019, BAR, 24), "white", rk); barrel.rotation.x = Math.PI / 2; barrel.position.z = -BAR / 2;
+  const anchor = K.add("rocker", cyl(0.004, 0.05, 12), "steel", rk); anchor.rotation.z = Math.PI / 2; anchor.position.z = -BAR; // spring anchor pin
+  const springM = K.add("rocker", helix(0.0135, 0.06, 7, 0.0024), "steel", rk, "spring"); springM.rotation.x = -Math.PI / 2; springM.position.z = -BAR;
+  const springMat = springM.material; const sBase = springMat.color.clone(), sHot = new THREE.Color(0xffa030);
+  const TIPR = 0.012, tip = K.add("rocker", new THREE.SphereGeometry(TIPR, 20, 14), "steel", rk);
+  const tipPin = K.add("rocker", cyl(0.0035, 0.045, 12), "steel", rk); tipPin.rotation.z = Math.PI / 2;
+  // seesaw contact leaf: an inverted V of springy copper balanced on a fulcrum pin
+  const FZ = -0.075, APEX = 0.016, SLOPE = 0.5, ARM = 0.12, LT = 0.006;
+  const leafG = new THREE.Group(); leafG.position.z = FZ; K.group("leaf", sw).add(leafG);
+  for (const sg of [-1, 1]) K.add("leaf", bar(new THREE.Vector3(0, 0, APEX), new THREE.Vector3(0, sg * ARM, APEX - ARM * SLOPE), 0.034, LT), "copper", leafG);
+  const RY = 0.108, rivZ = APEX - RY * SLOPE - LT / 2 - 0.003;
+  const riv = K.add("leaf", cyl(0.011, 0.006, 20), "steel", leafG); riv.rotation.x = Math.PI / 2; riv.position.set(0, RY, rivZ);
+  const PHI_OPEN = 0.15, PHI_CLOSED = -0.035;
   const term = K.group("terminals", sw);
   for (const s of [-1, 1]) { const t = K.add("terminals", cyl(0.02, 0.03, 24), "brass", term); t.rotation.z = Math.PI / 2; t.position.set(0.125, s * 0.1, -0.06); }
-  K.add("terminals", box(0.13, 0.02, 0.01), "brass", term).position.set(0.06, 0.11, -0.095);
-  const fc = K.add("terminals", cyl(0.012, 0.01, 20), "steel", term); fc.rotation.x = Math.PI / 2; fc.position.set(0, 0.11, -0.092);
-  K.add("terminals", box(0.03, 0.03, 0.03), "brass", term).position.set(0, 0, -0.095);
+  K.add("terminals", box(0.13, 0.02, 0.01), "brass", term).position.set(0.06, 0.11, -0.115);
+  const fcY = RY * Math.cos(PHI_CLOSED) - rivZ * Math.sin(PHI_CLOSED), fcZ = FZ + RY * Math.sin(PHI_CLOSED) + rivZ * Math.cos(PHI_CLOSED) - 0.003 - 0.005;
+  const fc = K.add("terminals", cyl(0.012, 0.01, 20), "steel", term); fc.rotation.x = Math.PI / 2; fc.position.set(0, fcY, fcZ);
+  K.add("terminals", box(0.03, 0.02, 0.012), "brass", term).position.set(0, fcY, fcZ - 0.011);
+  const ful = K.add("terminals", cyl(0.0055, 0.06, 16), "steel", term); ful.rotation.z = Math.PI / 2; ful.position.set(0, 0, FZ + APEX - LT / 2 - 0.0055); // dead-centre fulcrum pin
+  K.add("terminals", box(0.05, 0.016, 0.03), "brass", term).position.set(0, 0, FZ + APEX - LT / 2 - 0.026);
+  const dcl = new THREE.Mesh(box(0.0012, 0.0012, 0.125), new THREE.MeshBasicMaterial({ color: 0xff5a36, transparent: true, opacity: 0.55, depthWrite: false })); dcl.position.set(0.02, 0, (0.05 + FZ) / 2 + 0.005); dcl.raycast = () => {}; sw.add(dcl); // dead-centre line
+  const spark = glowSprite("rgba(190,225,255,1)"); spark.position.set(0, fcY, fcZ + 0.008); spark.scale.setScalar(0.07); spark.material.opacity = 0; spark.material.depthTest = false; spark.renderOrder = 5; sw.add(spark);
+  const sparkL = new THREE.PointLight(0x9fd0ff, 0, 0.5, 2); sparkL.position.copy(spark.position); sw.add(sparkL);
   const wires = K.group("wires");
   K.add("wires", tube([[bx + 0.04, -0.5, 0], [bx + 0.15, -0.55, 0.02], [0.2, -0.45, 0], [0.48, -0.25, -0.06], [0.52, -0.08, -0.06]], 0.009), "red", wires);
   K.add("wires", tube([[bx - 0.02, -0.4, 0.08], [bx + 0.1, -0.5, 0.1], [0.3, -0.5, 0.06], [0.55, -0.2, -0.04], [0.52, 0.12, -0.06]], 0.009), "black", wires);
@@ -193,13 +209,30 @@ function buildBulb() {
   for (const s of [-1, 1]) { const sl = K.add("terminals", box(0.003, 0.03, 0.006), "dark", term); sl.position.set(0.141, s * 0.1, -0.06); }
   let glowV = 0, on = () => glowV;
   K.flow({ pts: [[0.52, 0.12, -0.06], [0.55, -0.2, -0.04], [0.3, -0.5, 0.06], [bx + 0.1, -0.5, 0.1], [bx - 0.02, -0.4, 0.08], [bx - 0.04, -0.2, 0], [bx - 0.06, 0.1, 0], [bx - 0.07, 0.3, 0], [bx, 0.36, 0.012], [bx + 0.07, 0.3, 0], [bx + 0.05, 0.0, 0], [bx + 0.02, -0.47, 0], [bx + 0.15, -0.55, 0.02], [0.2, -0.45, 0], [0.48, -0.25, -0.06], [0.52, -0.08, -0.06]], c0: 0xffe066, c1: 0xffa53a, n: 40, speed: 0.35, size: 0.02, active: () => on() });
-  return { K, closeup: "filament", steps: [[2.4, 3.8], [3.85, 4.3], [4.3, 5.0], [4.8, 5.9]],
+  // over-centre timing (8 s cycle): slow press to dead centre, snap through, hold; then the same back to OFF
+  const A = 0.3, T1 = 0.6, TC1 = 2.8, TC2 = 7.0, SNAP = 0.12;
+  const rockerAt = (p) => p < T1 ? -A : p < TC1 ? lerp(-A, 0, sm((p - T1) / (TC1 - T1)) * 0.6 + ((p - T1) / (TC1 - T1)) * 0.4) : p < TC1 + SNAP ? lerp(0, A, sm((p - TC1) / SNAP)) : p < 4.8 ? A : p < TC2 ? lerp(A, 0, sm((p - 4.8) / (TC2 - 4.8)) * 0.6 + ((p - 4.8) / (TC2 - 4.8)) * 0.4) : p < TC2 + SNAP ? lerp(0, -A, sm((p - TC2) / SNAP)) : -A;
+  const leafAt = (p) => p < TC1 ? PHI_OPEN : p < TC2 ? lerp(PHI_OPEN, PHI_CLOSED, sm((p - TC1) / 0.05)) : lerp(PHI_CLOSED, PHI_OPEN, sm((p - TC2) / 0.05));
+  // distance from the rocker pivot along the plunger axis to the leaf surface
+  const topZ = (yl) => APEX + LT / 2 - Math.min(Math.abs(yl), ARM) * SLOPE;
+  function reach(th, phi) {
+    const f = (d) => { const y = d * Math.sin(th), z = 0.05 - d * Math.cos(th) - FZ; const yl = y * Math.cos(phi) + z * Math.sin(phi), zl = -y * Math.sin(phi) + z * Math.cos(phi); return zl - topZ(yl); };
+    let lo = 0.05, hi = 0.2; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (f(m) > TIPR) lo = m; else hi = m; } return lo;
+  }
+  let lastL = -1;
+  return { K, closeup: "leaf", closeDir: [4.3, 1.5, 3.4], steps: [[0.6, 2.74], [2.7, 3.4], [3.4, 4.7], [4.8, 7.6]],
     explode: { glass: [-0.15, 0.35, 0], filament: [-0.15, 0.22, 0.12], stem: [-0.15, 0.08, 0.2], base: [-0.15, -0.25, 0], switchHousing: [0.15, 0, 0.35], rocker: [0.15, 0, 0.22], leaf: [0.15, 0, 0.0], terminals: [0.3, 0, -0.15], wires: [0, -0.2, 0] },
     animate(t, dt) {
-    const p = t % 4, k = p < 2 ? sm(p / 0.2) : 1 - sm((p - 2) / 0.2);
-    rk.rotation.x = lerp(0.2, -0.2, k);
-    const lk = sm((k - 0.4) / 0.2); leafG.rotation.x = lerp(0.12, -0.04, lk);
-    glowV += (lk - glowV) * Math.min(1, dt * 10);
+    const p = ((t % 8) + 8) % 8, th = rockerAt(p), phi = leafAt(p);
+    rk.rotation.x = th; leafG.rotation.x = phi;
+    const d = reach(th, phi), L = Math.max(0.012, d - TIPR - BAR);
+    if (Math.abs(L - lastL) > 0.0002) { springM.geometry.dispose(); springM.geometry = helix(0.0135, L, 7, 0.0024); lastL = L; }
+    tip.position.z = -(d - TIPR); tipPin.position.z = -(BAR + L);
+    const comp = 1 - Math.min(1, Math.abs(th) / A); // 1 at dead centre
+    if (!springMat.userData.hl) { const h = Math.pow(comp, 2.2); springMat.color.copy(sBase).lerp(sHot, h); springMat.emissive.set(0xff7a10); springMat.emissiveIntensity = h * 1.4; }
+    const ds = Math.min(p >= TC1 ? p - TC1 : 9, p >= TC2 ? p - TC2 : 9), sk = ds < 0.2 ? Math.exp(-ds / 0.06) : 0;
+    spark.material.opacity = sk; spark.scale.setScalar(0.05 + 0.11 * sk); sparkL.intensity = sk * 1.5;
+    glowV = p < TC1 ? 0 : p < TC2 ? sm((p - TC1 - 0.01) / 0.05) : 1 - sm((p - TC2) / 0.12);
     const fm = fil.material; if (!fm.userData.hl) { fm.emissive.set(0xff8a2a); fm.emissiveIntensity = glowV * 7; }
     light.intensity = glowV * 2.2; glow.material.opacity = glowV * 0.95;
   } };
