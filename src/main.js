@@ -5,7 +5,9 @@ import { BUILDERS } from "./mechanisms.js";
 import { buildVacuum, buildFan, buildDryer } from "./mechanisms2.js";
 import { LANGS, UI, CATEGORIES, MECHS } from "./i18n.js";
 import "./i18n2.js";
-Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer });
+import "./i18n3.js";
+import { buildToiletTank, buildMixerFaucet, buildCircuitBreaker, buildToaster, buildRiceCooker, buildCompressor } from "./mechanisms3.js";
+Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor });
 import "./style.css";
 
 const LS_KEY = "ms3d.lang", MECH_KEY = "ms3d.mech";
@@ -62,6 +64,7 @@ function loadMech(id) {
   if (M) { scene.remove(M.K.root); dispose(M.K.root); }
   state.mech = id; localStorage.setItem(MECH_KEY, id);
   M = BUILDERS[id]();
+  try { M.animate(0, 0); } catch (e) {}
   scene.add(M.K.root);
   allMeshes = []; state.vis = {}; state.isolated = null; state.selected = null; state.mt = 0;
   for (const pid of partIds()) { state.vis[pid] = true; for (const m of M.K.parts[pid]?.meshes || []) { allMeshes.push(m); const mt = m.material; if (!mt.userData.base && mt.emissive) mt.userData.base = { e: mt.emissive.clone(), i: mt.emissiveIntensity }; } }
@@ -192,7 +195,9 @@ function buildMechBar() {
   const all = CATEGORIES.flatMap((c) => c.mechanisms);
   $("#mechbar").innerHTML = all.map((id) => '<button class="mech-btn' + (id === state.mech ? " active" : "") + '" data-mech="' + id + '" title="' + esc(MECHS[id].name[lang]) + '"><span class="ic">' + MECHS[id].icon + '</span><span class="nm">' + esc(MECHS[id].name[lang]) + "</span></button>").join("");
   $("#mechbar").querySelectorAll(".mech-btn").forEach((b) => (b.onclick = () => b.dataset.mech !== state.mech && loadMech(b.dataset.mech)));
+  requestAnimationFrame(() => { const bar = $("#mechbar"), a = bar.querySelector(".mech-btn.active"); if (!a) return; const l = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2; bar.scrollTo({ left: Math.max(0, l), behavior: "smooth" }); });
 }
+$("#mechbar").addEventListener("wheel", (e) => { const bar = e.currentTarget; if (bar.scrollWidth <= bar.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; bar.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 function buildCats() {
   $("#cat-list").innerHTML = CATEGORIES.map((c) => '<li class="cat' + (c.soon ? " soon" : "") + '"><div class="cat-row"><span>' + c.icon + "</span><span>" + esc(c.name[lang]) + "</span>" + (c.soon ? '<span class="tag">' + esc(t("soon")) + "</span>" : '<span class="count">' + c.mechanisms.length + "</span>") + '</div><ul class="mechs">' +
     c.mechanisms.map((id) => '<li class="mech-item' + (id === state.mech ? " active" : "") + '" data-mech="' + id + '"><span>' + MECHS[id].icon + '</span><span class="nm">' + esc(MECHS[id].name[lang]) + '</span><span class="count">' + Object.keys(MECHS[id].parts).length + '</span><button class="info-btn" data-ov="' + id + '" title="' + esc(t("overview")) + '">i</button></li>').join("") + "</ul></li>").join("");

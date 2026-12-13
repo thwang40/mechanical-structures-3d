@@ -128,3 +128,10 @@ body.drawer-open #sidebar{transform:none}
 .lbl.sel{border-color:#ffd27a;color:#ffd27a}
 .ldot{width:7px;height:7px;border-radius:50%;display:inline-block}
 @media (max-width:860px){#mechbar{top:58px;left:8px;right:8px;transform:none;max-width:none}#sidebar{top:0}#info{top:auto;bottom:118px;max-height:40vh}#stepbar{bottom:58px}#dmode .seg-btn{padding:6px 11px}#dmode-note{font-size:11px}#step-cap{max-width:calc(100vw - 24px)}.seg-btn{padding:5px 8px}}
+
+/* v3: scrollable mechanism bar */
+#mechbar{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;white-space:nowrap;scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);padding-left:10px;padding-right:10px}
+#mechbar::-webkit-scrollbar{height:4px}#mechbar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:4px}#mechbar::-webkit-scrollbar-track{background:transparent}
+.mech-btn{flex:0 0 auto;scroll-snap-align:center}
+#sidebar{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+#sidebar::-webkit-scrollbar{width:5px}#sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:4px}
