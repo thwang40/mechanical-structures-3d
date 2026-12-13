@@ -288,27 +288,44 @@ export function buildDryer() {
     const ax = K.add("switches", cyl(0.003, 0.03, 10), "steel", pv); ax.rotation.z = Math.PI / 2;
     for (const s of [-1, 1]) { const tab = K.add("switches", box(0.006, 0.014, 0.003), "brass", base); tab.position.set(s * 0.01, 0, -0.012); }
   });
-  const swP = [0.28, 0.5].map((u) => hcurve.getPointAt(u));
-  const wireR = [cordEnd.toArray(), [end.x, end.y, 0.01], [swP[1].x, swP[1].y, 0.02], [swP[0].x, swP[0].y, 0.02], [-0.095, -0.03, 0.02], [-0.13, 0.0, 0.03], [-0.162, 0.022, 0.02]];
+  const swP = [0.28, 0.5].map((u) => hcurve.getPointAt(u)), Pj = hcurve.getPointAt(0.72);
+  // wiring: common feed -> (parallel) speed branch to the motor and heat branch to the coil
+  const wireC = [cordEnd.toArray(), [end.x, end.y, 0.01], [Pj.x, Pj.y, 0.012]];
+  const wireH = [[Pj.x, Pj.y, 0.012], [swP[1].x + 0.006, swP[1].y, 0.022], [swP[0].x + 0.012, swP[0].y, -0.016], [-0.09, -0.035, -0.012], [-0.11, -0.012, 0.035], [-0.135, 0.0, 0.078]];
+  const wireM = [[Pj.x - 0.004, Pj.y, 0.012], [swP[1].x - 0.008, swP[1].y, -0.022], [swP[0].x - 0.004, swP[0].y, 0.024], [-0.09, -0.02, 0.036], [-0.125, -0.045, 0.03], [-0.15, -0.01, 0.025], [-0.162, 0.022, 0.02]];
   const wireB = [cordEnd.toArray(), [end.x + 0.005, end.y, -0.01], [swP[1].x + 0.006, swP[1].y, -0.015], [-0.1, -0.04, -0.02], [-0.14, -0.06, -0.03], [-0.155, -0.075, 0.0]];
-  const wireU = [[swP[1].x - 0.004, swP[1].y, 0.025], [swP[0].x - 0.006, swP[0].y, 0.03], [-0.09, -0.02, 0.035], [-0.12, 0.05, 0.06], [-0.15, 0.08, 0.04], [-0.162, -0.022, 0.02]];
-  K.add("switches", tube(wireR, 0.0035, 80), "red", swg); K.add("switches", tube(wireB, 0.0035, 80), "black", swg); K.add("switches", tube(wireU, 0.0032, 60), "blue", swg);
+  K.add("switches", tube(wireC, 0.0036, 40), "red", swg); K.add("switches", tube(wireH, 0.0035, 80), "red", swg); K.add("switches", tube(wireB, 0.0035, 80), "black", swg); K.add("switches", tube(wireM, 0.0032, 80), "blue", swg);
   K.add("switches", tube([[-0.155, -0.075, 0.0], [-0.15, -0.078, 0.0], [-0.14, -0.078, 0.0]], 0.003, 8), "black", swg);
-  // flows: air through grille → impeller → coil → nozzle; current along the red wire
-  for (const [y, z] of [[0.045, 0.03], [-0.045, -0.03], [0.0, 0.055], [0.035, -0.05]]) K.flow({ pts: [[-0.62, y, z], [-0.36, y, z], [-0.25, y * 1.4, z * 1.4], [0.0, y * 0.9, z * 0.9], [0.3, y * 0.6, z * 0.35], [0.42, y * 0.5, z * 0.2], [0.75, y * 0.6, z * 0.3]], c0: 0x5fb8ff, c1: 0xff4a1a, n: 20, speed: 0.6, size: 0.022, active: (t) => clamp((t - 1.2) * 2, 0, 1) });
-  K.flow({ pts: wireR.map((p) => [p[0], p[1], p[2] + 0.012]), c0: 0xffe066, n: 18, speed: 0.25, size: 0.017, active: (t) => clamp((t - 0.5) * 3, 0, 1) });
-  K.flow({ pts: wireU.map((p) => [p[0], p[1], p[2] + 0.012]), c0: 0xffc040, n: 12, speed: 0.25, size: 0.016, active: (t) => clamp((t - 2.5) * 3, 0, 1) });
-  let ang = 0, g = 0;
-  return { K, closeup: "heater", steps: [[0, 1], [1, 2.5], [2.5, 4], [4, 7], [7.2, 9.2]],
+  // ---- mode state (cold / warm / hot) ----
+  let ang = 0, g = 0, mode = "hot", lvlT = 1, redT = -0.22, redS = -0.22, tsS = 1, bsS = 1;
+  const cCold = new THREE.Color(0x38bdf8), cAmber = new THREE.Color(0xfbbf24), cAmber2 = new THREE.Color(0xfb923c), cOrange = new THREE.Color(0xf97316), cRed = new THREE.Color(0xef4444), hotC = new THREE.Color();
+  const warmE = new THREE.Color(0xff9a3a), hotE = new THREE.Color(0xff4a1a), heatCur = new THREE.Color();
+  const hotness = () => clamp((g - 0.45) / 0.55, 0, 1), presence = () => clamp(g / 0.45, 0, 1);
+  const air = (u, c) => {
+    const hn = hotness(), k = sm((u - 0.4) / 0.2) * presence();
+    hotC.copy(cAmber).lerp(cAmber2, clamp((u - 0.6) / 0.4, 0, 1) * 0.7 * (1 - hn)).lerp(cOrange, hn).lerp(cRed, clamp((u - 0.65) / 0.35, 0, 1) * hn * 0.85);
+    c.copy(cCold).lerp(hotC, k);
+  };
+  for (const [y, z] of [[0.045, 0.03], [-0.045, -0.03], [0.0, 0.055], [0.035, -0.05]]) K.flow({ pts: [[-0.62, y, z], [-0.36, y, z], [-0.25, y * 1.4, z * 1.4], [0.0, y * 0.9, z * 0.9], [0.3, y * 0.6, z * 0.35], [0.42, y * 0.5, z * 0.2], [0.75, y * 0.6, z * 0.3]], c0: 0x38bdf8, n: 20, speed: 0.6, size: 0.022, colorAt: air, active: (t) => clamp((t - 1.2) * 2, 0, 1) });
+  const lift = (w) => w.map((p) => [p[0], p[1], p[2] + 0.012]);
+  K.flow({ pts: lift(wireC), c0: 0xffe066, n: 8, speed: 0.25, size: 0.017, active: (t) => clamp((t - 0.5) * 3, 0, 1) });
+  K.flow({ pts: lift(wireM), c0: 0xffe066, n: 14, speed: 0.25, size: 0.016, active: (t) => clamp((t - 0.5) * 3, 0, 1) });
+  K.flow({ pts: lift(wireH), c0: 0xffc040, n: 14, speed: 0.25, size: 0.017, colorAt: (u, c) => c.copy(warmE).lerp(hotE, hotness()).lerp(cAmber, 0.25 * (1 - hotness())), active: (t) => (t > 2.5 ? clamp(g * 1.15, 0, 1) * (hotness() > 0.5 ? 1 : 0.72 + 0.28 * Math.sin(t * 7)) : 0) });
+  const setMode = (m) => { mode = m; lvlT = m === "cold" ? 0 : m === "warm" ? 0.45 : 1; redT = m === "cold" ? 0.22 : m === "warm" ? 0 : -0.22; };
+  return { K, setMode, closeup: "heater", steps: [[0, 1], [1, 2.5], [2.5, 4], [4, 7], [7.2, 9.2], [10, 13]],
     explode: { housing: [0, 0, -0.35], grille: [-0.25, 0, 0], impeller: [-0.17, 0, 0.12], motor: [-0.08, 0, 0.22], heater: [0.05, 0.22, 0.1], thermostat: [0.12, 0.32, 0.18], nozzle: [0.3, 0, 0], switches: [-0.05, -0.08, 0.3] },
     animate(t, dt) {
-      const on = sm((t - 0.2) / 0.4); sws.forEach((s) => (s.rotation.x = lerp(0.22, -0.22, on)));
+      const k = dt > 0 ? dt : 1 / 60;
+      const on = sm((t - 0.2) / 0.4); redS += (redT - redS) * Math.min(1, k * 8);
+      sws[0].rotation.x = lerp(0.22, -0.22, on); sws[1].rotation.x = lerp(0.22, redS, on);
       const s = sm((t - 1) / 1.2); ang += dt * s * 45; imp.rotation.x = ang; rot.rotation.x = ang;
-      const tc = t < 4 ? t : 4 + ((t - 4) % 3); const cut = t >= 4 && tc > 6.3 && tc < 6.95;
-      const target = t > 2.5 ? (cut ? 0.15 : 1) : 0; g += (target - g) * Math.min(1, dt * 4);
-      const m = coil.material; if (!m.userData.hl) { m.emissive.set(0xff5a1a); m.emissiveIntensity = g * 6; }
-      glow.intensity = g * 1.6;
-      const bend = t < 4 ? sm((t - 2.5) / 1.5) * 0.3 : 0.3 + 0.7 * sm((tc - 4) / 2.3) - (tc > 6.95 ? 0.7 : 0);
-      strip.rotation.z = -0.15 * clamp(bend, 0, 1);
+      const tc = t < 4 ? t : 4 + ((t - 4) % 3); const cut = mode === "hot" && t >= 4 && tc > 6.3 && tc < 6.95;
+      const target = t > 2.5 ? (cut ? 0.15 : 1) * lvlT : 0; g += (target - g) * Math.min(1, k * 4);
+      const m = coil.material; if (!m.userData.hl) { m.emissive.copy(warmE).lerp(hotE, hotness()); m.emissiveIntensity = g * 6; }
+      glow.intensity = g * 1.6; glow.color.copy(warmE).lerp(hotE, hotness());
+      tsS += ((mode === "hot" ? 1 : 0) - tsS) * Math.min(1, k * 5); bsS += ((mode === "cold" ? 0 : mode === "warm" ? 0.4 : 1) - bsS) * Math.min(1, k * 5);
+      const b0 = sm((Math.min(t, 4) - 2.5) / 1.5) * 0.3 * bsS;
+      const bTrip = t < 4 ? sm((t - 2.5) / 1.5) * 0.3 : 0.3 + 0.7 * sm((tc - 4) / 2.3) - (tc > 6.95 ? 0.7 : 0);
+      strip.rotation.z = -0.15 * clamp(lerp(b0, bTrip, tsS), 0, 1);
     } };
 }

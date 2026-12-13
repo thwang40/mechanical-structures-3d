@@ -35,7 +35,7 @@ const MAT = {
   brass: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xd6a94e, metalness: 1, roughness: 1, clearcoat: 0.25 }), "brushed"),
   steel: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xc9ced6, metalness: 1, roughness: 1 }), "machined", 0.25),
   knurl: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xb8bec8, metalness: 1, roughness: 1 }), "knurl", 0.8),
-  wire: () => new THREE.MeshPhysicalMaterial({ color: 0xdfe4ea, metalness: 1, roughness: 0.18, transparent: true, opacity: 1 }),
+  wire: () => new THREE.MeshPhysicalMaterial({ color: 0xdfe4ea, metalness: 1, roughness: 0.18 }),
   dark: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0x5b6270, metalness: 0.9, roughness: 1 }), "machined", 0.3),
   blued: () => new THREE.MeshPhysicalMaterial({ color: 0x3557a8, metalness: 1, roughness: 0.25 }),
   copper: () => withTex(new THREE.MeshPhysicalMaterial({ color: 0xd27a45, metalness: 1, roughness: 1 }), "brushed", 0.5),
@@ -55,22 +55,24 @@ const MAT = {
 
 export class Kit {
   constructor() { this.root = new THREE.Group(); this.parts = {}; this.housing = []; this.housingIds = new Set(); this.cache = {}; this.flows = []; }
-  flow({ pts, c0 = 0x5fb8ff, c1 = null, n = 22, speed = 0.3, size = 0.018, parent = this.root, active = () => 1 }) {
+  flow({ pts, c0 = 0x5fb8ff, c1 = null, n = 22, speed = 0.3, size = 0.018, parent = this.root, active = () => 1, colorAt = null }) {
     const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
     const geo = new THREE.ConeGeometry(size * 0.55, size * 1.9, 10); geo.rotateX(Math.PI / 2);
     const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false });
     const im = new THREE.InstancedMesh(geo, mat, n); im.raycast = () => {}; im.frustumCulled = false; im.renderOrder = 30; im.userData.flow = true;
     for (let i = 0; i < n; i++) im.setColorAt(i, new THREE.Color(c0));
-    parent.add(im); this.flows.push({ curve, im, n, speed, active, ca: new THREE.Color(c0), cb: new THREE.Color(c1 ?? c0), len: curve.getLength() });
+    parent.add(im); this.flows.push({ curve, im, n, speed, active, colorAt, ca: new THREE.Color(c0), cb: new THREE.Color(c1 ?? c0), len: curve.getLength() });
   }
   updateFlows(mt, rt, show) {
     const d = new THREE.Object3D(), Z = new THREE.Vector3(0, 0, 1), c = new THREE.Color();
+    const fdt = clamp(rt - (this._rt ?? rt), 0, 0.1); this._rt = rt;
     for (const f of this.flows) {
-      const a = show ? clamp(f.active(mt), 0, 1) : 0; f.im.visible = a > 0.01; if (!f.im.visible) continue; f.im.material.opacity = 0.92 * a;
+      const a0 = show ? clamp(f.active(mt), 0, 1) : 0; f.a = f.a === undefined ? a0 : f.a + (a0 - f.a) * Math.min(1, fdt * 12); const a = f.a;
+      f.im.visible = a > 0.01; if (!f.im.visible) continue; f.im.material.opacity = 0.92 * a;
       for (let i = 0; i < f.n; i++) {
         const u = (((i / f.n) + (rt * f.speed) / f.len) % 1 + 1) % 1;
-        d.position.copy(f.curve.getPointAt(u)); d.quaternion.setFromUnitVectors(Z, f.curve.getTangentAt(u)); d.scale.setScalar(0.6 + 0.6 * Math.sin(u * Math.PI)); d.updateMatrix();
-        f.im.setMatrixAt(i, d.matrix); f.im.setColorAt(i, c.copy(f.ca).lerp(f.cb, u));
+        d.position.copy(f.curve.getPointAt(u)); d.quaternion.setFromUnitVectors(Z, f.curve.getTangentAt(u)); d.scale.setScalar(0.06 + 1.14 * Math.pow(Math.sin(u * Math.PI), 0.5)); d.updateMatrix();
+        f.im.setMatrixAt(i, d.matrix); if (f.colorAt) f.colorAt(u, c); else c.copy(f.ca).lerp(f.cb, u); f.im.setColorAt(i, c);
       }
       f.im.instanceMatrix.needsUpdate = true; f.im.instanceColor.needsUpdate = true;
     }
@@ -83,7 +85,7 @@ export class Kit {
     const k = id + ":" + key + ":" + (arg ?? "");
     if (!this.cache[k]) {
       const m = MAT[key](arg); m.userData.baseEmissive = m.emissive ? m.emissive.clone() : null; m.userData.baseEI = m.emissiveIntensity ?? 0;
-      if (key === "glass" || key === "wire") { m.userData.housing = true; m.userData.hk = key === "wire" ? 3 : 0.75; this.housing.push(m); }
+      if (key === "glass" || key === "wire") { m.userData.housing = true; m.userData.hk = key === "wire" ? 4 : 0.75; this.housing.push(m); }
       this.cache[k] = m;
     }
     return this.cache[k];

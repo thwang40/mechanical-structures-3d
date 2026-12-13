@@ -29,7 +29,7 @@ const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.9;
-const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 50);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.04, 40);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.1; controls.maxDistance = 8; controls.autoRotateSpeed = 1.2; controls.screenSpacePanning = true;
 scene.add(new THREE.HemisphereLight(0xc8dcff, 0x1a1024, 0.5));
@@ -44,14 +44,14 @@ const floorG = new THREE.Group(); scene.add(floorG);
   gr.addColorStop(0, "rgba(90,180,255,0.35)"); gr.addColorStop(0.5, "rgba(60,120,220,0.12)"); gr.addColorStop(1, "rgba(0,0,0,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); floor.renderOrder = -2;
   floor.rotation.x = -Math.PI / 2; floorG.add(floor);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.706, 96), new THREE.MeshBasicMaterial({ color: 0x4fa8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.706, 96), new THREE.MeshBasicMaterial({ color: 0x4fa8ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); ring.renderOrder = -1;
   ring.rotation.x = -Math.PI / 2; floorG.add(ring);
   floor.raycast = ring.raycast = () => {};
 }
 
-const state = { mech: MECHS[localStorage.getItem(MECH_KEY)] ? localStorage.getItem(MECH_KEY) : "lock", vis: {}, isolated: null, selected: null, overview: false, animate: true, autoRotate: false, shell: 0.3, mt: 0, explode: 0, section: false, sectionV: 0.5, labels: false, flows: true, stepMode: false, step: 0, stepT: 0, rt: 0 };
+const state = { mech: MECHS[localStorage.getItem(MECH_KEY)] ? localStorage.getItem(MECH_KEY) : "lock", vis: {}, isolated: null, selected: null, overview: false, animate: true, autoRotate: false, shell: 0.3, mt: 0, explode: 0, section: false, sectionV: 0.5, labels: false, flows: true, stepMode: false, dmode: "hot", step: 0, stepT: 0, rt: 0 };
 let M = null, allMeshes = [], bbox = new THREE.Box3();
 const mech = () => MECHS[state.mech];
 const partIds = () => Object.keys(mech().parts);
@@ -65,12 +65,14 @@ function loadMech(id) {
   scene.add(M.K.root);
   allMeshes = []; state.vis = {}; state.isolated = null; state.selected = null; state.mt = 0;
   for (const pid of partIds()) { state.vis[pid] = true; for (const m of M.K.parts[pid]?.meshes || []) { allMeshes.push(m); const mt = m.material; if (!mt.userData.base && mt.emissive) mt.userData.base = { e: mt.emissive.clone(), i: mt.emissiveIntensity }; } }
+  for (const m of allMeshes) { if (m.isInstancedMesh) continue; const mm = m.material; if (mm.userData.housing) m.renderOrder = 10; else if (mm.transparent) { m.renderOrder = 2; mm.depthWrite = false; } else m.renderOrder = 0; }
   M.K.root.updateMatrixWorld(true);
   bbox = new THREE.Box3(); for (const m of allMeshes) bbox.expandByObject(m);
+  if (M.setMode) M.setMode(state.dmode);
   state.step = 0; state.stepT = 0; applyExplode(); applySection(); buildStepBar(); buildLabels();
   floorG.position.y = bbox.min.y - 0.01;
   const s = bbox.getSize(new THREE.Vector3()); floorG.scale.setScalar(Math.max(s.x, s.z) * 0.85);
-  applyShell(); applyVisibility(); buildMechBar(); buildCats(); renderTexts();
+  applyShell(); applyVisibility(); buildMechBar(); buildCats(); renderTexts(); buildDMode();
   setView("full", 900);
   state.overview = window.innerWidth > 860; renderInfo();
 }
@@ -88,7 +90,12 @@ function applySection() {
 }
 function applyShell() {
   if (!M) return;
-  for (const m of M.K.housing) { m.opacity = Math.min(1, state.shell * (m.userData.hk ?? 0.75)); m.transparent = true; }
+  for (const m of M.K.housing) {
+    m.opacity = Math.min(1, state.shell * (m.userData.hk ?? 0.75));
+    const tr = m.opacity < 0.999, dw = !tr && m.userData.hk > 1;
+    if (m.transparent !== tr || m.depthWrite !== (tr ? false : m.userData.hk > 1)) { m.transparent = tr; m.depthWrite = tr ? false : m.userData.hk > 1; m.needsUpdate = true; }
+    if (m.userData.hk <= 1) { m.transparent = true; m.depthWrite = false; }
+  }
   for (const id of M.K.housingIds) M.K.parts[id].obj.userData.fadeHidden = state.shell < 0.02;
   applyVisibility();
 }
@@ -172,7 +179,7 @@ canvas.addEventListener("pointerleave", () => (tip.hidden = true));
 
 // ---------- UI ----------
 function buildLangSelect() { const s = $("#lang"); s.innerHTML = LANGS.map((l) => '<option value="' + l.code + '">' + l.label + "</option>").join(""); s.value = lang; s.onchange = () => setLang(s.value); }
-function setLang(l) { lang = l; localStorage.setItem(LS_KEY, l); stopSpeech(); renderTexts(); buildMechBar(); buildCats(); renderInfo(); buildStepBar(); buildLabels(); }
+function setLang(l) { lang = l; localStorage.setItem(LS_KEY, l); stopSpeech(); renderTexts(); buildMechBar(); buildCats(); renderInfo(); buildStepBar(); buildLabels(); buildDMode(); }
 function renderTexts() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
@@ -252,6 +259,18 @@ $("#step-next").onclick = () => goStep(state.step + 1);
 let speakingStep = false;
 $("#step-tts").onclick = () => { if (speaking) { stopSpeech(); return; } const s = mech().steps[state.step]; speakText(s.title[lang] + ". " + s.text[lang]); speakingStep = true; buildStepBar(); };
 
+// ---------- Hair dryer cold / warm / hot mode ----------
+const DM_ICON = { cold: "❄️", warm: "🌤️", hot: "🔥" };
+function buildDMode() {
+  const el = $("#dmode"); if (!el) return;
+  el.hidden = !(M && M.setMode);
+  if (el.hidden) return;
+  el.querySelectorAll("[data-dm]").forEach((b) => { const k = b.dataset.dm; b.textContent = DM_ICON[k] + " " + t("dm" + k[0].toUpperCase() + k.slice(1)); b.classList.toggle("active", state.dmode === k); b.setAttribute("aria-pressed", state.dmode === k); });
+  $("#dmode-note").textContent = t("dmNote" + state.dmode[0].toUpperCase() + state.dmode.slice(1));
+}
+function setDMode(m) { state.dmode = m; if (M && M.setMode) M.setMode(m); buildDMode(); }
+document.querySelectorAll("#dmode [data-dm]").forEach((b) => (b.onclick = () => setDMode(b.dataset.dm)));
+
 // ---------- 3D labels ----------
 let labelEls = {};
 function buildLabels() {
@@ -260,6 +279,7 @@ function buildLabels() {
   for (const id of partIds()) { const el = document.createElement("button"); el.className = "lbl"; el.innerHTML = '<span class="ldot" style="background:' + mech().parts[id].color + '"></span>' + esc(mech().parts[id].name[lang]); el.onclick = () => select(id); box.appendChild(el); labelEls[id] = el; }
 }
 const _b = new THREE.Box3(), _v = new THREE.Vector3();
+let _lastLines = "";
 function updateLabels() {
   const W = window.innerWidth, H = window.innerHeight, lines = []; const cx = W / 2, cy = H / 2;
   for (const id of partIds()) {
@@ -272,7 +292,7 @@ function updateLabels() {
     el.style.display = ""; el.style.transform = "translate(" + (dx < 0 ? "calc(" + lx + "px - 100%)" : lx + "px") + "," + (ly - 11) + "px)"; el.classList.toggle("sel", id === state.selected);
     lines.push('<line x1="' + x + '" y1="' + y + '" x2="' + lx + '" y2="' + ly + '"/><circle cx="' + x + '" cy="' + y + '" r="3"/>');
   }
-  $("#label-lines").innerHTML = lines.join("");
+  { const h = lines.join(""); if (h !== _lastLines) { _lastLines = h; $("#label-lines").innerHTML = h; } }
 }
 
 // ---------- Speech (Web Speech API) ----------
@@ -321,7 +341,13 @@ function renderInfo() {
 function renderTextsInfo() { document.querySelectorAll("#info [data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n))); }
 
 // ---------- resize / loop ----------
-function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+let _rw = 0, _rh = 0, _rp = 0;
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight, pr = Math.min(window.devicePixelRatio, 2);
+  if (w === _rw && h === _rh && pr === _rp) return; _rw = w; _rh = h; _rp = pr;
+  renderer.setPixelRatio(pr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (M) renderer.render(scene, camera); // repaint in the same task so the cleared canvas never gets presented blank
+}
 window.addEventListener("resize", resize);
 resize();
 buildLangSelect();
@@ -347,4 +373,4 @@ function frame() {
 }
 $("#loading").remove();
 frame();
-window.__mech = { goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };
+window.__mech = { setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };
