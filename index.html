@@ -17,6 +17,7 @@
   <div class="brand"><img src="./favicon.svg" width="28" height="28" alt="" /><div><h1 data-i18n="title">3D Mechanical Structures</h1><p data-i18n="subtitle"></p></div></div>
   <button id="sync-btn" class="icon-btn sync-btn out" type="button">☁️</button>
   <button id="bm-top" class="icon-btn bm-top" type="button" data-i18n-title="bmAll">🏷️<span id="bm-count" hidden></span></button>
+  <button id="done-top" class="icon-btn done-top" type="button">✓<span id="done-count" hidden></span></button>
   <div id="theme-seg" class="theme-seg" role="group" aria-label="Theme"><button type="button" data-th="light">☀️<span class="tx">Light</span></button><button type="button" data-th="dark">🌙<span class="tx">Dark</span></button></div>
   <label class="lang"><span data-i18n="language">Language</span><select id="lang"></select></label>
 </header>
@@ -58,7 +59,7 @@
 </div>
 <div id="labels" hidden></div>
 <section id="info" hidden>
-  <div class="info-head"><h2 id="info-name"></h2><div class="info-acts"><button id="info-bm" class="icon-btn bm-stamp" type="button">🏷️</button><button id="info-close" class="icon-btn" data-i18n-title="close">✕</button></div></div>
+  <div class="info-head"><h2 id="info-name"></h2><div class="info-acts"><button id="info-done" class="done-btn" type="button" aria-pressed="false">✓</button><button id="info-bm" class="icon-btn bm-stamp" type="button">🏷️</button><button id="info-close" class="icon-btn" data-i18n-title="close">✕</button></div></div>
   <p id="info-bmtime" class="bm-time" hidden></p>
   <div class="ap-box" id="ap"><div class="ap-head"><span class="ap-label" id="ap-label">Listen</span><label class="ap-follow" data-i18n-title="followTip"><input type="checkbox" id="ap-follow" checked /><span data-i18n="followText">Follow text</span></label></div>
     <div class="ap-row"><button id="ap-play" class="ap-btn main" type="button" aria-label="Play">▶</button><button id="ap-replay" class="ap-btn" type="button" aria-label="Replay">↺</button><span class="ap-rwwrap"><button id="ap-rw" class="ap-btn rw" type="button">⟲ -3s</button><span class="ap-rwsel"><select id="ap-rws"></select><i>▾</i></span></span><div id="ap-bar" class="ap-bar"><div id="ap-fill" class="ap-fill"></div></div><span id="ap-time" class="ap-time">0:00 / 0:00</span><button id="ap-speed" class="ap-btn speed" type="button">1×</button></div></div>
@@ -75,6 +76,7 @@
 <p class="hint" data-i18n="hint"></p>
 <div id="tooltip" hidden></div>
 <div id="sync-pop" role="dialog" hidden></div>
+<div id="done-modal" hidden><div class="bm-dlg" role="dialog" aria-modal="true" aria-labelledby="done-mtitle"><div class="bm-head"><h3 id="done-mtitle"></h3><button class="icon-btn" type="button" data-dclose="1">✕</button></div><div id="done-list"></div></div></div>
 <div id="bm-modal" hidden><div class="bm-dlg" role="dialog" aria-modal="true" aria-labelledby="bm-mtitle"><div class="bm-head"><h3 id="bm-mtitle"></h3><button class="icon-btn" type="button" data-bma="close">✕</button></div><div id="bm-syncbar" class="bm-syncbar"></div><div id="bm-list"></div><div class="bm-foot" id="bm-foot"></div></div></div>
 <script type="module" src="/src/main.js"></script>
 </body>

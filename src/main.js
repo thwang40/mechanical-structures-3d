@@ -35,6 +35,8 @@ import { buildToiletTank, buildMixerFaucet, buildCircuitBreaker, buildToaster, b
 Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper, elevator: buildElevator, escalator: buildEscalator, inductionCooktop: buildInductionCooktop, electricOven: buildElectricOven, espressoMachine: buildEspressoMachine, powerBank: buildPowerBank, butaneStove: buildButaneStove, airConditioner: buildAirConditioner, refrigerator: buildRefrigerator, thermosFlask: buildThermosFlask, electricKettle: buildElectricKettle, gasStove: buildGasStove, dehumidifier: buildDehumidifier, microwaveOven: buildMicrowaveOven, washingMachine: buildWashingMachine, dishwasher: buildDishwasher, airFryer: buildAirFryer, pressureCooker: buildPressureCooker, roPurifier: buildRoPurifier, bidetSeat: buildBidetSeat, thermostaticFaucet: buildThermostaticFaucet, waterMeter: buildWaterMeter, officeChairLift: buildOfficeChairLift, softCloseHinge: buildSoftCloseHinge, lotionPump: buildLotionPump, stapler: buildStapler, combinationLock: buildCombinationLock, dynamicSpeaker: buildDynamicSpeaker, digitalScale: buildDigitalScale, rangeHood: buildRangeHood, blender: buildBlender, coffeeGrinder: buildCoffeeGrinder, wingCorkscrew: buildWingCorkscrew, gasWaterHeater: buildGasWaterHeater, pTrap: buildPTrap, robotVacuum: buildRobotVacuum, airPurifier: buildAirPurifier, steamIron: buildSteamIron, electricToothbrush: buildElectricToothbrush, electricShaver: buildElectricShaver, sprayBottle: buildSprayBottle, mechanicalPencil: buildMechanicalPencil, piezoLighter: buildPiezoLighter, mechKeySwitch: buildMechKeySwitch, mouseEncoder: buildMouseEncoder, drawerSlide: buildDrawerSlide, seatbeltRetractor: buildSeatbeltRetractor, xrayMachine: buildXrayMachine, ultrasoundMachine: buildUltrasoundMachine, bloodPressureMonitor: buildBloodPressureMonitor, bloodGlucoseMeter: buildBloodGlucoseMeter });
 import { VOCAB, slug, UI4 } from "./vocab.js";
 import { vocabForCard } from "./vocabmatch.js";
+import { POOLS, vocabForCardIJ, ijRegex } from "./vocab_ij.js";
+import { UI5 } from "./ui5.js";
 import { narrSlots } from "./narrseg.js";
 import CUES from "./narr_cues.json";
 import { BM, BMT, bmKey, bmSet, bmDel, bmClear, bmNewest, bmTime, bmHasMech, bmOnChange, bmReplace } from "./bookmarks.js";
@@ -45,7 +47,7 @@ const LS_KEY = "ms3d.lang", MECH_KEY = "ms3d.mech";
 const $ = (s) => document.querySelector(s);
 let lang = localStorage.getItem(LS_KEY);
 if (!LANGS.some((l) => l.code === lang)) lang = "en";
-const t = (k) => UI[k]?.[lang] ?? BMT[k]?.[lang] ?? UI4[k]?.[lang] ?? UI[k]?.en ?? BMT[k]?.en ?? UI4[k]?.en ?? k;
+const t = (k) => UI[k]?.[lang] ?? BMT[k]?.[lang] ?? UI4[k]?.[lang] ?? UI5[k]?.[lang] ?? UI[k]?.en ?? BMT[k]?.en ?? UI4[k]?.en ?? UI5[k]?.en ?? k;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const canvas = $("#scene");
@@ -131,7 +133,7 @@ const mech = () => MECHS[state.mech];
 const partIds = () => Object.keys(mech().parts);
 
 function dispose(o) { o.traverse((m) => { if (m.isMesh || m.isSprite) { m.geometry?.dispose(); const mats = Array.isArray(m.material) ? m.material : [m.material]; mats.forEach((x) => { x.map?.dispose(); x.dispose(); }); } }); }
-function loadMech(id) { if (ttsReady) stopSpeech();
+function loadMech(id) { const prevMech = state.mech; setTimeout(() => { try { if (isDone(id) || isDone(prevMech)) { buildCats(); buildMechBar(); } donePaint(); } catch (e) {} }, 0); if (ttsReady) stopSpeech();
   stopSpeech();
   if (M) { scene.remove(M.K.root); dispose(M.K.root); }
   state.mech = id; localStorage.setItem(MECH_KEY, id);
@@ -266,15 +268,25 @@ function renderTexts() { renderThemeTexts();
 }
 function buildMechBar() {
   const all = CATEGORIES.flatMap((c) => c.mechanisms);
-  $("#mechbar").innerHTML = all.map((id) => '<button class="mech-btn' + (id === state.mech ? " active" : "") + '" data-mech="' + id + '" title="' + esc(MECHS[id].name[lang]) + '"><span class="ic">' + MECHS[id].icon + '</span><span class="nm">' + esc(MECHS[id].name[lang]) + "</span></button>").join("");
+  $("#mechbar").innerHTML = all.filter((id) => !isDone(id) || id === state.mech).map((id) => '<button class="mech-btn' + (id === state.mech ? " active" : "") + (isDone(id) ? " done" : "") + '" data-mech="' + id + '" title="' + esc(MECHS[id].name[lang]) + '"><span class="ic">' + MECHS[id].icon + '</span><span class="nm">' + esc(MECHS[id].name[lang]) + "</span></button>").join("");
   $("#mechbar").querySelectorAll(".mech-btn").forEach((b) => (b.onclick = () => b.dataset.mech !== state.mech && loadMech(b.dataset.mech)));
   requestAnimationFrame(() => { const bar = $("#mechbar"), a = bar.querySelector(".mech-btn.active"); if (!a) return; const l = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2; bar.scrollTo({ left: Math.max(0, l), behavior: "smooth" }); });
 }
 $("#mechbar").addEventListener("wheel", (e) => { const bar = e.currentTarget; if (bar.scrollWidth <= bar.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; bar.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 function buildCats() { buildCats0(); if (typeof bmMarkSidebar === "function") try { bmMarkSidebar(); } catch (e) {} }
+function collapsedCats() { try { return new Set(JSON.parse(localStorage.getItem("ms3d.collapsedCats") || "[]")); } catch (e) { return new Set(); } }
 function buildCats0() {
-  $("#cat-list").innerHTML = CATEGORIES.map((c) => '<li class="cat' + (c.soon ? " soon" : "") + '"><div class="cat-row"><span>' + c.icon + "</span><span>" + esc(c.name[lang]) + "</span>" + (c.soon ? '<span class="tag">' + esc(t("soon")) + "</span>" : '<span class="count">' + c.mechanisms.length + "</span>") + '</div><ul class="mechs">' +
-    c.mechanisms.map((id) => '<li class="mech-item' + (id === state.mech ? " active" : "") + '" data-mech="' + id + '"><span>' + MECHS[id].icon + '</span><span class="nm">' + esc(MECHS[id].name[lang]) + '</span><span class="count">' + Object.keys(MECHS[id].parts).length + '</span><button class="info-btn" data-ov="' + id + '" title="' + esc(t("overview")) + '">i</button></li>').join("") + "</ul></li>").join("");
+  const col = collapsedCats();
+  $("#cat-list").innerHTML = CATEGORIES.map((c) => {
+    const shut = col.has(c.id), left = c.mechanisms.filter((id) => !isDone(id)).length, tot = c.mechanisms.length;
+    const vis = c.mechanisms.filter((id) => !isDone(id) || id === state.mech);
+    return '<li class="cat' + (c.soon ? " soon" : "") + (shut ? " collapsed" : "") + '" data-cat="' + c.id + '"><div class="cat-row"' + (c.soon ? "" : ' role="button" tabindex="0" aria-expanded="' + !shut + '" title="' + esc(t("catToggle")) + '"') + ">" + (c.soon ? '<span class="chev"></span>' : '<span class="chev">' + (shut ? "▸" : "▾") + "</span>") + "<span>" + c.icon + "</span><span>" + esc(c.name[lang]) + "</span>" + (c.soon ? '<span class="tag">' + esc(t("soon")) + "</span>" : '<span class="count' + (left < tot ? " partial" : "") + '" title="' + esc(t("doneLeft").replace("{n}", left).replace("{t}", tot)) + '">' + (left < tot ? left + "/" + tot : tot) + "</span>") + '</div><ul class="mechs">' +
+      vis.map((id) => '<li class="mech-item' + (id === state.mech ? " active" : "") + (isDone(id) ? " done" : "") + '" data-mech="' + id + '"><span>' + MECHS[id].icon + '</span><span class="nm">' + (isDone(id) ? '<i class="dmk">✓</i> ' : "") + esc(MECHS[id].name[lang]) + '</span><span class="count">' + Object.keys(MECHS[id].parts).length + '</span><button class="info-btn" data-ov="' + id + '" title="' + esc(t("overview")) + '">i</button></li>').join("") + "</ul></li>";
+  }).join("");
+  $("#cat-list").querySelectorAll(".cat-row[role=button]").forEach((row) => {
+    const tog = () => { const li = row.closest(".cat"), id = li.dataset.cat, set = collapsedCats(); if (set.has(id)) set.delete(id); else set.add(id); localStorage.setItem("ms3d.collapsedCats", JSON.stringify([...set])); const shut = set.has(id); li.classList.toggle("collapsed", shut); row.setAttribute("aria-expanded", String(!shut)); row.querySelector(".chev").textContent = shut ? "▸" : "▾"; };
+    row.onclick = tog; row.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tog(); } };
+  });
   $("#cat-list").querySelectorAll(".mech-item").forEach((li) => (li.onclick = (e) => {
     const id = li.dataset.mech;
     if (e.target.dataset.ov) { if (id !== state.mech) loadMech(id); select(null); state.overview = true; renderInfo(); return; }
@@ -488,11 +500,11 @@ function bmPaintInfo() {
 }
 function bmMarkSidebar() { document.querySelectorAll("#cat-list .mech-item").forEach((li) => { li.querySelector(".bm-mk")?.remove(); if (bmHasMech(li.dataset.mech)) { const s = document.createElement("span"); s.className = "bm-mk"; s.textContent = "🏷️"; s.title = t("bmStamped"); li.querySelector(".nm")?.after(s); } }); }
 function bmPaint() {
-  const n = Object.keys(BM.items).length; const c = $("#bm-count"); c.textContent = n ? String(n) : ""; c.hidden = !n;
+  const n = Object.keys(BM.items).filter((k) => !k.startsWith("done:")).length; const c = $("#bm-count"); c.textContent = n ? String(n) : ""; c.hidden = !n;
   $("#bm-top").classList.toggle("has", !!n);
-  bmPaintInfo(); try { bmPaintVocab(); } catch (e) {} bmMarkSidebar(); if (!$("#bm-modal").hidden) renderBmModal();
+  bmPaintInfo(); try { bmPaintVocab(); } catch (e) {} try { const sig = doneKeys().join(","); if (sig !== (window.__doneSig || "")) { window.__doneSig = sig; buildCats(); buildMechBar(); } donePaint(); } catch (e) {} bmMarkSidebar(); if (!$("#bm-modal").hidden) renderBmModal();
 }
-function bmLabel(it) { if (it.vocab) { const v = VOCAB.find((x) => x.word === it.vocab); return { ic: "📖", nm: it.vocab, pt: v ? v.ipa + " · " + v.meaning[lang] : "" }; } const m = MECHS[it.mech]; if (!m) return { ic: "🏷️", nm: it.mech, pt: "" }; const p = it.part && m.parts[it.part]; return { ic: m.icon, nm: m.name[lang], pt: p ? p.name[lang] : "" }; }
+function bmLabel(it) { if (it.vocab && it.vset) { const v = POOLS[it.vset]?.find((x) => x.word === it.vocab); return { ic: it.vset === "id" ? "🇮🇩" : "🇯🇵", nm: it.vocab, pt: v ? (v.read && v.read !== v.word ? v.read + " · " : "") + v.zh : "" }; } if (it.vocab) { const v = VOCAB.find((x) => x.word === it.vocab); return { ic: "📖", nm: it.vocab, pt: v ? v.ipa + " · " + v.meaning[lang] : "" }; } const m = MECHS[it.mech]; if (!m) return { ic: "🏷️", nm: it.mech, pt: "" }; const p = it.part && m.parts[it.part]; return { ic: m.icon, nm: m.name[lang], pt: p ? p.name[lang] : "" }; }
 function renderBmModal() {
   const keys = bmNewest().filter((k) => MECHS[BM.items[k].mech] || BM.items[k].vocab);
   $("#bm-mtitle").textContent = "🏷️ " + t("bmAll") + (keys.length ? " · " + t("bmTotal").replace("{n}", keys.length) : "");
@@ -508,7 +520,7 @@ function openBmModal() { bmClearArm = false; $("#sync-pop").hidden = true; $("#b
 function closeBmModal() { $("#bm-modal").hidden = true; bmClearArm = false; }
 function bmGo(key) {
   const it = BM.items[key]; if (!it) return; if (it.vocab && !MECHS[it.mech]) it.mech = state.mech; if (!MECHS[it.mech]) return; closeBmModal();
-  if (it.vocab) { if (it.mech !== state.mech) loadMech(it.mech); if (window.innerWidth < 860) document.body.classList.remove("drawer-open"); select(null); state.overview = true; renderInfo(); setTimeout(() => { const c = document.getElementById("vc-" + slug(it.vocab)); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } }, 300); return; }
+  if (it.vocab) { vocabSetPick = { lang, set: it.vset || "en" }; if (it.mech !== state.mech) loadMech(it.mech); if (window.innerWidth < 860) document.body.classList.remove("drawer-open"); select(null); state.overview = true; renderInfo(); setTimeout(() => { const c = document.getElementById(it.vset ? "vc-" + it.vset + "-" + it.vslug : "vc-" + slug(it.vocab)); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } }, 300); return; }
   if (it.mech !== state.mech) loadMech(it.mech);
   if (window.innerWidth < 860) document.body.classList.remove("drawer-open");
   if (it.part && M.K.parts[it.part]) { if (!state.vis[it.part]) { state.vis[it.part] = true; applyVisibility(); } select(it.part); setTimeout(() => frameObjects([M.K.parts[it.part].obj]), it.mech !== state.mech ? 950 : 950); }
@@ -562,7 +574,8 @@ renderSync(); bmPaint();
 
 // ---------- v10: LISTEN player + adjustable rewind + Follow text + vocabulary cards (same as 人體結構 v8–v9.1) ----------
 const vocabAudio = new Audio(); vocabAudio.preload = "none";
-let vocabList = [], vocabRevealAll = false;
+let vocabList = [], vocabRevealAll = false, ijList = [], vocabSetPick = null;
+const vocabSet = () => (vocabSetPick && vocabSetPick.lang === lang ? vocabSetPick.set : lang === "id" ? "id" : lang === "ja" ? "ja" : "en");
 let narrKey = null, narrCues = null, narrIdx = -1;
 let followText = localStorage.getItem("ms3d.followText") !== "false";
 const RW_OPTS = [1, 2, 3, 5, 10, 15];
@@ -573,7 +586,12 @@ const cardUrl = () => absUrl(import.meta.env.BASE_URL + "audio/" + lang + "/" + 
 const onCard = () => audio.src === cardUrl();
 const fmt = (x) => (isFinite(x) ? Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0") : "0:00");
 function hl(text) {
-  let h = esc(text);
+  let h = esc(text); const vs = vocabSet();
+  if (vs !== "en") {
+    if (lang !== vs || !ijList.length) return h;
+    const re = ijRegex(ijList);
+    return h.replace(re, (...a) => { const i = a.slice(1, ijList.length + 1).findIndex((x) => x !== undefined); return i < 0 ? a[0] : '<button class="vw" data-v="' + vs + "-" + ijList[i].slug + '">' + a[0] + "</button>"; });
+  }
   if (lang !== "en" || !vocabList.length) return h;
   for (const { v } of vocabList) h = h.replace(new RegExp("\\b(" + v.match + ")\\b", "gi"), '<button class="vw" data-v="' + slug(v.word) + '">$1</button>');
   return h;
@@ -581,7 +599,7 @@ function hl(text) {
 function cardRender() {
   const m = mech(), pid = state.selected && m.parts[state.selected] ? state.selected : null;
   if (!pid && !state.overview) return;
-  vocabList = vocabForCard(state.mech, m, pid);
+  const vs = vocabSet(); vocabList = vs === "en" ? vocabForCard(state.mech, m, pid) : []; ijList = vs === "en" ? [] : vocabForCardIJ(vs, m, pid);
   const slots = narrSlots(m, pid, lang); let i = 0;
   const wrap = (arr, f = hl) => arr.map((s) => '<span class="narr-seg" data-seg="' + i++ + '">' + f(s) + "</span>").join(cjkLang() ? "" : " ");
   $("#info-name").innerHTML = (pid ? "" : esc(m.icon) + " ") + wrap(slots.name, esc);
@@ -673,40 +691,41 @@ $("#info").addEventListener("click", (e) => {
 $("#ap-follow").checked = followText;
 $("#ap-follow").onchange = (e) => { followText = e.target.checked; localStorage.setItem("ms3d.followText", String(followText)); narrIdx = -2; narrTick(); };
 function markVocabPlaying(id) { document.querySelectorAll("#info-vocab .vplay").forEach((b) => b.classList.toggle("playing", b.dataset.play === id)); }
-function playVocab(id, text) {
+function playVocab(id, text, tl) {
   if (!audio.paused) { audio.pause(); speaking = false; updateTtsBtn(); } if (synth) synth.cancel();
-  const src = import.meta.env.BASE_URL + "audio/vocab/" + id + ".mp3";
+  const src = import.meta.env.BASE_URL + "audio/" + (id.includes("/") ? id : "vocab/" + id) + ".mp3";
   if (vocabAudio.dataset.id === id && !vocabAudio.paused) { vocabAudio.pause(); markVocabPlaying(null); return; }
   vocabAudio.dataset.id = id; vocabAudio.src = src; vocabAudio.playbackRate = Math.min(speed, 1);
   markVocabPlaying(id);
   vocabAudio.play().catch(() => {
     if (!window.speechSynthesis) return;
-    const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = Math.min(speed, 1); u.onend = () => markVocabPlaying(null); speechSynthesis.speak(u);
+    const u = new SpeechSynthesisUtterance(text); u.lang = tl || "en-US"; u.rate = Math.min(speed, 1); u.onend = () => markVocabPlaying(null); speechSynthesis.speak(u);
   });
 }
 vocabAudio.addEventListener("ended", () => markVocabPlaying(null));
 vocabAudio.addEventListener("pause", () => markVocabPlaying(null));
 function renderVocab() {
-  const box = $("#info-vocab");
-  if (!vocabList.length) { box.hidden = true; box.innerHTML = ""; return; }
-  box.hidden = false;
+  const box = $("#info-vocab"), vs = vocabSet();
   const trIdx = { en: 1, "zh-TW": 2, id: 3, ja: 4, fr: 5 }[lang];
-  box.innerHTML = '<div class="vocab-head"><h4>' + esc(t("vocabTitle")) + '</h4><button class="btn sm ghost" data-act="all">' + esc(t(vocabRevealAll ? "hideAllV" : "showAll")) + "</button></div>" +
+  const cards = vs === "en" ? vocabList.map(({ v }) => { const sl = slug(v.word), mre = new RegExp("\\b(" + v.match + ")\\b", "gi");
+      return { cid: sl, play: sl, tl: "en-US", word: v.word, read: "", sub: v.ipa + " · " + v.pos, mean: v.meaning[lang], bm: "vocab:" + sl, vset: "", vslug: sl,
+        ex: v.ex.map((e, i) => ({ html: esc(e[0]).replace(mre, "<b>$1</b>"), kana: "", tr: lang === "en" ? "(" + esc(e[1]) + ")" : esc(e[trIdx] ?? e[2]), tts: e[0], n: i + 1 })) }; })
+    : ijList.map((v) => { const g = new RegExp(v.src, vs === "id" ? "gi" : "g");
+      return { cid: vs + "-" + v.slug, play: "vocab-" + vs + "/" + v.slug, tl: vs === "id" ? "id-ID" : "ja-JP", word: v.word, read: v.read && v.read !== v.word ? v.read : "", sub: (v.romaji ? v.romaji + " · " : "") + v.pos, mean: v.zh, bm: "vocab-" + vs + ":" + v.slug, vset: vs, vslug: v.slug,
+        ex: v.ex.map((e, i) => ({ html: esc(e.t).replace(g, "<b>$&</b>"), kana: e.kana || "", tr: esc(e.zh), tts: e.t, n: i + 1 })) }; });
+  if (!cards.length) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  const title = vs === "en" ? t("vocabTitle") : vs === "id" ? t("vocabTitleId") : t("vocabTitleJa"), rv = vocabRevealAll;
+  box.innerHTML = '<div class="vocab-head"><h4>' + esc(title) + '</h4><button class="btn sm ghost" data-act="all">' + esc(t(rv ? "hideAllV" : "showAll")) + "</button></div>" +
+    '<div class="vset" role="group" aria-label="' + esc(t("vsetLabel")) + '">' + [["en", "EN"], ["id", "ID"], ["ja", "JA (N5)"]].map(([k, l]) => '<button type="button" class="vset-b' + (k === vs ? " on" : "") + '" data-vset="' + k + '" aria-pressed="' + (k === vs) + '">' + l + "</button>").join("") + "</div>" +
     '<p class="vhint">🎧 ' + esc(t("vhint")) + "</p>" +
-    vocabList.map(({ v }) => {
-      const sl = slug(v.word), rv = vocabRevealAll;
-      return '<div class="vcard" id="vc-' + sl + '"><div class="vrow"><button class="vplay" data-play="' + sl + '-word" data-text="' + esc(v.word) + '" title="' + esc(t("playWord")) + '" aria-label="' + esc(t("playWord")) + '">🔊</button>' +
-        '<span class="vmain"><b class="vword">' + esc(v.word) + '</b><span class="vipa">' + esc(v.ipa) + " · " + esc(v.pos) + "</span></span>" +
-        '<span class="vacts"><button class="vmean-btn" data-act="mean">' + esc(t(rv ? "hideMeaning" : "showMeaning")) + '</button><button class="bmbtn vbm" data-vbm="vocab:' + sl + '" data-word="' + esc(v.word) + '">🏷️</button></span></div>' +
-        '<div class="vmean"' + (rv ? "" : " hidden") + ">" + esc(v.meaning[lang]) + "</div>" +
-        v.ex.map((e, i) => {
-          const en = esc(e[0]).replace(new RegExp("\\b(" + v.match + ")\\b", "gi"), "<b>$1</b>");
-          const tr = lang === "en" ? "(" + esc(e[1]) + ")" : esc(e[trIdx] ?? e[2]);
-          return '<div class="vex"><button class="vplay sm" data-play="' + sl + "-ex" + (i + 1) + '" data-text="' + esc(e[0]) + '" title="' + esc(t("playSentence")) + '" aria-label="' + esc(t("playSentence")) + '">🔊</button>' +
-            '<div class="vex-body"><button class="vmask" data-act="reveal"' + (rv ? " hidden" : "") + ">" + esc(t("tapReveal")) + "</button>" +
-            '<div class="vtext"' + (rv ? "" : " hidden") + ' data-act="hide"><div class="ven">' + en + '</div><div class="vtr">' + tr + "</div></div></div></div>";
-        }).join("") + "</div>";
-    }).join("");
+    cards.map((c) => '<div class="vcard vset-' + (c.vset || "en") + '" id="vc-' + c.cid + '"><div class="vrow"><button class="vplay" data-play="' + c.play + '-word" data-text="' + esc(c.read || c.word) + '" data-tl="' + c.tl + '" title="' + esc(t("playWord")) + '" aria-label="' + esc(t("playWord")) + '">🔊</button>' +
+        '<span class="vmain"><b class="vword">' + esc(c.word) + (c.read ? '<span class="vread">（' + esc(c.read) + "）</span>" : "") + '</b><span class="vipa">' + esc(c.sub) + "</span></span>" +
+        '<span class="vacts"><button class="vmean-btn" data-act="mean">' + esc(t(rv ? "hideMeaning" : "showMeaning")) + '</button><button class="bmbtn vbm" data-vbm="' + c.bm + '" data-word="' + esc(c.word) + '" data-vset="' + c.vset + '" data-vslug="' + c.vslug + '">🏷️</button></span></div>' +
+        '<div class="vmean"' + (rv ? "" : " hidden") + ">" + esc(c.mean) + "</div>" +
+        c.ex.map((e) => '<div class="vex"><button class="vplay sm" data-play="' + c.play + "-ex" + e.n + '" data-text="' + esc(e.tts) + '" data-tl="' + c.tl + '" title="' + esc(t("playSentence")) + '" aria-label="' + esc(t("playSentence")) + '">🔊</button>' +
+          '<div class="vex-body"><button class="vmask" data-act="reveal"' + (rv ? " hidden" : "") + ">" + esc(t("tapReveal")) + "</button>" +
+          '<div class="vtext"' + (rv ? "" : " hidden") + ' data-act="hide"><div class="ven">' + e.html + "</div>" + (e.kana ? '<div class="vkana">' + esc(e.kana) + "</div>" : "") + '<div class="vtr">' + e.tr + "</div></div></div></div>").join("") + "</div>").join("");
 }
 function bmPaintVocab() {
   document.querySelectorAll("#info-vocab [data-vbm]").forEach((b) => {
@@ -718,8 +737,9 @@ function bmPaintVocab() {
   });
 }
 $("#info-vocab").addEventListener("click", (e) => {
-  const pb = e.target.closest("[data-play]"); if (pb) { playVocab(pb.dataset.play, pb.dataset.text); return; }
-  const bb = e.target.closest("[data-vbm]"); if (bb) { const k = bb.dataset.vbm; if (BM.items[k]) { bmDel(k); toast(t("bmDeleted")); } else { bmSet(k, { vocab: bb.dataset.word, mech: state.mech }); toast(t("bmAdded") + " · " + bmTime(BM.items[k].t)); } bmPaint(); return; }
+  const pb = e.target.closest("[data-play]"); if (pb) { playVocab(pb.dataset.play, pb.dataset.text, pb.dataset.tl); return; }
+  const vsb = e.target.closest("[data-vset]:not([data-vbm])"); if (vsb) { vocabSetPick = { lang, set: vsb.dataset.vset }; vocabAudio.pause(); cardRender(); return; }
+  const bb = e.target.closest("[data-vbm]"); if (bb) { const k = bb.dataset.vbm; if (BM.items[k]) { bmDel(k); toast(t("bmDeleted")); } else { bmSet(k, bb.dataset.vset ? { vocab: bb.dataset.word, vset: bb.dataset.vset, vslug: bb.dataset.vslug, mech: state.mech } : { vocab: bb.dataset.word, mech: state.mech }); toast(t("bmAdded") + " · " + bmTime(BM.items[k].t)); } bmPaint(); return; }
   const a = e.target.closest("[data-act]"); if (!a) return;
   const card = a.closest(".vcard");
   if (a.dataset.act === "all") { vocabRevealAll = !vocabRevealAll; const keep = vocabAudio.dataset.id; renderVocab(); bmPaintVocab(); if (!vocabAudio.paused) markVocabPlaying(keep); }
@@ -729,4 +749,56 @@ $("#info-vocab").addEventListener("click", (e) => {
 });
 try { cardRender(); } catch (e) {}
 
-window.__mech = { cues: () => ({ key: narrKey, n: narrCues ? narrCues.length - 1 : 0, seg: narrIdx, follow: followText, onCard: onCard() }), rewind: () => rewindSec, vocab: () => vocabList.map((x) => x.v.word), vocabAudio, audioEl: audio,  bm: () => ({ keys: bmNewest(), items: BM.items }), bmGo, bmKey, syncState, openBm: openBmModal, loadMech, select, bmState: () => state,  setTheme: applyTheme, getTheme: () => theme,  audio: () => ({ el: audio, speed, rate: audio.playbackRate, last: lastAudio, speaking }), setSpeed,  setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };
+
+// ---------- v11: Understood (已看懂) — stored as "done:<mech>" items in the synced bookmark store ----------
+function isDone(id) { return !!(BM.items && BM.items["done:" + id]); }
+function doneKeys() { return Object.keys(BM.items).filter((k) => k.startsWith("done:") && MECHS[k.slice(5)]).sort((a, b) => (BM.items[b].t || 0) - (BM.items[a].t || 0)); }
+function mirrorDone() { const o = {}; for (const k of doneKeys()) o[k.slice(5)] = BM.items[k].t; try { localStorage.setItem("ms3d.completed", JSON.stringify(o)); } catch (e) {} }
+function catOf(id) { return CATEGORIES.find((c) => c.mechanisms.includes(id)); }
+function nextVisible(id) {
+  const c = catOf(id), inCat = c ? c.mechanisms : [], i = inCat.indexOf(id);
+  for (const x of [...inCat.slice(i + 1), ...inCat.slice(0, i)]) if (!isDone(x)) return x;
+  const all = CATEGORIES.flatMap((k) => k.mechanisms), j = all.indexOf(id);
+  for (const x of [...all.slice(j + 1), ...all.slice(0, j)]) if (!isDone(x)) return x;
+  return null;
+}
+function toggleDone(id) {
+  const k = "done:" + id;
+  if (isDone(id)) { bmDel(k); toast(t("doneRestored")); bmPaint(); return; }
+  bmSet(k, { done: id });
+  if (id === state.mech) {
+    const nx = nextVisible(id);
+    if (nx) { loadMech(nx); state.overview = true; select(null); state.overview = true; renderInfo(); toast(t("doneAdded") + " · " + t("doneNext").replace("{name}", MECHS[nx].name[lang])); }
+    else toast(t("doneAllDone"));
+  } else toast(t("doneAdded"));
+  bmPaint();
+}
+function donePaint() {
+  const n = doneKeys().length, c = $("#done-count"); c.textContent = n ? String(n) : ""; c.hidden = !n;
+  $("#done-top").classList.toggle("has", !!n); $("#done-top").title = t("doneAll") + (n ? " · " + n : ""); $("#done-top").setAttribute("aria-label", $("#done-top").title);
+  const b = $("#info-done"), on = isDone(state.mech);
+  b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.innerHTML = '✓<span class="dl">' + esc(t("doneShort")) + "</span>"; b.title = on ? t("doneTipOn") + " · " + bmTime(BM.items["done:" + state.mech].t) : t("doneTipOff"); b.setAttribute("aria-label", b.title);
+  mirrorDone();
+  if (!$("#done-modal").hidden) renderDoneModal();
+}
+function renderDoneModal() {
+  const keys = doneKeys();
+  $("#done-mtitle").textContent = "✓ " + t("doneAll") + (keys.length ? " · " + t("bmTotal").replace("{n}", keys.length) : "");
+  $("#done-list").innerHTML = keys.length ? keys.map((k) => { const id = k.slice(5), m = MECHS[id], c = catOf(id);
+    return '<div class="bm-row done-row' + (id === state.mech ? " cur" : "") + '"><button class="bm-go" data-dgo="' + id + '" title="' + esc(t("doneReview")) + '"><span class="bm-ic">' + m.icon + '</span><span class="bm-tx"><b>' + esc(m.name[lang]) + '</b><span class="bm-pt">' + (c ? c.icon + " " + esc(c.name[lang]) : "") + '</span></span><span class="tm-pill" title="' + esc(t("doneAt")) + '">' + esc(bmTime(BM.items[k].t)) + '</span></button><button class="done-restore" data-drestore="' + id + '">↩ ' + esc(t("doneRestore")) + "</button></div>"; }).join("")
+    : '<div class="bm-empty"><div class="bm-eic">✓</div><b>' + esc(t("doneEmpty")) + "</b><p>" + esc(t("doneEmptyHint")) + "</p></div>";
+}
+function openDoneModal() { renderDoneModal(); $("#done-modal").hidden = false; }
+function closeDoneModal() { $("#done-modal").hidden = true; }
+$("#done-top").onclick = openDoneModal;
+$("#info-done").onclick = (e) => { e.stopPropagation(); toggleDone(state.mech); };
+$("#done-modal").addEventListener("click", (e) => {
+  if (e.target.id === "done-modal" || e.target.closest("[data-dclose]")) { closeDoneModal(); return; }
+  const g = e.target.closest("[data-dgo]"); if (g) { const id = g.dataset.dgo; closeDoneModal(); if (id !== state.mech) loadMech(id); if (window.innerWidth < 860) document.body.classList.remove("drawer-open"); select(null); state.overview = true; renderInfo(); return; }
+  const r = e.target.closest("[data-drestore]"); if (r) { bmDel("done:" + r.dataset.drestore); toast(t("doneRestored")); bmPaint(); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#done-modal").hidden) closeDoneModal(); });
+try { bmPaint(); } catch (e) {}
+
+window.__mech = { isDone, toggleDone, doneKeys, vocabSet: () => vocabSet(), ij: () => ijList.map((v) => v.word),  cues: () => ({ key: narrKey, n: narrCues ? narrCues.length - 1 : 0, seg: narrIdx, follow: followText, onCard: onCard() }), rewind: () => rewindSec, vocab: () => vocabList.map((x) => x.v.word), vocabAudio, audioEl: audio,  bm: () => ({ keys: bmNewest(), items: BM.items }), bmGo, bmKey, syncState, openBm: openBmModal, loadMech, select, bmState: () => state,  setTheme: applyTheme, getTheme: () => theme,  audio: () => ({ el: audio, speed, rate: audio.playbackRate, last: lastAudio, speaking }), setSpeed,  setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };

@@ -15,7 +15,7 @@ const nextTs = (old) => { let now = Date.now(); if (old && now <= (old.u || 0)) 
 export const bmKey = (mech, part) => (part ? "p:" + mech + ":" + part : "m:" + mech);
 export function bmSet(key, data) { const old = BM.items[key], now = nextTs(old); BM.items[key] = { ...data, t: now, u: now }; delete BM.tomb[key]; save(); return !!old; }
 export function bmDel(key) { const now = nextTs(BM.items[key]); delete BM.items[key]; BM.tomb[key] = now; save(); }
-export function bmClear() { const now = Date.now(); for (const k of Object.keys(BM.items)) BM.tomb[k] = now; BM.items = {}; save(); }
+export function bmClear() { const now = Date.now(); for (const k of Object.keys(BM.items)) { if (k.startsWith("done:")) continue; BM.tomb[k] = now; delete BM.items[k]; } save(); }
 export const bmNewest = () => Object.keys(BM.items).sort((a, b) => (BM.items[b].t || 0) - (BM.items[a].t || 0));
 export const bmHasMech = (mech) => Object.keys(BM.items).some((k) => BM.items[k].mech === mech && !BM.items[k].vocab);
 /** MM/DD HH:mm in Asia/Taipei (same clock as 人體結構 / 撿角日語). */

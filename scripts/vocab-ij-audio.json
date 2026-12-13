@@ -1,0 +1,5294 @@
+[
+ {
+  "dir": "vocab-id",
+  "file": "air-word.mp3",
+  "text": "air",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "air-ex1.mp3",
+  "text": "Saya minum air setiap pagi.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "air-ex2.mp3",
+  "text": "Air di ketel sudah panas.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "api-word.mp3",
+  "text": "api",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "api-ex1.mp3",
+  "text": "Api di kompor kecil sekali.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "api-ex2.mp3",
+  "text": "Hati-hati, ada api!",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "panas-word.mp3",
+  "text": "panas",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "panas-ex1.mp3",
+  "text": "Hari ini sangat panas.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "panas-ex2.mp3",
+  "text": "Jangan sentuh, ini masih panas.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pemanas-word.mp3",
+  "text": "pemanas",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pemanas-ex1.mp3",
+  "text": "Pemanas air ini pakai listrik.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pemanas-ex2.mp3",
+  "text": "Tolong nyalakan pemanasnya.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dingin-word.mp3",
+  "text": "dingin",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dingin-ex1.mp3",
+  "text": "Saya mau minum air dingin.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dingin-ex2.mp3",
+  "text": "Malam ini dingin sekali.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "putar-word.mp3",
+  "text": "putar",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "putar-ex1.mp3",
+  "text": "Putar kuncinya ke kanan.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "putar-ex2.mp3",
+  "text": "Roda itu berputar cepat.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tekan-word.mp3",
+  "text": "tekan",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tekan-ex1.mp3",
+  "text": "Tekan tombol ini.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tekan-ex2.mp3",
+  "text": "Jangan tekan terlalu keras.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tekanan-word.mp3",
+  "text": "tekanan",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tekanan-ex1.mp3",
+  "text": "Tekanan udara di ban rendah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tekanan-ex2.mp3",
+  "text": "Dokter mengukur tekanan darah saya.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "buka-word.mp3",
+  "text": "buka",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "buka-ex1.mp3",
+  "text": "Tolong buka pintunya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "buka-ex2.mp3",
+  "text": "Toko itu buka jam delapan.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tutup-word.mp3",
+  "text": "tutup",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tutup-ex1.mp3",
+  "text": "Tolong tutup jendela.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tutup-ex2.mp3",
+  "text": "Di mana tutup botolnya?",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kunci-word.mp3",
+  "text": "kunci",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kunci-ex1.mp3",
+  "text": "Saya lupa kunci rumah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kunci-ex2.mp3",
+  "text": "Pintu sudah dikunci.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pintu-word.mp3",
+  "text": "pintu",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pintu-ex1.mp3",
+  "text": "Pintu itu berat.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pintu-ex2.mp3",
+  "text": "Tunggu saya di depan pintu.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lampu-word.mp3",
+  "text": "lampu",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lampu-ex1.mp3",
+  "text": "Lampu kamar saya mati.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lampu-ex2.mp3",
+  "text": "Tolong matikan lampunya.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "listrik-word.mp3",
+  "text": "listrik",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "listrik-ex1.mp3",
+  "text": "Listrik di rumah padam.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "listrik-ex2.mp3",
+  "text": "Mobil ini pakai listrik.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tombol-word.mp3",
+  "text": "tombol",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tombol-ex1.mp3",
+  "text": "Tombol merah untuk berhenti.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tombol-ex2.mp3",
+  "text": "Saya tidak tahu tombol mana.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kabel-word.mp3",
+  "text": "kabel",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kabel-ex1.mp3",
+  "text": "Kabelnya terlalu pendek.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kabel-ex2.mp3",
+  "text": "Jangan tarik kabel itu.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mesin-word.mp3",
+  "text": "mesin",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mesin-ex1.mp3",
+  "text": "Mesin cuci saya baru.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mesin-ex2.mp3",
+  "text": "Mesin mobil itu berisik.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "roda-word.mp3",
+  "text": "roda",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "roda-ex1.mp3",
+  "text": "Sepeda punya dua roda.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "roda-ex2.mp3",
+  "text": "Roda kursi ini rusak.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gigi-word.mp3",
+  "text": "gigi",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gigi-ex1.mp3",
+  "text": "Saya sikat gigi dua kali sehari.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gigi-ex2.mp3",
+  "text": "Gigi roda ini kecil.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pegas-word.mp3",
+  "text": "pegas",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pegas-ex1.mp3",
+  "text": "Pegas ini mendorong tombol kembali.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pegas-ex2.mp3",
+  "text": "Pegasnya sudah lemah.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "udara-word.mp3",
+  "text": "udara",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "udara-ex1.mp3",
+  "text": "Udara di sini segar.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "udara-ex2.mp3",
+  "text": "Ban ini perlu udara.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "angin-word.mp3",
+  "text": "angin",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "angin-ex1.mp3",
+  "text": "Anginnya kencang hari ini.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "angin-ex2.mp3",
+  "text": "Kipas ini membuat angin.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tangan-word.mp3",
+  "text": "tangan",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tangan-ex1.mp3",
+  "text": "Cuci tangan dulu.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tangan-ex2.mp3",
+  "text": "Tangan saya dingin.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kecil-word.mp3",
+  "text": "kecil",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kecil-ex1.mp3",
+  "text": "Kamar saya kecil.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kecil-ex2.mp3",
+  "text": "Ini terlalu kecil untuk saya.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "besar-word.mp3",
+  "text": "besar",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "besar-ex1.mp3",
+  "text": "Rumahnya besar sekali.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "besar-ex2.mp3",
+  "text": "Saya mau ukuran besar.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "cepat-word.mp3",
+  "text": "cepat",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "cepat-ex1.mp3",
+  "text": "Ayo, cepat!",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "cepat-ex2.mp3",
+  "text": "Kereta ini sangat cepat.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lambat-word.mp3",
+  "text": "lambat",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lambat-ex1.mp3",
+  "text": "Internetnya lambat.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lambat-ex2.mp3",
+  "text": "Tolong bicara lebih lambat.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kuat-word.mp3",
+  "text": "kuat",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kuat-ex1.mp3",
+  "text": "Meja ini kuat.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kuat-ex2.mp3",
+  "text": "Dia sangat kuat.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "keluar-word.mp3",
+  "text": "keluar",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "keluar-ex1.mp3",
+  "text": "Saya mau keluar sebentar.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "keluar-ex2.mp3",
+  "text": "Air keluar dari pipa.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "masuk-word.mp3",
+  "text": "masuk",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "masuk-ex1.mp3",
+  "text": "Silakan masuk.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "masuk-ex2.mp3",
+  "text": "Kertas masuk ke mesin.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "naik-word.mp3",
+  "text": "naik",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "naik-ex1.mp3",
+  "text": "Saya naik bus ke kantor.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "naik-ex2.mp3",
+  "text": "Harga bensin naik lagi.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "turun-word.mp3",
+  "text": "turun",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "turun-ex1.mp3",
+  "text": "Saya turun di sini.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "turun-ex2.mp3",
+  "text": "Suhunya turun malam ini.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dorong-word.mp3",
+  "text": "dorong",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dorong-ex1.mp3",
+  "text": "Dorong pintunya pelan-pelan.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dorong-ex2.mp3",
+  "text": "Tolong bantu saya dorong mobil.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tarik-word.mp3",
+  "text": "tarik",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tarik-ex1.mp3",
+  "text": "Tarik, jangan dorong.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tarik-ex2.mp3",
+  "text": "Tarik kursinya ke sini.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jatuh-word.mp3",
+  "text": "jatuh",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jatuh-ex1.mp3",
+  "text": "HP saya jatuh.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jatuh-ex2.mp3",
+  "text": "Hati-hati, jangan jatuh.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "berhenti-word.mp3",
+  "text": "berhenti",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "berhenti-ex1.mp3",
+  "text": "Bus berhenti di depan.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "berhenti-ex2.mp3",
+  "text": "Tolong berhenti di sini.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mulai-word.mp3",
+  "text": "mulai",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mulai-ex1.mp3",
+  "text": "Kelas mulai jam sembilan.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mulai-ex2.mp3",
+  "text": "Ayo kita mulai.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "waktu-word.mp3",
+  "text": "waktu",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "waktu-ex1.mp3",
+  "text": "Saya tidak punya waktu.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "waktu-ex2.mp3",
+  "text": "Waktunya makan!",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jam-word.mp3",
+  "text": "jam",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jam-ex1.mp3",
+  "text": "Jam berapa sekarang?",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jam-ex2.mp3",
+  "text": "Saya tidur delapan jam.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "detik-word.mp3",
+  "text": "detik",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "detik-ex1.mp3",
+  "text": "Tunggu sepuluh detik.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "detik-ex2.mp3",
+  "text": "Satu menit ada enam puluh detik.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "suara-word.mp3",
+  "text": "suara",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "suara-ex1.mp3",
+  "text": "Suaranya terlalu kecil.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "suara-ex2.mp3",
+  "text": "Saya suka suara hujan.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "cahaya-word.mp3",
+  "text": "cahaya",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "cahaya-ex1.mp3",
+  "text": "Cahaya matahari masuk ke kamar.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "cahaya-ex2.mp3",
+  "text": "Cahayanya terlalu terang.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "panjang-word.mp3",
+  "text": "panjang",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "panjang-ex1.mp3",
+  "text": "Rambutnya panjang.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "panjang-ex2.mp3",
+  "text": "Jalan ini panjang sekali.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pendek-word.mp3",
+  "text": "pendek",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pendek-ex1.mp3",
+  "text": "Celana ini terlalu pendek.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pendek-ex2.mp3",
+  "text": "Tulis kalimat pendek saja.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "berat-word.mp3",
+  "text": "berat",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "berat-ex1.mp3",
+  "text": "Tas ini berat sekali.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "berat-ex2.mp3",
+  "text": "Berat badan saya naik.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ringan-word.mp3",
+  "text": "ringan",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ringan-ex1.mp3",
+  "text": "Laptop ini ringan.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ringan-ex2.mp3",
+  "text": "Saya mau makan yang ringan.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "logam-word.mp3",
+  "text": "logam",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "logam-ex1.mp3",
+  "text": "Sendok ini dari logam.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "logam-ex2.mp3",
+  "text": "Logam cepat panas.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "plastik-word.mp3",
+  "text": "plastik",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "plastik-ex1.mp3",
+  "text": "Saya tidak perlu kantong plastik.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "plastik-ex2.mp3",
+  "text": "Botol ini dari plastik.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kaca-word.mp3",
+  "text": "kaca",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kaca-ex1.mp3",
+  "text": "Gelas kaca itu pecah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kaca-ex2.mp3",
+  "text": "Bersihkan kaca jendela.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tinggi-word.mp3",
+  "text": "tinggi",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tinggi-ex1.mp3",
+  "text": "Gedung itu tinggi sekali.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tinggi-ex2.mp3",
+  "text": "Suhunya tinggi hari ini.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "rendah-word.mp3",
+  "text": "rendah",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "rendah-ex1.mp3",
+  "text": "Meja ini terlalu rendah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "rendah-ex2.mp3",
+  "text": "Tekanan darahnya rendah.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bawah-word.mp3",
+  "text": "bawah",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bawah-ex1.mp3",
+  "text": "Kucing ada di bawah meja.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bawah-ex2.mp3",
+  "text": "Tas saya di lantai bawah.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "atas-word.mp3",
+  "text": "atas",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "atas-ex1.mp3",
+  "text": "Bukunya di atas meja.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "atas-ex2.mp3",
+  "text": "Kamar saya di lantai atas.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dalam-word.mp3",
+  "text": "dalam",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dalam-ex1.mp3",
+  "text": "HP saya di dalam tas.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dalam-ex2.mp3",
+  "text": "Ada apa di dalam kotak?",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "luar-word.mp3",
+  "text": "luar",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "luar-ex1.mp3",
+  "text": "Anak-anak main di luar.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "luar-ex2.mp3",
+  "text": "Di luar hujan.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gerak-word.mp3",
+  "text": "gerak",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gerak-ex1.mp3",
+  "text": "Jangan bergerak!",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gerak-ex2.mp3",
+  "text": "Mesin itu bergerak pelan.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "aman-word.mp3",
+  "text": "aman",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "aman-ex1.mp3",
+  "text": "Di sini aman.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "aman-ex2.mp3",
+  "text": "Simpan uangmu di tempat aman.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "rumah-word.mp3",
+  "text": "rumah",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "rumah-ex1.mp3",
+  "text": "Saya sudah di rumah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "rumah-ex2.mp3",
+  "text": "Rumah jam ini dari kayu.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dapur-word.mp3",
+  "text": "dapur",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dapur-ex1.mp3",
+  "text": "Ibu ada di dapur.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dapur-ex2.mp3",
+  "text": "Dapur kami kecil.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "cuci-word.mp3",
+  "text": "cuci",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "cuci-ex1.mp3",
+  "text": "Saya cuci baju hari Minggu.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "cuci-ex2.mp3",
+  "text": "Tolong cuci piringnya.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bersih-word.mp3",
+  "text": "bersih",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bersih-ex1.mp3",
+  "text": "Kamar ini sangat bersih.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bersih-ex2.mp3",
+  "text": "Tolong bersihkan meja.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kotor-word.mp3",
+  "text": "kotor",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kotor-ex1.mp3",
+  "text": "Sepatu saya kotor.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kotor-ex2.mp3",
+  "text": "Bajunya kotor sekali.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "masak-word.mp3",
+  "text": "masak",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "masak-ex1.mp3",
+  "text": "Saya suka masak nasi goreng.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "masak-ex2.mp3",
+  "text": "Nasinya sudah masak?",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kopi-word.mp3",
+  "text": "kopi",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kopi-ex1.mp3",
+  "text": "Saya minum kopi tanpa gula.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kopi-ex2.mp3",
+  "text": "Mau kopi atau teh?",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "darah-word.mp3",
+  "text": "darah",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "darah-ex1.mp3",
+  "text": "Ini tes darah biasa.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "darah-ex2.mp3",
+  "text": "Darahnya keluar sedikit.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gula-word.mp3",
+  "text": "gula",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gula-ex1.mp3",
+  "text": "Kurangi gula, ya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gula-ex2.mp3",
+  "text": "Gula darah saya normal.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tubuh-word.mp3",
+  "text": "tubuh",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tubuh-ex1.mp3",
+  "text": "Olahraga baik untuk tubuh.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tubuh-ex2.mp3",
+  "text": "Suhu tubuh saya normal.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "layar-word.mp3",
+  "text": "layar",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "layar-ex1.mp3",
+  "text": "Layar HP saya retak.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "layar-ex2.mp3",
+  "text": "Lihat angka di layar.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "angka-word.mp3",
+  "text": "angka",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "angka-ex1.mp3",
+  "text": "Tulis angkanya di sini.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "angka-ex2.mp3",
+  "text": "Angka ini terlalu kecil.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "baterai-word.mp3",
+  "text": "baterai",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "baterai-ex1.mp3",
+  "text": "Baterai HP saya habis.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "baterai-ex2.mp3",
+  "text": "Ganti baterainya dulu.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "isi-word.mp3",
+  "text": "isi",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "isi-ex1.mp3",
+  "text": "Isi botol ini dengan air.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "isi-ex2.mp3",
+  "text": "Apa isinya?",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kosong-word.mp3",
+  "text": "kosong",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kosong-ex1.mp3",
+  "text": "Botolnya sudah kosong.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kosong-ex2.mp3",
+  "text": "Kursi ini kosong?",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "penuh-word.mp3",
+  "text": "penuh",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "penuh-ex1.mp3",
+  "text": "Bus itu penuh.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "penuh-ex2.mp3",
+  "text": "Gelasnya sudah penuh.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kering-word.mp3",
+  "text": "kering",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kering-ex1.mp3",
+  "text": "Bajunya sudah kering.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kering-ex2.mp3",
+  "text": "Kulit saya kering.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tetes-word.mp3",
+  "text": "tetes",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tetes-ex1.mp3",
+  "text": "Satu tetes saja cukup.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tetes-ex2.mp3",
+  "text": "Air menetes dari keran.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sikat-word.mp3",
+  "text": "sikat",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sikat-ex1.mp3",
+  "text": "Di mana sikat gigi saya?",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sikat-ex2.mp3",
+  "text": "Sikat sepatunya sampai bersih.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pisau-word.mp3",
+  "text": "pisau",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pisau-ex1.mp3",
+  "text": "Pisau ini tajam.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pisau-ex2.mp3",
+  "text": "Pakai pisau dengan hati-hati.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "potong-word.mp3",
+  "text": "potong",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "potong-ex1.mp3",
+  "text": "Tolong potong rotinya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "potong-ex2.mp3",
+  "text": "Saya mau potong rambut.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pena-word.mp3",
+  "text": "pena",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pena-ex1.mp3",
+  "text": "Boleh pinjam pena?",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pena-ex2.mp3",
+  "text": "Pena saya tidak keluar tinta.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kertas-word.mp3",
+  "text": "kertas",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kertas-ex1.mp3",
+  "text": "Saya perlu selembar kertas.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kertas-ex2.mp3",
+  "text": "Kertasnya habis.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lipat-word.mp3",
+  "text": "lipat",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lipat-ex1.mp3",
+  "text": "Lipat bajunya dengan rapi.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lipat-ex2.mp3",
+  "text": "Kursi ini bisa dilipat.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gulung-word.mp3",
+  "text": "gulung",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gulung-ex1.mp3",
+  "text": "Gulung kabelnya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gulung-ex2.mp3",
+  "text": "Tolong gulung lengan baju.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tali-word.mp3",
+  "text": "tali",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tali-ex1.mp3",
+  "text": "Tali sepatu saya lepas.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tali-ex2.mp3",
+  "text": "Ikat dengan tali.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "keras-word.mp3",
+  "text": "keras",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "keras-ex1.mp3",
+  "text": "Rotinya keras sekali.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "keras-ex2.mp3",
+  "text": "Jangan bicara terlalu keras.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "nyala-word.mp3",
+  "text": "nyala",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "nyala-ex1.mp3",
+  "text": "Lampunya masih menyala.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "nyala-ex2.mp3",
+  "text": "Kompornya tidak mau menyala.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mati-word.mp3",
+  "text": "mati",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mati-ex1.mp3",
+  "text": "Lampunya mati.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mati-ex2.mp3",
+  "text": "HP saya mati.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lubang-word.mp3",
+  "text": "lubang",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lubang-ex1.mp3",
+  "text": "Ada lubang di baju saya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lubang-ex2.mp3",
+  "text": "Masukkan kunci ke lubang.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pipa-word.mp3",
+  "text": "pipa",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pipa-ex1.mp3",
+  "text": "Pipa air itu bocor.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pipa-ex2.mp3",
+  "text": "Air mengalir di dalam pipa.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tempat-word.mp3",
+  "text": "tempat",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tempat-ex1.mp3",
+  "text": "Ini tempat favorit saya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tempat-ex2.mp3",
+  "text": "Taruh di tempat yang kering.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "uap-word.mp3",
+  "text": "uap",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "uap-ex1.mp3",
+  "text": "Ada uap dari panci.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "uap-ex2.mp3",
+  "text": "Uapnya panas sekali.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bola-word.mp3",
+  "text": "bola",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bola-ex1.mp3",
+  "text": "Anak itu main bola.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bola-ex2.mp3",
+  "text": "Bolanya kecil dan bulat.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kepala-word.mp3",
+  "text": "kepala",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kepala-ex1.mp3",
+  "text": "Kepala saya sakit.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kepala-ex2.mp3",
+  "text": "Kepala sekrup ini kecil.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ujung-word.mp3",
+  "text": "ujung",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ujung-ex1.mp3",
+  "text": "Toilet ada di ujung lorong.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ujung-ex2.mp3",
+  "text": "Ujung pensil ini tajam.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tengah-word.mp3",
+  "text": "tengah",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tengah-ex1.mp3",
+  "text": "Duduk di tengah, ya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tengah-ex2.mp3",
+  "text": "Lubangnya ada di tengah.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sisi-word.mp3",
+  "text": "sisi",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sisi-ex1.mp3",
+  "text": "Tombolnya di sisi kanan.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sisi-ex2.mp3",
+  "text": "Lihat sisi lain.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "batang-word.mp3",
+  "text": "batang",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "batang-ex1.mp3",
+  "text": "Batang ini dari besi.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "batang-ex2.mp3",
+  "text": "Saya beli dua batang coklat.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lengan-word.mp3",
+  "text": "lengan",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lengan-ex1.mp3",
+  "text": "Lengan saya pegal.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lengan-ex2.mp3",
+  "text": "Lengan mesin itu bergerak.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pegangan-word.mp3",
+  "text": "pegangan",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pegangan-ex1.mp3",
+  "text": "Pegang pegangannya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pegangan-ex2.mp3",
+  "text": "Pegangan pintu ini rusak.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jarum-word.mp3",
+  "text": "jarum",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jarum-ex1.mp3",
+  "text": "Jarum jam menunjuk angka tiga.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jarum-ex2.mp3",
+  "text": "Saya takut jarum suntik.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ukur-word.mp3",
+  "text": "ukur",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ukur-ex1.mp3",
+  "text": "Tolong ukur panjangnya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ukur-ex2.mp3",
+  "text": "Saya ukur suhu tubuh setiap pagi.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "suhu-word.mp3",
+  "text": "suhu",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "suhu-ex1.mp3",
+  "text": "Suhu hari ini tiga puluh derajat.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "suhu-ex2.mp3",
+  "text": "Atur suhunya lebih rendah.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "getar-word.mp3",
+  "text": "getar",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "getar-ex1.mp3",
+  "text": "HP saya bergetar.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "getar-ex2.mp3",
+  "text": "Mesinnya bergetar keras.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sekrup-word.mp3",
+  "text": "sekrup",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sekrup-ex1.mp3",
+  "text": "Sekrupnya lepas.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sekrup-ex2.mp3",
+  "text": "Saya perlu obeng untuk sekrup ini.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kawat-word.mp3",
+  "text": "kawat",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kawat-ex1.mp3",
+  "text": "Kawat ini tipis sekali.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kawat-ex2.mp3",
+  "text": "Ikat dengan kawat.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "magnet-word.mp3",
+  "text": "magnet",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "magnet-ex1.mp3",
+  "text": "Magnet menempel di kulkas.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "magnet-ex2.mp3",
+  "text": "Magnet menarik besi.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "besi-word.mp3",
+  "text": "besi",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "besi-ex1.mp3",
+  "text": "Pagar ini dari besi.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "besi-ex2.mp3",
+  "text": "Besi bisa berkarat.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tembaga-word.mp3",
+  "text": "tembaga",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tembaga-ex1.mp3",
+  "text": "Kabel ini dari tembaga.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tembaga-ex2.mp3",
+  "text": "Tembaga menghantar listrik.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "karet-word.mp3",
+  "text": "karet",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "karet-ex1.mp3",
+  "text": "Sandal ini dari karet.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "karet-ex2.mp3",
+  "text": "Pakai karet gelang.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "debu-word.mp3",
+  "text": "debu",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "debu-ex1.mp3",
+  "text": "Mejanya penuh debu.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "debu-ex2.mp3",
+  "text": "Saya alergi debu.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kipas-word.mp3",
+  "text": "kipas",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kipas-ex1.mp3",
+  "text": "Tolong nyalakan kipas.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kipas-ex2.mp3",
+  "text": "Kipasnya berisik.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gas-word.mp3",
+  "text": "gas",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gas-ex1.mp3",
+  "text": "Gasnya habis.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gas-ex2.mp3",
+  "text": "Matikan gas setelah masak.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "minyak-word.mp3",
+  "text": "minyak",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "minyak-ex1.mp3",
+  "text": "Pakai sedikit minyak saja.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "minyak-ex2.mp3",
+  "text": "Minyak goreng mahal sekarang.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "es-word.mp3",
+  "text": "es",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "es-ex1.mp3",
+  "text": "Saya mau es teh.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "es-ex2.mp3",
+  "text": "Tambah es, ya.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kain-word.mp3",
+  "text": "kain",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kain-ex1.mp3",
+  "text": "Lap dengan kain basah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kain-ex2.mp3",
+  "text": "Kain ini lembut.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "rambut-word.mp3",
+  "text": "rambut",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "rambut-ex1.mp3",
+  "text": "Rambut saya masih basah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "rambut-ex2.mp3",
+  "text": "Saya keringkan rambut dulu.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lantai-word.mp3",
+  "text": "lantai",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lantai-ex1.mp3",
+  "text": "Lantainya licin.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lantai-ex2.mp3",
+  "text": "Kantor saya di lantai lima.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dinding-word.mp3",
+  "text": "dinding",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dinding-ex1.mp3",
+  "text": "Jam itu di dinding.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dinding-ex2.mp3",
+  "text": "Jangan tulis di dinding.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pakai-word.mp3",
+  "text": "pakai",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pakai-ex1.mp3",
+  "text": "Boleh saya pakai ini?",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "pakai-ex2.mp3",
+  "text": "Pakai jaket, di luar dingin.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ganti-word.mp3",
+  "text": "ganti",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ganti-ex1.mp3",
+  "text": "Saya mau ganti baju.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "ganti-ex2.mp3",
+  "text": "Ganti lampunya yang baru.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tahan-word.mp3",
+  "text": "tahan",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tahan-ex1.mp3",
+  "text": "Tahan sebentar.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tahan-ex2.mp3",
+  "text": "Jam ini tahan air.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bakar-word.mp3",
+  "text": "bakar",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bakar-ex1.mp3",
+  "text": "Saya suka ayam bakar.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bakar-ex2.mp3",
+  "text": "Jangan bakar sampah.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jalan-word.mp3",
+  "text": "jalan",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jalan-ex1.mp3",
+  "text": "Saya jalan kaki ke sekolah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "jalan-ex2.mp3",
+  "text": "Jalannya macet.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "meja-word.mp3",
+  "text": "meja",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "meja-ex1.mp3",
+  "text": "Taruh di atas meja.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "meja-ex2.mp3",
+  "text": "Meja ini dari kayu.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "anak-word.mp3",
+  "text": "anak",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "anak-ex1.mp3",
+  "text": "Anak saya umur lima tahun.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "anak-ex2.mp3",
+  "text": "Ini aman untuk anak-anak.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kerja-word.mp3",
+  "text": "kerja",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kerja-ex1.mp3",
+  "text": "Saya kerja dari rumah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kerja-ex2.mp3",
+  "text": "Mesin ini tidak bekerja.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "basah-word.mp3",
+  "text": "basah",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "basah-ex1.mp3",
+  "text": "Bajunya masih basah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "basah-ex2.mp3",
+  "text": "Lantainya basah, hati-hati.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sabun-word.mp3",
+  "text": "sabun",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sabun-ex1.mp3",
+  "text": "Cuci tangan pakai sabun.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sabun-ex2.mp3",
+  "text": "Sabunnya habis.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mandi-word.mp3",
+  "text": "mandi",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mandi-ex1.mp3",
+  "text": "Saya mandi dua kali sehari.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mandi-ex2.mp3",
+  "text": "Air mandinya terlalu panas.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "minum-word.mp3",
+  "text": "minum",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "minum-ex1.mp3",
+  "text": "Mau minum apa?",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "minum-ex2.mp3",
+  "text": "Minum obat setelah makan.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "nasi-word.mp3",
+  "text": "nasi",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "nasi-ex1.mp3",
+  "text": "Saya makan nasi setiap hari.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "nasi-ex2.mp3",
+  "text": "Nasinya masih panas.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "telepon-word.mp3",
+  "text": "telepon",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "telepon-ex1.mp3",
+  "text": "Nanti saya telepon, ya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "telepon-ex2.mp3",
+  "text": "Nomor telepon kamu berapa?",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mobil-word.mp3",
+  "text": "mobil",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mobil-ex1.mp3",
+  "text": "Mobil saya warna putih.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mobil-ex2.mp3",
+  "text": "Kita naik mobil saja.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kursi-word.mp3",
+  "text": "kursi",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kursi-ex1.mp3",
+  "text": "Silakan duduk di kursi ini.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kursi-ex2.mp3",
+  "text": "Kursinya bisa berputar.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "garam-word.mp3",
+  "text": "garam",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "garam-ex1.mp3",
+  "text": "Tambah sedikit garam.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "garam-ex2.mp3",
+  "text": "Garamnya terlalu banyak.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "simpan-word.mp3",
+  "text": "simpan",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "simpan-ex1.mp3",
+  "text": "Simpan di kulkas.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "simpan-ex2.mp3",
+  "text": "Jangan lupa simpan filenya.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bunyi-word.mp3",
+  "text": "bunyi",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bunyi-ex1.mp3",
+  "text": "Bel berbunyi.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "bunyi-ex2.mp3",
+  "text": "Bunyi apa itu?",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gambar-word.mp3",
+  "text": "gambar",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gambar-ex1.mp3",
+  "text": "Lihat gambar ini.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "gambar-ex2.mp3",
+  "text": "Gambarnya jelas sekali.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mata-word.mp3",
+  "text": "mata",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mata-ex1.mp3",
+  "text": "Mata saya lelah.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "mata-ex2.mp3",
+  "text": "Tutup mata sebentar.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dokter-word.mp3",
+  "text": "dokter",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dokter-ex1.mp3",
+  "text": "Saya mau ke dokter.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "dokter-ex2.mp3",
+  "text": "Dokternya sangat baik.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sakit-word.mp3",
+  "text": "sakit",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sakit-ex1.mp3",
+  "text": "Saya sakit hari ini.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "sakit-ex2.mp3",
+  "text": "Apakah ini sakit?",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "hidup-word.mp3",
+  "text": "hidup",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "hidup-ex1.mp3",
+  "text": "Lampunya hidup terus.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "hidup-ex2.mp3",
+  "text": "Ikan itu masih hidup.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "baca-word.mp3",
+  "text": "baca",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "baca-ex1.mp3",
+  "text": "Saya suka membaca buku.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "baca-ex2.mp3",
+  "text": "Tolong baca angkanya.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tunggu-word.mp3",
+  "text": "tunggu",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tunggu-ex1.mp3",
+  "text": "Tunggu sebentar, ya.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "tunggu-ex2.mp3",
+  "text": "Saya tunggu di sini.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lihat-word.mp3",
+  "text": "lihat",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lihat-ex1.mp3",
+  "text": "Coba lihat ini.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "lihat-ex2.mp3",
+  "text": "Saya tidak bisa lihat.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "berisik-word.mp3",
+  "text": "berisik",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "berisik-ex1.mp3",
+  "text": "Tetangga saya berisik.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "berisik-ex2.mp3",
+  "text": "Mesin ini tidak berisik.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "obat-word.mp3",
+  "text": "obat",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "obat-ex1.mp3",
+  "text": "Jangan lupa minum obat.",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "obat-ex2.mp3",
+  "text": "Obat ini untuk sakit kepala.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kamar-word.mp3",
+  "text": "kamar",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kamar-ex1.mp3",
+  "text": "Kamar mandi di mana?",
+  "voice": "id-ID-GadisNeural"
+ },
+ {
+  "dir": "vocab-id",
+  "file": "kamar-ex2.mp3",
+  "text": "Kamar saya di atas.",
+  "voice": "id-ID-ArdiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mizu-word.mp3",
+  "text": "みず",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mizu-ex1.mp3",
+  "text": "水をください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mizu-ex2.mp3",
+  "text": "この水は冷たいです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "oyu-word.mp3",
+  "text": "おゆ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "oyu-ex1.mp3",
+  "text": "お湯でお茶を作ります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "oyu-ex2.mp3",
+  "text": "お湯が出ません。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hi-word.mp3",
+  "text": "ひ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hi-ex1.mp3",
+  "text": "火をつけてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hi-ex2.mp3",
+  "text": "火に気をつけてください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "denki-word.mp3",
+  "text": "でんき",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "denki-ex1.mp3",
+  "text": "電気をつけてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "denki-ex2.mp3",
+  "text": "電気を消してください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "osu-word.mp3",
+  "text": "おす",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "osu-ex1.mp3",
+  "text": "このボタンを押してください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "osu-ex2.mp3",
+  "text": "ドアを押します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mawasu-word.mp3",
+  "text": "まわす",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mawasu-ex1.mp3",
+  "text": "鍵を右に回してください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mawasu-ex2.mp3",
+  "text": "つまみを回します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mawaru-word.mp3",
+  "text": "まわる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mawaru-ex1.mp3",
+  "text": "羽根が回ります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mawaru-ex2.mp3",
+  "text": "車輪がはやく回っています。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "akeru-word.mp3",
+  "text": "あける",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "akeru-ex1.mp3",
+  "text": "窓を開けてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "akeru-ex2.mp3",
+  "text": "箱を開けます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "aku-word.mp3",
+  "text": "あく",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "aku-ex1.mp3",
+  "text": "ドアが開きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "aku-ex2.mp3",
+  "text": "店は九時に開きます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shimeru-word.mp3",
+  "text": "しめる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shimeru-ex1.mp3",
+  "text": "ドアを閉めてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shimeru-ex2.mp3",
+  "text": "窓を閉めます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shimaru-word.mp3",
+  "text": "しまる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shimaru-ex1.mp3",
+  "text": "ドアが閉まります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shimaru-ex2.mp3",
+  "text": "銀行は三時に閉まります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ireru-word.mp3",
+  "text": "いれる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ireru-ex1.mp3",
+  "text": "かばんに本を入れます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ireru-ex2.mp3",
+  "text": "コーヒーに砂糖を入れますか。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hairu-word.mp3",
+  "text": "はいる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hairu-ex1.mp3",
+  "text": "部屋に入ります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hairu-ex2.mp3",
+  "text": "お風呂に入ります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "dasu-word.mp3",
+  "text": "だす",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "dasu-ex1.mp3",
+  "text": "かばんから本を出します。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "dasu-ex2.mp3",
+  "text": "手紙を出します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "deru-word.mp3",
+  "text": "でる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "deru-ex1.mp3",
+  "text": "家を八時に出ます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "deru-ex2.mp3",
+  "text": "水が出ません。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukau-word.mp3",
+  "text": "つかう",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukau-ex1.mp3",
+  "text": "この電話を使ってもいいですか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukau-ex2.mp3",
+  "text": "毎日パソコンを使います。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tomeru-word.mp3",
+  "text": "とめる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tomeru-ex1.mp3",
+  "text": "車をここに止めてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tomeru-ex2.mp3",
+  "text": "水を止めます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tomaru-word.mp3",
+  "text": "とまる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tomaru-ex1.mp3",
+  "text": "バスが止まりました。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tomaru-ex2.mp3",
+  "text": "時計が止まっています。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ookii-word.mp3",
+  "text": "おおきい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ookii-ex1.mp3",
+  "text": "大きい箱があります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ookii-ex2.mp3",
+  "text": "この靴は少し大きいです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "chiisai-word.mp3",
+  "text": "ちいさい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "chiisai-ex1.mp3",
+  "text": "小さいねじです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "chiisai-ex2.mp3",
+  "text": "この部屋は小さいです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atsui-word.mp3",
+  "text": "あつい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atsui-ex1.mp3",
+  "text": "このお茶は熱いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atsui-ex2.mp3",
+  "text": "熱いから気をつけてください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsumetai-word.mp3",
+  "text": "つめたい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsumetai-ex1.mp3",
+  "text": "冷たい水を飲みます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsumetai-ex2.mp3",
+  "text": "手が冷たいです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hayai-word.mp3",
+  "text": "はやい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hayai-ex1.mp3",
+  "text": "この電車は速いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hayai-ex2.mp3",
+  "text": "速く回ります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "osoi-word.mp3",
+  "text": "おそい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "osoi-ex1.mp3",
+  "text": "バスが遅いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "osoi-ex2.mp3",
+  "text": "遅くなってすみません。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tokei-word.mp3",
+  "text": "とけい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tokei-ex1.mp3",
+  "text": "時計を見てください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tokei-ex2.mp3",
+  "text": "新しい時計を買いました。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "jikan-word.mp3",
+  "text": "じかん",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "jikan-ex1.mp3",
+  "text": "時間がありません。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "jikan-ex2.mp3",
+  "text": "三時間かかります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "oto-word.mp3",
+  "text": "おと",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "oto-ex1.mp3",
+  "text": "音が大きいです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "oto-ex2.mp3",
+  "text": "変な音がします。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ue-word.mp3",
+  "text": "うえ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ue-ex1.mp3",
+  "text": "本は机の上にあります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ue-ex2.mp3",
+  "text": "上を見てください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shita-word.mp3",
+  "text": "した",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shita-ex1.mp3",
+  "text": "猫は机の下にいます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shita-ex2.mp3",
+  "text": "レバーを下に押します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "naka-word.mp3",
+  "text": "なか",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "naka-ex1.mp3",
+  "text": "箱の中に何がありますか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "naka-ex2.mp3",
+  "text": "かばんの中に鍵があります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "soto-word.mp3",
+  "text": "そと",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "soto-ex1.mp3",
+  "text": "外は寒いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "soto-ex2.mp3",
+  "text": "外で待ちます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mae-word.mp3",
+  "text": "まえ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mae-ex1.mp3",
+  "text": "駅の前で会いましょう。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mae-ex2.mp3",
+  "text": "前に押してください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ushiro-word.mp3",
+  "text": "うしろ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ushiro-ex1.mp3",
+  "text": "後ろを見てください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ushiro-ex2.mp3",
+  "text": "ボタンは後ろにあります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "migi-word.mp3",
+  "text": "みぎ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "migi-ex1.mp3",
+  "text": "右に曲がってください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "migi-ex2.mp3",
+  "text": "右のボタンを押します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hidari-word.mp3",
+  "text": "ひだり",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hidari-ex1.mp3",
+  "text": "左に回してください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hidari-ex2.mp3",
+  "text": "トイレは左です。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "te-word.mp3",
+  "text": "て",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "te-ex1.mp3",
+  "text": "手を洗ってください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "te-ex2.mp3",
+  "text": "手で持ちます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ashi-word.mp3",
+  "text": "あし",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ashi-ex1.mp3",
+  "text": "足が痛いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ashi-ex2.mp3",
+  "text": "椅子の足が四本あります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "me-word.mp3",
+  "text": "め",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "me-ex1.mp3",
+  "text": "目が痛いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "me-ex2.mp3",
+  "text": "目を閉じてください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mimi-word.mp3",
+  "text": "みみ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mimi-ex1.mp3",
+  "text": "耳で聞きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mimi-ex2.mp3",
+  "text": "耳が痛いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kuchi-word.mp3",
+  "text": "くち",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kuchi-ex1.mp3",
+  "text": "口を開けてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kuchi-ex2.mp3",
+  "text": "水はこの口から出ます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "karada-word.mp3",
+  "text": "からだ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "karada-ex1.mp3",
+  "text": "体に気をつけてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "karada-ex2.mp3",
+  "text": "毎日歩くと体にいいです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atama-word.mp3",
+  "text": "あたま",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atama-ex1.mp3",
+  "text": "頭が痛いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atama-ex2.mp3",
+  "text": "ねじの頭は小さいです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "denwa-word.mp3",
+  "text": "でんわ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "denwa-ex1.mp3",
+  "text": "あとで電話します。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "denwa-ex2.mp3",
+  "text": "電話番号は何番ですか。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "doa-word.mp3",
+  "text": "ドア",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "doa-ex1.mp3",
+  "text": "ドアを開けてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "doa-ex2.mp3",
+  "text": "ドアが閉まります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mado-word.mp3",
+  "text": "まど",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mado-ex1.mp3",
+  "text": "窓を開けてもいいですか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mado-ex2.mp3",
+  "text": "窓から山が見えます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "heya-word.mp3",
+  "text": "へや",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "heya-ex1.mp3",
+  "text": "私の部屋は二階です。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "heya-ex2.mp3",
+  "text": "部屋が暑いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ie-word.mp3",
+  "text": "いえ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ie-ex1.mp3",
+  "text": "家に帰ります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ie-ex2.mp3",
+  "text": "家に時計が三つあります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "daidokoro-word.mp3",
+  "text": "だいどころ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "daidokoro-ex1.mp3",
+  "text": "母は台所にいます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "daidokoro-ex2.mp3",
+  "text": "台所で料理します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "furo-word.mp3",
+  "text": "ふろ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "furo-ex1.mp3",
+  "text": "毎晩お風呂に入ります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "furo-ex2.mp3",
+  "text": "お風呂のお湯が熱いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kaze-word.mp3",
+  "text": "かぜ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kaze-ex1.mp3",
+  "text": "今日は風が強いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kaze-ex2.mp3",
+  "text": "扇風機の風は涼しいです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kami-word.mp3",
+  "text": "かみ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kami-ex1.mp3",
+  "text": "紙を一枚ください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kami-ex2.mp3",
+  "text": "紙に名前を書きます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hon-word.mp3",
+  "text": "ほん",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hon-ex1.mp3",
+  "text": "本を読みます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hon-ex2.mp3",
+  "text": "ペンが二本あります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "pen-word.mp3",
+  "text": "ペン",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "pen-ex1.mp3",
+  "text": "ペンを貸してください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "pen-ex2.mp3",
+  "text": "このペンは書けません。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hako-word.mp3",
+  "text": "はこ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hako-ex1.mp3",
+  "text": "箱の中に入れます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hako-ex2.mp3",
+  "text": "この箱は重いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kagi-word.mp3",
+  "text": "かぎ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kagi-ex1.mp3",
+  "text": "鍵をかけてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kagi-ex2.mp3",
+  "text": "鍵がありません。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "isu-word.mp3",
+  "text": "いす",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "isu-ex1.mp3",
+  "text": "椅子に座ってください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "isu-ex2.mp3",
+  "text": "この椅子は回ります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "fun-word.mp3",
+  "text": "ふん",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "fun-ex1.mp3",
+  "text": "五分待ってください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "fun-ex2.mp3",
+  "text": "駅まで十分です。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "nagai-word.mp3",
+  "text": "ながい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "nagai-ex1.mp3",
+  "text": "長いひもです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "nagai-ex2.mp3",
+  "text": "髪が長いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mijikai-word.mp3",
+  "text": "みじかい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mijikai-ex1.mp3",
+  "text": "このコードは短いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mijikai-ex2.mp3",
+  "text": "短い時間で終わります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "omoi-word.mp3",
+  "text": "おもい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "omoi-ex1.mp3",
+  "text": "この箱は重いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "omoi-ex2.mp3",
+  "text": "重いですから気をつけて。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "karui-word.mp3",
+  "text": "かるい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "karui-ex1.mp3",
+  "text": "このかばんは軽いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "karui-ex2.mp3",
+  "text": "軽いペンが好きです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsuyoi-word.mp3",
+  "text": "つよい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsuyoi-ex1.mp3",
+  "text": "風が強いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsuyoi-ex2.mp3",
+  "text": "強く押してください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "yowai-word.mp3",
+  "text": "よわい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "yowai-ex1.mp3",
+  "text": "火を弱くしてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "yowai-ex2.mp3",
+  "text": "風が弱いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atarashii-word.mp3",
+  "text": "あたらしい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atarashii-ex1.mp3",
+  "text": "新しい電池を入れます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atarashii-ex2.mp3",
+  "text": "これは新しい車です。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "furui-word.mp3",
+  "text": "ふるい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "furui-ex1.mp3",
+  "text": "この時計は古いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "furui-ex2.mp3",
+  "text": "古い電池を出します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "takai-word.mp3",
+  "text": "たかい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "takai-ex1.mp3",
+  "text": "あのビルは高いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "takai-ex2.mp3",
+  "text": "この時計は高いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hikui-word.mp3",
+  "text": "ひくい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hikui-ex1.mp3",
+  "text": "この机は低いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hikui-ex2.mp3",
+  "text": "温度が低いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "akarui-word.mp3",
+  "text": "あかるい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "akarui-ex1.mp3",
+  "text": "この部屋は明るいです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "akarui-ex2.mp3",
+  "text": "明るい電気です。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kurai-word.mp3",
+  "text": "くらい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kurai-ex1.mp3",
+  "text": "外はもう暗いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kurai-ex2.mp3",
+  "text": "暗いですから電気をつけます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "marui-word.mp3",
+  "text": "まるい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "marui-ex1.mp3",
+  "text": "丸いテーブルです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "marui-ex2.mp3",
+  "text": "このボタンは丸いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "futoi-word.mp3",
+  "text": "ふとい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "futoi-ex1.mp3",
+  "text": "太いペンで書きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "futoi-ex2.mp3",
+  "text": "この線は太いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hosoi-word.mp3",
+  "text": "ほそい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hosoi-ex1.mp3",
+  "text": "細い線です。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hosoi-ex2.mp3",
+  "text": "この道は細いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "benri-word.mp3",
+  "text": "べんり",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "benri-ex1.mp3",
+  "text": "これはとても便利です。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "benri-ex2.mp3",
+  "text": "便利な道具ですね。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kiru-word.mp3",
+  "text": "きる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kiru-ex1.mp3",
+  "text": "はさみで紙を切ります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kiru-ex2.mp3",
+  "text": "電話を切ります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kesu-word.mp3",
+  "text": "けす",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kesu-ex1.mp3",
+  "text": "テレビを消してください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kesu-ex2.mp3",
+  "text": "火を消します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukeru-word.mp3",
+  "text": "つける",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukeru-ex1.mp3",
+  "text": "エアコンをつけてもいいですか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukeru-ex2.mp3",
+  "text": "電気をつけます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hajimaru-word.mp3",
+  "text": "はじまる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hajimaru-ex1.mp3",
+  "text": "授業は九時に始まります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hajimaru-ex2.mp3",
+  "text": "映画が始まりました。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "owaru-word.mp3",
+  "text": "おわる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "owaru-ex1.mp3",
+  "text": "仕事は五時に終わります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "owaru-ex2.mp3",
+  "text": "洗濯が終わりました。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "matsu-word.mp3",
+  "text": "まつ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "matsu-ex1.mp3",
+  "text": "ちょっと待ってください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "matsu-ex2.mp3",
+  "text": "駅で友だちを待ちます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "miru-word.mp3",
+  "text": "みる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "miru-ex1.mp3",
+  "text": "この数字を見てください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "miru-ex2.mp3",
+  "text": "毎晩テレビを見ます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kiku-word.mp3",
+  "text": "きく",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kiku-ex1.mp3",
+  "text": "音楽を聞きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kiku-ex2.mp3",
+  "text": "先生に聞いてください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "arau-word.mp3",
+  "text": "あらう",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "arau-ex1.mp3",
+  "text": "手を洗います。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "arau-ex2.mp3",
+  "text": "お皿を洗ってください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "nomu-word.mp3",
+  "text": "のむ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "nomu-ex1.mp3",
+  "text": "水を飲みます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "nomu-ex2.mp3",
+  "text": "薬を飲んでください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukuru-word.mp3",
+  "text": "つくる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukuru-ex1.mp3",
+  "text": "晩ご飯を作ります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukuru-ex2.mp3",
+  "text": "この機械は氷を作ります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "oku-word.mp3",
+  "text": "おく",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "oku-ex1.mp3",
+  "text": "ここに置いてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "oku-ex2.mp3",
+  "text": "机の上に鍵を置きます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "fuku-word.mp3",
+  "text": "ふく",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "fuku-ex1.mp3",
+  "text": "風が吹いています。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "fuku-ex2.mp3",
+  "text": "熱いお茶を吹きます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "noru-word.mp3",
+  "text": "のる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "noru-ex1.mp3",
+  "text": "バスに乗ります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "noru-ex2.mp3",
+  "text": "自転車に乗りましょう。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "magaru-word.mp3",
+  "text": "まがる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "magaru-ex1.mp3",
+  "text": "次の角を右に曲がります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "magaru-ex2.mp3",
+  "text": "この線は曲がっています。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "aruku-word.mp3",
+  "text": "あるく",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "aruku-ex1.mp3",
+  "text": "駅まで歩きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "aruku-ex2.mp3",
+  "text": "毎日三十分歩きます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hashiru-word.mp3",
+  "text": "はしる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hashiru-ex1.mp3",
+  "text": "公園で走ります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hashiru-ex2.mp3",
+  "text": "車が走っています。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "sentaku-word.mp3",
+  "text": "せんたく",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "sentaku-ex1.mp3",
+  "text": "日曜日に洗濯をします。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "sentaku-ex2.mp3",
+  "text": "洗濯機を使います。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "souji-word.mp3",
+  "text": "そうじ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "souji-ex1.mp3",
+  "text": "部屋を掃除します。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "souji-ex2.mp3",
+  "text": "掃除機は便利です。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ryouri-word.mp3",
+  "text": "りょうり",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ryouri-ex1.mp3",
+  "text": "母は料理が上手です。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ryouri-ex2.mp3",
+  "text": "日本料理が好きです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kuruma-word.mp3",
+  "text": "くるま",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kuruma-ex1.mp3",
+  "text": "車で会社へ行きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kuruma-ex2.mp3",
+  "text": "車が止まりました。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "jitensha-word.mp3",
+  "text": "じてんしゃ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "jitensha-ex1.mp3",
+  "text": "自転車で学校へ行きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "jitensha-ex2.mp3",
+  "text": "新しい自転車がほしいです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "byouin-word.mp3",
+  "text": "びょういん",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "byouin-ex1.mp3",
+  "text": "病院へ行きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "byouin-ex2.mp3",
+  "text": "病院は駅の前です。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kusuri-word.mp3",
+  "text": "くすり",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kusuri-ex1.mp3",
+  "text": "薬を飲みます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kusuri-ex2.mp3",
+  "text": "この薬は一日三回です。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "isha-word.mp3",
+  "text": "いしゃ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "isha-ex1.mp3",
+  "text": "医者に行きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "isha-ex2.mp3",
+  "text": "父は医者です。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "iro-word.mp3",
+  "text": "いろ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "iro-ex1.mp3",
+  "text": "何色が好きですか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "iro-ex2.mp3",
+  "text": "色が変わります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shiroi-word.mp3",
+  "text": "しろい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shiroi-ex1.mp3",
+  "text": "白い紙です。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shiroi-ex2.mp3",
+  "text": "白いシャツを着ます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kuroi-word.mp3",
+  "text": "くろい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kuroi-ex1.mp3",
+  "text": "黒いペンで書いてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kuroi-ex2.mp3",
+  "text": "黒いかばんです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "akai-word.mp3",
+  "text": "あかい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "akai-ex1.mp3",
+  "text": "赤いボタンを押さないでください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "akai-ex2.mp3",
+  "text": "赤い車が好きです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "aoi-word.mp3",
+  "text": "あおい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "aoi-ex1.mp3",
+  "text": "空が青いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "aoi-ex2.mp3",
+  "text": "青いランプがつきます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "sukoshi-word.mp3",
+  "text": "すこし",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "sukoshi-ex1.mp3",
+  "text": "少し待ってください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "sukoshi-ex2.mp3",
+  "text": "日本語が少しわかります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "onaji-word.mp3",
+  "text": "おなじ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "onaji-ex1.mp3",
+  "text": "同じ色です。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "onaji-ex2.mp3",
+  "text": "私も同じです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hiku-word.mp3",
+  "text": "ひく",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hiku-ex1.mp3",
+  "text": "ドアを引いてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hiku-ex2.mp3",
+  "text": "ひもを引きます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "toru-word.mp3",
+  "text": "とる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "toru-ex1.mp3",
+  "text": "塩を取ってください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "toru-ex2.mp3",
+  "text": "写真を撮ります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hitotsu-word.mp3",
+  "text": "ひとつ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hitotsu-ex1.mp3",
+  "text": "りんごを一つください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hitotsu-ex2.mp3",
+  "text": "ボタンは一つだけです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ima-word.mp3",
+  "text": "いま",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ima-ex1.mp3",
+  "text": "今、何時ですか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ima-ex2.mp3",
+  "text": "今は使えません。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mainichi-word.mp3",
+  "text": "まいにち",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mainichi-ex1.mp3",
+  "text": "毎日コーヒーを飲みます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "mainichi-ex2.mp3",
+  "text": "毎日使います。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "asa-word.mp3",
+  "text": "あさ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "asa-ex1.mp3",
+  "text": "朝ご飯を食べます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "asa-ex2.mp3",
+  "text": "朝、血圧をはかります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "yoru-word.mp3",
+  "text": "よる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "yoru-ex1.mp3",
+  "text": "夜は静かです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "yoru-ex2.mp3",
+  "text": "夜、電気を消します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "takusan-word.mp3",
+  "text": "たくさん",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "takusan-ex1.mp3",
+  "text": "たくさん食べました。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "takusan-ex2.mp3",
+  "text": "ねじがたくさんあります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "zenbu-word.mp3",
+  "text": "ぜんぶ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "zenbu-ex1.mp3",
+  "text": "全部でいくらですか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "zenbu-ex2.mp3",
+  "text": "全部使いました。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hito-word.mp3",
+  "text": "ひと",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hito-ex1.mp3",
+  "text": "あの人はだれですか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "hito-ex2.mp3",
+  "text": "人がたくさんいます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kodomo-word.mp3",
+  "text": "こども",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kodomo-ex1.mp3",
+  "text": "子どもが公園で遊んでいます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kodomo-ex2.mp3",
+  "text": "子どもには危ないです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shigoto-word.mp3",
+  "text": "しごと",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shigoto-ex1.mp3",
+  "text": "仕事は何ですか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shigoto-ex2.mp3",
+  "text": "今日は仕事が休みです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "michi-word.mp3",
+  "text": "みち",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "michi-ex1.mp3",
+  "text": "この道をまっすぐ行きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "michi-ex2.mp3",
+  "text": "道がわかりません。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "botan-word.mp3",
+  "text": "ボタン",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "botan-ex1.mp3",
+  "text": "このボタンを押します。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "botan-ex2.mp3",
+  "text": "シャツのボタンが取れました。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "suicchi-word.mp3",
+  "text": "スイッチ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "suicchi-ex1.mp3",
+  "text": "スイッチを入れてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "suicchi-ex2.mp3",
+  "text": "スイッチはどこですか。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "gasu-word.mp3",
+  "text": "ガス",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "gasu-ex1.mp3",
+  "text": "ガスを止めてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "gasu-ex2.mp3",
+  "text": "ガスで料理します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "densha-word.mp3",
+  "text": "でんしゃ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "densha-ex1.mp3",
+  "text": "電車で行きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "densha-ex2.mp3",
+  "text": "電車が来ました。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ame-word.mp3",
+  "text": "あめ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ame-ex1.mp3",
+  "text": "雨が降っています。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ame-ex2.mp3",
+  "text": "雨の日は傘を使います。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tenki-word.mp3",
+  "text": "てんき",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tenki-ex1.mp3",
+  "text": "今日はいい天気ですね。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tenki-ex2.mp3",
+  "text": "天気がいい日に洗濯します。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atsui-2-word.mp3",
+  "text": "あつい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atsui-2-ex1.mp3",
+  "text": "今日はとても暑いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atsui-2-ex2.mp3",
+  "text": "暑いですから窓を開けます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "samui-word.mp3",
+  "text": "さむい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "samui-ex1.mp3",
+  "text": "冬は寒いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "samui-ex2.mp3",
+  "text": "寒いですから窓を閉めます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atatakai-word.mp3",
+  "text": "あたたかい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atatakai-ex1.mp3",
+  "text": "この部屋は暖かいです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "atatakai-ex2.mp3",
+  "text": "暖かい風が出ます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "taberu-word.mp3",
+  "text": "たべる",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "taberu-ex1.mp3",
+  "text": "パンを食べます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "taberu-ex2.mp3",
+  "text": "一緒に食べましょう。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kaku-word.mp3",
+  "text": "かく",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kaku-ex1.mp3",
+  "text": "名前を書いてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kaku-ex2.mp3",
+  "text": "ペンで書きます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "enpitsu-word.mp3",
+  "text": "えんぴつ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "enpitsu-ex1.mp3",
+  "text": "鉛筆で書きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "enpitsu-ex2.mp3",
+  "text": "鉛筆が三本あります。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukue-word.mp3",
+  "text": "つくえ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukue-ex1.mp3",
+  "text": "机の上に置きます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tsukue-ex2.mp3",
+  "text": "新しい机を買いました。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "fuku-2-word.mp3",
+  "text": "ふく",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "fuku-2-ex1.mp3",
+  "text": "服を洗います。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "fuku-2-ex2.mp3",
+  "text": "この服は乾いています。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ocha-word.mp3",
+  "text": "おちゃ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ocha-ex1.mp3",
+  "text": "お茶をどうぞ。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "ocha-ex2.mp3",
+  "text": "温かいお茶が好きです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "gohan-word.mp3",
+  "text": "ごはん",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "gohan-ex1.mp3",
+  "text": "ご飯を食べましたか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "gohan-ex2.mp3",
+  "text": "ご飯ができました。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tamago-word.mp3",
+  "text": "たまご",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tamago-ex1.mp3",
+  "text": "卵を二つ使います。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "tamago-ex2.mp3",
+  "text": "卵を焼きます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "pan-word.mp3",
+  "text": "パン",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "pan-ex1.mp3",
+  "text": "朝はパンを食べます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "pan-ex2.mp3",
+  "text": "パンを焼きます。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "koohii-word.mp3",
+  "text": "コーヒー",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "koohii-ex1.mp3",
+  "text": "コーヒーを一つください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "koohii-ex2.mp3",
+  "text": "コーヒーは熱いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "reizouko-word.mp3",
+  "text": "れいぞうこ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "reizouko-ex1.mp3",
+  "text": "冷蔵庫に入れてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "reizouko-ex2.mp3",
+  "text": "冷蔵庫の中は冷たいです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kirei-word.mp3",
+  "text": "きれい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kirei-ex1.mp3",
+  "text": "部屋がきれいです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kirei-ex2.mp3",
+  "text": "きれいに洗います。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shizuka-word.mp3",
+  "text": "しずか",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shizuka-ex1.mp3",
+  "text": "この機械は静かです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "shizuka-ex2.mp3",
+  "text": "静かにしてください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "abunai-word.mp3",
+  "text": "あぶない",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "abunai-ex1.mp3",
+  "text": "危ないですから触らないでください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "abunai-ex2.mp3",
+  "text": "あ、危ない！",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "daijoubu-word.mp3",
+  "text": "だいじょうぶ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "daijoubu-ex1.mp3",
+  "text": "大丈夫ですか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "daijoubu-ex2.mp3",
+  "text": "はい、大丈夫です。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "bangou-word.mp3",
+  "text": "ばんごう",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "bangou-ex1.mp3",
+  "text": "部屋の番号は何番ですか。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "bangou-ex2.mp3",
+  "text": "番号を押してください。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kamera-word.mp3",
+  "text": "カメラ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kamera-ex1.mp3",
+  "text": "カメラで写真を撮ります。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "kamera-ex2.mp3",
+  "text": "このカメラは小さいです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "denchi-word.mp3",
+  "text": "でんち",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "denchi-ex1.mp3",
+  "text": "電池を入れてください。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "denchi-ex2.mp3",
+  "text": "電池がもうありません。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "itai-word.mp3",
+  "text": "いたい",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "itai-ex1.mp3",
+  "text": "おなかが痛いです。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "itai-ex2.mp3",
+  "text": "少し痛いです。",
+  "voice": "ja-JP-KeitaNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "motsu-word.mp3",
+  "text": "もつ",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "motsu-ex1.mp3",
+  "text": "かばんを持ちます。",
+  "voice": "ja-JP-NanamiNeural"
+ },
+ {
+  "dir": "vocab-ja",
+  "file": "motsu-ex2.mp3",
+  "text": "ここを持ってください。",
+  "voice": "ja-JP-KeitaNeural"
+ }
+]
