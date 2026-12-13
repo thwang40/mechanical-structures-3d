@@ -33,13 +33,15 @@ import { mechText, partText, stepText } from "./speechText.js";
 import { buildDoorCloser, buildTapeMeasure, buildFoldingUmbrella, buildZipper, buildNailClipper } from "./mechanisms4.js";
 import { buildToiletTank, buildMixerFaucet, buildCircuitBreaker, buildToaster, buildRiceCooker, buildCompressor } from "./mechanisms3.js";
 Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper, elevator: buildElevator, escalator: buildEscalator, inductionCooktop: buildInductionCooktop, electricOven: buildElectricOven, espressoMachine: buildEspressoMachine, powerBank: buildPowerBank, butaneStove: buildButaneStove, airConditioner: buildAirConditioner, refrigerator: buildRefrigerator, thermosFlask: buildThermosFlask, electricKettle: buildElectricKettle, gasStove: buildGasStove, dehumidifier: buildDehumidifier, microwaveOven: buildMicrowaveOven, washingMachine: buildWashingMachine, dishwasher: buildDishwasher, airFryer: buildAirFryer, pressureCooker: buildPressureCooker, roPurifier: buildRoPurifier, bidetSeat: buildBidetSeat, thermostaticFaucet: buildThermostaticFaucet, waterMeter: buildWaterMeter, officeChairLift: buildOfficeChairLift, softCloseHinge: buildSoftCloseHinge, lotionPump: buildLotionPump, stapler: buildStapler, combinationLock: buildCombinationLock, dynamicSpeaker: buildDynamicSpeaker, digitalScale: buildDigitalScale, rangeHood: buildRangeHood, blender: buildBlender, coffeeGrinder: buildCoffeeGrinder, wingCorkscrew: buildWingCorkscrew, gasWaterHeater: buildGasWaterHeater, pTrap: buildPTrap, robotVacuum: buildRobotVacuum, airPurifier: buildAirPurifier, steamIron: buildSteamIron, electricToothbrush: buildElectricToothbrush, electricShaver: buildElectricShaver, sprayBottle: buildSprayBottle, mechanicalPencil: buildMechanicalPencil, piezoLighter: buildPiezoLighter, mechKeySwitch: buildMechKeySwitch, mouseEncoder: buildMouseEncoder, drawerSlide: buildDrawerSlide, seatbeltRetractor: buildSeatbeltRetractor, xrayMachine: buildXrayMachine, ultrasoundMachine: buildUltrasoundMachine, bloodPressureMonitor: buildBloodPressureMonitor, bloodGlucoseMeter: buildBloodGlucoseMeter });
+import { BM, BMT, bmKey, bmSet, bmDel, bmClear, bmNewest, bmTime, bmHasMech, bmOnChange, bmReplace } from "./bookmarks.js";
+import { initSync, syncNow, signIn, signOutSync, notifyLocalChange, syncState } from "./sync.js";
 import "./style.css";
 
 const LS_KEY = "ms3d.lang", MECH_KEY = "ms3d.mech";
 const $ = (s) => document.querySelector(s);
 let lang = localStorage.getItem(LS_KEY);
 if (!LANGS.some((l) => l.code === lang)) lang = "en";
-const t = (k) => UI[k]?.[lang] ?? UI[k]?.en ?? k;
+const t = (k) => UI[k]?.[lang] ?? BMT[k]?.[lang] ?? UI[k]?.en ?? BMT[k]?.en ?? k;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const canvas = $("#scene");
@@ -253,7 +255,7 @@ function setLang(l) { lang = l; localStorage.setItem(LS_KEY, l); stopSpeech(); r
 function renderTexts() { renderThemeTexts();
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
-  document.querySelectorAll("[data-i18n-title]").forEach((el) => (el.title = t(el.dataset.i18nTitle)));
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); el.setAttribute("aria-label", el.title); }); try { renderSync(); bmPaint(); } catch (e) {}
   document.title = t("title") + " · " + mech().name[lang];
   $("#mech-title").textContent = mech().name[lang];
   buildPartList();
@@ -265,7 +267,8 @@ function buildMechBar() {
   requestAnimationFrame(() => { const bar = $("#mechbar"), a = bar.querySelector(".mech-btn.active"); if (!a) return; const l = a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2; bar.scrollTo({ left: Math.max(0, l), behavior: "smooth" }); });
 }
 $("#mechbar").addEventListener("wheel", (e) => { const bar = e.currentTarget; if (bar.scrollWidth <= bar.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; bar.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
-function buildCats() {
+function buildCats() { buildCats0(); if (typeof bmMarkSidebar === "function") try { bmMarkSidebar(); } catch (e) {} }
+function buildCats0() {
   $("#cat-list").innerHTML = CATEGORIES.map((c) => '<li class="cat' + (c.soon ? " soon" : "") + '"><div class="cat-row"><span>' + c.icon + "</span><span>" + esc(c.name[lang]) + "</span>" + (c.soon ? '<span class="tag">' + esc(t("soon")) + "</span>" : '<span class="count">' + c.mechanisms.length + "</span>") + '</div><ul class="mechs">' +
     c.mechanisms.map((id) => '<li class="mech-item' + (id === state.mech ? " active" : "") + '" data-mech="' + id + '"><span>' + MECHS[id].icon + '</span><span class="nm">' + esc(MECHS[id].name[lang]) + '</span><span class="count">' + Object.keys(MECHS[id].parts).length + '</span><button class="info-btn" data-ov="' + id + '" title="' + esc(t("overview")) + '">i</button></li>').join("") + "</ul></li>").join("");
   $("#cat-list").querySelectorAll(".mech-item").forEach((li) => (li.onclick = (e) => {
@@ -428,7 +431,7 @@ function renderInfo() {
     $("#info-facts").innerHTML = m.facts.map((f) => "<li>" + esc(f[lang]) + "</li>").join("");
   }
   $("#info-focus").hidden = $("#info-iso").hidden = $("#info-hide").hidden = !part;
-  renderTextsInfo(); syncSidebar(); updateTtsBtn();
+  renderTextsInfo(); syncSidebar(); updateTtsBtn(); try { bmPaintInfo(); } catch (e) {}
 }
 function renderTextsInfo() { document.querySelectorAll("#info [data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n))); }
 
@@ -466,4 +469,89 @@ function frame() {
 }
 $("#loading").remove();
 frame();
-window.__mech = { setTheme: applyTheme, getTheme: () => theme,  audio: () => ({ el: audio, speed, rate: audio.playbackRate, last: lastAudio, speaking }), setSpeed,  setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };
+
+// ---------- v9: time bookmarks + Google sign-in cloud sync (users/{uid}/apps/ms3d, nh-study-sync) ----------
+let bmClearArm = false, syncSt = syncState(), syncWasUser = null;
+function toast(msg) { let el = document.getElementById("toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); } el.textContent = msg; el.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("on"), 1800); }
+const curKey = () => bmKey(state.mech, state.selected || null);
+function bmToggle(key, data) { if (BM.items[key]) { bmDel(key); toast(t("bmDeleted")); } else { bmSet(key, data); toast(t("bmAdded")); } bmPaint(); }
+function bmPaintInfo() {
+  const b = $("#info-bm"), tm = $("#info-bmtime"); if (!b) return;
+  const k = curKey(), it = BM.items[k];
+  b.classList.toggle("on", !!it); b.title = it ? t("bmEdit") : state.selected ? t("bmAddPart") : t("bmAddMech"); b.setAttribute("aria-label", b.title); b.setAttribute("aria-pressed", it ? "true" : "false");
+  tm.hidden = !it; if (it) tm.innerHTML = '<span class="tm-pill">🏷️ ' + esc(t("bmStamped")) + " · " + esc(bmTime(it.t)) + "</span>";
+  const mb = $("#mech-bm"); if (mb) { const mi = BM.items[bmKey(state.mech)]; mb.classList.toggle("on", !!mi); mb.title = mi ? t("bmEdit") + " · " + bmTime(mi.t) : t("bmAddMech"); mb.setAttribute("aria-label", mb.title); }
+}
+function bmMarkSidebar() { document.querySelectorAll("#cat-list .mech-item").forEach((li) => { li.querySelector(".bm-mk")?.remove(); if (bmHasMech(li.dataset.mech)) { const s = document.createElement("span"); s.className = "bm-mk"; s.textContent = "🏷️"; s.title = t("bmStamped"); li.querySelector(".nm")?.after(s); } }); }
+function bmPaint() {
+  const n = Object.keys(BM.items).length; const c = $("#bm-count"); c.textContent = n ? String(n) : ""; c.hidden = !n;
+  $("#bm-top").classList.toggle("has", !!n);
+  bmPaintInfo(); bmMarkSidebar(); if (!$("#bm-modal").hidden) renderBmModal();
+}
+function bmLabel(it) { const m = MECHS[it.mech]; if (!m) return { ic: "🏷️", nm: it.mech, pt: "" }; const p = it.part && m.parts[it.part]; return { ic: m.icon, nm: m.name[lang], pt: p ? p.name[lang] : "" }; }
+function renderBmModal() {
+  const keys = bmNewest().filter((k) => MECHS[BM.items[k].mech]);
+  $("#bm-mtitle").textContent = "🏷️ " + t("bmAll") + (keys.length ? " · " + t("bmTotal").replace("{n}", keys.length) : "");
+  $("#bm-list").innerHTML = keys.length ? keys.map((k, i) => { const it = BM.items[k], l = bmLabel(it);
+    return '<div class="bm-row' + (i === 0 ? " latest" : "") + '"><button class="bm-go" data-bmgo="' + esc(k) + '" title="' + esc(t("bmGoTip")) + '"><span class="bm-ic">' + l.ic + '</span><span class="bm-tx"><b>' + esc(l.nm) + "</b>" + (l.pt ? '<span class="bm-pt">› ' + esc(l.pt) + "</span>" : '<span class="bm-pt mut">' + esc(t("bmMechLevel")) + "</span>") + '</span><span class="tm-pill">' + esc(bmTime(it.t)) + '</span></button><button class="bm-x" data-bmdel="' + esc(k) + '" title="' + esc(t("bmRemove")) + '" aria-label="' + esc(t("bmRemove")) + '">✕</button></div>'; }).join("")
+    : '<div class="bm-empty">' + esc(t("bmEmpty")) + '<div class="bm-hint">' + esc(t("bmEmptyHint")) + "</div></div>";
+  $("#bm-foot").innerHTML = !keys.length ? '<button class="btn sm" data-bma="close">' + esc(t("bmClose")) + "</button>"
+    : bmClearArm ? '<span class="bm-confirm">' + esc(t("bmConfirmClear")) + '</span><button class="btn sm danger" data-bma="clearyes">' + esc(t("bmYes")) + '</button><button class="btn sm ghost" data-bma="clearno">' + esc(t("bmCancel")) + "</button>"
+    : '<button class="btn sm ghost" data-bma="clear">' + esc(t("bmClearAll")) + '</button><button class="btn sm" data-bma="close">' + esc(t("bmClose")) + "</button>";
+  $("#bm-modal .bm-head .icon-btn").title = t("bmClose");
+}
+function openBmModal() { bmClearArm = false; $("#sync-pop").hidden = true; $("#bm-modal").hidden = false; renderBmModal(); renderSync(); }
+function closeBmModal() { $("#bm-modal").hidden = true; bmClearArm = false; }
+function bmGo(key) {
+  const it = BM.items[key]; if (!it || !MECHS[it.mech]) return; closeBmModal();
+  if (it.mech !== state.mech) loadMech(it.mech);
+  if (window.innerWidth < 860) document.body.classList.remove("drawer-open");
+  if (it.part && M.K.parts[it.part]) { if (!state.vis[it.part]) { state.vis[it.part] = true; applyVisibility(); } select(it.part); setTimeout(() => frameObjects([M.K.parts[it.part].obj]), it.mech !== state.mech ? 950 : 950); }
+  else { select(null); state.overview = true; renderInfo(); }
+}
+const zTime = (ts) => (ts ? bmTime(ts) + " (" + t("tzLabel") + ")" : t("syncNever"));
+function renderSync() {
+  const b = $("#sync-btn"), u = syncSt.user;
+  let cls = "out", label = t("syncSignIn");
+  if (u) { cls = syncSt.syncing ? "busy" : syncSt.err ? "err" : "ok"; label = syncSt.syncing ? t("syncing") : syncSt.err ? t("syncErr") : t("synced"); }
+  else if (syncSt.failed) cls = "off";
+  b.className = "icon-btn sync-btn " + cls;
+  b.innerHTML = '☁️<span class="sdot"></span><span class="slab">' + esc(label) + "</span>";
+  b.title = u ? t("syncedTo").replace("{e}", u.email) : syncSt.failed ? t("syncUnavail") : t("syncGoogle"); b.setAttribute("aria-label", b.title);
+  const st = syncSt.syncing ? t("syncing") : syncSt.err ? t("syncErr") : t("synced");
+  const av = u && u.photo ? '<img class="sp-av" src="' + esc(u.photo) + '" alt="" referrerpolicy="no-referrer">' : '<span class="sp-av ph">' + esc(((u && (u.name || u.email)) || "?").slice(0, 1).toUpperCase()) + "</span>";
+  $("#sync-pop").innerHTML = '<div class="sp-h">☁️ ' + esc(t("syncTitle")) + "</div>" + (u
+    ? '<div class="sp-acct">' + av + '<div class="sp-who"><b>' + esc(u.name || u.email) + '</b><span id="sync-email">' + esc(u.email) + "</span></div></div>" +
+      '<div class="sp-row"><span>' + esc(t("syncStatus")) + '</span><b class="sp-st ' + cls + '"><i class="sdot"></i>' + esc(st) + "</b></div>" +
+      '<div class="sp-row"><span>' + esc(t("syncLast")) + "</span><b>" + esc(zTime(syncSt.lastSynced)) + "</b></div>" +
+      (syncSt.err ? '<div class="sp-err">⚠ ' + esc(syncSt.err) + "</div>" : "") +
+      '<div class="sp-acts"><button class="btn sm" data-sync="now">' + esc(t("syncNow")) + '</button><button class="btn sm ghost" data-sync="out">' + esc(t("syncOut")) + "</button></div>"
+    : '<p class="sp-p">' + esc(syncSt.failed ? t("syncUnavail") : t("syncLocalOnly")) + '</p><p class="sp-p mut">' + esc(t("syncHint")) + '</p><div class="sp-acts"><button class="btn sm g" data-sync="in"><b class="gl">G</b> ' + esc(t("syncGoogle")) + "</button></div>");
+  const bar = $("#bm-syncbar");
+  if (bar) bar.innerHTML = u ? '<span class="sb-ok">☁️ ' + esc(t("syncedTo").replace("{e}", u.email)) + (syncSt.lastSynced ? " · " + esc(bmTime(syncSt.lastSynced)) : "") + '</span><button class="btn sm ghost" data-sync="now">' + esc(syncSt.syncing ? t("syncing") : t("syncNow")) + "</button>"
+    : '<span class="sb-off">' + esc(syncSt.failed ? t("syncUnavail") : t("syncLocalOnly")) + '</span><button class="btn sm" data-sync="in">' + esc(t("syncGoogle")) + "</button>";
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#sync-btn")) { $("#sync-pop").hidden = !$("#sync-pop").hidden; return; }
+  if (e.target.closest("#bm-top")) { openBmModal(); return; }
+  if (e.target.closest("#info-bm")) { bmToggle(curKey(), state.selected ? { mech: state.mech, part: state.selected } : { mech: state.mech }); return; }
+  if (e.target.closest("#mech-bm")) { bmToggle(bmKey(state.mech), { mech: state.mech }); return; }
+  const a = e.target.closest("[data-sync]");
+  if (a) { const k = a.dataset.sync; if (k === "in") { if (!signIn()) toast(t("syncNotReady")); } else if (k === "now") syncNow("manual"); else if (k === "out") { signOutSync(); $("#sync-pop").hidden = true; } return; }
+  const g = e.target.closest("[data-bmgo]"); if (g) { bmGo(g.dataset.bmgo); return; }
+  const d = e.target.closest("[data-bmdel]"); if (d) { bmDel(d.dataset.bmdel); toast(t("bmDeleted")); bmPaint(); return; }
+  const ba = e.target.closest("[data-bma]");
+  if (ba) { const k = ba.dataset.bma; if (k === "close") closeBmModal(); else if (k === "clear") { bmClearArm = true; renderBmModal(); } else if (k === "clearno") { bmClearArm = false; renderBmModal(); } else if (k === "clearyes") { bmClear(); bmClearArm = false; toast(t("bmCleared")); bmPaint(); } return; }
+  if (e.target.id === "bm-modal") closeBmModal();
+  if (!e.target.closest("#sync-pop")) $("#sync-pop").hidden = true;
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeBmModal(); $("#sync-pop").hidden = true; } });
+bmOnChange(() => notifyLocalChange());
+initSync({
+  getStore: () => ({ items: { ...BM.items }, tomb: { ...BM.tomb } }),
+  applyStore: (st) => { bmReplace(st); bmPaint(); },
+  onStatus: (st) => { syncSt = st; renderSync(); const em = st.user ? st.user.email : ""; if (syncWasUser !== null && em && em !== syncWasUser) toast(t("syncWelcome") + " · " + em); syncWasUser = em; },
+});
+renderSync(); bmPaint();
+
+window.__mech = { bm: () => ({ keys: bmNewest(), items: BM.items }), bmGo, bmKey, syncState, openBm: openBmModal, loadMech, select, bmState: () => state,  setTheme: applyTheme, getTheme: () => theme,  audio: () => ({ el: audio, speed, rate: audio.playbackRate, last: lastAudio, speaking }), setSpeed,  setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };
