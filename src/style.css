@@ -344,7 +344,8 @@ html[data-theme=light] .bm-syncbar .sb-ok{color:#15803d}
 html[data-theme=light] .ap-box{background:rgba(37,99,235,.05);border-color:#dbe3ef}
 html[data-theme=light] .ap-btn{background:#fff;color:#1e293b;border-color:#cbd5e1}
 html[data-theme=light] .ap-btn.main{background:#2563eb;color:#fff;border-color:#2563eb}
-html[data-theme=light] .ap-rwsel select{background:#fff;color:#1e293b;border-color:#cbd5e1}
+html[data-theme=light] .ap-rwsel{background:#fff;color:#1e293b;border-color:#cbd5e1}
+html[data-theme=light] .vocab-head h4{color:#b45309}
 html[data-theme=light] .ap-bar{background:#e2e8f0}
 html[data-theme=light] .ap-fill{background:#2563eb}
 html[data-theme=light] .ap-time,html[data-theme=light] .ap-label,html[data-theme=light] .ap-follow{color:#475569}
