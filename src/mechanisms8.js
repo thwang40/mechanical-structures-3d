@@ -1,0 +1,435 @@
+import * as THREE from "three";
+import { Kit, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const S01 = (x) => sm(clamp(x, 0, 1));
+function glowMat(c, o = 0.5) { return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); }
+function glow(parent, geo, c, o) { const m = new THREE.Mesh(geo, glowMat(c, o)); m.renderOrder = 30; m.raycast = () => {}; parent.add(m); return m; }
+function setEm(mat, color, k) { if (mat.userData.hl) return; mat.emissive.setRGB(color[0], color[1], color[2]); mat.emissiveIntensity = k; }
+function own(K, id, mesh, parent) { mesh.userData.part = id; if (!K.parts[id]) K.group(id); (parent || K.group(id)).add(mesh); K.parts[id].meshes.push(mesh); return mesh; }
+function label(parent, text, color, pos, w = 0.16) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.8)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 46px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.copy(pos); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fade = (s, on) => (s.material.opacity += ((on ? 1 : 0) - s.material.opacity) * 0.15);
+function cutLathe(pts, seg = 72) { const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg, Math.PI / 4, 1.5 * Math.PI); g.computeVertexNormals(); return g; }
+function cutMesh(K, id, pts, key, parent, arg, seg) { const m = K.mat(id, key, arg); m.side = THREE.DoubleSide; const mesh = new THREE.Mesh(cutLathe(pts, seg), m); return own(K, id, mesh, parent); }
+// fin block: fins spaced along x, spanning h (y) and d (z), plus copper tubes along x
+function finBlock(K, id, parent, { w, h, d, n, tubes = 3, key = "steel", arg, tubeKey = "copper" }) {
+  const g = new THREE.Group(); parent.add(g);
+  for (let i = 0; i < n; i++) K.add(id, box(0.0025, h, d), key, g, arg).position.set(-w / 2 + (i + 0.5) * (w / n), 0, 0);
+  for (let j = 0; j < tubes; j++) for (const dz of [-d * 0.25, d * 0.25]) K.add(id, cyl(0.0045, w + 0.02, 10).rotateZ(Math.PI / 2), tubeKey, g).position.set(0, -h / 2 + (j + 0.5) * (h / tubes), dz);
+  for (const s of [-1, 1]) K.add(id, box(0.006, h + 0.01, d + 0.006), "steel", g).position.set(s * (w / 2 + 0.006), 0, 0);
+  return g;
+}
+const flame = (parent, r, n, y, x0 = 0, z0 = 0, tilt = -0.5, big = 1) => { const out = []; const fG = new THREE.ConeGeometry(0.008 * big, 0.045 * big, 10, 1, true).translate(0, 0.0225 * big, 0), fI = new THREE.ConeGeometry(0.0045 * big, 0.024 * big, 8, 1, true).translate(0, 0.012 * big, 0);
+  for (let i = 0; i < n; i++) { const a = (i / n) * TAU; const g = new THREE.Group(); g.position.set(x0 + Math.cos(a) * r, y, z0 + Math.sin(a) * r); g.rotation.set(0, -a, tilt); parent.add(g); out.push({ g, o: glow(g, fG, 0x3a6bff, 0), i: glow(g, fI, 0x9fe8ff, 0), ph: Math.random() * 6 }); } return out; };
+const setFlames = (fl, t, k) => { for (const f of fl) { const s = 1 + 0.18 * Math.sin(t * 14 + f.ph) + 0.1 * Math.sin(t * 23 + f.ph * 2); f.g.scale.set(1, s * (0.35 + 0.65 * k), 1); f.o.material.opacity = k * 0.55; f.i.material.opacity = k * 0.8; } };
+
+
+// ---- extra helpers (v6A) ----
+function inst(K, id, geo, key, parent, list, arg) { const m = new THREE.InstancedMesh(geo, K.mat(id, key, arg), list.length); const o = new THREE.Object3D();
+  list.forEach((p, i) => { o.position.set(p[0], p[1], p[2]); o.rotation.set(p[3] || 0, p[4] || 0, p[5] || 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+  m.instanceMatrix.needsUpdate = true; return own(K, id, m, parent); }
+const wavePts = (a, b, amp, n, axis = "y") => { const out = []; for (let i = 0; i <= n; i++) { const t = i / n; const p = [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; const s = Math.sin(t * n * 0.5 * Math.PI) * amp; if (axis === "y") p[1] += s; else p[2] += s; out.push(p); } return out; };
+const spiralPts = (r, y0, y1, turns, n = 40, x0 = 0, z0 = 0, dir = 1) => { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, a = dir * t * turns * TAU; out.push([x0 + Math.cos(a) * r, lerp(y0, y1, t), z0 + Math.sin(a) * r]); } return out; };
+function cutLatheX(pts, seg = 64) { const g = cutLathe(pts, seg); g.rotateZ(-Math.PI / 2); return g; }
+
+// =============== Microwave oven ===============
+export function buildMicrowaveOven() {
+  const K = new Kit(); const W = 0.72, H = 0.42, D = 0.46, CY = 0.23, CX = -0.1;
+  const cs = K.group("casing", K.root, true);
+  K.add("casing", rbox(W, H, D, 0.02), "glass", cs, 0xd8dde6).position.set(0, CY, 0);
+  for (const x of [-0.3, 0.3]) for (const z of [-0.18, 0.18]) K.add("casing", cyl(0.018, 0.02, 16), "black", cs).position.set(x, 0.01, z);
+  K.add("casing", box(0.16, 0.38, 0.01), "black", cs).position.set(0.27, CY, D / 2 + 0.004);
+  for (let i = 0; i < 3; i++) K.add("casing", cyl(0.018, 0.012, 24).rotateX(Math.PI / 2), "steel", cs).position.set(0.27, CY + 0.06 - i * 0.07, D / 2 + 0.012);
+  K.add("casing", box(0.11, 0.035, 0.006), "green", cs).position.set(0.27, CY + 0.14, D / 2 + 0.01);
+  // cavity (stainless, open front)
+  const cv = K.group("cavity"); const cvW = 0.46, cvH = 0.3, cvD = 0.38;
+  const cvM = K.mat("cavity", "steel", "cav"); cvM.side = THREE.DoubleSide;
+  for (const [g, p] of [[box(cvW, 0.004, cvD), [CX, CY - cvH / 2, 0]], [box(cvW, 0.004, cvD), [CX, CY + cvH / 2, 0]], [box(0.004, cvH, cvD), [CX - cvW / 2, CY, 0]], [box(cvW, cvH, 0.004), [CX, CY, -cvD / 2]]]) K.add("cavity", g, "steel", cv, "cav").position.set(...p);
+  K.add("cavity", box(0.004, cvH, cvD), "steel", cv, "cav").position.set(CX + cvW / 2, CY, 0);
+  K.add("cavity", box(0.004, 0.06, 0.08), "dark", cv).position.set(CX + cvW / 2 - 0.004, CY + 0.08, -0.05); // waveguide port (mica cover)
+  // door with Faraday mesh
+  const dr = K.group("door"); const door = new THREE.Group(); door.position.set(CX - cvW / 2 - 0.02, CY, D / 2 + 0.012); dr.add(door);
+  K.add("door", rbox(0.54, 0.38, 0.018, 0.015), "glass", door, 0x3a4458).position.set(0.27, 0, 0);
+  const holes = []; for (let i = 0; i < 26; i++) for (let j = 0; j < 16; j++) holes.push([0.08 + i * 0.0145, -0.11 + j * 0.0145, 0.011, Math.PI / 2]);
+  inst(K, "door", cyl(0.0042, 0.003, 8), "black", door, holes);
+  K.add("door", box(0.4, 0.25, 0.002), "dark", door, "mesh").position.set(0.26, 0, 0.0085);
+  K.mat("door", "dark", "mesh").transparent = true; K.mat("door", "dark", "mesh").opacity = 0.35;
+  K.add("door", box(0.03, 0.3, 0.03), "steel", door).position.set(0.5, 0, 0.02);
+  // high-voltage transformer + capacitor
+  const tr = K.group("transformer"); const TX = 0.26;
+  K.add("transformer", box(0.1, 0.08, 0.09), "dark", tr).position.set(TX, 0.08, -0.08);
+  for (const s of [-1, 1]) K.add("transformer", box(0.1, 0.064, 0.018), "copper", tr).position.set(TX, 0.08, -0.08 + s * 0.05);
+  K.add("transformer", rbox(0.055, 0.035, 0.09, 0.012).rotateY(Math.PI / 2), "steel", tr).position.set(TX, 0.06, 0.1);
+  K.add("transformer", tube([[TX, 0.12, -0.08], [TX, 0.15, -0.02], [TX - 0.02, 0.2, 0.0]], 0.003, 20), "red", tr);
+  K.add("transformer", tube([[TX, 0.08, 0.1], [TX, 0.14, 0.06], [TX - 0.02, 0.2, 0.02]], 0.003, 20), "red", tr);
+  // magnetron
+  const mg = K.group("magnetron"); const mG = new THREE.Group(); mG.position.set(TX - 0.03, 0.26, -0.04); mg.add(mG);
+  K.add("magnetron", box(0.08, 0.06, 0.08), "steel", mG);
+  for (let i = 0; i < 7; i++) K.add("magnetron", box(0.1, 0.002, 0.1), "steel", mG, "fin").position.y = -0.03 + i * 0.01;
+  for (const s of [-1, 1]) K.add("magnetron", cyl(0.032, 0.012, 32), "black", mG).position.y = s * 0.042;
+  const ant = K.add("magnetron", cyl(0.009, 0.04, 16).rotateZ(Math.PI / 2), "copper", mG); ant.position.set(-0.06, 0.0, 0);
+  const mGlow = glow(mG, new THREE.SphereGeometry(0.03, 16, 12), 0xff4ad8, 0); mGlow.position.x = -0.07;
+  // waveguide
+  const wg = K.group("waveguide");
+  K.add("waveguide", box(0.11, 0.065, 0.09), "steel", wg, "wg").position.set(CX + cvW / 2 + 0.05, 0.26, -0.05);
+  K.mat("waveguide", "steel", "wg").color.set(0xe0c080);
+  // turntable + food
+  const tt = K.group("turntable"); const plate = new THREE.Group(); plate.position.set(CX, CY - cvH / 2 + 0.012, 0.0); tt.add(plate);
+  const pM = K.mat("turntable", "stemGlass", "plate"); pM.color.set(0xd8f0e8);
+  own(K, "turntable", new THREE.Mesh(cyl(0.16, 0.008, 64), pM), plate).position.y = 0.012;
+  K.add("turntable", new THREE.TorusGeometry(0.1, 0.003, 6, 48).rotateX(Math.PI / 2), "dark", plate).position.y = 0.002;
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; K.add("turntable", cyl(0.008, 0.008, 12).rotateX(Math.PI / 2), "black", plate).position.set(Math.cos(a) * 0.1, 0.002, Math.sin(a) * 0.1); }
+  const bowl = new THREE.Group(); bowl.position.y = 0.017; plate.add(bowl);
+  K.add("turntable", lathe([[0.03, 0], [0.075, 0.06], [0.078, 0.062], [0.033, 0.002], [0, 0.002]], 48), "white", bowl);
+  const fM = K.mat("turntable", "orange", "soup"); fM.color.set(0xe8a050);
+  K.add("turntable", cyl(0.07, 0.004, 48), "orange", bowl, "soup").position.y = 0.052;
+  const mols = []; for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU, r = 0.02 + (i % 3) * 0.016; const g = new THREE.Group(); g.position.set(Math.cos(a) * r, 0.058, Math.sin(a) * r); bowl.add(g);
+    own(K, "turntable", new THREE.Mesh(new THREE.SphereGeometry(0.006, 10, 8), K.mat("turntable", "red", "O")), g);
+    for (const s of [-1, 1]) own(K, "turntable", new THREE.Mesh(new THREE.SphereGeometry(0.0038, 8, 6), K.mat("turntable", "white", "H")), g).position.set(s * 0.006, 0.004, 0);
+    mols.push(g); }
+  const motor = K.add("turntable", cyl(0.025, 0.03, 20), "dark", tt); motor.position.set(CX, CY - cvH / 2 - 0.02, 0);
+  // cooling fan
+  const fn = K.group("fan"); const fan = new THREE.Group(); fan.position.set(TX + 0.03, 0.24, -0.19); fn.add(fan);
+  for (let i = 0; i < 5; i++) { const b = K.add("fan", rbox(0.05, 0.022, 0.003, 0.008), "white", fan, "fb"); const a = (i / 5) * TAU; b.position.set(Math.cos(a) * 0.03, Math.sin(a) * 0.03, 0); b.rotation.set(0, 0.5, a); }
+  K.add("fan", cyl(0.012, 0.02, 16).rotateX(Math.PI / 2), "dark", fan);
+  K.mat("fan", "white", "fb").color.set(0x6a8ab0);
+  // flows
+  const st = { hv: 0, wave: 0, heat: 0, block: 0 };
+  K.flow({ pts: [[TX, 0.12, -0.08], [TX, 0.18, -0.06], [TX - 0.02, 0.24, -0.04]], c0: 0xffd23a, n: 5, speed: 0.12, size: 0.014, active: () => st.hv });
+  K.flow({ pts: [[TX + 0.03, 0.24, -0.15], [TX + 0.0, 0.3, -0.0], [TX - 0.02, 0.32, 0.12], [TX, 0.34, 0.2]], c0: 0x7ac8ff, n: 6, speed: 0.12, size: 0.014, active: () => 1 });
+  const wy = 0.26;
+  K.flow({ pts: wavePts([TX - 0.08, wy, -0.05], [CX + cvW / 2 - 0.02, wy, -0.05], 0.012, 6), c0: 0xff4ad8, c1: 0xffd0f4, n: 8, speed: 0.25, size: 0.014, active: () => st.wave + st.heat * 0.6 });
+  for (const [a, b] of [[[CX + 0.2, 0.3, -0.05], [CX - 0.15, CY - 0.02, 0.12]], [[CX + 0.2, 0.26, -0.05], [CX - 0.2, 0.32, -0.1]], [[CX - 0.2, 0.32, -0.1], [CX + 0.05, CY - 0.06, 0.05]], [[CX + 0.2, 0.28, -0.05], [CX - 0.05, 0.1, 0.15]]])
+    K.flow({ pts: wavePts(a, b, 0.01, 8, "z"), c0: 0xff4ad8, c1: 0xffb0ec, n: 8, speed: 0.22, size: 0.013, active: () => Math.max(st.wave, st.heat * 0.6, st.block * 0.6) });
+  for (const x of [-0.05, 0.0, 0.05]) K.flow({ pts: [[CX + x, 0.16, x], [CX + x * 1.4, 0.24, x], [CX + x, 0.32, x]], c0: 0xffffff, c1: 0xcfd8e6, n: 3, speed: 0.06, size: 0.014, active: () => st.heat + st.block });
+  for (const y of [-0.06, 0, 0.06]) K.flow({ pts: [[CX + 0.0, CY + y, 0.12], [CX + 0.0, CY + y, D / 2 + 0.005]], c0: 0xff4ad8, n: 2, speed: 0.08, size: 0.015, active: () => st.block });
+  const lb = { ghz: label(K.root, "2.45 GHz", "#ff4ad8", V(CX + 0.1, 0.4, 0.05), 0.2), hv: label(K.root, "4000 V", "#ffd23a", V(TX + 0.05, 0.18, 0.15), 0.16), h2o: label(K.root, "H₂O ↻", "#ff6a6a", V(CX - 0.12, 0.17, 0.12), 0.15), blk: label(K.root, "MESH ✕", "#ff4ad8", V(CX, CY + 0.12, D / 2 + 0.06), 0.18) };
+  return { K, closeup: "magnetron", closeDir: [1.4, 0.8, 2.2], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { casing: [0, 0.4, 0], door: [-0.1, 0, 0.35], cavity: [0, 0, 0], transformer: [0.3, -0.05, 0.05], magnetron: [0.32, 0.18, 0], waveguide: [0.18, 0.12, 0], turntable: [0, -0.12, 0.2], fan: [0.3, 0.05, -0.25] },
+    animate(t) { const tc = t % 12;
+      st.hv = tc < 3 ? 1 : 0; st.wave = tc >= 3 && tc < 6 ? 1 : 0; st.heat = tc >= 6 && tc < 9 ? 1 : 0; st.block = tc >= 9 ? 1 : 0;
+      plate.rotation.y = t * 0.6; fan.rotation.z = t * 18;
+      const on = tc > 0.8 ? 1 : 0; mGlow.material.opacity = on * (0.25 + 0.2 * Math.sin(t * 20));
+      const heatK = clamp((tc - 6) / 5, 0, 1); fM.color.setRGB(0.91, lerp(0.63, 0.42, heatK), lerp(0.31, 0.2, heatK));
+      mols.forEach((g, i) => { const k = st.heat ? 1 : st.block ? 0.5 : 0.05; g.rotation.y = Math.sin(t * 30 + i) * 1.2 * k; g.rotation.z = Math.cos(t * 26 + i * 2) * 0.8 * k; });
+      fade(lb.ghz, st.wave || st.heat); fade(lb.hv, st.hv); fade(lb.h2o, st.heat); fade(lb.blk, st.block);
+    } };
+}
+
+// =============== Front-load washing machine ===============
+export function buildWashingMachine() {
+  const K = new Kit(); const CY = 0.46, R = 0.2, LD = 0.3, RT = 0.235;
+  const cb = K.group("cabinet", K.root, true);
+  K.add("cabinet", rbox(0.6, 0.86, 0.58, 0.025), "glass", cb, 0xe6edf5).position.set(0, 0.43, 0);
+  K.add("cabinet", box(0.6, 0.1, 0.01), "glass", cb, 0xb8c8dc).position.set(0, 0.8, 0.292);
+  K.add("cabinet", cyl(0.025, 0.02, 32).rotateX(Math.PI / 2), "steel", cb).position.set(0.18, 0.8, 0.3);
+  for (const x of [-0.25, 0.25]) for (const z of [-0.24, 0.24]) K.add("cabinet", cyl(0.02, 0.02, 16), "black", cb).position.set(x, 0.01, z);
+  const tubG = new THREE.Group(); K.root.add(tubG); // vibrates in spin
+  // outer tub
+  const tb = K.group("tub", tubG); const tM = K.mat("tub", "clearPlastic", "tub"); tM.color.set(0xc8d4e2); tM.opacity = 0.32; tM.side = THREE.DoubleSide;
+  own(K, "tub", new THREE.Mesh(cyl(RT, LD + 0.06, 64, RT, true).rotateX(Math.PI / 2), tM), tb).position.set(0, CY, -0.01); own(K, "tub", new THREE.Mesh(new THREE.CircleGeometry(RT, 64), tM), tb).position.set(0, CY, -0.01 - (LD + 0.06) / 2);
+  const wM = K.mat("tub", "clearPlastic", "water"); wM.color.set(0x4a9aff); wM.opacity = 0.35; wM.side = THREE.DoubleSide;
+  const hs = new THREE.Shape(); hs.absarc(0, 0, RT - 0.01, Math.PI, TAU, false); hs.lineTo(-(RT - 0.01), 0);
+  const water = own(K, "tub", new THREE.Mesh(new THREE.ExtrudeGeometry(hs, { depth: LD + 0.04, bevelEnabled: false }).translate(0, RT - 0.01, -(LD + 0.04) / 2), wM), tb); water.position.set(0, CY - (RT - 0.01), -0.01); water.renderOrder = 2;
+  // inner drum
+  const dm = K.group("drum", tubG); const drum = new THREE.Group(); drum.position.set(0, CY, 0); dm.add(drum);
+  const dM = K.mat("drum", "steel", "drum"); dM.side = THREE.DoubleSide; dM.transparent = true; dM.opacity = 0.55; dM.depthWrite = false;
+  own(K, "drum", new THREE.Mesh(cyl(R, LD, 64, R, true).rotateX(Math.PI / 2), dM), drum).renderOrder = 2;
+  K.add("drum", new THREE.CircleGeometry(R, 48), "steel", drum).position.z = -LD / 2;
+  const holes = []; for (let i = 0; i < 36; i++) for (let j = 0; j < 7; j++) { const a = (i / 36) * TAU + j * 0.08; holes.push([Math.cos(a) * (R + 0.001), Math.sin(a) * (R + 0.001), -LD / 2 + 0.03 + j * 0.04, 0, 0, a + Math.PI / 2]); }
+  inst(K, "drum", cyl(0.005, 0.003, 8), "black", drum, holes);
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU; const b = K.add("drum", rbox(0.05, 0.04, LD - 0.02, 0.012), "white", drum); b.position.set(Math.cos(a) * (R - 0.02), Math.sin(a) * (R - 0.02), 0); b.rotation.z = a + Math.PI / 2; }
+  const clothes = []; const cc = [0xd8504a, 0x4a7ad8, 0xf0c040, 0x5ac08a]; for (let i = 0; i < 6; i++) { const c = own(K, "drum", new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10).scale(1.3, 0.7, 1), K.mat("drum", "red", "c" + (i % 4))), drum); K.mat("drum", "red", "c" + (i % 4)).color.set(cc[i % 4]); clothes.push(c); }
+  // door
+  const dr = K.group("door"); K.add("door", new THREE.TorusGeometry(0.2, 0.025, 16, 64), "white", dr).position.set(0, CY, 0.3);
+  const gM = K.mat("door", "stemGlass", "port"); gM.color.set(0xa8c8e8); own(K, "door", new THREE.Mesh(lathe([[0, 0.05], [0.12, 0.04], [0.175, 0]], 48).rotateX(-Math.PI / 2), gM), dr).position.set(0, CY, 0.3);
+  K.add("door", rbox(0.04, 0.09, 0.02, 0.01), "dark", dr).position.set(0.21, CY, 0.31);
+  // suspension springs + dampers
+  const sp = K.group("suspension"); const springs = [];
+  for (const x of [-0.17, 0.17]) { const s = K.add("suspension", helix(0.013, 0.16, 10, 0.0022), "steel", sp); s.position.set(x, CY + RT * 0.8, -0.05); springs.push(s); }
+  const dampers = []; for (const x of [-0.15, 0.15]) { const g = new THREE.Group(); g.position.set(x, 0.06, 0.0); sp.add(g); K.add("suspension", cyl(0.016, 0.14, 16), "dark", g).position.y = 0.07; const rod = K.add("suspension", cyl(0.006, 0.12, 12), "steel", g); rod.position.y = 0.17; dampers.push(rod); g.rotation.z = -Math.sign(x) * 0.25; }
+  // counterweight
+  const cw = K.group("counterweight", tubG); const cwM = K.mat("counterweight", "dark", "concrete"); cwM.color.set(0x9a9a94); cwM.metalness = 0; cwM.map = null;
+  K.add("counterweight", rbox(0.34, 0.07, 0.06, 0.015), "dark", cw, "concrete").position.set(0, CY + RT + 0.03, 0.12);
+  K.add("counterweight", rbox(0.3, 0.06, 0.05, 0.015), "dark", cw, "concrete").position.set(0, CY - RT - 0.025, 0.14);
+  // motor
+  const mo = K.group("motor", tubG); const rotor = new THREE.Group(); rotor.position.set(0, CY, -0.2); mo.add(rotor);
+  K.add("motor", cyl(0.13, 0.03, 48).rotateX(Math.PI / 2), "dark", rotor);
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU; K.add("motor", box(0.014, 0.02, 0.034), "copper", rotor).position.set(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0); }
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; K.add("motor", box(0.012, 0.11, 0.008), "steel", rotor).position.set(Math.cos(a) * 0.055, Math.sin(a) * 0.055, -0.02); }
+  K.add("motor", cyl(0.015, 0.08, 16).rotateX(Math.PI / 2), "steel", mo).position.set(0, CY, -0.17);
+  // inlet valve + detergent drawer
+  const il = K.group("inlet");
+  K.add("inlet", box(0.05, 0.035, 0.04), "white", il, "valve").position.set(0.2, 0.8, -0.25); K.add("inlet", cyl(0.012, 0.04, 16).rotateX(Math.PI / 2), "brass", il).position.set(0.2, 0.8, -0.29);
+  K.add("inlet", cyl(0.016, 0.04, 16), "black", il).position.set(0.2, 0.83, -0.25);
+  K.add("inlet", rbox(0.16, 0.06, 0.2, 0.01), "white", il, "drawer").position.set(-0.18, 0.78, 0.18);
+  for (const x of [-0.22, -0.17, -0.12]) K.add("inlet", box(0.04, 0.03, 0.15), "blue", il).position.set(x, 0.79, 0.18);
+  K.add("inlet", tube([[0.2, 0.78, -0.22], [0.05, 0.79, -0.05], [-0.15, 0.79, 0.08]], 0.008, 30), "white", il);
+  K.add("inlet", tube([[-0.18, 0.75, 0.15], [-0.15, 0.72, 0.12], [-0.12, CY + RT - 0.01, 0.08]], 0.016, 30), "dark", il);
+  // drain pump
+  const dn = K.group("drain"); const imp = new THREE.Group(); imp.position.set(0.18, 0.08, 0.18); dn.add(imp);
+  K.add("drain", cyl(0.04, 0.05, 32).rotateX(Math.PI / 2), "white", dn, "pump").position.set(0.18, 0.08, 0.18);
+  for (let i = 0; i < 5; i++) K.add("drain", box(0.03, 0.004, 0.03), "blue", imp).rotation.z = (i / 5) * Math.PI;
+  K.add("drain", cyl(0.025, 0.06, 20).rotateX(Math.PI / 2), "dark", dn).position.set(0.18, 0.08, 0.12);
+  K.add("drain", tube([[0, CY - RT, 0.05], [0.06, 0.16, 0.12], [0.15, 0.1, 0.18]], 0.018, 30), "dark", dn);
+  K.add("drain", tube([[0.22, 0.08, 0.18], [0.27, 0.15, 0.05], [0.27, 0.6, -0.15], [0.25, 0.75, -0.29]], 0.012, 40), "dark", dn);
+  // flows
+  const st = { fill: 0, wash: 0, drain: 0, spin: 0 };
+  K.flow({ pts: [[0.2, 0.85, -0.3], [0.2, 0.8, -0.22], [0.05, 0.79, -0.05], [-0.15, 0.79, 0.12], [-0.15, 0.72, 0.12], [-0.1, CY + 0.1, 0.06], [0, CY - 0.1, 0.05]], c0: 0x4ac8ff, c1: 0x7a8aff, n: 12, speed: 0.22, size: 0.02, active: () => st.fill });
+  K.flow({ pts: spiralPts(0.12, 0.01, 0.01, 1, 30).map(([x, , z]) => [x, CY + z, 0.08]), c0: 0x7ad0ff, n: 10, speed: 0.2, size: 0.02, active: () => st.wash });
+  K.flow({ pts: [[0, CY - RT, 0.05], [0.06, 0.16, 0.12], [0.15, 0.1, 0.18], [0.22, 0.08, 0.18], [0.27, 0.15, 0.05], [0.27, 0.6, -0.15], [0.25, 0.75, -0.29]], c0: 0x6a8aa8, n: 12, speed: 0.25, size: 0.02, active: () => st.drain + st.spin * 0.7 });
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; K.flow({ pts: [[Math.cos(a) * (R - 0.04), CY + Math.sin(a) * (R - 0.04), 0.06], [Math.cos(a) * (RT - 0.005), CY + Math.sin(a) * (RT - 0.005), 0.06]], c0: 0x4ac8ff, n: 2, speed: 0.1, size: 0.016, active: () => st.spin }); }
+  const lb = { rpm: label(K.root, "1400 rpm", "#ff9a3a", V(0, CY + 0.32, 0.32), 0.2), tumble: label(K.root, "50 rpm ↻", "#4ac8ff", V(0, CY + 0.32, 0.32), 0.2), fill: label(K.root, "H₂O IN", "#4ac8ff", V(0.2, 0.92, -0.2), 0.16) };
+  let ang = 0, pt = 0;
+  return { K, closeup: "suspension", closeDir: [1.6, 0.4, 2.2], steps: [[0, 3], [3, 6], [6, 8.5], [8.5, 12]],
+    explode: { cabinet: [0, 0.6, -0.1], door: [0, 0, 0.45], tub: [0, 0, 0.05], drum: [0, 0, 0.28], suspension: [-0.4, 0, 0], counterweight: [0, 0.25, 0.25], motor: [0, 0, -0.35], inlet: [0, 0.3, 0], drain: [0.35, -0.05, 0.2] },
+    animate(t) { const tc = t % 12; const dt = Math.max(0, Math.min(0.1, t - pt)); pt = t;
+      st.fill = tc < 3 ? 1 : 0; st.wash = tc >= 3 && tc < 6 ? 1 : 0; st.drain = tc >= 6 && tc < 8.5 ? 1 : 0; st.spin = tc >= 8.5 ? 1 : 0;
+      const lvl = tc < 3 ? S01(tc / 2.6) : tc < 6 ? 1 : tc < 8.5 ? 1 - S01((tc - 6) / 2.2) : 0;
+      water.scale.y = Math.max(0.01, lvl * 0.55); water.visible = lvl > 0.01;
+      const w = st.wash ? (Math.sin(tc * 1.4) > 0 ? 3 : -3) : st.spin ? lerp(2, 60, S01((tc - 8.5) / 1.5)) : st.drain ? 1 : 0.3;
+      ang += w * dt; drum.rotation.z = ang; rotor.rotation.z = ang; imp.rotation.z = t * (st.drain || st.spin ? 30 : 0);
+      clothes.forEach((c, i) => { const a = i * 1.05 + (st.spin ? ang : ang * 0.4); const r = st.spin ? R - 0.05 : R - 0.07 - 0.05 * Math.abs(Math.sin(t * 2 + i)); c.position.set(Math.cos(a - drum.rotation.z) * r, Math.sin(a - drum.rotation.z) * r - (st.spin ? 0 : 0.03), -0.08 + (i % 3) * 0.08); c.rotation.set(t + i, i, 0); });
+      const vib = st.spin ? Math.sin(t * 40) * 0.006 * (1 - 0.5 * S01((tc - 10) / 1.5)) : 0; tubG.position.set(vib, vib * 0.6, 0);
+      springs.forEach((s) => (s.scale.y = 1 + vib * 4)); dampers.forEach((r) => (r.position.y = 0.17 + vib * 2));
+      fade(lb.rpm, st.spin); fade(lb.tumble, st.wash); fade(lb.fill, st.fill);
+    } };
+}
+
+// =============== Dishwasher ===============
+export function buildDishwasher() {
+  const K = new Kit(); const W = 0.6, H = 0.82, Dp = 0.58;
+  const cb = K.group("cabinet", K.root, true);
+  K.add("cabinet", rbox(W, H, Dp, 0.02), "glass", cb, 0xe6edf5).position.set(0, H / 2, 0);
+  for (const x of [-0.25, 0.25]) for (const z of [-0.24, 0.24]) K.add("cabinet", cyl(0.018, 0.02, 16), "black", cb).position.set(x, 0.01, z);
+  const tubM = K.mat("cabinet", "steel", "tub"); tubM.side = THREE.DoubleSide;
+  K.add("cabinet", box(W - 0.06, 0.004, Dp - 0.06), "steel", cb, "tub").position.set(0, 0.09, 0);
+  K.add("cabinet", box(W - 0.06, H - 0.12, 0.004), "steel", cb, "tub").position.set(0, H / 2 + 0.03, -Dp / 2 + 0.03);
+  // door (pull-down, hinged at bottom)
+  const dr = K.group("door", K.root, true); const door = new THREE.Group(); door.position.set(0, 0.06, Dp / 2 + 0.01); dr.add(door);
+  K.add("door", rbox(W, H - 0.06, 0.03, 0.015), "glass", door, 0xc8d4e2).position.set(0, (H - 0.06) / 2, 0);
+  K.add("door", box(0.3, 0.025, 0.02), "steel", door).position.set(0, H - 0.12, 0.025);
+  const dp = K.group("dispenser"); const dsp = new THREE.Group(); door.add(dsp); dsp.position.set(0, 0.45, -0.02);
+  K.add("dispenser", box(0.12, 0.08, 0.025), "white", dsp).position.set(0, 0, -0.005);
+  K.add("dispenser", box(0.08, 0.04, 0.012), "blue", dsp).position.set(-0.01, 0, -0.012);
+  const flapG = new THREE.Group(); flapG.position.set(0, -0.04, -0.02); dsp.add(flapG); K.add("dispenser", box(0.1, 0.07, 0.006), "dark", flapG).position.set(0, 0.035, 0);
+  // sump: filter, heater, pump, drain
+  const fl = K.group("filter"); const fM = K.mat("filter", "wire", "mesh"); fM.transparent = true; fM.opacity = 0.7; fM.wireframe = true;
+  own(K, "filter", new THREE.Mesh(cyl(0.05, 0.08, 24, 0.05, true), fM), fl).position.set(0, 0.07, 0.05); K.add("filter", cyl(0.06, 0.006, 32), "steel", fl).position.set(0, 0.11, 0.05);
+  const ht = K.group("heater"); const hM = K.mat("heater", "tungsten", "h");
+  K.add("heater", new THREE.TorusGeometry(0.2, 0.006, 8, 64).rotateX(Math.PI / 2), "tungsten", ht, "h").position.set(0, 0.1, 0.0);
+  const hGlow = glow(ht, new THREE.TorusGeometry(0.2, 0.012, 8, 64).rotateX(Math.PI / 2), 0xff5a2a, 0); hGlow.position.set(0, 0.1, 0);
+  const pp = K.group("pump"); const pimp = new THREE.Group(); pimp.position.set(-0.12, 0.05, -0.05); pp.add(pimp);
+  K.add("pump", cyl(0.05, 0.06, 32), "white", pp, "pb").position.set(-0.12, 0.05, -0.05); K.add("pump", cyl(0.035, 0.06, 24).rotateZ(Math.PI / 2), "dark", pp).position.set(-0.2, 0.05, -0.05);
+  K.add("pump", tube([[-0.12, 0.07, -0.05], [-0.05, 0.1, -0.03], [0, 0.12, 0]], 0.015, 20), "white", pp, "pb");
+  K.add("pump", tube([[-0.12, 0.08, -0.08], [-0.1, 0.25, -0.24], [0, 0.42, -0.25], [0, 0.44, -0.05], [0, 0.46, 0]], 0.012, 40), "white", pp, "pb");
+  const dn = K.group("drain"); K.add("drain", cyl(0.03, 0.05, 24), "dark", dn).position.set(0.13, 0.05, -0.06); K.add("drain", tube([[0.15, 0.05, -0.08], [0.24, 0.06, -0.2], [0.26, 0.3, -0.28], [0.24, 0.5, -0.32]], 0.01, 30), "dark", dn);
+  // spray arms (rotating)
+  const sa = K.group("sprayArms"); const arms = [];
+  for (const y of [0.13, 0.46]) { const g = new THREE.Group(); g.position.set(0, y, 0); sa.add(g); K.add("sprayArms", rbox(0.42, 0.016, 0.04, 0.008).rotateX(Math.PI / 2), "white", g, "arm"); K.add("sprayArms", cyl(0.025, 0.03, 24), "white", g, "arm");
+    for (let i = 0; i < 6; i++) { const x = -0.19 + i * 0.075 + (i > 2 ? 0.01 : 0); K.add("sprayArms", cyl(0.004, 0.012, 8), "dark", g).position.set(x, 0.012, x > 0 ? 0.012 : -0.012); }
+    for (let i = 0; i < 6; i++) { const x = -0.19 + i * 0.075; const s = Math.sign(x) || 1; K.flow({ parent: g, pts: [[x, 0.01, 0], [x * 1.05, 0.12, -s * 0.03], [x * 1.1, 0.24, -s * 0.06]], c0: 0x4ac8ff, c1: 0xb8ecff, n: 4, speed: 0.4, size: 0.014, active: () => st.spray }); }
+    arms.push(g); }
+  // racks with dishes
+  const rk = K.group("racks");
+  for (const y of [0.18, 0.5]) { const ry = y; for (let i = 0; i < 7; i++) K.add("racks", cyl(0.002, Dp - 0.12, 6).rotateX(Math.PI / 2), "wire", rk, "rk").position.set(-0.24 + i * 0.08, ry, 0);
+    for (let i = 0; i < 6; i++) K.add("racks", cyl(0.002, W - 0.1, 6).rotateZ(Math.PI / 2), "wire", rk, "rk").position.set(0, ry, -0.22 + i * 0.088); }
+  for (let i = 0; i < 6; i++) { const p = K.add("racks", cyl(0.1, 0.006, 40), "white", rk, "plate"); p.rotation.set(0, 0, Math.PI / 2 - 0.15); p.position.set(-0.2 + i * 0.08, 0.29, 0.02); }
+  for (let i = 0; i < 4; i++) { const b = K.add("racks", lathe([[0.02, 0], [0.06, 0.05], [0.062, 0.052], [0.022, 0.003], [0, 0.003]], 32), "white", rk, "plate"); b.rotation.x = Math.PI; b.position.set(-0.18 + i * 0.12, 0.58, 0.05 - (i % 2) * 0.12); }
+  // flows
+  const st = { fill: 0, heat: 0, spray: 0, det: 0 };
+  K.flow({ pts: [[0.27, 0.6, -0.3], [0.27, 0.2, -0.27], [0.2, 0.1, -0.15], [0.05, 0.1, 0.05]], c0: 0x4ac8ff, n: 8, speed: 0.2, size: 0.018, active: () => st.fill });
+  K.flow({ pts: [[0.05, 0.14, 0.15], [0.03, 0.11, 0.08], [0, 0.06, 0.05], [-0.12, 0.04, -0.05]], c0: 0x8ab0c8, n: 5, speed: 0.12, size: 0.016, active: () => st.fill + st.spray * 0.6 });
+  K.flow({ pts: [[-0.12, 0.08, -0.08], [-0.1, 0.25, -0.24], [0, 0.42, -0.25], [0, 0.44, -0.05], [0, 0.46, 0]], c0: 0x4a9aff, n: 9, speed: 0.3, size: 0.018, active: () => st.spray });
+  for (const a of [0, Math.PI / 2, Math.PI, 1.5 * Math.PI]) K.flow({ pts: [[Math.cos(a) * 0.12, 0.12, Math.sin(a) * 0.12], [Math.cos(a) * 0.2, 0.14, Math.sin(a) * 0.2]], c0: 0xff7a3a, n: 2, speed: 0.06, size: 0.016, active: () => st.heat });
+  K.flow({ pts: [[0.13, 0.05, -0.06], [0.24, 0.06, -0.2], [0.26, 0.3, -0.28], [0.24, 0.5, -0.32]], c0: 0x6a8aa8, n: 6, speed: 0.2, size: 0.016, active: () => st.det * 0.7 });
+  const lb = { t: label(K.root, "65°C", "#ff6a3a", V(0.25, 0.18, 0.2), 0.14), jet: label(K.root, "JET ↺", "#4ac8ff", V(0, 0.68, 0.2), 0.16), det: label(K.root, "DETERGENT", "#4a7ad8", V(0, 0.5, 0.42), 0.2) };
+  return { K, closeup: "sprayArms", closeDir: [1.2, 1.4, 2.2], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { cabinet: [0, 0.5, -0.1], door: [0, 0, 0.4], dispenser: [0, 0.1, 0.55], racks: [0, 0.1, 0.25], sprayArms: [-0.35, 0, 0.15], filter: [0, -0.1, 0.25], heater: [0, -0.05, 0.1], pump: [-0.3, -0.1, 0], drain: [0.3, -0.1, 0] },
+    animate(t) { const tc = t % 12;
+      st.fill = tc < 3 ? 1 : 0; st.heat = tc >= 3 && tc < 6 ? 1 : 0; st.spray = tc >= 5.5 && tc < 11 ? 1 : 0; st.det = tc >= 9 ? 1 : 0;
+      hGlow.material.opacity = st.heat ? 0.5 + 0.15 * Math.sin(t * 6) : 0; setEm(hM, [1, 0.35, 0.1], st.heat ? 1.2 : 0);
+      arms[0].rotation.y = st.spray ? t * 4 : arms[0].rotation.y; arms[1].rotation.y = st.spray ? -t * 5 : arms[1].rotation.y; pimp.rotation.y = t * 20;
+      flapG.rotation.x = -S01((tc - 9.1) / 0.4) * 1.4 * (tc < 11.6 ? 1 : 0);
+      door.rotation.x = 0;
+      fade(lb.t, st.heat); fade(lb.jet, st.spray && tc < 9); fade(lb.det, st.det);
+    } };
+}
+
+// =============== Air fryer ===============
+export function buildAirFryer() {
+  const K = new Kit(); const HY = 0.36;
+  const hs = K.group("housing", K.root, true);
+  K.add("housing", lathe([[0.0, 0], [0.17, 0], [0.19, 0.04], [0.2, 0.25], [0.18, 0.4], [0.12, 0.45], [0, 0.46]], 64, 60), "glass", hs, 0x3a4250);
+  K.add("housing", rbox(0.2, 0.18, 0.02, 0.02), "glass", hs, 0x1d2430).position.set(0, 0.17, 0.205);
+  K.add("housing", rbox(0.06, 0.03, 0.12, 0.012), "black", hs).position.set(0, 0.17, 0.27);
+  K.add("housing", cyl(0.03, 0.012, 32).rotateX(Math.PI / 2), "steel", hs).position.set(0, 0.4, 0.15);
+  // fan + motor
+  const fn = K.group("fan"); const fan = new THREE.Group(); fan.position.set(0, HY + 0.02, 0); fn.add(fan);
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; const b = K.add("fan", box(0.05, 0.02, 0.003), "steel", fan); b.position.set(Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05); b.rotation.y = -a + 0.5; }
+  K.add("fan", cyl(0.08, 0.003, 48), "steel", fan).position.y = 0.011;
+  K.add("fan", cyl(0.045, 0.05, 32), "dark", fn).position.set(0, HY + 0.06, 0); K.add("fan", cyl(0.006, 0.05, 12), "steel", fn).position.set(0, HY + 0.035, 0);
+  // spiral heater
+  const ht = K.group("heater"); const hM = K.mat("heater", "tungsten", "coil");
+  K.add("heater", spiral(0.02, 0.13, 3.2, 0.0055).rotateX(Math.PI / 2), "tungsten", ht, "coil").position.set(0, HY - 0.02, 0);
+  const hGlow = glow(ht, spiral(0.02, 0.13, 3.2, 0.011).rotateX(Math.PI / 2), 0xff4a1a, 0); hGlow.position.set(0, HY - 0.02, 0);
+  // basket
+  const bk = K.group("basket"); const bM = K.mat("basket", "dark", "bk"); bM.side = THREE.DoubleSide; bM.transparent = true; bM.opacity = 0.32; bM.depthWrite = false;
+  own(K, "basket", new THREE.Mesh(cyl(0.14, 0.15, 48, 0.13, true), bM), bk).position.set(0, 0.17, 0); bk.children.at(-1).renderOrder = 2;
+  const holes = []; for (let i = 0; i < 18; i++) for (let j = 0; j < 9; j++) { const a = (i / 18) * TAU, r = 0.02 + j * 0.0125; if (j > 0) holes.push([Math.cos(a) * r, 0.097, Math.sin(a) * r]); }
+  K.add("basket", cyl(0.13, 0.004, 48), "dark", bk).position.set(0, 0.095, 0);
+  inst(K, "basket", cyl(0.004, 0.006, 8), "black", bk, holes);
+  K.add("basket", rbox(0.05, 0.03, 0.1, 0.01), "black", bk).position.set(0, 0.22, 0.17);
+  // food (fries)
+  const fd = K.group("food"); const foodM = K.mat("food", "orange", "fry");
+  for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 0.02 + (i % 5) * 0.022; const f = K.add("food", box(0.012, 0.012, 0.07), "orange", fd, "fry"); f.position.set(Math.cos(a) * r, 0.11 + (i % 3) * 0.013, Math.sin(a) * r); f.rotation.set(0.1 * i, a, 0.2); }
+  // reflector star pan
+  const rf = K.group("reflector"); const sh = new THREE.Shape(); for (let i = 0; i <= 16; i++) { const a = (i / 16) * TAU, r = i % 2 ? 0.06 : 0.13; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+  K.add("reflector", extrude(sh, 0.012).rotateX(Math.PI / 2), "steel", rf).position.set(0, 0.07, 0);
+  K.add("reflector", lathe([[0, 0.02], [0.15, 0.02], [0.16, 0.075], [0.155, 0.075], [0.145, 0.026], [0, 0.026]], 48), "steel", rf, "pan");
+  // vent
+  const vn = K.group("vent"); for (let i = 0; i < 6; i++) K.add("vent", box(0.1, 0.006, 0.02), "black", vn).position.set(0, 0.34 + i * 0.012, -0.195);
+  // flows: cyclone
+  const st = { heat: 0, fan: 0, vortex: 0, exh: 0 };
+  for (let k = 0; k < 3; k++) { const ph = (k / 3) * TAU; const pts = []; for (let i = 0; i <= 30; i++) { const tt = i / 30, a = ph + tt * 1.6 * TAU; pts.push([Math.cos(a) * 0.165, lerp(0.33, 0.07, tt), Math.sin(a) * 0.165]); }
+    K.flow({ pts, c0: 0xff8a3a, c1: 0xffd23a, n: 9, speed: 0.22, size: 0.016, active: () => st.vortex + st.fan * 0.5 }); }
+  for (let k = 0; k < 3; k++) { const ph = (k / 3) * TAU + 0.5; const pts = []; for (let i = 0; i <= 24; i++) { const tt = i / 24, a = ph - tt * 1.2 * TAU, r = lerp(0.1, 0.03, tt); pts.push([Math.cos(a) * r, lerp(0.08, 0.32, tt), Math.sin(a) * r]); }
+    K.flow({ pts, c0: 0xff5a2a, c1: 0xffb03a, n: 8, speed: 0.25, size: 0.016, active: () => st.vortex }); }
+  K.flow({ pts: [[0, 0.4, -0.12], [0, 0.37, -0.19], [0, 0.37, -0.28]], c0: 0xcfd8e6, n: 3, speed: 0.08, size: 0.016, active: () => st.exh });
+  const lb = { t: label(K.root, "200°C", "#ff6a3a", V(0.22, 0.4, 0.12), 0.14), v: label(K.root, "CYCLONE", "#ffb03a", V(-0.26, 0.2, 0.1), 0.18) };
+  return { K, closeup: "reflector", closeDir: [1.2, 1.6, 2.2], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { housing: [0, 0.45, -0.1], fan: [0, 0.32, 0], heater: [0, 0.2, 0], basket: [0, 0, 0.32], food: [0, 0.12, 0.32], reflector: [0, -0.12, 0], vent: [0, 0.2, -0.3] },
+    animate(t) { const tc = t % 12;
+      st.heat = tc < 3 ? 1 : 0; st.fan = tc >= 3 && tc < 6 ? 1 : 0; st.vortex = tc >= 6 ? 1 : 0; st.exh = tc >= 9 ? 1 : 0;
+      const hk = tc < 0.4 ? S01(tc / 0.4) : 1; hGlow.material.opacity = hk * (0.45 + 0.15 * Math.sin(t * 5)); setEm(hM, [1, 0.3, 0.08], hk * 1.4);
+      fan.rotation.y = tc > 3 || tc < 0 ? t * 40 : t * 6;
+      const ck = S01((tc - 6) / 5); foodM.color.setRGB(lerp(0.96, 0.85, ck), lerp(0.88, 0.55, ck), lerp(0.55, 0.15, ck));
+      fade(lb.t, tc < 6); fade(lb.v, st.vortex);
+    } };
+}
+
+// =============== Pressure cooker ===============
+export function buildPressureCooker() {
+  const K = new Kit(); const R = 0.2, HP = 0.26, LY = HP + 0.012;
+  const pt = K.group("pot");
+  cutMesh(K, "pot", [[0, 0], [R - 0.015, 0], [R, 0.015], [R, HP], [R + 0.012, HP + 0.008], [R + 0.012, HP + 0.014], [R - 0.006, HP + 0.014], [R - 0.006, 0.018], [R - 0.02, 0.006], [0, 0.006]], "steel", pt);
+  cutMesh(K, "pot", [[0, -0.012], [R - 0.02, -0.012], [R - 0.02, 0.0], [0, 0.0]], "copper", pt, "base");
+  for (const s of [-1, 1]) K.add("pot", rbox(0.14, 0.03, 0.04, 0.012), "black", pt).position.set(s * (R + 0.08), HP - 0.02, 0);
+  const fl = flame(pt, 0.12, 14, -0.035, 0, 0, -0.4, 1.2);
+  const fd = K.group("food"); const lM = K.mat("food", "clearPlastic", "broth"); lM.color.set(0xd89040); lM.opacity = 0.55; lM.side = THREE.DoubleSide;
+  const liq = own(K, "food", new THREE.Mesh(cutLathe([[0, 0.008], [R - 0.008, 0.008], [R - 0.008, 0.14], [0, 0.14]]), lM), fd); liq.renderOrder = 2;
+  for (let i = 0; i < 7; i++) { const a = Math.PI / 4 + 0.3 + i * 0.6, r = 0.05 + (i % 3) * 0.04; K.add("food", rbox(0.045, 0.04, 0.045, 0.01), "red", fd, "meat").position.set(Math.cos(a) * r, 0.05 + (i % 2) * 0.04, Math.sin(a) * r); }
+  K.mat("food", "red", "meat").color.set(0x9a4a2a);
+  const bubbles = []; for (let i = 0; i < 16; i++) { const b = glow(fd, new THREE.SphereGeometry(0.006, 8, 6), 0xffffff, 0); b.userData = { a: Math.PI / 4 + Math.random() * 4.5, r: Math.random() * 0.17, s: Math.random() }; bubbles.push(b); }
+  // lid
+  const ld = K.group("lid"); const lidG = new THREE.Group(); ld.add(lidG);
+  cutMesh(K, "lid", [[0, LY + 0.06], [0.06, LY + 0.058], [R - 0.01, LY + 0.02], [R + 0.02, LY + 0.004], [R + 0.022, LY - 0.03], [R + 0.014, LY - 0.03], [R + 0.014, LY - 0.002], [R - 0.012, LY + 0.012], [0.06, LY + 0.05], [0, LY + 0.052]], "steel", lidG, "lid");
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; if (a > Math.PI / 4 && a < Math.PI / 4 + 1.5 * Math.PI) K.add("lid", box(0.05, 0.012, 0.012), "steel", lidG, "lid").position.set(Math.cos(a) * (R + 0.008), LY - 0.025, Math.sin(a) * (R + 0.008)); }
+  K.add("lid", rbox(0.3, 0.03, 0.045, 0.014), "black", lidG).position.set(0, LY + 0.085, -0.06);
+  K.add("lid", cyl(0.012, 0.03, 12), "black", lidG).position.set(0, LY + 0.065, -0.06);
+  // gasket
+  const gk = K.group("gasket"); K.add("gasket", new THREE.TorusGeometry(R - 0.002, 0.009, 10, 64, 1.5 * Math.PI).rotateX(Math.PI / 2).rotateY(-Math.PI / 4 - 0.0), "orange", gk, "sil").position.set(0, LY + 0.004, 0);
+  K.mat("gasket", "orange", "sil").color.set(0x6a6f78);
+  // regulator (jiggler) on vent pipe
+  const rg = K.group("regulator"); const VX = 0.0, VZ = 0.06; K.add("regulator", cyl(0.007, 0.05, 16), "steel", rg).position.set(VX, LY + 0.075, VZ);
+  const jig = new THREE.Group(); jig.position.set(VX, LY + 0.1, VZ); rg.add(jig);
+  K.add("regulator", lathe([[0, 0], [0.025, 0], [0.028, 0.02], [0.02, 0.045], [0.008, 0.05], [0, 0.05]], 32), "dark", jig, "w");
+  // float valve (red pop-up)
+  const fv = K.group("float"); const flt = new THREE.Group(); flt.position.set(0.09, LY + 0.04, -0.02); fv.add(flt);
+  K.add("float", cyl(0.009, 0.04, 16), "red", flt).position.y = 0.0; K.add("float", cyl(0.014, 0.004, 16), "red", flt).position.y = -0.02;
+  K.add("float", cyl(0.016, 0.012, 16), "steel", fv).position.set(0.09, LY + 0.05, -0.02);
+  // safety plug
+  const sp = K.group("plug"); K.add("plug", cyl(0.016, 0.022, 20), "orange", sp, "plug").position.set(-0.1, LY + 0.06, 0.03); K.mat("plug", "orange", "plug").color.set(0xd8d0c0);
+  // steam flows
+  const st = { heat: 0, lock: 0, cook: 0, vent: 0 };
+  for (const x of [-0.06, 0.04]) K.flow({ pts: [[x, 0.15, 0.08], [x + 0.01, 0.2, 0.07], [x, LY - 0.01, 0.06]], c0: 0xffffff, c1: 0xcfd8e6, n: 3, speed: 0.06, size: 0.014, active: () => st.heat + st.cook });
+  K.flow({ pts: [[VX, LY + 0.1, VZ], [VX + 0.02, LY + 0.2, VZ + 0.02], [VX + 0.05, LY + 0.32, VZ + 0.05]], c0: 0xffffff, c1: 0xdfe6ee, n: 8, speed: 0.3, size: 0.02, active: () => st.vent });
+  K.flow({ pts: [[0.09, LY - 0.01, -0.02], [0.09, LY + 0.04, -0.02]], c0: 0xff6a3a, n: 2, speed: 0.05, size: 0.014, active: () => st.lock });
+  const lb = { p: label(K.root, "2 atm", "#ff6a3a", V(0.3, LY + 0.1, 0.1), 0.14), t: label(K.root, "120°C", "#ff6a3a", V(0.3, 0.12, 0.15), 0.14), lock: label(K.root, "LOCK", "#ff3a3a", V(0.16, LY + 0.14, -0.02), 0.12), hiss: label(K.root, "PSST!", "#9fd6ff", V(0.1, LY + 0.3, 0.12), 0.13) };
+  return { K, closeup: "regulator", closeDir: [1.2, 1.2, 2.2], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { pot: [0, 0, 0], food: [0.0, 0.05, 0.25], lid: [0, 0.3, 0], gasket: [0, 0.18, 0.05], regulator: [0, 0.48, 0.05], float: [0.12, 0.42, 0], plug: [-0.14, 0.42, 0] },
+    animate(t) { const tc = t % 12;
+      st.heat = tc < 3 ? 1 : 0; st.lock = tc >= 3 && tc < 6 ? 1 : 0; st.cook = tc >= 6 && tc < 9 ? 1 : 0; st.vent = tc >= 9 ? 1 : 0;
+      setFlames(fl, t, 1);
+      const up = tc < 3 ? 0 : tc < 11.4 ? S01((tc - 3) / 0.6) : 1 - S01((tc - 11.4) / 0.5); flt.position.y = LY + 0.04 + up * 0.03;
+      jig.rotation.x = st.vent ? Math.sin(t * 22) * 0.18 : 0; jig.position.y = LY + 0.1 + (st.vent ? Math.abs(Math.sin(t * 22)) * 0.006 : 0);
+      bubbles.forEach((b) => { const ph = (t * 0.35 + b.userData.s) % 1; b.position.set(Math.cos(b.userData.a) * b.userData.r, 0.02 + ph * 0.12, Math.sin(b.userData.a) * b.userData.r); b.material.opacity = (tc > 1.5 ? 0.7 : 0) * (1 - ph); });
+      fade(lb.p, tc >= 5 && tc < 12); fade(lb.t, st.cook); fade(lb.lock, st.lock); fade(lb.hiss, st.vent);
+    } };
+}
+
+// =============== RO reverse osmosis purifier ===============
+export function buildRoPurifier() {
+  const K = new Kit();
+  const pf = K.group("prefilters"); const pre = [[-0.3, 0xf2efe8, "PP"], [-0.18, 0x3a3f48, "GAC"], [-0.06, 0x2a2e36, "CTO"]];
+  K.add("prefilters", box(0.4, 0.03, 0.08), "white", pf).position.set(-0.18, 0.5, 0);
+  pre.forEach(([x, c], i) => { const hM = K.mat("prefilters", "clearPlastic", "h" + i); hM.color.set(0xb8d8f0); hM.opacity = 0.38;
+    own(K, "prefilters", new THREE.Mesh(cyl(0.05, 0.3, 40), hM), pf).position.set(x, 0.33, 0);
+    const core = K.add("prefilters", cyl(0.032, 0.26, 32), "white", pf, "c" + i); core.position.set(x, 0.33, 0); K.mat("prefilters", "white", "c" + i).color.set(c);
+    K.add("prefilters", cyl(0.058, 0.04, 40), "white", pf).position.set(x, 0.48, 0); });
+  // booster pump
+  const pm = K.group("pump"); const pR = new THREE.Group(); pR.position.set(0.12, 0.1, 0.08); pm.add(pR);
+  K.add("pump", cyl(0.045, 0.12, 32).rotateZ(Math.PI / 2), "black", pm).position.set(0.12, 0.1, 0.08);
+  K.add("pump", cyl(0.05, 0.05, 32).rotateZ(Math.PI / 2), "blue", pm).position.set(0.03, 0.1, 0.08);
+  for (let i = 0; i < 5; i++) K.add("pump", box(0.004, 0.07, 0.012), "steel", pR).rotation.x = (i / 5) * Math.PI;
+  pR.position.x = 0.0;
+  // RO membrane (horizontal cutaway)
+  const mb = K.group("membrane"); const MY = 0.62, MX = 0.1, ML = 0.42;
+  const vM = K.mat("membrane", "clearPlastic", "ves"); vM.color.set(0xdfe9f5); vM.opacity = 0.35; vM.side = THREE.DoubleSide;
+  const ves = own(K, "membrane", new THREE.Mesh(cutLatheX([[0.05, -ML / 2], [0.05, ML / 2]]), vM), mb); ves.position.set(MX, MY, 0);
+  for (const [r, c] of [[0.044, 0xe8e0c8], [0.034, 0xd8ccb0], [0.024, 0xe8e0c8], [0.014, 0xd8ccb0]]) { const m = K.mat("membrane", "white", "l" + r); m.color.set(c); m.side = THREE.DoubleSide;
+    own(K, "membrane", new THREE.Mesh(cutLatheX([[r, -ML / 2 + 0.02], [r, ML / 2 - 0.02]]), m), mb).position.set(MX, MY, 0); }
+  K.add("membrane", cyl(0.006, ML + 0.04, 12).rotateZ(Math.PI / 2), "blue", mb).position.set(MX, MY, 0);
+  for (const s of [-1, 1]) K.add("membrane", cyl(0.055, 0.03, 40).rotateZ(Math.PI / 2), "white", mb).position.set(MX + s * (ML / 2 + 0.01), MY, 0);
+  // tank with bladder
+  const tk = K.group("tank"); const TX = 0.48;
+  const tM = K.mat("tank", "clearPlastic", "tank"); tM.color.set(0xc8d8f0); tM.opacity = 0.32; tM.side = THREE.DoubleSide;
+  own(K, "tank", new THREE.Mesh(cutLathe([[0, 0.0], [0.1, 0.02], [0.12, 0.08], [0.12, 0.3], [0.1, 0.38], [0.02, 0.4], [0, 0.4]], 48), tM), tk).position.set(TX, 0.0, 0);
+  const wM = K.mat("tank", "clearPlastic", "water"); wM.color.set(0x3a8aff); wM.opacity = 0.5;
+  const tw = own(K, "tank", new THREE.Mesh(new THREE.SphereGeometry(0.1, 32, 20, 0, TAU, 0, Math.PI / 2).rotateX(Math.PI), wM), tk); tw.position.set(TX, 0.3, 0); tw.renderOrder = 2;
+  const bl = K.add("tank", new THREE.SphereGeometry(0.1, 32, 20, 0, TAU, Math.PI / 2, Math.PI / 2).rotateX(Math.PI), "black", tk, "bl"); bl.position.set(TX, 0.12, 0);
+  K.mat("tank", "black", "bl").color.set(0x3a3a3a);
+  K.add("tank", cyl(0.012, 0.03, 16), "brass", tk).position.set(TX, 0.0, 0);
+  // post-carbon
+  const po = K.group("postfilter"); K.add("postfilter", cyl(0.025, 0.24, 32).rotateZ(Math.PI / 2), "white", po, "pc").position.set(0.1, 0.78, 0.06);
+  K.add("postfilter", cyl(0.018, 0.2, 24).rotateZ(Math.PI / 2), "black", po).position.set(0.1, 0.78, 0.06); K.mat("postfilter", "white", "pc").transparent = true; K.mat("postfilter", "white", "pc").opacity = 0.5;
+  // faucet
+  const fc = K.group("faucet"); K.add("faucet", cyl(0.018, 0.03, 24), "steel", fc).position.set(0.3, 1.0, 0.0);
+  K.add("faucet", tube([[0.3, 1.0, 0], [0.3, 1.2, 0], [0.3, 1.26, 0.06], [0.3, 1.18, 0.14]], 0.008, 30), "steel", fc);
+  K.add("faucet", box(0.7, 0.02, 0.4), "glass", fc, 0xd8dde6).position.set(0.1, 0.985, 0.0);
+  // tubing
+  const tb = K.group("tubing"); const tap = [[-0.5, 0.5, 0], [-0.4, 0.55, 0], [-0.3, 0.52, 0]];
+  K.add("tubing", tube([[-0.55, 0.9, -0.15], [-0.5, 0.6, 0], ...tap], 0.008, 30), "white", tb);
+  K.add("tubing", tube([[-0.06, 0.48, 0], [0.0, 0.3, 0.08], [0.0, 0.1, 0.08], [0.03, 0.1, 0.08]], 0.007, 30), "white", tb);
+  K.add("tubing", tube([[0.18, 0.1, 0.08], [0.2, 0.3, 0.06], [-0.13, 0.6, 0.0], [MX - ML / 2 - 0.02, MY, 0]], 0.007, 30), "white", tb);
+  K.add("tubing", tube([[MX + ML / 2 + 0.02, MY, 0], [0.4, 0.6, 0], [TX, 0.43, 0]], 0.007, 30), "blue", tb, "pure");
+  K.add("tubing", tube([[0.4, 0.6, 0], [0.32, 0.72, 0.06], [0.22, 0.78, 0.06]], 0.007, 30), "blue", tb, "pure");
+  K.add("tubing", tube([[-0.02, 0.78, 0.06], [-0.05, 0.85, 0.03], [0.3, 0.95, 0]], 0.007, 30), "blue", tb, "pure");
+  const dr = K.group("drain"); K.add("drain", tube([[MX + ML / 2 + 0.02, MY - 0.03, 0], [0.38, 0.5, -0.1], [-0.4, 0.75, -0.15], [-0.45, 0.85, -0.16]], 0.007, 40), "red", dr, "d");
+  K.mat("drain", "red", "d").color.set(0xd88a2a); K.add("drain", cyl(0.02, 0.04, 16).rotateZ(Math.PI / 2), "dark", dr).position.set(-0.46, 0.86, -0.16);
+  // flows
+  const st = { pre: 0, pump: 0, ro: 0, tank: 0 };
+  K.flow({ pts: [[-0.55, 0.9, -0.15], [-0.5, 0.6, 0], ...tap, [-0.3, 0.3, 0], [-0.3, 0.48, 0.04], [-0.18, 0.3, 0.04], [-0.18, 0.48, 0.04], [-0.06, 0.3, 0.04], [-0.06, 0.48, 0.04]], c0: 0x8a9aa8, c1: 0x6ac8ff, n: 16, speed: 0.12, size: 0.018, active: () => st.pre + st.pump * 0.5 + st.ro * 0.5 });
+  K.flow({ pts: [[-0.06, 0.48, 0.02], [0.0, 0.3, 0.1], [0.0, 0.1, 0.1], [0.18, 0.1, 0.1], [0.2, 0.3, 0.08], [-0.13, 0.6, 0.02], [MX - ML / 2 - 0.02, MY, 0.02]], c0: 0x6ac8ff, c1: 0x3a7aff, n: 12, speed: 0.22, size: 0.018, active: () => st.pump + st.ro * 0.7 });
+  for (const z of [-0.025, 0.025]) K.flow({ pts: [[MX - ML / 2, MY + 0.035, z], [MX + ML / 2, MY + 0.035, z]], c0: 0x6ac8ff, c1: 0xd88a2a, n: 6, speed: 0.12, size: 0.014, active: () => st.ro });
+  for (let i = 0; i < 4; i++) K.flow({ pts: [[MX - 0.15 + i * 0.1, MY + 0.04, 0.03], [MX - 0.15 + i * 0.1, MY + 0.005, 0.01]], c0: 0x3a7aff, n: 2, speed: 0.05, size: 0.012, active: () => st.ro });
+  K.flow({ pts: [[MX + ML / 2 + 0.02, MY - 0.03, 0], [0.38, 0.5, -0.1], [-0.4, 0.75, -0.15], [-0.45, 0.85, -0.16]], c0: 0xffa040, n: 10, speed: 0.2, size: 0.016, active: () => st.ro + st.tank * 0.4 });
+  K.flow({ pts: [[MX + ML / 2 + 0.02, MY, 0], [0.4, 0.6, 0], [TX, 0.43, 0], [TX, 0.32, 0]], c0: 0x2a8aff, n: 6, speed: 0.15, size: 0.016, active: () => st.ro + st.tank * 0.5 });
+  K.flow({ pts: [[TX, 0.4, 0.02], [0.4, 0.6, 0.02], [0.32, 0.72, 0.08], [0.22, 0.78, 0.08], [-0.02, 0.78, 0.08], [-0.05, 0.85, 0.05], [0.3, 0.95, 0.02], [0.3, 1.2, 0], [0.3, 1.26, 0.06], [0.3, 1.16, 0.14]], c0: 0x3aa8ff, c1: 0x9fe0ff, n: 14, speed: 0.25, size: 0.017, active: () => st.tank });
+  const lb = { psi: label(K.root, "80 psi", "#3a7aff", V(0.12, 0.22, 0.18), 0.14), pure: label(K.root, "PURE", "#2a8aff", V(0.38, 0.72, 0.1), 0.12), waste: label(K.root, "DRAIN", "#ff9a3a", V(-0.2, 0.8, -0.1), 0.13), ro: label(K.root, "0.0001 µm", "#3a7aff", V(MX, MY + 0.12, 0.05), 0.18) };
+  return { K, closeup: "membrane", closeDir: [0.4, 0.6, 2.4], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { prefilters: [-0.25, 0, 0.1], pump: [0, -0.15, 0.2], membrane: [0, 0.2, 0.2], tank: [0.3, -0.05, 0], postfilter: [0, 0.3, 0.15], faucet: [0, 0.35, 0], tubing: [0, 0, -0.1], drain: [-0.1, 0.1, -0.25] },
+    animate(t) { const tc = t % 12;
+      st.pre = tc < 3 ? 1 : 0; st.pump = tc >= 3 && tc < 6 ? 1 : 0; st.ro = tc >= 6 && tc < 9 ? 1 : 0; st.tank = tc >= 9 ? 1 : 0;
+      pR.rotation.x = tc >= 3 && tc < 9 ? t * 25 : 0;
+      const fill = tc < 6 ? 0.4 : tc < 9 ? lerp(0.4, 1, S01((tc - 6) / 3)) : lerp(1, 0.5, S01((tc - 9) / 2.5));
+      tw.scale.set(1, fill * 1.6, 1); bl.scale.set(1, lerp(1.4, 0.3, fill), 1);
+      fade(lb.psi, st.pump); fade(lb.pure, st.ro || st.tank); fade(lb.waste, st.ro); fade(lb.ro, st.ro);
+    } };
+}

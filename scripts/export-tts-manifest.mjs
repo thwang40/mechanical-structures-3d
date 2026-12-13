@@ -1,7 +1,7 @@
 // Dumps every text the app reads aloud, per language, to scripts/tts-manifest.json
 import { writeFileSync } from "node:fs";
 import { MECHS, CATEGORIES } from "../src/i18n.js";
-import "../src/i18n2.js"; import "../src/i18n3.js"; import "../src/i18n4.js"; import "../src/i18n5.js"; import "../src/i18n6.js"; import "../src/i18n7.js";
+import "../src/i18n2.js"; import "../src/i18n3.js"; import "../src/i18n4.js"; import "../src/i18n5.js"; import "../src/i18n6.js"; import "../src/i18n7.js"; import "../src/i18n8.js";
 import { mechText, partText, stepText } from "../src/speechText.js";
 const LANGS = ["en", "zh-TW", "id", "ja", "fr"];
 const out = {}; let n = 0;
