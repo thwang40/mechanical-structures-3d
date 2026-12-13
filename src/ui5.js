@@ -1,6 +1,10 @@
 // v11 UI strings: collapsible categories, Understood list, ID/JA vocab switcher
 const L = (en, zh, id, ja, fr) => ({ en, "zh-TW": zh, id, ja, fr });
 export const UI5 = {
+  infoReopen: L("ⓘ Info & Vocab", "ⓘ 說明與單字", "ⓘ Info & Kosakata", "ⓘ 説明と単語", "ⓘ Infos & vocabulaire"),
+  copySentence: L("Copy sentence", "複製句子", "Salin kalimat", "文をコピー", "Copier la phrase"),
+  copied: L("Copied", "已複製", "Disalin", "コピーしました", "Copié"),
+  resizeHint: L("Drag to resize · double-click to reset", "拖曳調整大小 · 雙擊還原", "Seret untuk ubah ukuran · klik dua kali untuk reset", "ドラッグでサイズ変更・ダブルクリックで元に戻す", "Glisser pour redimensionner · double-clic pour réinitialiser"),
   doneShort: L("Understood", "已看懂", "Paham", "理解した", "Compris"),
   doneAll: L("Understood list", "已看懂清單", "Daftar sudah paham", "理解済みリスト", "Liste « compris »"),
   doneEmpty: L("Nothing marked as understood yet", "還沒有標記已看懂的機構", "Belum ada yang ditandai paham", "まだ理解済みはありません", "Rien n’est encore marqué compris"),

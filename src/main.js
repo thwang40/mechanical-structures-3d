@@ -339,10 +339,25 @@ function buildStepBar() {
   $("#step-pills").querySelectorAll(".pill").forEach((b) => (b.onclick = () => goStep(+b.dataset.s)));
   $("#step-prev").hidden = $("#step-next").hidden = !state.stepMode;
   const cap = $("#step-cap"); cap.hidden = !state.stepMode || !st[state.step];
-  if (!cap.hidden) { $("#step-title").textContent = t("step") + " " + (state.step + 1) + " · " + st[state.step].title[lang]; $("#step-text").textContent = st[state.step].text[lang]; }
+  if (!cap.hidden) { $("#step-title").innerHTML = esc(t("step") + " " + (state.step + 1) + " · ") + stepHl(st[state.step].title[lang]); $("#step-text").innerHTML = stepHl(st[state.step].text[lang]); }
   $("#step-tts").hidden = !state.stepMode;
   $("#step-tts").textContent = speaking && speakingStep ? "⏹" : "🔊";
 }
+// v14: clickable vocab highlights inside the Step-by-step caption (uses the mechanism overview word list)
+function stepHl(text) {
+  try {
+    const m = mech(), vs = vocabSet();
+    if (vs === "en") { if (lang !== "en") return esc(text); let h = esc(text); for (const { v } of vocabForCard(state.mech, m, null)) h = h.replace(new RegExp("\\b(" + v.match + ")\\b", "gi"), '<button class="vw" data-v="' + slug(v.word) + '">$1</button>'); return h; }
+    if (lang !== vs) return esc(text); const il = vocabForCardIJ(vs, m, null), re = ijRegex(il); if (!re) return esc(text);
+    return esc(text).replace(re, (...a) => { const i = a.slice(1, il.length + 1).findIndex((x) => x !== undefined); return i < 0 ? a[0] : '<button class="vw" data-v="' + vs + "-" + il[i].slug + '">' + a[0] + "</button>"; });
+  } catch (e) { return esc(text); }
+}
+function gotoVocab(dv) {
+  if (state.selected || !state.overview || $("#info").hidden) { select(null); state.overview = true; renderInfo(); }
+  const go = () => { const c = document.getElementById("vc-" + dv); if (!c) return false; c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); return true; };
+  setTimeout(() => { if (!go()) setTimeout(go, 300); }, 120);
+}
+$("#step-cap").addEventListener("click", (e) => { const w = e.target.closest(".vw"); if (w) { e.stopPropagation(); gotoVocab(w.dataset.v); } });
 function goStep(i) { const n = M.steps.length; state.step = (i + n) % n; state.stepT = 0; stopSpeech(); buildStepBar(); }
 $("#mode-play").onclick = () => { state.stepMode = false; stopSpeech(); buildStepBar(); };
 $("#mode-step").onclick = () => { state.stepMode = true; state.stepT = 0; buildStepBar(); };
@@ -679,6 +694,7 @@ function narrTick() {
   if (r.top < b.top + 8 || r.bottom > b.bottom - 8) box.scrollTo({ top: Math.max(0, box.scrollTop + (r.top - b.top) - b.height * 0.3), behavior: "smooth" });
 }
 $("#info").addEventListener("click", (e) => {
+  if (String(window.getSelection?.() || "").trim() && !e.target.closest("button")) return; // v14: selecting text to copy never seeks audio
   const w = e.target.closest(".vw");
   if (w) { const c = document.getElementById("vc-" + w.dataset.v); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } return; }
   const sg = e.target.closest(".narr-seg"); if (!sg || e.target.closest("button, a, input")) return;
@@ -704,6 +720,7 @@ function playVocab(id, text, tl) {
 }
 vocabAudio.addEventListener("ended", () => markVocabPlaying(null));
 vocabAudio.addEventListener("pause", () => markVocabPlaying(null));
+const COPY_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 function renderVocab() {
   const box = $("#info-vocab"), vs = vocabSet();
   const trIdx = { en: 1, "zh-TW": 2, id: 3, ja: 4, fr: 5 }[lang];
@@ -725,7 +742,7 @@ function renderVocab() {
         '<div class="vmean"' + (rv ? "" : " hidden") + ">" + esc(c.mean) + "</div>" +
         c.ex.map((e) => '<div class="vex"><button class="vplay sm" data-play="' + c.play + "-ex" + e.n + '" data-text="' + esc(e.tts) + '" data-tl="' + c.tl + '" title="' + esc(t("playSentence")) + '" aria-label="' + esc(t("playSentence")) + '">🔊</button>' +
           '<div class="vex-body"><button class="vmask" data-act="reveal"' + (rv ? " hidden" : "") + ">" + esc(t("tapReveal")) + "</button>" +
-          '<div class="vtext"' + (rv ? "" : " hidden") + ' data-act="hide"><div class="ven">' + e.html + "</div>" + (e.kana ? '<div class="vkana">' + esc(e.kana) + "</div>" : "") + '<div class="vtr">' + e.tr + "</div></div></div></div>").join("") + "</div>").join("");
+          '<div class="vtext"' + (rv ? "" : " hidden") + ' data-act="hide"><div class="ven">' + e.html + "</div>" + (e.kana ? '<div class="vkana">' + esc(e.kana) + "</div>" : "") + '<div class="vtr">' + e.tr + '</div><button class="vcopy" data-copy="' + esc(e.tts) + '" title="' + esc(t("copySentence")) + '" aria-label="' + esc(t("copySentence")) + '">' + COPY_SVG + '</button></div></div></div>').join("") + "</div>").join("");
 }
 function bmPaintVocab() {
   document.querySelectorAll("#info-vocab [data-vbm]").forEach((b) => {
@@ -737,6 +754,7 @@ function bmPaintVocab() {
   });
 }
 $("#info-vocab").addEventListener("click", (e) => {
+  const cp = e.target.closest("[data-copy]"); if (cp) { e.stopPropagation(); copyText(cp.dataset.copy).then(() => { cp.textContent = "✓"; cp.classList.add("ok"); toast(t("copied")); setTimeout(() => { cp.innerHTML = COPY_SVG; cp.classList.remove("ok"); }, 1300); }); return; }
   const pb = e.target.closest("[data-play]"); if (pb) { playVocab(pb.dataset.play, pb.dataset.text, pb.dataset.tl); return; }
   const vsb = e.target.closest("[data-vset]:not([data-vbm])"); if (vsb) { vocabSetPick = { lang, set: vsb.dataset.vset }; vocabAudio.pause(); cardRender(); return; }
   const bb = e.target.closest("[data-vbm]"); if (bb) { const k = bb.dataset.vbm; if (BM.items[k]) { bmDel(k); toast(t("bmDeleted")); } else { bmSet(k, bb.dataset.vset ? { vocab: bb.dataset.word, vset: bb.dataset.vset, vslug: bb.dataset.vslug, mech: state.mech } : { vocab: bb.dataset.word, mech: state.mech }); toast(t("bmAdded") + " · " + bmTime(BM.items[k].t)); } bmPaint(); return; }
@@ -745,9 +763,56 @@ $("#info-vocab").addEventListener("click", (e) => {
   if (a.dataset.act === "all") { vocabRevealAll = !vocabRevealAll; const keep = vocabAudio.dataset.id; renderVocab(); bmPaintVocab(); if (!vocabAudio.paused) markVocabPlaying(keep); }
   else if (a.dataset.act === "mean") { const m = card.querySelector(".vmean"); m.hidden = !m.hidden; a.textContent = t(m.hidden ? "showMeaning" : "hideMeaning"); }
   else if (a.dataset.act === "reveal") { a.hidden = true; a.nextElementSibling.hidden = false; }
-  else if (a.dataset.act === "hide") { a.hidden = true; a.previousElementSibling.hidden = false; }
+  else if (a.dataset.act === "hide") { if (String(window.getSelection?.() || "").trim() || e.detail > 1) return; // v14: dragging to select / double-click to copy keeps the sentence open
+ a.hidden = true; a.previousElementSibling.hidden = false; }
 });
 try { cardRender(); } catch (e) {}
+// v14: copy helper (Clipboard API with a textarea fallback)
+function copyText(s) {
+  const fb = () => { const ta = document.createElement("textarea"); ta.value = s; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove(); };
+  try { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s).catch(fb); } catch (e) {}
+  fb(); return Promise.resolve();
+}
+// v14: floating reopen pill + drag-to-resize info panel (desktop / wide tablet)
+(() => {
+  const info = $("#info"), pill = $("#info-reopen");
+  pill.onclick = () => { select(null); state.overview = true; renderInfo(); };
+  const hs = ["l", "b", "bl"].map((k) => { const d = document.createElement("div"); d.className = "ih ih-" + k; d.dataset.h = k; d.innerHTML = '<span class="ih-grip"></span>'; document.body.appendChild(d); return d; });
+  const wide = () => window.innerWidth > 860;
+  const maxW = () => Math.min(720, window.innerWidth * 0.62);
+  let size = null; try { size = JSON.parse(localStorage.getItem("ms3d.infoSize") || "null"); } catch (e) {}
+  const apply = () => {
+    if (!wide() || !size) { info.style.width = info.style.height = info.style.maxHeight = ""; return; }
+    if (size.w) info.style.width = Math.round(Math.max(280, Math.min(maxW(), size.w))) + "px";
+    if (size.h) { const top = info.getBoundingClientRect().top || 112, h = Math.round(Math.max(200, Math.min(window.innerHeight - top - 12, size.h))) + "px"; info.style.height = h; info.style.maxHeight = h; }
+  };
+  const sync = () => {
+    const show = !info.hidden && wide(); pill.hidden = !info.hidden;
+    for (const d of hs) d.hidden = !show; if (!show) return;
+    const r = info.getBoundingClientRect(), [l, b, bl] = hs;
+    Object.assign(l.style, { left: r.left - 5 + "px", top: r.top + 14 + "px", height: Math.max(0, r.height - 28) + "px" });
+    Object.assign(b.style, { left: r.left + 14 + "px", top: r.bottom - 5 + "px", width: Math.max(0, r.width - 28) + "px" });
+    Object.assign(bl.style, { left: r.left - 7 + "px", top: r.bottom - 11 + "px" });
+  };
+  hs.forEach((d) => d.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); d.setPointerCapture(e.pointerId); document.body.classList.add("ih-drag"); d.classList.add("on");
+    const r0 = info.getBoundingClientRect(), k = d.dataset.h;
+    const mv = (ev) => {
+      size = size || {};
+      if (k !== "b") size.w = Math.max(280, Math.min(maxW(), r0.right - ev.clientX));
+      if (k !== "l") size.h = Math.max(200, Math.min(window.innerHeight - r0.top - 12, ev.clientY - r0.top));
+      apply(); sync();
+    };
+    const up = () => { d.removeEventListener("pointermove", mv); d.removeEventListener("pointerup", up); d.removeEventListener("pointercancel", up); document.body.classList.remove("ih-drag"); d.classList.remove("on"); try { localStorage.setItem("ms3d.infoSize", JSON.stringify(size)); } catch (e) {} };
+    d.addEventListener("pointermove", mv); d.addEventListener("pointerup", up); d.addEventListener("pointercancel", up);
+  }));
+  hs.forEach((d) => d.addEventListener("dblclick", () => { size = null; localStorage.removeItem("ms3d.infoSize"); apply(); sync(); }));
+  new MutationObserver(() => { apply(); sync(); }).observe(info, { attributes: true, attributeFilter: ["hidden"] });
+  try { new ResizeObserver(sync).observe(info); } catch (e) {}
+  window.addEventListener("resize", () => { apply(); sync(); });
+  apply(); sync();
+  window.__infoUi = { sync, apply, size: () => size };
+})();
 
 
 // ---------- v11: Understood (已看懂) — stored as "done:<mech>" items in the synced bookmark store ----------

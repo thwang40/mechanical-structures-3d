@@ -21,6 +21,10 @@ export function vocabForCardIJ(set, m, pid) {
   for (const v of lit) if (out.length < IJ_MAX) out.push(v);
   if (out.length < IJ_MIN) for (const v of pool.map((v) => [v, sc(v, t2)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).map((x) => x[0])) { if (out.length >= IJ_MIN + 1) break; if (!out.includes(v)) out.push(v); }
   for (const w of FALLBACK[set]) { if (out.length >= IJ_MIN) break; const v = pool.find((x) => x.word === w); if (v && !out.includes(v)) out.push(v); }
+  if (!pid) { // v14: words from this mechanism's Step-by-step captions
+    const st = (m.steps || []).map((s) => s.title[set] + " " + s.text[set]).join(" ");
+    for (const v of pool.map((v) => [v, sc(v, st)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).map((x) => x[0])) { if (out.length >= IJ_MAX + 3) break; if (!out.includes(v)) out.push(v); }
+  }
   return out;
 }
 // one combined regex for inline highlighting (longest sources first so 押し / 押す etc. never nest)

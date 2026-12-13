@@ -4258,5 +4258,710 @@
   "file": "geared-ex2.mp3",
   "text": "This product line is geared toward first-time buyers.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "fulcrum-word.mp3",
+  "text": "fulcrum",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fulcrum-ex1.mp3",
+  "text": "Put the fulcrum closer to the heavy end and lifting gets much easier.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fulcrum-ex2.mp3",
+  "text": "Our Jakarta distributor is the fulcrum of the whole Southeast Asia plan.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "arc-word.mp3",
+  "text": "arc",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "arc-ex1.mp3",
+  "text": "You can hear the arc crackle when you unplug a heater that's still running.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "arc-ex2.mp3",
+  "text": "Worn relay contacts start arcing, so we replace them at every service.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "governor-word.mp3",
+  "text": "governor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "governor-ex1.mp3",
+  "text": "The governor keeps the engine from over-revving even at full throttle.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "governor-ex2.mp3",
+  "text": "The elevator's governor tripped during the test, exactly as it should.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "thrust-word.mp3",
+  "text": "thrust",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "thrust-ex1.mp3",
+  "text": "The thrust bearing takes the axial load from the screw.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "thrust-ex2.mp3",
+  "text": "The main thrust of the meeting was cutting lead times.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ledge-word.mp3",
+  "text": "ledge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ledge-ex1.mp3",
+  "text": "The cat was sleeping on the window ledge all afternoon.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ledge-ex2.mp3",
+  "text": "The part sits on a small ledge inside the housing, so no screws are needed.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hairspring-word.mp3",
+  "text": "hairspring",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hairspring-ex1.mp3",
+  "text": "A magnetized hairspring can make a mechanical watch run minutes fast.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hairspring-ex2.mp3",
+  "text": "The watchmaker adjusted the hairspring under a microscope.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "exhaust-word.mp3",
+  "text": "exhaust",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "exhaust-ex1.mp3",
+  "text": "Don't park with the exhaust pointing at the open window.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "exhaust-ex2.mp3",
+  "text": "I'm exhausted — we've been on calls with customers since 7 a.m.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "shroud-word.mp3",
+  "text": "shroud",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shroud-ex1.mp3",
+  "text": "The fan shroud directs all the air through the radiator.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shroud-ex2.mp3",
+  "text": "The deal was shrouded in secrecy until the press release.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "alternating-word.mp3",
+  "text": "alternating",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "alternating-ex1.mp3",
+  "text": "Household outlets supply alternating current at 60 hertz in Taiwan.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "alternating-ex2.mp3",
+  "text": "We work alternating shifts, so I'm on nights next week.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "overload-word.mp3",
+  "text": "overload",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "overload-ex1.mp3",
+  "text": "Plugging the kettle and the heater into one strip will overload it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "overload-ex2.mp3",
+  "text": "Sorry for the late reply — I'm completely overloaded this week.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "quench-word.mp3",
+  "text": "quench",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "quench-ex1.mp3",
+  "text": "The blades are heated and then quenched in oil to harden them.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "quench-ex2.mp3",
+  "text": "Nothing quenches your thirst like cold barley tea in summer.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "carriage-word.mp3",
+  "text": "carriage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "carriage-ex1.mp3",
+  "text": "The printer carriage slides back and forth across the paper.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "carriage-ex2.mp3",
+  "text": "Carriage and insurance are included in the CIF price.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "intake-word.mp3",
+  "text": "intake",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "intake-ex1.mp3",
+  "text": "Keep the air intake clear or the machine will overheat.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "intake-ex2.mp3",
+  "text": "My doctor told me to cut down my sugar intake.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stroke-word.mp3",
+  "text": "stroke",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stroke-ex1.mp3",
+  "text": "This cylinder has a 50 mm stroke, so check the clearance.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stroke-ex2.mp3",
+  "text": "With one stroke of the pen, the whole project was cancelled.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "discharge-word.mp3",
+  "text": "discharge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "discharge-ex1.mp3",
+  "text": "Lithium batteries last longer if you don't fully discharge them.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "discharge-ex2.mp3",
+  "text": "My dad was discharged from the hospital this morning.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "knurled-word.mp3",
+  "text": "knurled",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "knurled-ex1.mp3",
+  "text": "Turn the knurled knob by hand — no tools needed.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "knurled-ex2.mp3",
+  "text": "The customer asked for a knurled finish on the handle.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "offset-word.mp3",
+  "text": "offset",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "offset-ex1.mp3",
+  "text": "The hole is offset 2 mm from the center, so it's not a mistake.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "offset-ex2.mp3",
+  "text": "The higher price is offset by lower shipping costs.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "converge-word.mp3",
+  "text": "converge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "converge-ex1.mp3",
+  "text": "All the highways converge on the city center at rush hour.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "converge-ex2.mp3",
+  "text": "Our views finally converged after two hours of discussion.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ferromagnetic-word.mp3",
+  "text": "ferromagnetic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ferromagnetic-ex1.mp3",
+  "text": "Induction pans must have a ferromagnetic base — test it with a fridge magnet.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ferromagnetic-ex2.mp3",
+  "text": "Aluminium isn't ferromagnetic, so the magnet won't stick.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "resistance-word.mp3",
+  "text": "resistance",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "resistance-ex1.mp3",
+  "text": "Measure the heater's resistance first — if it's infinite, the coil is broken.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "resistance-ex2.mp3",
+  "text": "There's a lot of resistance to the new price list from our agents.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "conduct-word.mp3",
+  "text": "conduct",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "conduct-ex1.mp3",
+  "text": "Copper conducts heat much better than stainless steel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "conduct-ex2.mp3",
+  "text": "We'll conduct a full inspection before shipment.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "drown-out-word.mp3",
+  "text": "drown out",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drown-out-ex1.mp3",
+  "text": "The music was so loud it drowned out the announcement.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drown-out-ex2.mp3",
+  "text": "I put on headphones to drown out the noise from the workshop.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "molecule-word.mp3",
+  "text": "molecule",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "molecule-ex1.mp3",
+  "text": "Microwaves make water molecules vibrate, and that friction heats the food.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "molecule-ex2.mp3",
+  "text": "The coating has a molecular layer that repels water.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tumble-word.mp3",
+  "text": "tumble",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tumble-ex1.mp3",
+  "text": "Tumble dry on low, or the sweater will shrink.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tumble-ex2.mp3",
+  "text": "Steel prices tumbled last quarter, so let's renegotiate.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "build-up-word.mp3",
+  "text": "build-up",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "build-up-ex1.mp3",
+  "text": "Descale the kettle monthly to stop limescale build-up.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "build-up-ex2.mp3",
+  "text": "There's a build-up of orders before Chinese New Year.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "excess-word.mp3",
+  "text": "excess",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "excess-ex1.mp3",
+  "text": "Wipe off the excess glue before it dries.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "excess-ex2.mp3",
+  "text": "We had to pay excess baggage at the airport.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "granular-word.mp3",
+  "text": "granular",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "granular-ex1.mp3",
+  "text": "Granular activated carbon removes chlorine taste from tap water.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "granular-ex2.mp3",
+  "text": "The customer wants more granular data — broken down by week, not month.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bladder-word.mp3",
+  "text": "bladder",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bladder-ex1.mp3",
+  "text": "The blood pressure cuff has an inflatable bladder inside.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bladder-ex2.mp3",
+  "text": "Drink less coffee in the evening if your bladder wakes you up at night.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sleeve-word.mp3",
+  "text": "sleeve",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sleeve-ex1.mp3",
+  "text": "Press a bronze sleeve into the hole to stop the wear.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sleeve-ex2.mp3",
+  "text": "Roll up your sleeves — we have a lot of boxes to pack.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "choke-word.mp3",
+  "text": "choke",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "choke-ex1.mp3",
+  "text": "A clogged filter chokes the airflow and the motor runs hot.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "choke-ex2.mp3",
+  "text": "He choked in the final and missed an easy shot.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "proportional-word.mp3",
+  "text": "proportional",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "proportional-ex1.mp3",
+  "text": "Shipping cost is proportional to weight, so lighter packaging saves money.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "proportional-ex2.mp3",
+  "text": "Your bonus is proportional to the sales you bring in.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "engage-word.mp3",
+  "text": "engage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "engage-ex1.mp3",
+  "text": "Press the clutch fully, or the gears won't engage smoothly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "engage-ex2.mp3",
+  "text": "Short videos engage customers better than long PDFs.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pierce-word.mp3",
+  "text": "pierce",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pierce-ex1.mp3",
+  "text": "Pierce the film a few times before you microwave it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pierce-ex2.mp3",
+  "text": "A piercing scream came from the next room.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "clinch-word.mp3",
+  "text": "clinch",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clinch-ex1.mp3",
+  "text": "The free samples helped us clinch the order.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clinch-ex2.mp3",
+  "text": "The stapler clinches the legs flat against the paper.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "strain-word.mp3",
+  "text": "strain",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "strain-ex1.mp3",
+  "text": "The strain gauge measures tiny changes as the beam bends.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "strain-ex2.mp3",
+  "text": "I strained my back carrying those cartons.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "zigzag-word.mp3",
+  "text": "zigzag",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "zigzag-ex1.mp3",
+  "text": "The road zigzags up the mountain to Alishan.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "zigzag-ex2.mp3",
+  "text": "Use a zigzag stitch on the edge so it won't fray.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hopper-word.mp3",
+  "text": "hopper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hopper-ex1.mp3",
+  "text": "Fill the hopper with beans and the grinder does the rest.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hopper-ex2.mp3",
+  "text": "The hopper on the injection machine needs dry pellets.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "obstacle-word.mp3",
+  "text": "obstacle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "obstacle-ex1.mp3",
+  "text": "The robot vacuum maps the room and steers around obstacles.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "obstacle-ex2.mp3",
+  "text": "The biggest obstacle to the deal is the payment terms.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "shuttle-word.mp3",
+  "text": "shuttle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shuttle-ex1.mp3",
+  "text": "The hotel has a free shuttle to the airport every 30 minutes.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shuttle-ex2.mp3",
+  "text": "I spent the week shuttling between the factory and the customer.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "trigger-word.mp3",
+  "text": "trigger",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trigger-ex1.mp3",
+  "text": "Burning toast triggered the smoke alarm again.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trigger-ex2.mp3",
+  "text": "Stress is a common trigger for my hives.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "vessel-word.mp3",
+  "text": "vessel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vessel-ex1.mp3",
+  "text": "The ultrasound shows how blood flows through the vessels.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vessel-ex2.mp3",
+  "text": "The vessel left Kaohsiung on Monday, ETA Jakarta next Friday.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "inflate-word.mp3",
+  "text": "inflate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inflate-ex1.mp3",
+  "text": "Inflate the tires to the pressure on the door sticker.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inflate-ex2.mp3",
+  "text": "Inflation has pushed up our raw material costs by 8%.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "artery-word.mp3",
+  "text": "artery",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "artery-ex1.mp3",
+  "text": "High blood pressure can damage your arteries over time.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "artery-ex2.mp3",
+  "text": "This road is the main artery into the industrial park.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "frequency-word.mp3",
+  "text": "frequency",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "frequency-ex1.mp3",
+  "text": "The induction coil runs at a high frequency you can't hear.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "frequency-ex2.mp3",
+  "text": "We increased the frequency of quality checks after the complaint.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sensor-word.mp3",
+  "text": "sensor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sensor-ex1.mp3",
+  "text": "The parking sensor beeps faster as you get closer to the wall.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sensor-ex2.mp3",
+  "text": "A faulty temperature sensor kept shutting the machine down.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "detect-word.mp3",
+  "text": "detect",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "detect-ex1.mp3",
+  "text": "The meter detects even tiny gas leaks.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "detect-ex2.mp3",
+  "text": "I detected a bit of hesitation in his voice about the price.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "magnetism-word.mp3",
+  "text": "magnetism",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "magnetism-ex1.mp3",
+  "text": "Heat a magnet past its Curie point and it loses its magnetism.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "magnetism-ex2.mp3",
+  "text": "He has a kind of magnetism that makes customers trust him.",
+  "voice": "en-US-GuyNeural"
  }
 ]

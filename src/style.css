@@ -421,3 +421,28 @@ html[data-theme=light] #info-vocab .vocab-head h4{color:#b45309!important}
 .info-acts2 .done-btn{padding:0 11px;font-size:12.5px}
 .info-acts2 .bm-time{margin:0;display:inline-flex;align-items:center}
 .info-acts2 .bm-time[hidden]{display:none}
+
+/* v14: selectable text, copy button, step-caption vocab, reopen pill, resize handles */
+#info p,#info li,#info .vtext,#info .ven,#info .vtr,#info .vkana,#info .vmean,#step-text,#step-title{user-select:text;-webkit-user-select:text}
+.vtext{position:relative;padding-right:30px}
+.vcopy{position:absolute;top:0;right:0;width:24px;height:24px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--mut);font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.vcopy:hover{color:var(--acc);border-color:var(--acc)}.vcopy.ok{color:#22c55e;border-color:#22c55e}
+html[data-theme=light] .vcopy{background:#f8fafc;color:#475569;border-color:#cbd5e1}
+#step-text .vw,#step-title .vw{font:inherit;color:inherit;background:rgba(250,204,21,.16);border:0;border-bottom:1.5px dashed #facc15;border-radius:3px;padding:0 2px;margin:0;cursor:pointer}
+#step-text .vw:hover,#step-title .vw:hover{background:rgba(250,204,21,.32)}
+html[data-theme=light] #step-text .vw,html[data-theme=light] #step-title .vw{background:rgba(250,204,21,.28);border-bottom-color:#ca8a04}
+.info-reopen{position:fixed;top:112px;right:12px;z-index:14;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--fg,#e2e8f0);font-family:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.35);animation:pop .22s ease}
+.info-reopen:hover{border-color:var(--acc);color:var(--acc)}
+.info-reopen[hidden]{display:none}
+html[data-theme=light] .info-reopen{background:#fff;color:#1e293b;border-color:#cbd5e1;box-shadow:0 6px 22px rgba(15,23,42,.12)}
+@media (max-width:860px){.info-reopen{top:auto;bottom:118px;right:12px}}
+.ih{position:fixed;z-index:15;touch-action:none}
+.ih[hidden]{display:none}
+.ih-l{width:10px;cursor:ew-resize}.ih-b{height:10px;cursor:ns-resize}.ih-bl{width:18px;height:18px;cursor:nesw-resize}
+.ih-grip{position:absolute;opacity:0;transition:opacity .15s;background:var(--acc,#60a5fa);border-radius:3px}
+.ih-l .ih-grip{left:3px;top:50%;width:4px;height:44px;margin-top:-22px}
+.ih-b .ih-grip{top:3px;left:50%;height:4px;width:44px;margin-left:-22px}
+.ih-bl .ih-grip{left:4px;top:4px;width:10px;height:10px;border-radius:2px 2px 2px 8px;background:none;border-left:3px solid var(--acc,#60a5fa);border-bottom:3px solid var(--acc,#60a5fa)}
+.ih:hover .ih-grip,.ih.on .ih-grip{opacity:.9}
+body.ih-drag,body.ih-drag *{user-select:none!important;-webkit-user-select:none!important}
+body.ih-drag #info{transition:none}
