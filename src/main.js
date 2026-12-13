@@ -9,12 +9,14 @@ import "./i18n3.js";
 import "./i18n4.js";
 import "./i18n5.js";
 import "./i18n6.js";
+import "./i18n7.js";
+import { buildAirConditioner, buildRefrigerator, buildThermosFlask, buildElectricKettle, buildGasStove, buildDehumidifier } from "./mechanisms7.js";
 import { buildPowerBank, buildButaneStove } from "./mechanisms6.js";
 import { buildElevator, buildEscalator, buildInductionCooktop, buildElectricOven, buildEspressoMachine } from "./mechanisms5.js";
 import { mechText, partText, stepText } from "./speechText.js";
 import { buildDoorCloser, buildTapeMeasure, buildFoldingUmbrella, buildZipper, buildNailClipper } from "./mechanisms4.js";
 import { buildToiletTank, buildMixerFaucet, buildCircuitBreaker, buildToaster, buildRiceCooker, buildCompressor } from "./mechanisms3.js";
-Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper, elevator: buildElevator, escalator: buildEscalator, inductionCooktop: buildInductionCooktop, electricOven: buildElectricOven, espressoMachine: buildEspressoMachine, powerBank: buildPowerBank, butaneStove: buildButaneStove });
+Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper, elevator: buildElevator, escalator: buildEscalator, inductionCooktop: buildInductionCooktop, electricOven: buildElectricOven, espressoMachine: buildEspressoMachine, powerBank: buildPowerBank, butaneStove: buildButaneStove, airConditioner: buildAirConditioner, refrigerator: buildRefrigerator, thermosFlask: buildThermosFlask, electricKettle: buildElectricKettle, gasStove: buildGasStove, dehumidifier: buildDehumidifier });
 import "./style.css";
 
 const LS_KEY = "ms3d.lang", MECH_KEY = "ms3d.mech";
@@ -41,7 +43,7 @@ scene.environmentIntensity = 0.9;
 const camera = new THREE.PerspectiveCamera(35, 1, 0.04, 40);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 0.1; controls.maxDistance = 8; controls.autoRotateSpeed = 1.2; controls.screenSpacePanning = true;
-scene.add(new THREE.HemisphereLight(0xc8dcff, 0x1a1024, 0.5));
+const hemi = new THREE.HemisphereLight(0xc8dcff, 0x1a1024, 0.5); scene.add(hemi);
 const key = new THREE.DirectionalLight(0xfff0e0, 2.2); key.position.set(2, 3, 2.5); scene.add(key);
 const fill = new THREE.DirectionalLight(0x9ec5ff, 0.8); fill.position.set(-2.5, 1.4, 1.6); scene.add(fill);
 const back = new THREE.DirectionalLight(0xffffff, 0.9); back.position.set(0, 2.2, -3); scene.add(back);
@@ -61,6 +63,47 @@ const floorG = new THREE.Group(); scene.add(floorG);
 }
 
 const state = { mech: MECHS[localStorage.getItem(MECH_KEY)] ? localStorage.getItem(MECH_KEY) : "lock", vis: {}, isolated: null, selected: null, overview: false, animate: true, autoRotate: false, shell: 0.3, mt: 0, explode: 0, section: false, sectionV: 0.5, labels: false, flows: true, stepMode: false, dmode: "hot", step: 0, stepT: 0, rt: 0 };
+// ---------- Light / Dark theme (default light) ----------
+const THEME_KEY = "ms3d.theme";
+let theme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+const floorTex = {};
+for (const th of ["dark", "light"]) { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  if (th === "dark") { gr.addColorStop(0, "rgba(90,180,255,0.35)"); gr.addColorStop(0.5, "rgba(60,120,220,0.12)"); } else { gr.addColorStop(0, "rgba(100,116,139,0.30)"); gr.addColorStop(0.5, "rgba(148,163,184,0.14)"); }
+  gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); floorTex[th] = new THREE.CanvasTexture(c); floorTex[th].colorSpace = THREE.SRGBColorSpace; }
+const BG_LIGHT = new THREE.Color(0xf4f6fa);
+function applyThemeModel() {
+  if (!M) return; const light = theme === "light";
+  M.K.root.traverse((o) => {
+    const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const mt of mats) {
+      if (mt.userData.housing && mt.color) { if (!mt.userData.baseCol) mt.userData.baseCol = mt.color.clone(); mt.color.copy(mt.userData.baseCol); if (light) mt.color.multiplyScalar(0.74); }
+      if (mt.blending === THREE.AdditiveBlending || mt.userData.addit) { mt.userData.addit = true; mt.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending; mt.needsUpdate = true; }
+      if (o.userData.flow) mt.color.setScalar(light ? 0.68 : 1);
+    }
+    if (o.userData.themeEdge) o.visible = light;
+  });
+}
+function addEdges() {
+  const lm = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.32, depthWrite: false });
+  for (const mesh of allMeshes) { if (mesh.isInstancedMesh || !mesh.material.userData.housing || !mesh.geometry) continue;
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), lm); e.userData.themeEdge = true; e.renderOrder = 11; e.raycast = () => {}; mesh.add(e); }
+}
+function applyTheme(th) {
+  theme = th; localStorage.setItem(THEME_KEY, th);
+  document.documentElement.dataset.theme = th;
+  const light = th === "light";
+  scene.background = light ? BG_LIGHT : null;
+  renderer.toneMappingExposure = light ? 0.98 : 1.05;
+  hemi.color.set(light ? 0xffffff : 0xc8dcff); hemi.groundColor.set(light ? 0x8a94a6 : 0x1a1024); hemi.intensity = light ? 0.75 : 0.5;
+  key.intensity = light ? 2.4 : 2.2; rim.color.set(light ? 0x9fb4d8 : 0x66d0ff); rim.intensity = light ? 0.9 : 1.3; back.intensity = light ? 1.1 : 0.9;
+  const fl = floorG.children[0], rg = floorG.children[1]; if (fl) { fl.material.map = floorTex[th]; fl.material.needsUpdate = true; }
+  if (rg) { rg.material.color.set(light ? 0x94a3b8 : 0x4fa8ff); rg.material.opacity = light ? 0.75 : 0.35; }
+  document.querySelectorAll("#theme-seg button").forEach((b) => b.classList.toggle("active", b.dataset.th === th));
+  applyThemeModel();
+}
+document.querySelectorAll("#theme-seg button").forEach((b) => (b.onclick = () => applyTheme(b.dataset.th)));
+function renderThemeTexts() { document.querySelectorAll("#theme-seg button").forEach((b) => { const s = b.querySelector(".tx"); if (s) s.textContent = t(b.dataset.th); b.title = t(b.dataset.th); }); }
+
 let M = null, allMeshes = [], bbox = new THREE.Box3();
 const mech = () => MECHS[state.mech];
 const partIds = () => Object.keys(mech().parts);
@@ -82,6 +125,7 @@ function loadMech(id) { if (ttsReady) stopSpeech();
   state.step = 0; state.stepT = 0; applyExplode(); applySection(); buildStepBar(); buildLabels();
   floorG.position.y = bbox.min.y - 0.01;
   const s = bbox.getSize(new THREE.Vector3()); floorG.scale.setScalar(Math.max(s.x, s.z) * 0.85);
+  addEdges(); applyThemeModel();
   applyShell(); applyVisibility(); buildMechBar(); buildCats(); renderTexts(); buildDMode();
   setView("full", 900);
   state.overview = window.innerWidth > 860; renderInfo();
@@ -190,7 +234,7 @@ canvas.addEventListener("pointerleave", () => (tip.hidden = true));
 // ---------- UI ----------
 function buildLangSelect() { const s = $("#lang"); s.innerHTML = LANGS.map((l) => '<option value="' + l.code + '">' + l.label + "</option>").join(""); s.value = lang; s.onchange = () => setLang(s.value); }
 function setLang(l) { lang = l; localStorage.setItem(LS_KEY, l); stopSpeech(); renderTexts(); buildMechBar(); buildCats(); renderInfo(); buildStepBar(); buildLabels(); buildDMode(); }
-function renderTexts() {
+function renderTexts() { renderThemeTexts();
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
   document.querySelectorAll("[data-i18n-title]").forEach((el) => (el.title = t(el.dataset.i18nTitle)));
@@ -384,6 +428,7 @@ window.addEventListener("resize", resize);
 resize();
 buildLangSelect();
 camera.position.set(2, 1.5, 3);
+applyTheme(theme);
 loadMech(state.mech);
 { const v = views().full; const tg = new THREE.Vector3(...v.target); camera.position.copy(new THREE.Vector3(...v.pos)); controls.target.copy(tg); }
 if (window.innerWidth < 860) document.body.classList.remove("drawer-open"); else document.body.classList.add("drawer-open");
@@ -405,4 +450,4 @@ function frame() {
 }
 $("#loading").remove();
 frame();
-window.__mech = { audio: () => ({ el: audio, speed, rate: audio.playbackRate, last: lastAudio, speaking }), setSpeed,  setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };
+window.__mech = { setTheme: applyTheme, getTheme: () => theme,  audio: () => ({ el: audio, speed, rate: audio.playbackRate, last: lastAudio, speaking }), setSpeed,  setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };

@@ -146,3 +146,47 @@ body.drawer-open #sidebar{transform:none}
 #step-cap .tts-group{flex:0 0 auto}
 #step-cap[hidden] .speed-seg{display:none}
 @media (max-width:860px){.speed-seg button{padding:7px 8px;min-width:36px;font-size:11.5px}}
+
+/* ===== v5 theme toggle + light theme ===== */
+.theme-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel);flex:none}
+.theme-seg button{background:transparent;border:0;padding:6px 11px;font-size:12.5px;cursor:pointer;color:var(--mut);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.theme-seg button+button{border-left:1px solid var(--line)}
+.theme-seg button.active{background:linear-gradient(180deg,#2a74c9,#1d5aa6);color:#fff}
+@media (max-width:860px){.theme-seg .tx{display:none}.theme-seg button{padding:7px 9px}}
+html[data-theme=light]{--bg:#f4f6fa;--panel:rgba(255,255,255,.92);--line:#e2e8f0;--txt:#0f172a;--mut:#475569;--acc:#2563eb;color-scheme:light}
+html[data-theme=light],html[data-theme=light] body{background:radial-gradient(ellipse at 50% 35%,#ffffff 0%,#f4f6fa 55%,#e8edf4 100%)}
+html[data-theme=light] .topbar{background:linear-gradient(180deg,rgba(244,246,250,.95),rgba(244,246,250,0))}
+html[data-theme=light] #sidebar,html[data-theme=light] #info,html[data-theme=light] #mechbar,html[data-theme=light] #step-cap,html[data-theme=light] .views,html[data-theme=light] #stepbar .step-row,html[data-theme=light] #dmode,html[data-theme=light] .icon-btn,html[data-theme=light] .lang select{box-shadow:0 6px 22px rgba(15,23,42,.08),0 1px 3px rgba(15,23,42,.06)}
+html[data-theme=light] .org .chk,html[data-theme=light] .view-btn,html[data-theme=light] .mech-btn,html[data-theme=light] .mech-item,html[data-theme=light] .seg-btn,html[data-theme=light] .sex-btn,html[data-theme=light] #dmode-note{color:#334155}
+html[data-theme=light] .view-btn:hover,html[data-theme=light] .mech-btn:hover,html[data-theme=light] .mech-item:hover{background:rgba(15,23,42,.05)}
+html[data-theme=light] .view-btn.active{background:rgba(37,99,235,.12);border-color:rgba(37,99,235,.45);color:#1d4ed8}
+html[data-theme=light] .mech-btn.active{background:rgba(245,158,11,.14);border-color:rgba(217,119,6,.55);color:#92400e}
+html[data-theme=light] .mech-item.active{background:rgba(37,99,235,.1);color:#1d4ed8}
+html[data-theme=light] .seg{background:rgba(15,23,42,.05)}
+html[data-theme=light] .seg-btn.active,html[data-theme=light] .theme-seg button.active{color:#fff}
+html[data-theme=light] .pill{background:#fff;color:#334155}
+html[data-theme=light] .pill.active{background:#f59e0b;border-color:#f59e0b;color:#1a1206}
+html[data-theme=light] .count{background:rgba(15,23,42,.06)}
+html[data-theme=light] .iso{background:rgba(37,99,235,.08);border-color:rgba(37,99,235,.3);color:#1d4ed8}
+html[data-theme=light] .tag,html[data-theme=light] #iso-banner{color:#92400e;background:rgba(245,158,11,.12);border-color:rgba(217,119,6,.35)}
+html[data-theme=light] .cap-head{color:#b45309}
+html[data-theme=light] #step-cap{border-color:rgba(217,119,6,.35)}
+html[data-theme=light] #step-text{color:#334155}
+html[data-theme=light] .org.sel .chk{color:#b45309}
+html[data-theme=light] .lbl{background:rgba(255,255,255,.95);color:#0f172a;border-color:#cbd5e1;box-shadow:0 2px 8px rgba(15,23,42,.12)}
+html[data-theme=light] .lbl.sel{border-color:#d97706;color:#b45309}
+html[data-theme=light] #label-lines line{stroke:rgba(51,65,85,.55)}
+html[data-theme=light] #label-lines circle{fill:#334155}
+html[data-theme=light] .speed-seg{background:#fff}
+html[data-theme=light] .speed-seg button{color:#475569}
+html[data-theme=light] .speed-seg button:hover{color:#0f172a}
+html[data-theme=light] .speed-seg button.active{background:rgba(245,158,11,.18);color:#92400e}
+html[data-theme=light] #tooltip{background:rgba(255,255,255,.96);color:#0f172a;border-color:#e2e8f0}
+html[data-theme=light] .hint,html[data-theme=light] .disclaimer{color:#64748b}
+html[data-theme=light] .btn.ghost{color:#1e293b;border-color:#cbd5e1}
+html[data-theme=light] .btn:not(.ghost){color:#fff}
+html[data-theme=light] #mechbar{scrollbar-color:rgba(15,23,42,.25) transparent}
+html[data-theme=light] #mechbar::-webkit-scrollbar-thumb,html[data-theme=light] #sidebar::-webkit-scrollbar-thumb{background:rgba(15,23,42,.22)}
+html[data-theme=light] #sidebar{scrollbar-color:rgba(15,23,42,.22) transparent}
+html[data-theme=light] body.drawer-open #scrim{background:rgba(15,23,42,.25)}
+html[data-theme=light] #loading{color:#475569}
