@@ -1,0 +1,261 @@
+import * as THREE from "three";
+import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const S01 = (x) => sm(clamp(x, 0, 1));
+function glowMat(c, o = 0.5) { return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); }
+function glow(parent, geo, c, o) { const m = new THREE.Mesh(geo, glowMat(c, o)); m.renderOrder = 30; m.raycast = () => {}; parent.add(m); return m; }
+function setEm(mat, color, k) { if (mat.userData.hl) return; mat.emissive.setRGB(color[0], color[1], color[2]); mat.emissiveIntensity = k; }
+function own(K, id, mesh, parent) { mesh.userData.part = id; if (!K.parts[id]) K.group(id); (parent || K.group(id)).add(mesh); K.parts[id].meshes.push(mesh); return mesh; }
+function label(parent, text, color, pos, w = 0.16) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.8)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 46; g.font = "bold 46px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 20) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.copy(pos); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fade = (s, on) => (s.material.opacity += ((on ? 1 : 0) - s.material.opacity) * 0.15);
+function cutLathe(pts, seg = 72) { const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg, Math.PI / 4, 1.5 * Math.PI); g.computeVertexNormals(); return g; }
+function cutMesh(K, id, pts, key, parent, arg, seg) { const m = K.mat(id, key, arg); m.side = THREE.DoubleSide; const mesh = new THREE.Mesh(cutLathe(pts, seg), m); return own(K, id, mesh, parent); }
+// fin block: fins spaced along x, spanning h (y) and d (z), plus copper tubes along x
+function finBlock(K, id, parent, { w, h, d, n, tubes = 3, key = "steel", arg, tubeKey = "copper" }) {
+  const g = new THREE.Group(); parent.add(g);
+  for (let i = 0; i < n; i++) K.add(id, box(0.0025, h, d), key, g, arg).position.set(-w / 2 + (i + 0.5) * (w / n), 0, 0);
+  for (let j = 0; j < tubes; j++) for (const dz of [-d * 0.25, d * 0.25]) K.add(id, cyl(0.0045, w + 0.02, 10).rotateZ(Math.PI / 2), tubeKey, g).position.set(0, -h / 2 + (j + 0.5) * (h / tubes), dz);
+  for (const s of [-1, 1]) K.add(id, box(0.006, h + 0.01, d + 0.006), "steel", g).position.set(s * (w / 2 + 0.006), 0, 0);
+  return g;
+}
+const flame = (parent, r, n, y, x0 = 0, z0 = 0, tilt = -0.5, big = 1) => { const out = []; const fG = new THREE.ConeGeometry(0.008 * big, 0.045 * big, 10, 1, true).translate(0, 0.0225 * big, 0), fI = new THREE.ConeGeometry(0.0045 * big, 0.024 * big, 8, 1, true).translate(0, 0.012 * big, 0);
+  for (let i = 0; i < n; i++) { const a = (i / n) * TAU; const g = new THREE.Group(); g.position.set(x0 + Math.cos(a) * r, y, z0 + Math.sin(a) * r); g.rotation.set(0, -a, tilt); parent.add(g); out.push({ g, o: glow(g, fG, 0x3a6bff, 0), i: glow(g, fI, 0x9fe8ff, 0), ph: Math.random() * 6 }); } return out; };
+const setFlames = (fl, t, k) => { for (const f of fl) { const s = 1 + 0.18 * Math.sin(t * 14 + f.ph) + 0.1 * Math.sin(t * 23 + f.ph * 2); f.g.scale.set(1, s * (0.35 + 0.65 * k), 1); f.o.material.opacity = k * 0.55; f.i.material.opacity = k * 0.8; } };
+
+
+// ---- extra helpers (v6A) ----
+function inst(K, id, geo, key, parent, list, arg) { const m = new THREE.InstancedMesh(geo, K.mat(id, key, arg), list.length); const o = new THREE.Object3D();
+  list.forEach((p, i) => { o.position.set(p[0], p[1], p[2]); o.rotation.set(p[3] || 0, p[4] || 0, p[5] || 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+  m.instanceMatrix.needsUpdate = true; return own(K, id, m, parent); }
+const wavePts = (a, b, amp, n, axis = "y") => { const out = []; for (let i = 0; i <= n; i++) { const t = i / n; const p = [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; const s = Math.sin(t * n * 0.5 * Math.PI) * amp; if (axis === "y") p[1] += s; else p[2] += s; out.push(p); } return out; };
+const spiralPts = (r, y0, y1, turns, n = 40, x0 = 0, z0 = 0, dir = 1) => { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, a = dir * t * turns * TAU; out.push([x0 + Math.cos(a) * r, lerp(y0, y1, t), z0 + Math.sin(a) * r]); } return out; };
+function cutLatheX(pts, seg = 64) { const g = cutLathe(pts, seg); g.rotateZ(-Math.PI / 2); return g; }
+
+
+function stripeTex(c1 = "#2a3a5a", c2 = "#3a4c70") { const c = document.createElement("canvas"); c.width = 64; c.height = 64; const g = c.getContext("2d"); g.fillStyle = c1; g.fillRect(0, 0, 64, 64); g.fillStyle = c2; for (let i = 0; i < 8; i++) g.fillRect(0, i * 8, 64, 4); g.strokeStyle = "rgba(255,255,255,0.15)"; for (let i = 0; i < 64; i += 6) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 64); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; }
+const zig = (a, b, n, amp) => { const out = [a]; for (let i = 1; i < n; i++) { const u = i / n; out.push([lerp(a[0], b[0], u) + (Math.random() - 0.5) * amp, lerp(a[1], b[1], u) + (Math.random() - 0.5) * amp, lerp(a[2], b[2], u) + (Math.random() - 0.5) * amp]); } out.push(b); return out; };
+
+// =============== Mechanical pencil ===============
+export function buildMechanicalPencil() {
+  const K = new Kit(); const R = new THREE.Group(); R.rotation.z = Math.PI / 2 - 0.12; R.scale.set(1.8, 1, 1.8); R.position.set(0.25, 0.12, 0); K.root.add(R);
+  const br = K.group("barrel", R, true); K.add("barrel", lathe([[0.018, 0.06], [0.022, 0.08], [0.022, 0.44], [0.02, 0.45]], 48), "glass", br, 0xe0ecf8);
+  const nsG = K.group("nose", R); const nM = K.mat("nose", "steel", "n"); nM.side = THREE.DoubleSide;
+  own(K, "nose", new THREE.Mesh(cutLathe([[0.0025, -0.01], [0.004, -0.01], [0.006, 0.01], [0.016, 0.05], [0.018, 0.075], [0.014, 0.075]], 48), nM), nsG);
+  const rt = K.group("retainer", R); const rM = K.mat("retainer", "black", "r"); rM.side = THREE.DoubleSide; own(K, "retainer", new THREE.Mesh(cutLathe([[0.0036, 0.022], [0.007, 0.022], [0.007, 0.034], [0.0036, 0.034], [0.0036, 0.022]], 32), rM), rt);
+  const ld = K.group("lead", R); const lG = new THREE.Group(); ld.add(lG); K.add("lead", cyl(0.0034, 0.3, 16).translate(0, 0.15, 0), "black", lG, "g"); K.mat("lead", "black", "g").color.set(0x3a3c42);
+  const rg = K.group("ring", R); const ringM = K.mat("ring", "brass", "r"); ringM.side = THREE.DoubleSide; own(K, "ring", new THREE.Mesh(cutLathe([[0.0075, 0.118], [0.011, 0.118], [0.011, 0.13], [0.0075, 0.13], [0.0075, 0.118]], 32), ringM), rg);
+  const ck = K.group("chuck", R); const cG = new THREE.Group(); ck.add(cG); const jaws = [];
+  for (let i = 0; i < 3; i++) { const j = new THREE.Group(); j.rotation.y = (i / 3) * TAU + 0.6; cG.add(j); const jm = K.add("chuck", new THREE.CylinderGeometry(0.0072, 0.0062, 0.05, 12, 1, false, 0.15, TAU / 3 - 0.3).translate(0, 0.145, 0), "brass", j); jaws.push(j); }
+  K.add("chuck", cyl(0.0055, 0.2, 16, 0.0055, true), "steel", cG, "t").position.y = 0.27; K.mat("chuck", "steel", "t").side = THREE.DoubleSide;
+  const sp = K.group("spring", R); const spr = K.add("spring", helix(0.0095, 1, 14, 0.0011), "steel", sp); spr.position.y = 0.175;
+  const cp = K.group("cap", R); const capG = new THREE.Group(); cp.add(capG); K.add("cap", cyl(0.016, 0.04, 32), "blue", capG).position.y = 0.465; K.add("cap", cyl(0.012, 0.015, 24), "white", capG).position.y = 0.49;
+  const st = { press: 0, push: 0, ret: 0, hold: 0 }; let d = 0;
+  K.flow({ parent: R, pts: [[0.03, 0.56, 0.02], [0.03, 0.5, 0.02]], c0: 0xff6a3a, n: 3, speed: 0.05, size: 0.012, active: () => st.press });
+  K.flow({ parent: R, pts: [[0.012, 0.0, 0.02], [0.012, -0.04, 0.02]], c0: 0x3a8aff, n: 3, speed: 0.04, size: 0.01, active: () => st.push });
+  K.flow({ parent: R, pts: [[0.02, 0.15, 0.02], [0.02, 0.2, 0.02]], c0: 0x3ac46a, n: 3, speed: 0.04, size: 0.01, active: () => st.ret });
+  const lb = { o: label(K.root, "OPEN", "#3ac46a", V(0.12, 0.17, 0.04), 0.08), c: label(K.root, "CLAMP", "#3a8aff", V(0.12, 0.17, 0.04), 0.09), r: label(K.root, "HOLD", "#f0a030", V(0.26, 0.18, 0.04), 0.08) };
+  return { K, closeup: "chuck", closeDir: [0.3, 0.5, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { barrel: [0, 0, -0.12], nose: [-0.06, 0, 0.05], retainer: [-0.03, 0, 0.1], lead: [0, -0.06, 0.06], ring: [0, 0, 0.1], chuck: [0.02, 0.05, 0.1], spring: [0, 0.08, 0.06], cap: [0.07, 0, 0.05] },
+    animate(t) { const tc = t % 12, n = Math.floor(t / 12) % 5;
+      st.press = tc < 3 ? 1 : 0; st.push = tc >= 3 && tc < 6 ? 1 : 0; st.ret = tc >= 6 && tc < 9 ? 1 : 0; st.hold = tc >= 9 ? 1 : 0;
+      d = tc < 6 ? 0.012 * S01((tc - 0.8) / 4) : 0.012 * (1 - S01((tc - 6.2) / 3));
+      cG.position.y = -d; capG.position.y = -d; spr.scale.y = 0.06 - d;
+      const open = clamp((d - 0.006) / 0.004, 0, 1); jaws.forEach((j) => (j.children[0].position.set(Math.cos(0.6) * 0, 0, 0), j.position.set(Math.sin(j.rotation.y + 0.5) * open * 0.0025, open * 0.0, Math.cos(j.rotation.y + 0.5) * open * 0.0025)));
+      const adv = tc < 4.8 ? Math.min(d, 0.006) : 0.006; lG.position.y = -0.008 - (n * 0.006 + adv);
+      fade(lb.o, open > 0.5); fade(lb.c, open <= 0.5 && tc < 9); fade(lb.r, st.hold || st.ret);
+    } };
+}
+
+// =============== Piezo gas lighter ===============
+export function buildPiezoLighter() {
+  const K = new Kit();
+  const tk = K.group("tank", K.root, true); K.add("tank", rbox(0.1, 0.2, 0.035, 0.012), "glass", tk, 0xd8f0ff).position.y = 0.1;
+  const fM = K.mat("tank", "clearPlastic", "f"); fM.color.set(0x8ad0ff); fM.opacity = 0.45; const fuel = own(K, "tank", new THREE.Mesh(box(0.088, 1, 0.025).translate(0, 0.5, 0), fM), tk); fuel.position.y = 0.008; fuel.scale.y = 0.12; fuel.renderOrder = 2;
+  const vl = K.group("valve"); K.add("valve", cyl(0.007, 0.05, 20), "brass", vl).position.set(-0.025, 0.2, 0); const lever = new THREE.Group(); lever.position.set(-0.012, 0.228, 0); vl.add(lever);
+  K.add("valve", box(0.04, 0.004, 0.01).translate(0.02, 0, 0), "red", lever); K.add("valve", tube([[-0.025, 0.175, 0], [-0.025, 0.06, 0], [-0.03, 0.02, 0]], 0.0018, 16), "white", vl, "w");
+  const nz = K.group("nozzle"); const nG = new THREE.Group(); nz.add(nG); K.add("nozzle", cyl(0.0035, 0.025, 16, 0.0055), "brass", nG).position.set(-0.025, 0.238, 0);
+  const vM = K.mat("nozzle", "steel", "v"); vM.side = THREE.DoubleSide; own(K, "nozzle", new THREE.Mesh(cutLathe([[0.006, 0.245], [0.009, 0.245], [0.009, 0.258], [0.006, 0.258], [0.006, 0.245]], 24), vM), nG).position.x = -0.025;
+  const gd = K.group("guard"); const gM = K.mat("guard", "steel", "g"); gM.side = THREE.DoubleSide;
+  own(K, "guard", new THREE.Mesh(cutLathe([[0.024, 0.22], [0.024, 0.3]], 40), gM), gd).position.x = -0.025;
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) { const a = Math.PI / 4 + 0.3 + i * 0.75; K.add("guard", cyl(0.003, 0.002, 10).rotateX(Math.PI / 2), "dark", gd).position.set(-0.025 + Math.cos(a) * 0.0245, 0.24 + j * 0.02, Math.sin(a) * 0.0245); gd.children[gd.children.length - 1].lookAt(-0.025 + Math.cos(a), 0.24 + j * 0.02, Math.sin(a)); }
+  const bt = K.group("button"); const bG = new THREE.Group(); bt.add(bG); K.add("button", rbox(0.06, 0.02, 0.034, 0.006), "orange", bG, "b").position.set(0.022, 0.24, 0); K.mat("button", "orange", "b").color.set(0xf06a3a);
+  const pz = K.group("piezo"); const pM = K.mat("piezo", "clearPlastic", "p"); pM.color.set(0xd8e0ec); pM.opacity = 0.45; pM.side = THREE.DoubleSide;
+  own(K, "piezo", new THREE.Mesh(cutLathe([[0.011, 0.14], [0.011, 0.228]], 32), pM), pz).position.x = 0.03; pz.children[0].renderOrder = 2;
+  const cry = K.add("piezo", box(0.012, 0.016, 0.012), "white", pz, "c"); cry.position.set(0.03, 0.155, 0); K.mat("piezo", "white", "c").color.set(0xf4f0e0);
+  const ham = new THREE.Group(); pz.add(ham); K.add("piezo", cyl(0.008, 0.016, 20), "steel", ham).position.set(0.03, 0.19, 0); const hs = K.add("piezo", helix(0.007, 1, 6, 0.0009), "steel", pz); hs.position.set(0.03, 0.198, 0); hs.scale.y = 0.03;
+  const el = K.group("electrode"); K.add("electrode", tube([[0.03, 0.15, 0.01], [0.04, 0.2, 0.012], [0.02, 0.26, 0.01], [-0.012, 0.262, 0.004]], 0.0014, 30), "copper", el); K.add("electrode", cyl(0.0012, 0.008, 6).rotateZ(Math.PI / 2), "steel", el).position.set(-0.014, 0.262, 0.004);
+  const sparkG = new THREE.Group(); K.root.add(sparkG); let sparkM = null;
+  const fl = flame(K.root, 0, 1, 0.258, -0.025, 0, 0, 2.4);
+  const st = { press: 0, spark: 0, mix: 0, off: 0 }; let p = 0, sp = 0;
+  K.flow({ pts: [[-0.03, 0.03, 0.01], [-0.025, 0.12, 0.012], [-0.025, 0.2, 0.012], [-0.025, 0.25, 0.012]], c0: 0x8ad0ff, c1: 0xd0e8ff, n: 7, speed: 0.08, size: 0.009, active: () => st.press * 0.4 + st.spark + st.mix });
+  for (const s of [-1, 1]) K.flow({ pts: [[-0.025 + s * 0.04, 0.24, 0.02], [-0.025 + s * 0.01, 0.25, 0.01], [-0.025, 0.27, 0]], c0: 0x9fe8ff, n: 3, speed: 0.05, size: 0.009, active: () => st.mix });
+  K.flow({ pts: [[0.022, 0.29, 0.02], [0.022, 0.255, 0.02]], c0: 0xff6a3a, n: 3, speed: 0.05, size: 0.014, active: () => st.press });
+  const lb = { kv: label(K.root, "8–15 kV SPARK", "#9fe8ff", V(0.06, 0.3, 0.04), 0.16), air: label(K.root, "AIR + GAS", "#3aa8ff", V(-0.1, 0.26, 0.03), 0.12) };
+  return { K, closeup: "piezo", closeDir: [0.6, 0.4, 1.5], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { tank: [0, -0.1, -0.1], button: [0.06, 0.1, 0.05], piezo: [0.1, 0, 0.1], valve: [-0.06, -0.02, 0.1], nozzle: [-0.06, 0.08, 0.1], guard: [-0.08, 0.14, 0], electrode: [0.02, 0.06, 0.14] },
+    animate(t) { const tc = t % 12;
+      st.press = tc < 3 ? 1 : 0; st.spark = tc >= 3 && tc < 6 ? 1 : 0; st.mix = tc >= 6 && tc < 9 ? 1 : 0; st.off = tc >= 9 ? 1 : 0;
+      p = tc < 10 ? S01((tc - 0.5) / 2.5) : 1 - S01((tc - 10) / 0.8); bG.position.y = -0.01 * p; lever.rotation.z = 0.25 * p;
+      const snap = tc >= 3.2; ham.position.y = snap ? (tc < 10 ? -0.02 : -0.02 * (1 - S01((tc - 10) / 0.8))) : -0.012 * p; hs.scale.y = snap ? 0.03 : 0.03 - 0.01 * p;
+      const spk = (tc >= 3.2 && tc < 3.9) || (tc >= 4.6 && tc < 4.9);
+      if (spk && Math.random() < 0.5) { sparkG.clear(); const m = new THREE.Mesh(tube(zig([-0.014, 0.262, 0.004], [-0.025, 0.253, 0], 5, 0.004), 0.0012, 10), glowMat(0xd8f0ff, 0.95)); m.renderOrder = 31; sparkG.add(m); sparkM = m; }
+      sparkG.visible = spk; setEm(K.mat("piezo", "white", "c"), [0.6, 0.9, 1], spk ? 0.8 : 0);
+      const fk = tc >= 3.5 && tc < 10.2 ? S01((tc - 3.5) / 0.6) : 0; sp += (fk - sp) * 0.2; setFlames(fl, t, sp); fuel.scale.y = 0.12 - 0.006 * S01((tc - 3) / 7);
+      fade(lb.kv, spk || (tc >= 3 && tc < 5)); fade(lb.air, st.mix);
+    } };
+}
+
+// =============== Mechanical keyboard switch ===============
+export function buildMechKeySwitch() {
+  const K = new Kit();
+  const pc = K.group("pcb"); K.add("pcb", box(0.3, 0.012, 0.24), "green", pc, "b").position.y = 0.006; const pbM = K.mat("pcb", "green", "b"); pbM.color.set(0x1a6a3a); pbM.opacity = 0.95;
+  const trace = glow(pc, box(0.12, 0.002, 0.006), 0xffd23a, 0); trace.position.set(-0.11, 0.013, 0.05); const led = glow(pc, new THREE.SphereGeometry(0.008, 12, 8), 0xff3a6a, 0); led.position.set(0.0, 0.025, 0.06);
+  K.add("pcb", box(0.012, 0.008, 0.008), "white", pc).position.set(0, 0.016, 0.06); for (const x of [-0.05, 0.05]) K.add("pcb", cyl(0.004, 0.012, 10), "brass", pc).position.set(x, 0.018, -0.03);
+  const lh = K.group("lowerHousing"); const lM = K.mat("lowerHousing", "clearPlastic", "l"); lM.color.set(0x9aa4b8); lM.opacity = 0.5;
+  own(K, "lowerHousing", new THREE.Mesh(rbox(0.15, 0.045, 0.15, 0.008), lM), lh).position.y = 0.035; lh.children[0].renderOrder = 2;
+  const uh = K.group("upperHousing", K.root, true); K.add("upperHousing", rbox(0.15, 0.045, 0.15, 0.01), "glass", uh, 0xe8eef8).position.y = 0.08;
+  const sm2 = K.group("stem"); const sG = new THREE.Group(); sm2.add(sG); const stM = K.mat("stem", "red", "s"); stM.color.set(0x3a8aff);
+  K.add("stem", box(0.04, 0.035, 0.012), "red", sG, "s").position.y = 0.125; K.add("stem", box(0.012, 0.035, 0.04), "red", sG, "s").position.y = 0.125;
+  K.add("stem", rbox(0.06, 0.03, 0.06, 0.006), "red", sG, "s").position.y = 0.095; K.add("stem", cyl(0.008, 0.06, 16), "red", sG, "s").position.y = 0.06;
+  const leg = K.add("stem", box(0.008, 0.045, 0.012), "red", sG, "s"); leg.position.set(-0.034, 0.065, 0.02);
+  const bumpS = new THREE.Shape(); bumpS.moveTo(0, 0); bumpS.lineTo(0, 0.022); bumpS.lineTo(-0.006, 0.011); bumpS.lineTo(0, 0); K.add("stem", extrude(bumpS, 0.012).translate(-0.038, 0.05, 0.014), "red", sG, "s");
+  const sp = K.group("spring"); const spr = K.add("spring", helix(0.014, 1, 8, 0.0012), "steel", sp); spr.position.y = 0.02;
+  const ct = K.group("contacts"); K.add("contacts", box(0.003, 0.07, 0.014), "brass", ct, "f").position.set(-0.055, 0.045, 0.0); K.add("contacts", new THREE.SphereGeometry(0.003, 10, 8), "brass", ct, "f").position.set(-0.0525, 0.07, 0.0);
+  K.mat("contacts", "brass", "f").color.set(0xe8c060);
+  const mv = new THREE.Group(); mv.position.set(-0.046, 0.012, 0.012); ct.add(mv); K.add("contacts", box(0.0025, 0.065, 0.012).translate(0, 0.0325, 0), "copper", mv); K.add("contacts", new THREE.SphereGeometry(0.003, 10, 8), "brass", mv, "f").position.set(-0.002, 0.058, 0);
+  const kc = K.group("keycap"); const kG = new THREE.Group(); kc.add(kG); const kM = K.mat("keycap", "clearPlastic", "k"); kM.color.set(0xe0e6f0); kM.opacity = 0.28; kM.side = THREE.DoubleSide;
+  own(K, "keycap", new THREE.Mesh(rbox(0.18, 0.05, 0.18, 0.02), kM), kG).position.y = 0.17; kc.children[0].children[0].renderOrder = 2;
+  const st = { press: 0, bump: 0, act: 0, ret: 0 }; let p = 0;
+  K.flow({ pts: [[0.03, 0.27, 0.06], [0.03, 0.21, 0.06]], c0: 0xff6a3a, n: 3, speed: 0.06, size: 0.016, active: () => st.press });
+  K.flow({ pts: [[-0.055, 0.02, 0.0], [-0.08, 0.015, 0.05], [-0.04, 0.015, 0.06], [0, 0.02, 0.06]], c0: 0xffd23a, n: 6, speed: 0.08, size: 0.01, active: () => st.act });
+  K.flow({ pts: [[0.07, 0.1, 0.06], [0.07, 0.16, 0.06]], c0: 0x3ac46a, n: 3, speed: 0.05, size: 0.014, active: () => st.ret });
+  const lb = { a: label(K.root, "ACTUATED", "#3ac46a", V(0.16, 0.12, 0.08), 0.14), b: label(K.root, "TACTILE BUMP", "#f0a030", V(-0.17, 0.16, 0.06), 0.17), mm: label(K.root, "2.0 mm", "#3a8aff", V(0.17, 0.2, 0.06), 0.1) };
+  return { K, closeup: "contacts", closeDir: [-0.6, 0.4, 1.5], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { pcb: [0, -0.1, 0], lowerHousing: [0, -0.04, 0], upperHousing: [0, 0.14, 0], stem: [0, 0.1, 0.12], spring: [0.12, 0.04, 0.06], contacts: [-0.15, 0.02, 0.05], keycap: [0, 0.24, 0] },
+    animate(t) { const tc = t % 12;
+      st.press = tc < 3 ? 1 : 0; st.bump = tc >= 3 && tc < 6 ? 1 : 0; st.act = tc >= 6 && tc < 9 ? 1 : 0; st.ret = tc >= 9 ? 1 : 0;
+      p = tc < 9 ? (tc < 3 ? 0.35 * S01((tc - 0.6) / 2.4) : tc < 6 ? 0.35 + 0.2 * S01((tc - 3) / 2.5) : 0.55 + 0.45 * S01((tc - 6) / 0.8)) : 1 - S01((tc - 9.2) / 2);
+      const y = -0.04 * p; sG.position.y = y; kG.position.y = y; spr.scale.y = 0.06 + y;
+      const actd = p > 0.5; mv.rotation.z += ((actd ? 0 : 0.18) - mv.rotation.z) * 0.35;
+      trace.material.opacity = actd ? 0.9 : 0; led.material.opacity = actd ? 0.95 : 0.05;
+      fade(lb.a, actd); fade(lb.b, st.bump); fade(lb.mm, st.act);
+    } };
+}
+
+// =============== Mouse scroll wheel & microswitch ===============
+export function buildMouseEncoder() {
+  const K = new Kit();
+  const pc = K.group("pcb"); K.add("pcb", box(0.22, 0.006, 0.3), "green", pc, "b").position.y = 0.003; K.mat("pcb", "green", "b").color.set(0x1a6a3a);
+  for (const x of [-0.06, 0.06]) K.add("pcb", box(0.004, 0.06, 0.004), "steel", pc).position.set(x * 0.4, 0.035, 0.06);
+  const sh = K.group("shell", K.root, true); K.add("shell", new THREE.SphereGeometry(1, 48, 24, Math.PI / 4 + Math.PI / 2, 1.5 * Math.PI, 0, Math.PI / 2).scale(0.12, 0.095, 0.17), "glass", sh, 0xe0e8f4).position.y = 0.005;
+  const ax = 0.0, ay = 0.07, az = 0.06;
+  const sf = K.group("shaft"); const sfG = new THREE.Group(); sfG.position.set(ax, ay, az); sf.add(sfG); K.add("shaft", cyl(0.004, 0.07, 6).rotateZ(Math.PI / 2), "steel", sfG);
+  const wh = K.group("wheel"); const wG = new THREE.Group(); wG.position.set(ax, ay, az); wh.add(wG); K.add("wheel", new THREE.TorusGeometry(0.026, 0.006, 12, 40).rotateY(Math.PI / 2), "black", wG);
+  K.add("wheel", cyl(0.022, 0.012, 32).rotateZ(Math.PI / 2), "dark", wG); for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU; K.add("wheel", box(0.014, 0.003, 0.003), "black", wG).position.set(0, Math.cos(a) * 0.032, Math.sin(a) * 0.032); }
+  const en = K.group("encoder"); const eG = new THREE.Group(); eG.position.set(ax + 0.025, ay, az); en.add(eG); K.add("encoder", cyl(0.006, 0.003, 16).rotateZ(Math.PI / 2), "white", eG, "d");
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; const s = K.add("encoder", box(0.002, 0.012, 0.004), "white", eG, "d"); s.position.set(0, Math.cos(a) * 0.012, Math.sin(a) * 0.012); s.rotation.x = -a; }
+  K.add("encoder", new THREE.TorusGeometry(0.019, 0.0015, 6, 40).rotateY(Math.PI / 2), "white", eG, "d"); K.mat("encoder", "white", "d").color.set(0x3a3e48);
+  K.add("encoder", box(0.006, 0.01, 0.006), "white", en, "ir").position.set(ax + 0.017, ay + 0.012, az); K.add("encoder", box(0.006, 0.01, 0.006), "black", en).position.set(ax + 0.033, ay + 0.012, az); K.mat("encoder", "white", "ir").color.set(0xf0f0f4);
+  K.add("encoder", box(0.03, ay - 0.01, 0.01), "black", en).position.set(ax + 0.025, (ay - 0.01) / 2 + 0.006, az + 0.02);
+  const beam = glow(en, box(0.016, 0.002, 0.002), 0xff3a6a, 0); beam.position.set(ax + 0.025, ay + 0.012, az);
+  const MX = -0.05, MY = 0.03, MZ = -0.02;
+  const sb = K.group("switchBody"); const sbM = K.mat("switchBody", "clearPlastic", "b"); sbM.color.set(0x5a6070); sbM.opacity = 0.45; own(K, "switchBody", new THREE.Mesh(box(0.06, 0.03, 0.03), sbM), sb).position.set(MX, MY, MZ); sb.children[0].renderOrder = 2;
+  K.add("switchBody", box(0.006, 0.006, 0.01), "brass", sb, "c").position.set(MX - 0.02, MY - 0.009, MZ); K.add("switchBody", box(0.006, 0.006, 0.01), "brass", sb, "c").position.set(MX + 0.02, MY - 0.009, MZ); K.mat("switchBody", "brass", "c").color.set(0xe8c060);
+  K.add("switchBody", box(0.006, 0.006, 0.01), "brass", sb, "c").position.set(MX + 0.02, MY + 0.009, MZ);
+  const pl = K.group("plunger"); const pG = new THREE.Group(); pl.add(pG); K.add("plunger", box(0.008, 0.012, 0.008), "red", pG).position.set(MX + 0.004, MY + 0.02, MZ);
+  const lbtn = K.add("plunger", box(0.07, 0.004, 0.08), "white", pG, "btn"); lbtn.position.set(MX, MY + 0.03, MZ + 0.01); K.mat("plunger", "white", "btn").color.set(0xd8dde6);
+  const lf = K.group("leaf"); const up = new THREE.Group(), dn = new THREE.Group(); lf.add(up); lf.add(dn);
+  K.add("leaf", tube([[MX - 0.022, MY - 0.005, MZ], [MX, MY + 0.008, MZ], [MX + 0.018, MY + 0.007, MZ]], 0.0012, 20), "copper", up); K.add("leaf", tube([[MX - 0.022, MY - 0.005, MZ], [MX, MY - 0.002, MZ], [MX + 0.018, MY - 0.007, MZ]], 0.0012, 20), "copper", dn);
+  const st = { scroll: 0, pulse: 0, click: 0, contact: 0 }; let ang = 0, sw = 0;
+  K.flow({ pts: [[ax, ay + 0.06, az + 0.04], [ax, ay + 0.045, az - 0.02], [ax, ay + 0.02, az - 0.05]], c0: 0xff6a3a, n: 3, speed: 0.06, size: 0.012, active: () => st.scroll });
+  K.flow({ pts: [[ax + 0.025, 0.012, az + 0.02], [ax - 0.04, 0.012, az + 0.0], [-0.06, 0.012, -0.08]], c0: 0xff3a6a, n: 6, speed: 0.12, size: 0.009, active: () => st.pulse * (Math.sin(ang * 12) > 0 ? 1 : 0.2) });
+  K.flow({ pts: [[MX + 0.02, MY - 0.012, MZ], [MX + 0.04, 0.01, MZ - 0.04], [0.02, 0.01, -0.1]], c0: 0xffd23a, n: 5, speed: 0.1, size: 0.009, active: () => st.contact * sw });
+  const lb = { c: label(K.root, "CLICK!", "#ff6a3a", V(-0.13, 0.11, 0.0), 0.11), p: label(K.root, "IR PULSES", "#ff3a6a", V(0.12, 0.13, 0.08), 0.14) };
+  return { K, closeup: "switchBody", closeDir: [-0.4, 0.5, 1.5], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { pcb: [0, -0.08, 0], shell: [0, 0.18, 0], shaft: [0.08, 0.06, 0.06], wheel: [0, 0.1, 0.08], encoder: [0.14, 0.04, 0.06], switchBody: [-0.12, 0.02, 0.02], plunger: [-0.12, 0.1, 0.02], leaf: [-0.12, 0.06, 0.1] },
+    animate(t) { const tc = t % 12;
+      st.scroll = tc < 3 ? 1 : 0; st.pulse = tc >= 3 && tc < 6 ? 1 : 0; st.click = tc >= 6 && tc < 9 ? 1 : 0; st.contact = tc >= 9 ? 1 : 0;
+      if (tc < 6) ang += 0.025; wG.rotation.x = -ang; sfG.rotation.x = -ang; eG.rotation.x = -ang;
+      beam.material.opacity = tc < 6 && Math.sin(ang * 12) > 0 ? 0.9 : 0.05;
+      const ph = tc >= 6 ? ((tc - 6) % 1.5) / 1.5 : 1; const pr = ph < 0.4 ? S01(ph / 0.4) : 1 - S01((ph - 0.5) / 0.4); pG.position.y = -0.004 * pr; sw = pr > 0.6 ? 1 : 0;
+      up.visible = !sw; dn.visible = !!sw;
+      fade(lb.c, tc >= 6 && sw); fade(lb.p, st.pulse);
+    } };
+}
+
+// =============== Ball-bearing drawer slide ===============
+export function buildDrawerSlide() {
+  const K = new Kit(); const Y = 0.12, Lo = 0.45, Lm = 0.43, Li = 0.42;
+  const chan = (id, g, L, H, key, z0, arg) => { K.add(id, box(L, H, 0.002), key, g, arg).position.set(0, Y, z0); for (const s of [-1, 1]) { K.add(id, box(L, 0.002, 0.012), key, g, arg).position.set(0, Y + s * H / 2, z0 + 0.006); K.add(id, box(L, 0.004, 0.002), key, g, arg).position.set(0, Y + s * (H / 2 - 0.002), z0 + 0.012); } };
+  const or = K.group("outerRail"); chan("outerRail", or, Lo, 0.046, "steel", -0.012, "o"); K.mat("outerRail", "steel", "o").color.set(0xb8bec8);
+  const mr = K.group("middleRail"); const mG = new THREE.Group(); mr.add(mG); chan("middleRail", mG, Lm, 0.034, "steel", -0.006, "m"); K.mat("middleRail", "steel", "m").color.set(0xd8dde4);
+  const ir = K.group("innerRail"); const iG = new THREE.Group(); ir.add(iG); K.add("innerRail", box(Li, 0.024, 0.003), "steel", iG, "i").position.set(0, Y, 0.0); K.mat("innerRail", "steel", "i").color.set(0xe8ecf0);
+  K.add("innerRail", cyl(0.004, 0.012, 12).rotateX(Math.PI / 2), "dark", iG).position.set(-Li / 2 + 0.01, Y - 0.006, 0.004);
+  const dr = K.group("drawer", K.root, true); const dG = new THREE.Group(); dr.add(dG); K.add("drawer", box(Li, 0.08, 0.14), "glass", dG, 0xf0e6d8).position.set(0, Y, 0.075);
+  const bl = K.group("balls"); const c1 = new THREE.Group(), c2 = new THREE.Group(); bl.add(c1); mG.add(c2); const balls = [];
+  const cage = (g, L, h, z) => { for (const s of [-1, 1]) { K.add("balls", box(L, 0.006, 0.002), "white", g, "cage").position.set(0, Y + s * h, z - 0.003); for (let i = 0; i < 9; i++) { const b = K.add("balls", new THREE.SphereGeometry(0.0032, 12, 8), "wire", g); b.position.set(-L / 2 + 0.01 + i * (L - 0.02) / 8, Y + s * h, z); b.renderOrder = 0; balls.push(b); } } };
+  cage(c1, 0.16, 0.019, -0.008); cage(c2, 0.14, 0.013, -0.002); K.mat("balls", "white", "cage").color.set(0x2a2e36);
+  const dp = K.group("damper"); const dpM = K.mat("damper", "clearPlastic", "d"); dpM.color.set(0x9ab0d0); dpM.opacity = 0.5;
+  own(K, "damper", new THREE.Mesh(cyl(0.007, 0.08, 20).rotateZ(Math.PI / 2), dpM), dp).position.set(-0.17, Y - 0.04, -0.008); dp.children[0].renderOrder = 2;
+  const rod = new THREE.Group(); dp.add(rod); K.add("damper", cyl(0.0025, 0.08, 10).rotateZ(Math.PI / 2), "steel", rod).position.set(-0.1, Y - 0.04, -0.008); K.add("damper", cyl(0.0065, 0.006, 16).rotateZ(Math.PI / 2), "black", rod).position.set(-0.14, Y - 0.04, -0.008);
+  const hk = K.group("hook"); const hG = new THREE.Group(); hk.add(hG); const hs = new THREE.Shape(); hs.moveTo(0, 0); hs.lineTo(0.03, 0); hs.lineTo(0.03, 0.022); hs.lineTo(0.022, 0.022); hs.lineTo(0.022, 0.008); hs.lineTo(0.008, 0.008); hs.lineTo(0.008, 0.022); hs.lineTo(0, 0.022); hs.lineTo(0, 0);
+  K.add("hook", extrude(hs, 0.006).translate(-0.015, -0.03, -0.003), "orange", hG, "h"); K.mat("hook", "orange", "h").color.set(0xf06a3a); hG.position.set(-0.195, Y + 0.004, -0.004);
+  K.add("hook", helix(0.004, 1, 8, 0.0007).rotateZ(Math.PI / 2), "steel", hk).position.set(-0.21, Y - 0.02, -0.006); hk.children[1].scale.x = 0.04;
+  const st = { pull: 0, roll: 0, push: 0, soft: 0 }; let e = 0;
+  K.flow({ pts: [[0.25, Y + 0.09, 0.2], [0.38, Y + 0.09, 0.2]], c0: 0xff6a3a, n: 3, speed: 0.08, size: 0.016, active: () => st.pull });
+  K.flow({ pts: [[0.38, Y + 0.09, 0.2], [0.25, Y + 0.09, 0.2]], c0: 0x3a8aff, n: 3, speed: 0.08, size: 0.016, active: () => st.push });
+  K.flow({ pts: [[-0.08, Y - 0.06, 0.0], [-0.16, Y - 0.06, 0.0]], c0: 0x3ac46a, n: 3, speed: 0.03, size: 0.012, active: () => st.soft });
+  const lb = { h: label(K.root, "½ SPEED", "#3a8aff", V(0.05, Y + 0.07, -0.02), 0.11), s: label(K.root, "SOFT-CLOSE", "#3ac46a", V(-0.2, Y + 0.08, 0.0), 0.15) };
+  return { K, closeup: "balls", closeDir: [0.3, 0.4, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { outerRail: [0, 0, -0.1], middleRail: [0, 0.06, -0.05], innerRail: [0, 0.12, 0], drawer: [0, 0.25, 0.1], balls: [0, 0.03, 0.08], damper: [0, -0.08, 0.04], hook: [-0.05, -0.05, 0.08] },
+    animate(t) { const tc = t % 12;
+      st.pull = tc < 3 ? 1 : 0; st.roll = tc >= 3 && tc < 6 ? 1 : 0; st.push = tc >= 6 && tc < 9 ? 1 : 0; st.soft = tc >= 9 ? 1 : 0;
+      e = tc < 6 ? S01((tc - 0.5) / 5) : tc < 9 ? 1 - 0.88 * S01((tc - 6.3) / 2.5) : 0.12 * (1 - S01((tc - 9.1) / 2.6));
+      mG.position.x = e * 0.2; iG.position.x = e * 0.42; dG.position.x = e * 0.42; c1.position.x = e * 0.1; c2.position.x = e * 0.1;
+      balls.forEach((b) => (b.rotation.z = -e * 40));
+      const he = Math.min(e, 0.12); hG.position.x = -0.195 + he * 0.42; hG.rotation.z = e > 0.12 ? -0.5 : 0; hk.children[1].scale.x = 0.04 + he * 0.3;
+      rod.position.x = he * 0.42 * 0.8;
+      fade(lb.h, st.roll || st.pull); fade(lb.s, st.soft);
+    } };
+}
+
+// =============== Seatbelt inertia retractor ===============
+export function buildSeatbeltRetractor() {
+  const K = new Kit(); const CY = 0.13;
+  const fr = K.group("frame", K.root, true); K.add("frame", box(0.2, 0.012, 0.16), "glass", fr, 0xd8dde6).position.y = 0.006;
+  for (const z of [-0.06, 0.06]) K.add("frame", rbox(0.2, 0.2, 0.006, 0.02), "glass", fr, 0x8a96aa).position.set(0, 0.11, z);
+  const spl = K.group("spool"); const sG = new THREE.Group(); sG.position.set(0, CY, 0); spl.add(sG); K.add("spool", cyl(0.012, 0.13, 20).rotateX(Math.PI / 2), "steel", sG);
+  for (const z of [-0.05, 0.05]) K.add("spool", cyl(0.07, 0.004, 48).rotateX(Math.PI / 2), "dark", sG).position.z = z;
+  const wb = K.group("webbing"); const tex = stripeTex(); const wM = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.8 }); const wound = own(K, "webbing", new THREE.Mesh(cyl(1, 0.09, 48).rotateX(Math.PI / 2), wM), wb); wound.position.set(0, CY, 0);
+  const tex2 = stripeTex(); tex2.repeat.set(1, 6); const strap = own(K, "webbing", new THREE.Mesh(box(0.003, 0.17, 0.09).translate(0, 0.085, 0), new THREE.MeshPhysicalMaterial({ map: tex2, roughness: 0.8 })), wb);
+  const cs = K.group("clockSpring"); const csG = new THREE.Group(); csG.position.set(0, CY, -0.075); cs.add(csG); const pts = []; for (let i = 0; i <= 200; i++) { const u = i / 200, a = u * 6 * TAU, r = 0.012 + u * 0.045; pts.push([Math.cos(a) * r, Math.sin(a) * r, 0]); }
+  K.add("clockSpring", tube(pts, 0.0012, 400), "blued", csG); const chM = K.mat("clockSpring", "clearPlastic", "h"); chM.opacity = 0.3; chM.side = THREE.DoubleSide; own(K, "clockSpring", new THREE.Mesh(cyl(0.062, 0.012, 48, 0.062, true).rotateX(Math.PI / 2), chM), cs).position.set(0, CY, -0.075);
+  const rt = K.group("ratchet"); const rG = new THREE.Group(); rG.position.set(0, CY, 0.068); rt.add(rG); K.add("ratchet", gear(18, 0.006, 0.006), "steel", rG, "r").position.z = -0.003; K.mat("ratchet", "steel", "r").color.set(0xa8b0bc);
+  const pw = K.group("pawl"); const pwG = new THREE.Group(); pwG.position.set(0.075, CY - 0.05, 0.068); pw.add(pwG); const ps = new THREE.Shape(); ps.moveTo(0, -0.005); ps.lineTo(0, 0.005); ps.lineTo(-0.035, 0.012); ps.lineTo(-0.04, 0.004); ps.lineTo(0, -0.005);
+  K.add("pawl", extrude(ps, 0.006).translate(0, 0, -0.003), "red", pwG); K.add("pawl", cyl(0.003, 0.012, 10).rotateX(Math.PI / 2), "steel", pw).position.set(0.075, CY - 0.05, 0.068);
+  const pd = K.group("pendulum"); const pdG = new THREE.Group(); pdG.position.set(0.08, 0.07, 0.068); pd.add(pdG); K.add("pendulum", cyl(0.0018, 0.04, 8).translate(0, -0.02, 0), "steel", pdG); K.add("pendulum", new THREE.SphereGeometry(0.011, 20, 14), "brass", pdG).position.y = -0.042;
+  K.add("pendulum", cyl(0.016, 0.01, 24, 0.022, true), "dark", pd).position.set(0.08, 0.02, 0.068);
+  const st = { pull: 0, ret: 0, brake: 0, lock: 0 }; let pay = 0, ang = 0, tilt = 0;
+  K.flow({ pts: [[0.03, 0.24, 0.06], [0.03, 0.31, 0.06]], c0: 0xff6a3a, n: 3, speed: 0.08, size: 0.016, active: () => st.pull });
+  K.flow({ pts: [[0.03, 0.31, 0.06], [0.03, 0.24, 0.06]], c0: 0x3a8aff, n: 3, speed: 0.08, size: 0.016, active: () => st.ret });
+  K.flow({ pts: [[0.2, 0.06, 0.1], [0.12, 0.06, 0.1]], c0: 0xff3a3a, n: 3, speed: 0.08, size: 0.02, active: () => st.brake });
+  const lb = { b: label(K.root, "BRAKE! LOCKED", "#ff3a3a", V(0.17, 0.24, 0.08), 0.17), c: label(K.root, "CLOCK SPRING", "#3a8aff", V(-0.17, 0.22, -0.06), 0.16) };
+  return { K, closeup: "ratchet", closeDir: [0.6, 0.3, 1.5], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+    explode: { frame: [0, -0.1, 0], spool: [0, 0.05, 0], webbing: [0, 0.12, 0.0], clockSpring: [0, 0, -0.16], ratchet: [0, 0, 0.12], pawl: [0.08, -0.04, 0.16], pendulum: [0.12, -0.08, 0.14] },
+    animate(t) { const tc = t % 12;
+      st.pull = tc < 3 ? 1 : 0; st.ret = tc >= 3 && tc < 6 ? 1 : 0; st.brake = tc >= 6 && tc < 9 ? 1 : 0; st.lock = tc >= 9 ? 1 : 0;
+      pay = tc < 3 ? S01((tc - 0.3) / 2.6) : tc < 6 ? 1 - 0.6 * S01((tc - 3) / 2.6) : tc < 6.5 ? 0.4 + 0.04 * S01((tc - 6) / 0.5) : tc < 11.3 ? 0.44 : 0.44 * (1 - S01((tc - 11.3) / 0.7));
+      ang = pay * 14; sG.rotation.z = ang; rG.rotation.z = ang; csG.rotation.z = ang * 0.5; tex.offset.y = -ang * 0.3; tex2.offset.y = -pay * 2.5;
+      const r = 0.055 - pay * 0.02; wound.scale.set(r, r, 1); strap.position.set(r, CY, 0);
+      const brk = tc >= 6 && tc < 11.2; tilt += ((brk ? 0.6 : 0) - tilt) * 0.2; pdG.rotation.z = tilt; pwG.rotation.z = -tilt * 0.9;
+      fade(lb.b, brk && tc > 6.3); fade(lb.c, st.ret);
+    } };
+}
+
