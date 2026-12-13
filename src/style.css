@@ -410,4 +410,4 @@ html[data-theme=light] .vread,html[data-theme=light] .vkana{color:#64748b}
 .info-acts{flex:none;display:flex;align-items:center;gap:6px}
 .done-btn{height:32px;padding:0 9px;font-size:12.5px;font-weight:600;line-height:1}
 .done-btn .dl{font-size:12.5px}
-html[data-theme=light] #info-vocab .vocab-head h4{color:#b45309}
+html[data-theme=light] #info-vocab .vocab-head h4{color:#b45309!important}
