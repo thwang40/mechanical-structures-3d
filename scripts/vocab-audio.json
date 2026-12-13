@@ -1,0 +1,1997 @@
+[
+ {
+  "file": "spring-word.mp3",
+  "text": "spring",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spring-ex1.mp3",
+  "text": "The spring in my office chair is shot — it keeps sinking.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spring-ex2.mp3",
+  "text": "Press the button and the spring pops the lid open.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "valve-word.mp3",
+  "text": "valve",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "valve-ex1.mp3",
+  "text": "Turn off the main water valve before you fix the sink.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "valve-ex2.mp3",
+  "text": "The supplier changed the valve design, so we need new drawings.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pressure-word.mp3",
+  "text": "pressure",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pressure-ex1.mp3",
+  "text": "Check the tire pressure before the long drive.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pressure-ex2.mp3",
+  "text": "There's a lot of pressure to ship the order by Friday.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "motor-word.mp3",
+  "text": "motor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "motor-ex1.mp3",
+  "text": "The blender motor smells hot — let it rest for a minute.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "motor-ex2.mp3",
+  "text": "We use a smaller motor to keep the price down.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "coil-word.mp3",
+  "text": "coil",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "coil-ex1.mp3",
+  "text": "The heating coil glows red when it's on.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "coil-ex2.mp3",
+  "text": "Wind the cable into a neat coil after you use it.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "current-word.mp3",
+  "text": "current",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "current-ex1.mp3",
+  "text": "Don't touch it — the current is still on.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "current-ex2.mp3",
+  "text": "The river current is too strong for swimming today.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "magnet-word.mp3",
+  "text": "magnet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "magnet-ex1.mp3",
+  "text": "Stick the shopping list on the fridge with a magnet.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "magnet-ex2.mp3",
+  "text": "This screwdriver has a magnetic tip, so screws don't fall.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pump-word.mp3",
+  "text": "pump",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pump-ex1.mp3",
+  "text": "The pump in the fish tank is a little noisy.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pump-ex2.mp3",
+  "text": "Can you pump up my bike tires?",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "lever-word.mp3",
+  "text": "lever",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lever-ex1.mp3",
+  "text": "Pull the lever under the seat to move it forward.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lever-ex2.mp3",
+  "text": "A long lever makes heavy lifting much easier.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "seal-word.mp3",
+  "text": "seal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "seal-ex1.mp3",
+  "text": "The fridge door seal is cracked, so it's wasting power.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "seal-ex2.mp3",
+  "text": "Make sure the bag is sealed before you freeze it.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "compress-word.mp3",
+  "text": "compress",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compress-ex1.mp3",
+  "text": "Compress the file before you email it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compress-ex2.mp3",
+  "text": "The foam compresses when you sit and springs back later.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "nozzle-word.mp3",
+  "text": "nozzle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nozzle-ex1.mp3",
+  "text": "Twist the nozzle to switch from spray to stream.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nozzle-ex2.mp3",
+  "text": "The nozzle is clogged — no wonder it's not spraying.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sensor-word.mp3",
+  "text": "sensor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sensor-ex1.mp3",
+  "text": "The light has a motion sensor, so it turns on by itself.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sensor-ex2.mp3",
+  "text": "One sensor failed, so the whole line stopped.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "contact-word.mp3",
+  "text": "contact",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "contact-ex1.mp3",
+  "text": "The battery contacts are rusty — clean them and try again.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "contact-ex2.mp3",
+  "text": "Who's your main contact at the customer's factory?",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "blade-word.mp3",
+  "text": "blade",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "blade-ex1.mp3",
+  "text": "Be careful, the blender blade is really sharp.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "blade-ex2.mp3",
+  "text": "The fan blades are dusty — I'll wipe them this weekend.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "circuit-word.mp3",
+  "text": "circuit",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "circuit-ex1.mp3",
+  "text": "Too many heaters on one circuit will trip the breaker.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "circuit-ex2.mp3",
+  "text": "The engineer is checking the circuit board now.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "voltage-word.mp3",
+  "text": "voltage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "voltage-ex1.mp3",
+  "text": "Check the voltage before you plug it in overseas.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "voltage-ex2.mp3",
+  "text": "The customer wants a 220-volt version of this model.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "filter-word.mp3",
+  "text": "filter",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "filter-ex1.mp3",
+  "text": "Time to change the air conditioner filter.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "filter-ex2.mp3",
+  "text": "I filter the tap water before I make coffee.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "temperature-word.mp3",
+  "text": "temperature",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "temperature-ex1.mp3",
+  "text": "Set the oven temperature to 180 degrees.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "temperature-ex2.mp3",
+  "text": "The temperature dropped a lot last night.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "heating-element-word.mp3",
+  "text": "heating element",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "heating-element-ex1.mp3",
+  "text": "The kettle's heating element is covered in scale.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "heating-element-ex2.mp3",
+  "text": "If the heating element breaks, the dryer blows cold air.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "piston-word.mp3",
+  "text": "piston",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "piston-ex1.mp3",
+  "text": "The mechanic said one piston ring is worn out.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "piston-ex2.mp3",
+  "text": "Each push of the piston squirts out a little lotion.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "shaft-word.mp3",
+  "text": "shaft",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shaft-ex1.mp3",
+  "text": "The motor shaft is bent, so the fan wobbles.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shaft-ex2.mp3",
+  "text": "We need the shaft diameter before we quote.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "wire-word.mp3",
+  "text": "wire",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wire-ex1.mp3",
+  "text": "Don't pull the wire — unplug it by the head.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wire-ex2.mp3",
+  "text": "The wiring behind the TV is a total mess.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "centrifugal-word.mp3",
+  "text": "centrifugal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "centrifugal-ex1.mp3",
+  "text": "The spin cycle uses centrifugal force to throw water out.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "centrifugal-ex2.mp3",
+  "text": "We sell centrifugal fans for factory ventilation.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "vacuum-word.mp3",
+  "text": "vacuum",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vacuum-ex1.mp3",
+  "text": "I need to vacuum the living room before guests come.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vacuum-ex2.mp3",
+  "text": "The flask keeps coffee hot because of the vacuum layer.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bimetallic-word.mp3",
+  "text": "bimetallic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bimetallic-ex1.mp3",
+  "text": "A bimetallic strip bends and clicks the kettle off.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bimetallic-ex2.mp3",
+  "text": "Old thermostats used a bimetallic coil inside.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "latch-word.mp3",
+  "text": "latch",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "latch-ex1.mp3",
+  "text": "The gate latch is broken, so the dog keeps getting out.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "latch-ex2.mp3",
+  "text": "Push the latch to open the battery cover.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "steam-word.mp3",
+  "text": "steam",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "steam-ex1.mp3",
+  "text": "Watch out for the steam when you open the rice cooker.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "steam-ex2.mp3",
+  "text": "I steam my shirts instead of ironing them.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cylinder-word.mp3",
+  "text": "cylinder",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cylinder-ex1.mp3",
+  "text": "This car has a four-cylinder engine.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cylinder-ex2.mp3",
+  "text": "The lock cylinder is jammed, so the key won't turn.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "spark-word.mp3",
+  "text": "spark",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spark-ex1.mp3",
+  "text": "I saw a spark when I plugged it in — that's not good.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spark-ex2.mp3",
+  "text": "Her idea sparked a great discussion in the meeting.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rotate-word.mp3",
+  "text": "rotate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rotate-ex1.mp3",
+  "text": "Rotate the knob clockwise to make it hotter.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rotate-ex2.mp3",
+  "text": "We rotate the night shift every two weeks.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "screw-word.mp3",
+  "text": "screw",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "screw-ex1.mp3",
+  "text": "I lost a tiny screw from my glasses.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "screw-ex2.mp3",
+  "text": "Tighten the screws, but don't strip them.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "teeth-word.mp3",
+  "text": "teeth",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "teeth-ex1.mp3",
+  "text": "One of the gear teeth snapped off.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "teeth-ex2.mp3",
+  "text": "The zipper teeth are bent, so it keeps opening.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "strip-word.mp3",
+  "text": "strip",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "strip-ex1.mp3",
+  "text": "Put a strip of tape on the box so it doesn't open.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "strip-ex2.mp3",
+  "text": "The test strip goes into the meter this way up.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "thermostat-word.mp3",
+  "text": "thermostat",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "thermostat-ex1.mp3",
+  "text": "Can you turn the thermostat down a bit? It's hot.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "thermostat-ex2.mp3",
+  "text": "The thermostat cuts the power when it reaches the set point.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "electromagnet-word.mp3",
+  "text": "electromagnet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "electromagnet-ex1.mp3",
+  "text": "The doorbell uses an electromagnet to hit the chime.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "electromagnet-ex2.mp3",
+  "text": "Turn off the power and the electromagnet lets go.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "chamber-word.mp3",
+  "text": "chamber",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chamber-ex1.mp3",
+  "text": "The cooking chamber is small, but it heats fast.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chamber-ex2.mp3",
+  "text": "Clean the brewing chamber once a week.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "outlet-word.mp3",
+  "text": "outlet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "outlet-ex1.mp3",
+  "text": "Is there an outlet near the desk? My phone is dying.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "outlet-ex2.mp3",
+  "text": "Hot air blows out of the outlet on the side.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "brass-word.mp3",
+  "text": "brass",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "brass-ex1.mp3",
+  "text": "These brass fittings won't rust.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "brass-ex2.mp3",
+  "text": "The old door handle is solid brass.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "compressor-word.mp3",
+  "text": "compressor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compressor-ex1.mp3",
+  "text": "The fridge compressor kicks on with a little hum.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compressor-ex2.mp3",
+  "text": "Most AC breakdowns come from the compressor.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "solenoid-word.mp3",
+  "text": "solenoid",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "solenoid-ex1.mp3",
+  "text": "The washing machine clicks when the water solenoid opens.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "solenoid-ex2.mp3",
+  "text": "We replaced the solenoid and the valve works again.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "condenser-word.mp3",
+  "text": "condenser",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "condenser-ex1.mp3",
+  "text": "The condenser outside is blowing hot air — that's normal.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "condenser-ex2.mp3",
+  "text": "Water condenses on a cold glass on a hot day.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "evaporator-word.mp3",
+  "text": "evaporator",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "evaporator-ex1.mp3",
+  "text": "The evaporator coil inside the AC was full of dust.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "evaporator-ex2.mp3",
+  "text": "Sweat cools you down as it evaporates.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "piezoelectric-word.mp3",
+  "text": "piezoelectric",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "piezoelectric-ex1.mp3",
+  "text": "The lighter uses a piezoelectric crystal, not a flint.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "piezoelectric-ex2.mp3",
+  "text": "Piezo buzzers are cheap and very reliable.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gear-word.mp3",
+  "text": "gear",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gear-ex1.mp3",
+  "text": "Shift to a lower gear when you go uphill.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gear-ex2.mp3",
+  "text": "The gears inside the old clock are all brass.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cam-word.mp3",
+  "text": "cam",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cam-ex1.mp3",
+  "text": "The cam pushes the lever once every turn.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cam-ex2.mp3",
+  "text": "A worn cam makes the machine run rough.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "amplifier-word.mp3",
+  "text": "amplifier",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "amplifier-ex1.mp3",
+  "text": "Plug the guitar into the amplifier and turn it up.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "amplifier-ex2.mp3",
+  "text": "The chip amplifies a tiny current from the sensor.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "infrared-word.mp3",
+  "text": "infrared",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "infrared-ex1.mp3",
+  "text": "The TV remote sends an infrared signal.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "infrared-ex2.mp3",
+  "text": "They checked my temperature with an infrared thermometer.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "refrigerant-word.mp3",
+  "text": "refrigerant",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "refrigerant-ex1.mp3",
+  "text": "The AC isn't cold — maybe it's low on refrigerant.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "refrigerant-ex2.mp3",
+  "text": "New models use a greener refrigerant.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hinge-word.mp3",
+  "text": "hinge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hinge-ex1.mp3",
+  "text": "The cabinet hinge is loose, so the door hangs crooked.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hinge-ex2.mp3",
+  "text": "Put a little oil on the hinge to stop the squeak.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "damper-word.mp3",
+  "text": "damper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "damper-ex1.mp3",
+  "text": "The drawer has a damper, so it closes softly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "damper-ex2.mp3",
+  "text": "Tall buildings use huge dampers against earthquakes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "flame-word.mp3",
+  "text": "flame",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flame-ex1.mp3",
+  "text": "Turn the flame down or the soup will boil over.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flame-ex2.mp3",
+  "text": "A blue flame means the gas is burning cleanly.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "suction-word.mp3",
+  "text": "suction",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "suction-ex1.mp3",
+  "text": "This vacuum has really strong suction.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "suction-ex2.mp3",
+  "text": "The phone holder sticks to the glass by suction.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "exhaust-word.mp3",
+  "text": "exhaust",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "exhaust-ex1.mp3",
+  "text": "Turn on the exhaust fan while you cook.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "exhaust-ex2.mp3",
+  "text": "The car's exhaust smells weird — get it checked.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ceramic-word.mp3",
+  "text": "ceramic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ceramic-ex1.mp3",
+  "text": "Ceramic pans are easy to clean.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ceramic-ex2.mp3",
+  "text": "The heater uses a ceramic plate, so it's safer.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "escapement-word.mp3",
+  "text": "escapement",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "escapement-ex1.mp3",
+  "text": "The ticking sound comes from the escapement.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "escapement-ex2.mp3",
+  "text": "A good escapement keeps a watch accurate.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "weight-word.mp3",
+  "text": "weight",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "weight-ex1.mp3",
+  "text": "What's the total weight of the shipment?",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "weight-ex2.mp3",
+  "text": "The scale shows your weight in kilos.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "retract-word.mp3",
+  "text": "retract",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "retract-ex1.mp3",
+  "text": "Click the pen again to retract the tip.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "retract-ex2.mp3",
+  "text": "The tape measure retracts really fast — watch your fingers.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "wave-word.mp3",
+  "text": "wave",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wave-ex1.mp3",
+  "text": "Microwaves heat food by shaking water molecules.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wave-ex2.mp3",
+  "text": "Sound waves bounce off the walls in this room.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pulse-word.mp3",
+  "text": "pulse",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pulse-ex1.mp3",
+  "text": "The nurse checked my pulse and blood pressure.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pulse-ex2.mp3",
+  "text": "Use the pulse button to chop the onions roughly.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "diaphragm-word.mp3",
+  "text": "diaphragm",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "diaphragm-ex1.mp3",
+  "text": "The pump diaphragm is torn, so it can't build pressure.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "diaphragm-ex2.mp3",
+  "text": "A speaker's diaphragm moves air to make sound.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "insulation-word.mp3",
+  "text": "insulation",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "insulation-ex1.mp3",
+  "text": "Good insulation keeps the house warm in winter.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "insulation-ex2.mp3",
+  "text": "The wire's insulation is cracked — replace it.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "capillary-word.mp3",
+  "text": "capillary",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "capillary-ex1.mp3",
+  "text": "The strip pulls in blood by capillary action.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "capillary-ex2.mp3",
+  "text": "Paper towels soak up water by capillary action.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "baffle-word.mp3",
+  "text": "baffle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "baffle-ex1.mp3",
+  "text": "The range hood baffles catch most of the grease.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "baffle-ex2.mp3",
+  "text": "Remove the baffle and wash it in hot water.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bearing-word.mp3",
+  "text": "bearing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bearing-ex1.mp3",
+  "text": "The fan is noisy because a bearing is worn.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bearing-ex2.mp3",
+  "text": "We order bearings from a supplier in Japan.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "battery-word.mp3",
+  "text": "battery",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "battery-ex1.mp3",
+  "text": "My phone battery dies by lunchtime.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "battery-ex2.mp3",
+  "text": "Remove the batteries if you won't use it for a while.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "resistance-word.mp3",
+  "text": "resistance",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "resistance-ex1.mp3",
+  "text": "Higher resistance turns more current into heat.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "resistance-ex2.mp3",
+  "text": "There was some resistance to the new schedule.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "spray-word.mp3",
+  "text": "spray",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spray-ex1.mp3",
+  "text": "Spray the plants in the morning, not at noon.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spray-ex2.mp3",
+  "text": "The spray bottle stopped working — the nozzle is clogged.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hydraulic-word.mp3",
+  "text": "hydraulic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hydraulic-ex1.mp3",
+  "text": "The office chair goes up and down with a hydraulic gas lift.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hydraulic-ex2.mp3",
+  "text": "The hydraulic press can push with tons of force.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ignite-word.mp3",
+  "text": "ignite",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ignite-ex1.mp3",
+  "text": "The stove clicks a few times before the gas ignites.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ignite-ex2.mp3",
+  "text": "Keep paper away — it can ignite near the heater.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "burner-word.mp3",
+  "text": "burner",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "burner-ex1.mp3",
+  "text": "Use the small burner for the milk.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "burner-ex2.mp3",
+  "text": "The burner cap is out of place, so the flame is uneven.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "vibrate-word.mp3",
+  "text": "vibrate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vibrate-ex1.mp3",
+  "text": "Put your phone on vibrate during the meeting.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vibrate-ex2.mp3",
+  "text": "The washer vibrates a lot when it's not level.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "float-word.mp3",
+  "text": "float",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "float-ex1.mp3",
+  "text": "The toilet keeps running — the float might be stuck.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "float-ex2.mp3",
+  "text": "Oil floats on water.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "inlet-word.mp3",
+  "text": "inlet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inlet-ex1.mp3",
+  "text": "Clean the water inlet filter if the washer fills slowly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inlet-ex2.mp3",
+  "text": "Don't block the air inlet on the back.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "particle-word.mp3",
+  "text": "particle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "particle-ex1.mp3",
+  "text": "This purifier catches tiny particles like PM2.5.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "particle-ex2.mp3",
+  "text": "Dust particles float in the sunlight.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "carbon-word.mp3",
+  "text": "carbon",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "carbon-ex1.mp3",
+  "text": "The carbon filter removes cooking smells.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "carbon-ex2.mp3",
+  "text": "Carbon brushes wear down after years of use.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "brush-word.mp3",
+  "text": "brush",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "brush-ex1.mp3",
+  "text": "The roller brush is wrapped in hair again.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "brush-ex2.mp3",
+  "text": "Brush your teeth for at least two minutes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "crystal-word.mp3",
+  "text": "crystal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crystal-ex1.mp3",
+  "text": "A quartz crystal keeps the watch on time.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crystal-ex2.mp3",
+  "text": "The salt formed little white crystals.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "balance-word.mp3",
+  "text": "balance",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "balance-ex1.mp3",
+  "text": "It's hard to keep a good work-life balance.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "balance-ex2.mp3",
+  "text": "The tires need balancing — the car shakes at speed.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "groove-word.mp3",
+  "text": "groove",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "groove-ex1.mp3",
+  "text": "Slide the panel into the groove until it clicks.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "groove-ex2.mp3",
+  "text": "Dirt gets stuck in the grooves of my shoes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rail-word.mp3",
+  "text": "rail",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rail-ex1.mp3",
+  "text": "The drawer came off its rail.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rail-ex2.mp3",
+  "text": "Hold the hand rail on the escalator.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "impeller-word.mp3",
+  "text": "impeller",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "impeller-ex1.mp3",
+  "text": "Hair got caught in the pump impeller.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "impeller-ex2.mp3",
+  "text": "A bigger impeller moves more water.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ratchet-word.mp3",
+  "text": "ratchet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ratchet-ex1.mp3",
+  "text": "A ratchet wrench saves a lot of time.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ratchet-ex2.mp3",
+  "text": "The seatbelt locks because a ratchet catches.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "friction-word.mp3",
+  "text": "friction",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "friction-ex1.mp3",
+  "text": "Rub your hands together — the friction warms them up.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "friction-ex2.mp3",
+  "text": "There's some friction between the two teams.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "oscillate-word.mp3",
+  "text": "oscillate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "oscillate-ex1.mp3",
+  "text": "Turn on oscillate so the fan blows around the room.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "oscillate-ex2.mp3",
+  "text": "The signal oscillates millions of times a second.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "clutch-word.mp3",
+  "text": "clutch",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clutch-ex1.mp3",
+  "text": "Press the clutch all the way down before you shift.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clutch-ex2.mp3",
+  "text": "The drill's clutch slips so you don't strip the screw.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "filament-word.mp3",
+  "text": "filament",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "filament-ex1.mp3",
+  "text": "The bulb is dead — the filament is broken.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "filament-ex2.mp3",
+  "text": "The X-ray tube's filament gets white-hot.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gasket-word.mp3",
+  "text": "gasket",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gasket-ex1.mp3",
+  "text": "The pressure cooker gasket needs replacing.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gasket-ex2.mp3",
+  "text": "A cheap gasket can cause a big leak.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "electrode-word.mp3",
+  "text": "electrode",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "electrode-ex1.mp3",
+  "text": "The spark jumps between two electrodes.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "electrode-ex2.mp3",
+  "text": "The nurse stuck electrodes on my chest for the ECG.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "induction-word.mp3",
+  "text": "induction",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "induction-ex1.mp3",
+  "text": "Induction cooktops need pans with an iron base.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "induction-ex2.mp3",
+  "text": "New staff get a one-day induction.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "detergent-word.mp3",
+  "text": "detergent",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "detergent-ex1.mp3",
+  "text": "Don't use too much detergent or the clothes stay soapy.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "detergent-ex2.mp3",
+  "text": "We're out of dishwasher detergent.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "drum-word.mp3",
+  "text": "drum",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drum-ex1.mp3",
+  "text": "Leave the washer door open so the drum can dry.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drum-ex2.mp3",
+  "text": "The dryer drum turns the clothes over and over.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "plunger-word.mp3",
+  "text": "plunger",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plunger-ex1.mp3",
+  "text": "Grab the plunger — the toilet is blocked.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plunger-ex2.mp3",
+  "text": "Press the plunger slowly on the coffee press.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "expand-word.mp3",
+  "text": "expand",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "expand-ex1.mp3",
+  "text": "Metal expands when it gets hot.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "expand-ex2.mp3",
+  "text": "We plan to expand into Southeast Asia next year.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "beam-word.mp3",
+  "text": "beam",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "beam-ex1.mp3",
+  "text": "Switch to high beams on the dark road.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "beam-ex2.mp3",
+  "text": "The laser beam is invisible, so be careful.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "thread-word.mp3",
+  "text": "thread",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "thread-ex1.mp3",
+  "text": "The threads are damaged, so the cap won't screw on.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "thread-ex2.mp3",
+  "text": "Can you thread the needle for me?",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "duct-word.mp3",
+  "text": "duct",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "duct-ex1.mp3",
+  "text": "The kitchen duct needs cleaning every year.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "duct-ex2.mp3",
+  "text": "Seal the duct joints with tape.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cyclone-word.mp3",
+  "text": "cyclone",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cyclone-ex1.mp3",
+  "text": "Cyclone vacuums don't need paper bags.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cyclone-ex2.mp3",
+  "text": "The cyclone spins the dust out of the air.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tungsten-word.mp3",
+  "text": "tungsten",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tungsten-ex1.mp3",
+  "text": "Old light bulbs used a tungsten filament.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tungsten-ex2.mp3",
+  "text": "Tungsten drill bits last much longer.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dispense-word.mp3",
+  "text": "dispense",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dispense-ex1.mp3",
+  "text": "The machine dispenses exactly one dose.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dispense-ex2.mp3",
+  "text": "The soap dispenser in the bathroom is empty.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "signal-word.mp3",
+  "text": "signal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "signal-ex1.mp3",
+  "text": "I have no signal in the elevator.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "signal-ex2.mp3",
+  "text": "The sensor sends a signal to the chip.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "detector-word.mp3",
+  "text": "detector",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "detector-ex1.mp3",
+  "text": "Test the smoke detector once a month.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "detector-ex2.mp3",
+  "text": "The flat-panel detector makes the X-ray image.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "capacitor-word.mp3",
+  "text": "capacitor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "capacitor-ex1.mp3",
+  "text": "A bad capacitor can stop the fan from starting.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "capacitor-ex2.mp3",
+  "text": "Discharge the capacitor before you open it up.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "torque-word.mp3",
+  "text": "torque",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "torque-ex1.mp3",
+  "text": "Use a torque wrench so you don't overtighten.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "torque-ex2.mp3",
+  "text": "Electric cars have a lot of torque from a stop.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "collimator-word.mp3",
+  "text": "collimator",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "collimator-ex1.mp3",
+  "text": "The collimator limits the X-rays to the area being checked.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "collimator-ex2.mp3",
+  "text": "Adjust the collimator to protect the patient.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pendulum-word.mp3",
+  "text": "pendulum",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pendulum-ex1.mp3",
+  "text": "Grandma's clock has a big brass pendulum.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pendulum-ex2.mp3",
+  "text": "A sensor pendulum locks the seatbelt in a crash.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "vortex-word.mp3",
+  "text": "vortex",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vortex-ex1.mp3",
+  "text": "The blender makes a vortex that pulls food down.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vortex-ex2.mp3",
+  "text": "You can see a vortex when the bath drains.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pawl-word.mp3",
+  "text": "pawl",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pawl-ex1.mp3",
+  "text": "The pawl clicks over each tooth of the ratchet.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pawl-ex2.mp3",
+  "text": "If the pawl wears out, the winch can slip.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "anvil-word.mp3",
+  "text": "anvil",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "anvil-ex1.mp3",
+  "text": "The stapler's anvil bends the staple legs.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "anvil-ex2.mp3",
+  "text": "The blacksmith hammered the metal on the anvil.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "membrane-word.mp3",
+  "text": "membrane",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "membrane-ex1.mp3",
+  "text": "The RO membrane should be changed every two years.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "membrane-ex2.mp3",
+  "text": "The keyboard has a rubber membrane under the keys.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ultrasound-word.mp3",
+  "text": "ultrasound",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ultrasound-ex1.mp3",
+  "text": "She showed us the baby's ultrasound picture.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ultrasound-ex2.mp3",
+  "text": "Ultrasonic cleaners shake the dirt off jewelry.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "anode-word.mp3",
+  "text": "anode",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "anode-ex1.mp3",
+  "text": "Electrons hit the spinning anode and make X-rays.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "anode-ex2.mp3",
+  "text": "The water heater has an anode rod to stop rust.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cathode-word.mp3",
+  "text": "cathode",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cathode-ex1.mp3",
+  "text": "The cathode heats up and releases electrons.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cathode-ex2.mp3",
+  "text": "Old TVs used a cathode ray tube.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rotor-word.mp3",
+  "text": "rotor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rotor-ex1.mp3",
+  "text": "The drone's rotor is cracked — don't fly it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rotor-ex2.mp3",
+  "text": "The rotor spins inside the stator.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "magnetron-word.mp3",
+  "text": "magnetron",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "magnetron-ex1.mp3",
+  "text": "If the magnetron fails, the microwave runs but doesn't heat.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "magnetron-ex2.mp3",
+  "text": "Never open the cover near the magnetron.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "thermocouple-word.mp3",
+  "text": "thermocouple",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "thermocouple-ex1.mp3",
+  "text": "The thermocouple shuts off the gas if the flame goes out.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "thermocouple-ex2.mp3",
+  "text": "Our ovens use a thermocouple to read the temperature.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "transformer-word.mp3",
+  "text": "transformer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transformer-ex1.mp3",
+  "text": "You'll need a transformer to use this in Japan.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transformer-ex2.mp3",
+  "text": "The transformer hums when the machine is on.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "lens-word.mp3",
+  "text": "lens",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lens-ex1.mp3",
+  "text": "Wipe the camera lens — your photos look foggy.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lens-ex2.mp3",
+  "text": "The probe's silicone lens focuses the sound beam.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "frequency-word.mp3",
+  "text": "frequency",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "frequency-ex1.mp3",
+  "text": "Ultrasound uses a frequency of several megahertz.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "frequency-ex2.mp3",
+  "text": "What's the delivery frequency — weekly or monthly?",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "trigger-word.mp3",
+  "text": "trigger",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trigger-ex1.mp3",
+  "text": "Squeeze the trigger to spray.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trigger-ex2.mp3",
+  "text": "Dust can trigger my allergies.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "inertia-word.mp3",
+  "text": "inertia",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inertia-ex1.mp3",
+  "text": "Inertia throws you forward when the bus brakes.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inertia-ex2.mp3",
+  "text": "The seatbelt has an inertia reel that locks fast.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gravity-word.mp3",
+  "text": "gravity",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gravity-ex1.mp3",
+  "text": "The water drains by gravity — no pump needed.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gravity-ex2.mp3",
+  "text": "He didn't understand the gravity of the problem.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "glucose-word.mp3",
+  "text": "glucose",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "glucose-ex1.mp3",
+  "text": "My fasting glucose was 92 this morning.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "glucose-ex2.mp3",
+  "text": "Eat something — your glucose might be low.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "enzyme-word.mp3",
+  "text": "enzyme",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "enzyme-ex1.mp3",
+  "text": "The strip has an enzyme that reacts with glucose.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "enzyme-ex2.mp3",
+  "text": "This detergent uses enzymes to break down stains.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cuff-word.mp3",
+  "text": "cuff",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cuff-ex1.mp3",
+  "text": "Wrap the cuff about two fingers above your elbow.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cuff-ex2.mp3",
+  "text": "The shirt cuffs are a bit too long.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "axle-word.mp3",
+  "text": "axle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "axle-ex1.mp3",
+  "text": "The cart's axle is bent, so it pulls to one side.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "axle-ex2.mp3",
+  "text": "Grease the axle so the wheel spins freely.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "belt-word.mp3",
+  "text": "belt",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "belt-ex1.mp3",
+  "text": "The dryer belt snapped, so the drum won't turn.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "belt-ex2.mp3",
+  "text": "Fasten your seat belt, please.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tension-word.mp3",
+  "text": "tension",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tension-ex1.mp3",
+  "text": "Adjust the belt tension so it doesn't slip.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tension-ex2.mp3",
+  "text": "You could feel the tension in the meeting room.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "graphite-word.mp3",
+  "text": "graphite",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "graphite-ex1.mp3",
+  "text": "Pencil lead is actually graphite, not lead.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "graphite-ex2.mp3",
+  "text": "A little graphite powder helps a stiff lock.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "quartz-word.mp3",
+  "text": "quartz",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "quartz-ex1.mp3",
+  "text": "This is a quartz watch, so the battery lasts years.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "quartz-ex2.mp3",
+  "text": "Quartz countertops are hard to scratch.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ball-bearing-word.mp3",
+  "text": "ball bearing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ball-bearing-ex1.mp3",
+  "text": "Ball bearing slides make drawers glide smoothly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ball-bearing-ex2.mp3",
+  "text": "Skateboard wheels spin on ball bearings.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "leverage-word.mp3",
+  "text": "leverage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "leverage-ex1.mp3",
+  "text": "The long handle gives you more leverage.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "leverage-ex2.mp3",
+  "text": "Bigger orders give us more leverage on price.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ratio-word.mp3",
+  "text": "ratio",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ratio-ex1.mp3",
+  "text": "Use a one-to-two ratio of rice to water.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ratio-ex2.mp3",
+  "text": "The gear ratio makes the hands move slowly.",
+  "voice": "en-US-GuyNeural"
+ }
+]

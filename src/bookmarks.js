@@ -17,7 +17,7 @@ export function bmSet(key, data) { const old = BM.items[key], now = nextTs(old);
 export function bmDel(key) { const now = nextTs(BM.items[key]); delete BM.items[key]; BM.tomb[key] = now; save(); }
 export function bmClear() { const now = Date.now(); for (const k of Object.keys(BM.items)) BM.tomb[k] = now; BM.items = {}; save(); }
 export const bmNewest = () => Object.keys(BM.items).sort((a, b) => (BM.items[b].t || 0) - (BM.items[a].t || 0));
-export const bmHasMech = (mech) => Object.keys(BM.items).some((k) => BM.items[k].mech === mech);
+export const bmHasMech = (mech) => Object.keys(BM.items).some((k) => BM.items[k].mech === mech && !BM.items[k].vocab);
 /** MM/DD HH:mm in Asia/Taipei (same clock as 人體結構 / 撿角日語). */
 export function bmTime(ts) {
   if (!ts) return "";
@@ -40,6 +40,7 @@ export const BMT = {
   bmCancel: L("Cancel", "取消", "Batal", "キャンセル", "Annuler"),
   bmAddMech: L("Bookmark this mechanism (records the current date & time)", "註記這個機構（記下現在的日期時間）", "Tandai mekanisme ini (catat tanggal & waktu sekarang)", "この機構を記録（今の日時を記録）", "Marquer ce mécanisme (date et heure actuelles)"),
   bmAddPart: L("Bookmark this part (records the current date & time)", "註記這個零件（記下現在的日期時間）", "Tandai komponen ini (catat tanggal & waktu sekarang)", "この部品を記録（今の日時を記録）", "Marquer cette pièce (date et heure actuelles)"),
+  bmAddVocab: L("Bookmark this word (records the current date & time)", "註記這個單字（記下現在的日期時間）", "Tandai kata ini (catat tanggal & waktu sekarang)", "この単語を記録（今の日時を記録）", "Marquer ce mot (date et heure actuelles)"),
   bmEdit: L("Bookmarked — tap to remove", "已註記（再按一下取消）", "Ditandai — ketuk untuk menghapus", "記録済み（もう一度押すと削除）", "Marqué — touchez pour retirer"),
   bmStamped: L("Bookmarked", "已註記", "Ditandai", "記録済み", "Marqué"),
   bmAdded: L("🏷️ Bookmark added", "🏷️ 已加上時間註記", "🏷️ Penanda ditambahkan", "🏷️ 記録しました", "🏷️ Repère ajouté"),

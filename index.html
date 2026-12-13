@@ -60,6 +60,8 @@
 <section id="info" hidden>
   <div class="info-head"><h2 id="info-name"></h2><div class="info-acts"><button id="info-bm" class="icon-btn bm-stamp" type="button">🏷️</button><button id="info-close" class="icon-btn" data-i18n-title="close">✕</button></div></div>
   <p id="info-bmtime" class="bm-time" hidden></p>
+  <div class="ap-box" id="ap"><div class="ap-head"><span class="ap-label" id="ap-label">Listen</span><label class="ap-follow" data-i18n-title="followTip"><input type="checkbox" id="ap-follow" checked /><span data-i18n="followText">Follow text</span></label></div>
+    <div class="ap-row"><button id="ap-play" class="ap-btn main" type="button" aria-label="Play">▶</button><button id="ap-replay" class="ap-btn" type="button" aria-label="Replay">↺</button><span class="ap-rwwrap"><button id="ap-rw" class="ap-btn rw" type="button">⟲ -3s</button><span class="ap-rwsel"><select id="ap-rws"></select><i>▾</i></span></span><div id="ap-bar" class="ap-bar"><div id="ap-fill" class="ap-fill"></div></div><span id="ap-time" class="ap-time">0:00 / 0:00</span><button id="ap-speed" class="ap-btn speed" type="button">1×</button></div></div>
   <p id="info-sys" class="info-sys"></p>
   <h4 id="info-fn-h"></h4>
   <p id="info-fn"></p>
@@ -67,7 +69,8 @@
   <p id="info-how" class="muted"></p>
   <h4 data-i18n="facts"></h4>
   <ul id="info-facts"></ul>
-  <div class="row-btns wrap"><button id="info-focus" class="btn sm" data-i18n="focus">Focus</button><button id="info-iso" class="btn sm ghost" data-i18n="isolate">Isolate</button><button id="info-hide" class="btn sm ghost">Hide</button><span class="tts-group"><button id="info-tts" class="btn sm tts" hidden></button><span class="speed-seg" role="group" aria-label="Speed"></span></span></div>
+  <div class="row-btns wrap"><button id="info-focus" class="btn sm" data-i18n="focus">Focus</button><button id="info-iso" class="btn sm ghost" data-i18n="isolate">Isolate</button><button id="info-hide" class="btn sm ghost">Hide</button><button id="info-tts" class="btn sm tts" hidden></button></div>
+  <div id="info-vocab" class="vocab" hidden></div>
 </section>
 <p class="hint" data-i18n="hint"></p>
 <div id="tooltip" hidden></div>
