@@ -4963,5 +4963,80 @@
   "file": "magnetism-ex2.mp3",
   "text": "He has a kind of magnetism that makes customers trust him.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "oscillometric-word.mp3",
+  "text": "oscillometric",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "oscillometric-ex1.mp3",
+  "text": "Most home blood pressure monitors use the oscillometric method.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "oscillometric-ex2.mp3",
+  "text": "The customer asked whether our cuffs work with other brands’ oscillometric monitors.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "amplitude-word.mp3",
+  "text": "amplitude",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "amplitude-ex1.mp3",
+  "text": "Turn it down — the amplitude of that bass is shaking the windows.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "amplitude-ex2.mp3",
+  "text": "We check the vibration amplitude of every spindle before shipping.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "envelope-word.mp3",
+  "text": "envelope",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "envelope-ex1.mp3",
+  "text": "If you join the tops of the bars, you get the envelope of the signal.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "envelope-ex2.mp3",
+  "text": "That price is outside our budget envelope, so I need to check with my boss.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "occlude-word.mp3",
+  "text": "occlude",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "occlude-ex1.mp3",
+  "text": "The cuff briefly occludes the artery, which is why your arm tingles.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "occlude-ex2.mp3",
+  "text": "A tiny chip occluded the nozzle and the whole line stopped.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "deflate-word.mp3",
+  "text": "deflate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "deflate-ex1.mp3",
+  "text": "My bike tire keeps deflating overnight — there must be a slow leak.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "deflate-ex2.mp3",
+  "text": "Losing that order really deflated the whole sales team.",
+  "voice": "en-US-GuyNeural"
  }
 ]

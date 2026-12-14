@@ -138,6 +138,7 @@ function loadMech(id) { const prevMech = state.mech; setTimeout(() => { try { if
   if (M) { scene.remove(M.K.root); dispose(M.K.root); }
   state.mech = id; localStorage.setItem(MECH_KEY, id);
   M = BUILDERS[id]();
+  document.querySelectorAll("#stepbar .mech-hud").forEach((e) => e.remove()); if (M.hud) $("#stepbar").prepend(M.hud); // v16: per-mechanism live HUD (blood pressure chart)
   try { M.animate(0, 0); } catch (e) {}
   scene.add(M.K.root);
   allMeshes = []; state.vis = {}; state.isolated = null; state.selected = null; state.mt = 0;
@@ -339,7 +340,9 @@ function buildStepBar() {
   $("#step-pills").querySelectorAll(".pill").forEach((b) => (b.onclick = () => goStep(+b.dataset.s)));
   $("#step-prev").hidden = $("#step-next").hidden = !state.stepMode;
   const cap = $("#step-cap"); cap.hidden = !state.stepMode || !st[state.step];
-  if (!cap.hidden) { $("#step-title").innerHTML = esc(t("step") + " " + (state.step + 1) + " · ") + stepHl(st[state.step].title[lang]); $("#step-text").innerHTML = stepHl(st[state.step].text[lang]); }
+  if (!cap.hidden) { $("#step-title").innerHTML = esc(t("step") + " " + (state.step + 1) + " · ") + stepHl(st[state.step].title[lang]); $("#step-text").innerHTML = stepHl(st[state.step].text[lang]);
+    const bb = $("#step-bi"); if (bb) { bb.hidden = !mech().bi; bb.classList.toggle("on", biOn()); }
+    if (mech().bi && biOn()) { const o = biOther(), s2 = st[state.step]; $("#step-text").innerHTML += '<span class="bi2" lang="' + o + '"><b>' + (o === "en" ? enHl(s2.title.en) : esc(s2.title[o])) + "</b> " + (o === "en" ? enHl(s2.text.en) : esc(s2.text[o])) + "</span>"; } }
   $("#step-tts").hidden = !state.stepMode;
   $("#step-tts").textContent = speaking && speakingStep ? "⏹" : "🔊";
 }
@@ -358,9 +361,36 @@ function gotoVocab(dv) {
   setTimeout(() => { if (!go()) setTimeout(go, 300); }, 120);
 }
 $("#step-cap").addEventListener("click", (e) => { const w = e.target.closest(".vw"); if (w) { e.stopPropagation(); gotoVocab(w.dataset.v); } });
-function goStep(i) { const n = M.steps.length; state.step = (i + n) % n; state.stepT = 0; stopSpeech(); buildStepBar(); }
+function goStep(i) { const n = M.steps.length; state.step = (i + n) % n; state.stepT = 0; stopSpeech(); buildStepBar(); stepCam(); }
+// v16: optional per-step camera framing (mechanism supplies stepCam(i) -> { target, r, dir })
+function stepCam() { if (!M || !M.stepCam || !state.stepMode) return; const v = M.stepCam(state.step); if (!v) return;
+  const fv = THREE.MathUtils.degToRad(camera.fov) / 2, fh = Math.atan(Math.tan(fv) * camera.aspect), d = v.r / Math.sin(Math.min(fv, fh)) * (window.innerWidth > 860 ? 2.3 : 1.7);
+  const dir = new THREE.Vector3(...v.dir).normalize(), tg = new THREE.Vector3(...v.target); tg.y -= v.r * (window.innerWidth > 860 ? 0.9 : 1.5);
+  flyTo(tg.clone().addScaledVector(dir, d).toArray(), tg.toArray(), 900); }
+// v16: 中英對照 (bilingual) for mechanisms that define m.bi
+const biOn = () => { const v = localStorage.getItem("ms3d.bi"); return v === null ? lang === "zh-TW" || lang === "en" : v === "1"; };
+const biOther = () => (lang === "zh-TW" ? "en" : "zh-TW");
+function setBi(v) { localStorage.setItem("ms3d.bi", v ? "1" : "0"); buildStepBar(); renderBi(); }
+function enHl(text) { try { if (vocabSet() !== "en") return esc(text); let h = esc(text); for (const { v } of vocabForCard(state.mech, mech(), null)) h = h.replace(new RegExp("\\b(" + v.match + ")\\b", "gi"), '<button class="vw" data-v="' + slug(v.word) + '">$1</button>'); return h; } catch (e) { return esc(text); } }
+function renderBi() {
+  const box = $("#info-bi"); if (!box) return; const m = mech();
+  if (!m.bi || state.selected) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false; const on = biOn(), zh = (x) => x["zh-TW"], en = (x) => x.en;
+  let h = '<div class="bi-head"><b>中英對照 · Bilingual</b><button type="button" class="bi-toggle' + (on ? " on" : "") + '" aria-pressed="' + on + '">' + (on ? "ON" : "OFF") + "</button></div>";
+  if (on) {
+    h += '<div class="bi-an"><p class="zh">💡 ' + esc(m.bi.analogy[0]) + '</p><p class="en">' + enHl(m.bi.analogy[1]) + "</p></div>";
+    h += m.steps.map((s, i) => '<div class="bi-step" data-s="' + i + '"><div class="bi-n">' + (i + 1) + '</div><div><p class="zh"><b>' + esc(zh(s.title)) + "</b>　" + esc(zh(s.text)) + '</p><p class="en"><b>' + enHl(en(s.title)) + "</b> " + enHl(en(s.text)) + "</p></div></div>").join("");
+    h += '<h5>術語小辭典 · Glossary</h5><dl class="bi-gl">' + m.bi.glossary.map(([a, b, c, d]) => "<dt>" + esc(a) + " <i>" + esc(b) + "</i></dt><dd>" + esc(c) + "<br><span>" + esc(d) + "</span></dd>").join("") + "</dl>";
+  }
+  box.innerHTML = h;
+  box.querySelector(".bi-toggle").onclick = () => setBi(!on);
+  box.querySelectorAll(".bi-step").forEach((el) => (el.onclick = (e) => { if (e.target.closest(".vw")) return; state.stepMode = true; goStep(+el.dataset.s); }));
+}
+$("#info").addEventListener("click", (e) => { const w = e.target.closest("#info-bi .vw"); if (w) { e.stopPropagation(); gotoVocab(w.dataset.v); } });
+
 $("#mode-play").onclick = () => { state.stepMode = false; stopSpeech(); buildStepBar(); };
-$("#mode-step").onclick = () => { state.stepMode = true; state.stepT = 0; buildStepBar(); };
+$("#mode-step").onclick = () => { state.stepMode = true; state.stepT = 0; buildStepBar(); stepCam(); };
+$("#step-bi").onclick = (e) => { e.stopPropagation(); setBi(!biOn()); };
 $("#step-prev").onclick = () => goStep(state.step - 1);
 $("#step-next").onclick = () => goStep(state.step + 1);
 let speakingStep = false;
@@ -462,7 +492,7 @@ function renderInfo() {
     $("#info-facts").innerHTML = m.facts.map((f) => "<li>" + esc(f[lang]) + "</li>").join("");
   }
   $("#info-focus").hidden = $("#info-iso").hidden = $("#info-hide").hidden = !part;
-  renderTextsInfo(); syncSidebar(); updateTtsBtn(); try { bmPaintInfo(); } catch (e) {} try { cardRender(); } catch (e) {}
+  renderTextsInfo(); syncSidebar(); updateTtsBtn(); try { renderBi(); } catch (e) {} try { bmPaintInfo(); } catch (e) {} try { cardRender(); } catch (e) {}
 }
 function renderTextsInfo() { document.querySelectorAll("#info [data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n))); }
 

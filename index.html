@@ -52,7 +52,7 @@
   <button class="view-btn" data-view="close" data-i18n="view_close">Close-up</button>
 </nav>
 <div id="stepbar">
-  <div id="step-cap" hidden><div class="cap-head"><b id="step-title"></b><span class="tts-group"><span class="speed-seg" role="group" aria-label="Speed"></span><button id="step-tts" class="icon-btn sm" hidden>🔊</button></span></div><p id="step-text"></p></div>
+  <div id="step-cap" hidden><div class="cap-head"><b id="step-title"></b><span class="tts-group"><span class="speed-seg" role="group" aria-label="Speed"></span><button id="step-bi" class="bi-btn" type="button" title="中英對照 Bilingual" hidden>中/EN</button><button id="step-tts" class="icon-btn sm" hidden>🔊</button></span></div><p id="step-text"></p></div>
   <div id="dmode" hidden><div class="seg" role="group"><button class="seg-btn dm-cold" data-dm="cold"></button><button class="seg-btn dm-warm" data-dm="warm"></button><button class="seg-btn dm-hot" data-dm="hot"></button></div><p id="dmode-note"></p></div>
   <div class="step-row"><div class="seg"><button id="mode-play" class="seg-btn active" data-i18n="play">Continuous</button><button id="mode-step" class="seg-btn" data-i18n="stepMode">Step-by-step</button></div>
   <button id="step-prev" class="btn sm ghost" data-i18n="prev" hidden>Prev</button><span id="step-pills"></span><button id="step-next" class="btn sm" data-i18n="next" hidden>Next</button></div>
@@ -69,6 +69,7 @@
   <p id="info-fn"></p>
   <h4 id="info-how-h" data-i18n="how"></h4>
   <p id="info-how" class="muted"></p>
+  <div id="info-bi" class="info-bi" hidden></div>
   <h4 data-i18n="facts"></h4>
   <ul id="info-facts"></ul>
   <div class="row-btns wrap"><button id="info-focus" class="btn sm" data-i18n="focus">Focus</button><button id="info-iso" class="btn sm ghost" data-i18n="isolate">Isolate</button><button id="info-hide" class="btn sm ghost">Hide</button><button id="info-tts" class="btn sm tts" hidden></button></div>
