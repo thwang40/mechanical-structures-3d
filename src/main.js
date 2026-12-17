@@ -365,7 +365,7 @@ function goStep(i) { const n = M.steps.length; state.step = (i + n) % n; state.s
 // v16: optional per-step camera framing (mechanism supplies stepCam(i) -> { target, r, dir })
 function stepCam() { if (!M || !M.stepCam || !state.stepMode) return; const v = M.stepCam(state.step); if (!v) return;
   const fv = THREE.MathUtils.degToRad(camera.fov) / 2, fh = Math.atan(Math.tan(fv) * camera.aspect), d = v.r / Math.sin(Math.min(fv, fh)) * (window.innerWidth > 860 ? 2.3 : 1.7);
-  const dir = new THREE.Vector3(...v.dir).normalize(), tg = new THREE.Vector3(...v.target); tg.y -= v.r * (window.innerWidth > 860 ? 0.9 : 1.5);
+  const dir = new THREE.Vector3(...v.dir).normalize(), tg = new THREE.Vector3(...v.target); tg.y -= v.r * (window.innerWidth > 860 ? 0.9 : 0); // v17.1: phones use the dynamic view offset instead
   flyTo(tg.clone().addScaledVector(dir, d).toArray(), tg.toArray(), 900); }
 // v16: 中英對照 (bilingual) for mechanisms that define m.bi
 const biOn = () => { const v = localStorage.getItem("ms3d.bi"); return v === null ? lang === "zh-TW" || lang === "en" : v === "1"; };
@@ -512,6 +512,39 @@ applyTheme(theme);
 loadMech(state.mech);
 { const v = views().full; const tg = new THREE.Vector3(...v.target); camera.position.copy(new THREE.Vector3(...v.pos)); controls.target.copy(tg); }
 if (window.innerWidth < 860) document.body.classList.remove("drawer-open"); else document.body.classList.add("drawer-open");
+// v17.1: phones — keep the 3D model centred (and fitting) in the open space between the top bars and the bottom sheet / diagram / caption
+const mf = { on: false, oy: 0, k: 1, tK: 1, last: 0, key: "", half: 0 };
+const mfVis = (el) => el && !el.hidden && getComputedStyle(el).display !== "none" && el.getBoundingClientRect().height > 0;
+function mobileClearArea() {
+  const H = window.innerHeight; let top = 0, bot = H;
+  for (const s of [".topbar", "#mechbar"]) { const e = document.querySelector(s); if (mfVis(e)) top = Math.max(top, e.getBoundingClientRect().bottom); }
+  for (const s of [".views", "#stepbar .step-row", "#step-cap", "#dmode", "#stepbar .mech-hud", "#info"]) { const e = document.querySelector(s); if (mfVis(e)) { const r = e.getBoundingClientRect(); if (r.top > top + 20) bot = Math.min(bot, r.top); } }
+  return [top + 6, bot - 6];
+}
+const _mfV = new THREE.Vector3();
+function updateMobileFrame(now) {
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  const dt = Math.min(0.1, (now - (mf.last || now)) / 1000); mf.last = now;
+  if (!mob || !M) { if (mf.on) { camera.clearViewOffset(); mf.on = false; mf.oy = 0; mf.k = 1; } return; }
+  const [ct, cb] = mobileClearArea(); const ch = Math.max(80, cb - ct), cy = (ct + cb) / 2;
+  if (camera.view && camera.view.enabled) camera.clearViewOffset();
+  camera.updateMatrixWorld();
+  const key = [state.mech, state.stepMode, state.step, W, H, Math.round(ct), Math.round(cb), !!tween].join("|");
+  if (key !== mf.key) {
+    mf.key = key;
+    let half = 0; const tsy = H / 2;
+    const box = state.stepMode && M.stepCam ? new THREE.Box3().setFromCenterAndSize(controls.target, new THREE.Vector3(1, 1, 1).multiplyScalar((M.stepCam(state.step)?.r || 0.1) * 2.4)) : bbox;
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) { const sy = (-_mfV.set(x, y, z).project(camera).y * 0.5 + 0.5) * H; half = Math.max(half, Math.abs(sy - tsy)); }
+    const lim = ch * 0.5 * 0.94; mf.tK = half > lim ? Math.min(2.4, half / lim) : 1; mf.half = half;
+  }
+  const k = mf.tK;
+  const tOy = H / 2 - k * cy;
+  const a = 1 - Math.exp(-dt * 9);
+  mf.oy += (tOy - mf.oy) * a; mf.k += (k - mf.k) * a;
+  if (Math.abs(mf.oy - tOy) < 0.3) mf.oy = tOy; if (Math.abs(mf.k - k) < 0.002) mf.k = k;
+  camera.setViewOffset(W, H, 0, mf.oy, W * mf.k, H * mf.k); mf.on = true;
+}
+window.__mf = () => ({ ...mf, area: mobileClearArea() });
 const clock = new THREE.Clock();
 function frame() { try { narrTick(); } catch (e) {}
   const dt = Math.min(clock.getDelta(), 0.05), now = performance.now(), et = clock.elapsedTime;
@@ -525,6 +558,7 @@ function frame() { try { narrTick(); } catch (e) {}
   if (state.labels) updateLabels();
   if (state.selected) { for (const m of new Set(M.K.parts[state.selected].meshes.map((x) => x.material))) if (m.emissive) m.emissiveIntensity = 0.22 + 0.18 * Math.sin(et * 4); }
   controls.update();
+  updateMobileFrame(now);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

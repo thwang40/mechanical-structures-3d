@@ -475,3 +475,11 @@ body.ih-drag #info{transition:none}
 .mech-hud.med-hud .hud-min{bottom:auto;top:2px;right:2px}
 @media (max-width:860px){.mech-hud.med-hud{height:118px}#stepbar:has(.med-hud:not(.min)) #step-cap{max-height:26vh;overflow-y:auto;overscroll-behavior:contain}}
 @media (max-width:860px) and (max-height:700px){.mech-hud.med-hud{height:104px}}
+
+/* v17.1: phones — compact info bottom sheet; the live 2D diagram never stacks under the open info card */
+@media (max-width:860px){
+  #info{bottom:calc(124px + env(safe-area-inset-bottom, 0px));max-height:36vh;max-height:36dvh}
+  body:has(#info:not([hidden])) #stepbar .mech-hud{display:none}
+  body:has(#info:not([hidden])) #stepbar{width:calc(100vw - 24px)}
+  body:has(#info:not([hidden])) #step-cap{width:100%}
+}
