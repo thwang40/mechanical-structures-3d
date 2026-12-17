@@ -5038,5 +5038,155 @@
   "file": "deflate-ex2.mp3",
   "text": "Losing that order really deflated the whole sales team.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "emit-word.mp3",
+  "text": "emit",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "emit-ex1.mp3",
+  "text": "Old CRT TVs emitted a faint high-pitched whine.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "emit-ex2.mp3",
+  "text": "Our new heat-treatment furnace emits far less smoke than the old one.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dissipate-word.mp3",
+  "text": "dissipate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dissipate-ex1.mp3",
+  "text": "Open the windows and the smell will dissipate in a few minutes.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dissipate-ex2.mp3",
+  "text": "Coolant helps dissipate the heat at the cutting edge, so the tool lasts longer.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "attenuate-word.mp3",
+  "text": "attenuate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "attenuate-ex1.mp3",
+  "text": "Thick curtains attenuate the traffic noise from the street.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "attenuate-ex2.mp3",
+  "text": "The rubber mounts attenuate vibration coming from the spindle.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "opaque-word.mp3",
+  "text": "opaque",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "opaque-ex1.mp3",
+  "text": "We chose opaque glass for the bathroom window.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "opaque-ex2.mp3",
+  "text": "Their pricing was pretty opaque, so I asked for a full breakdown.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "radiograph-word.mp3",
+  "text": "radiograph",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "radiograph-ex1.mp3",
+  "text": "The dentist checked the radiograph for hidden cavities.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "radiograph-ex2.mp3",
+  "text": "We use radiography to check welds for internal cracks.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "transducer-word.mp3",
+  "text": "transducer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transducer-ex1.mp3",
+  "text": "A microphone is a simple transducer: it turns your voice into an electric signal.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transducer-ex2.mp3",
+  "text": "The pressure transducer on line 3 is drifting, so the readings look too high.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "echolocation-word.mp3",
+  "text": "echolocation",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "echolocation-ex1.mp3",
+  "text": "Bats use echolocation to catch insects in total darkness.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "echolocation-ex2.mp3",
+  "text": "Car parking sensors work a bit like echolocation.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "acoustic-word.mp3",
+  "text": "acoustic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "acoustic-ex1.mp3",
+  "text": "The new meeting room has awful acoustics — everyone sounds like they’re in a bathroom.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "acoustic-ex2.mp3",
+  "text": "We added acoustic panels around the grinder to cut the noise for the operators.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "round-trip-word.mp3",
+  "text": "round-trip",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "round-trip-ex1.mp3",
+  "text": "A round-trip ticket to Jakarta is cheaper than two one-way tickets.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "round-trip-ex2.mp3",
+  "text": "The round trip to the customer’s factory takes almost three hours.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sonographer-word.mp3",
+  "text": "sonographer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sonographer-ex1.mp3",
+  "text": "The sonographer moved the probe and showed us the baby’s heartbeat.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sonographer-ex2.mp3",
+  "text": "The clinic is hiring a second sonographer because the waiting list is so long.",
+  "voice": "en-US-GuyNeural"
  }
 ]

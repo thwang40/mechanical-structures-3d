@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, X_T, X_STEPS, xHeat, xKV, xRay, xOpen, xPass, xImg, makeXrayHud, U_T, U_STEPS, uGel, uSweep, makeUltrasoundHud, sonoImg } from "./medviz.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
@@ -119,24 +120,40 @@ export function buildXrayMachine() {
   const rTex = radiographTex(); const scr = screenMat(rTex); const scrM = own(K, "detector", new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.2).rotateX(-Math.PI / 2), scr), de); scrM.position.set(FX, 0.0445, 0);
   K.add("detector", box(0.01, 0.006, 0.01), "red", de).position.set(FX + 0.13, 0.044, 0.105);
   const coneGeo = new THREE.ConeGeometry(1, 1, 4, 1, true).rotateY(Math.PI / 4).translate(0, -0.5, 0); const cone = glow(K.root, coneGeo, 0xa070ff, 0); cone.position.set(FX - 0.004, FY, 0);
-  const st = { heat: 0, beam: 0, xr: 0, img: 0 }; let spin = 0, sp = 0, open = 1;
-  K.flow({ pts: [[-0.036, TY - 0.01, 0], [-0.005, TY - 0.016, 0], [FX - 0.006, FY + 0.004, 0]], c0: 0x3ab8ff, n: 8, speed: 0.12, size: 0.012, active: () => st.beam || st.xr });
-  K.flow({ pts: [[FX - 0.004, FY - 0.02, 0.0], [FX - 0.004, 0.06, 0.0]], c0: 0xa070ff, n: 7, speed: 0.12, size: 0.018, active: () => st.xr });
-  const lb = { e: label(K.root, "e⁻ BEAM", "#3ab8ff", V(-0.02, TY + 0.13, 0.08), 0.15), x: label(K.root, "X-RAY", "#a070ff", V(FX + 0.17, 0.2, 0.08), 0.13), i: label(K.root, "IMAGE", "#3ac46a", V(FX + 0.2, 0.07, 0.12), 0.12), h: label(K.root, "2000 °C", "#ff8a2a", V(-0.1, TY + 0.11, 0.05), 0.13) };
-  return { K, closeup: "envelope", closeDir: [0.3, 0.35, 1.3], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  // v17: 6-step loop (40 s) + live 2D diagram — 1 heat filament · 2 high voltage · 3 hit spinning anode · 4 collimator · 5 through the body · 6 detector image
+  let tcNow = 0, spin = 0, sp = 0; const phase = () => stepIdx(X_STEPS, tcNow);
+  const cloud = []; for (let i = 0; i < 16; i++) { const m = glow(ca, new THREE.SphereGeometry(0.0021, 8, 6), 0x6fd0ff, 0); m.userData.ph = [Math.random() * 6, Math.random() * 6, Math.random() * 6]; cloud.push(m); }
+  const heatGlow = glow(aG, cyl(0.048, 0.014, 48).rotateZ(Math.PI / 2), 0xff6a20, 0);
+  const boneM = K.mat("patient", "white"), skM = sk;
+  const cover = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.2).rotateX(-Math.PI / 2).translate(0, 0, -0.1), new THREE.MeshBasicMaterial({ color: 0x05070a, toneMapped: false })); cover.position.set(FX, 0.0452, 0.1); cover.raycast = () => {}; de.add(cover);
+  const scanLine = glow(de, box(0.22, 0.002, 0.004), 0x9fe8ff, 0); scanLine.position.set(FX, 0.047, 0);
+  K.flow({ pts: [[-0.036, TY - 0.01, 0], [-0.005, TY - 0.016, 0], [FX - 0.006, FY + 0.004, 0]], c0: 0x3ab8ff, n: 9, speed: 0.12, size: 0.012, active: () => (xKV(tcNow) > 20 ? 1 : 0) });
+  K.flow({ pts: [[FX - 0.004, FY - 0.02, 0.0], [FX - 0.004, 0.06, 0.0]], c0: 0xa070ff, n: 8, speed: 0.12, size: 0.018, active: () => (tcNow >= 19 && xRay(tcNow) > 0.5 ? 1 : 0) });
+  const CAMS = [[[-0.04, 0.35, 0], 0.075, [0.25, 0.35, 1]], [[0.0, 0.36, 0], 0.1, [0.25, 0.35, 1]], [[0.05, 0.35, 0], 0.085, [0.45, 0.4, 1]], [[0.04, 0.25, 0], 0.11, [0.35, 0.6, 1]], [[0.04, 0.14, 0], 0.12, [0.3, 0.75, 1]], [[0.04, 0.05, 0.02], 0.14, [0.1, 0.75, 1]]];
+  const lb = [["1 HEAT → e⁻", "#ff8a2a"], ["2 40–150 kV", "#3ab8ff"], ["3 99% HEAT · 1% X-RAY", "#ff8a2a"], ["4 COLLIMATOR", "#a070ff"], ["5 BONE BLOCKS X-RAYS", "#a070ff"], ["6 BONE = WHITE", "#3ac46a"]].map(([txt, col], i) => { const [tg, r] = CAMS[i]; return label(K.root, txt, col, V(tg[0] - 0.7 * r, tg[1] + 0.38 * r, tg[2] + 0.25 * r), 0.9 * r); });
+  const hud = makeXrayHud();
+  return { K, closeup: "envelope", closeDir: [0.3, 0.35, 1.3], steps: X_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { tubeHousing: [0, 0.18, 0], envelope: [0, 0.1, 0.16], cathode: [-0.12, 0.08, 0.2], anode: [0.06, 0.1, 0.24], rotor: [0.18, 0.1, 0.12], collimator: [0, 0.02, 0.1], patient: [0, -0.02, 0.18], detector: [0, -0.1, 0] },
-    animate(t, dt = 0.016) { const tc = t % 12;
-      st.heat = tc < 3 ? 1 : 0; st.beam = tc >= 3 && tc < 6 ? 1 : 0; st.xr = tc >= 6 && tc < 9 ? 1 : 0; st.img = tc >= 9 ? 1 : 0;
-      const run = tc >= 3 ? 1 : 0.25; sp += (run - sp) * 0.03; spin += sp * 0.45; aG.rotation.x = spin; rG.rotation.x = spin;
-      coilGlow.material.opacity = 0.12 + sp * 0.18;
-      const hot = tc < 3 ? S01(tc / 2) : 1; setEm(filM, [1, 0.45, 0.1], 0.3 + hot * 2.5); filGlow.material.opacity = hot * (0.5 + 0.1 * Math.sin(t * 20));
-      const exp = tc >= 3 && tc < 9.5; spot.material.opacity = exp ? 0.9 + 0.1 * Math.sin(t * 30) : 0;
-      open = tc < 6 ? 1 : tc < 9 ? 1 - 0.45 * S01((tc - 6) / 1.5) : 0.55 + 0.45 * S01((tc - 11) / 1);
-      for (const b of blades) { const [sx, sz] = b.userData.s, o = 0.03 + 0.05 * open; b.position.set(FX + sx * (o + 0.025) * (sx ? 1 : 0), CY - 0.012, sz * (o + 0.025)); }
-      const h = FY - 0.045, rr = (0.045 + 0.1 * open) * (h / (FY - 0.045)); cone.scale.set(rr * 0.75 * 1.414 * 0.7, h, rr * 0.7 * 1.414 * 0.7);
-      cone.material.opacity = (tc >= 6 && tc < 9.6 ? 0.22 : 0) + (st.xr ? 0.04 * Math.sin(t * 25) : 0);
-      const br = tc >= 6.6 ? Math.min(1, (tc - 6.6) / 2.4) : tc < 0.6 ? 1 - tc / 0.6 : 0; scr.color.setScalar(0.25 + 0.75 * br);
-      fade(lb.e, st.beam); fade(lb.x, st.xr); fade(lb.i, st.img); fade(lb.h, st.heat);
+    animate(t) { const tc = ((t % X_T) + X_T) % X_T; tcNow = tc; const ph = phase();
+      const heat = xHeat(tc), kv = xKV(tc), ray = xRay(tc), open = xOpen(tc), pass = xPass(tc), img = xImg(tc);
+      const run = kv > 5 ? 1 : 0.12; sp += (run - sp) * 0.03; spin += sp * 0.45; aG.rotation.x = spin; rG.rotation.x = spin;
+      coilGlow.material.opacity = kv > 5 ? 0.12 + sp * 0.22 : 0.04;
+      setEm(filM, [1, 0.45, 0.1], 0.2 + heat * 2.6); filGlow.material.opacity = heat * (0.5 + 0.1 * Math.sin(t * 20));
+      cloud.forEach((m, i) => { const [a, b, c] = m.userData.ph; const r = 0.004 + 0.006 * heat;
+        if (kv > 20) { m.material.opacity = 0; return; }
+        m.position.set(-0.03 + Math.abs(Math.sin(t * 1.3 + a)) * r * 1.4, TY - 0.01 + Math.sin(t * 1.7 + b) * r, Math.cos(t * 1.1 + c) * r); m.material.opacity = heat * 0.85; });
+      spot.material.opacity = ray * (0.85 + 0.15 * Math.sin(t * 30));
+      heatGlow.material.opacity = ray * (ph === 2 ? 0.45 + 0.15 * Math.sin(t * 6) : 0.22);
+      oil.opacity = 0.22 + (ph === 2 ? 0.1 * ray * (0.5 + 0.5 * Math.sin(t * 3)) : 0);
+      for (const b of blades) { const [sx, sz] = b.userData.s, o = 0.012 + 0.068 * open; b.position.set(FX + sx * (o + 0.025) * (sx ? 1 : 0), CY - 0.012, sz * (o + 0.025)); }
+      const h = FY - 0.045, rr = 0.045 + 0.1 * open; cone.scale.set(rr * 0.75, h, rr * 0.7);
+      cone.material.opacity = ray * (ph >= 3 ? 0.24 : 0.08) + (ray > 0.5 ? 0.04 * Math.sin(t * 25) : 0);
+      setEm(boneM, [0.85, 0.8, 1], ph === 4 ? pass * (0.5 + 0.3 * Math.sin(t * 5)) : 0); skM.opacity = ph === 4 ? 0.3 : 0.42;
+      cover.scale.z = ph === 5 ? 1 - img : 1; cover.visible = !(ph === 5 && img >= 1); scr.color.setScalar(ph === 5 ? 1 : 0.25);
+      scanLine.material.opacity = ph === 5 && img < 1 ? 0.9 : 0; scanLine.position.z = -0.1 + 0.2 * img;
+      lb.forEach((l, i) => (i === ph ? fade(l, true) : (l.material.opacity = 0)));
+      hud.draw(tc);
     } };
 }
 
@@ -165,25 +182,43 @@ export function buildUltrasoundMachine() {
   K.add("lensLayer", box(0.088, 0.008, 0.034), "blue", le, "s").position.set(PX, FY + 0.01, 0);
   const mo = K.group("monitor"); const MG = new THREE.Group(); MG.position.set(0.25, 0.2, -0.04); MG.rotation.set(-0.12, -0.2, 0); mo.add(MG);
   K.add("monitor", rbox(0.2, 0.16, 0.014, 0.01), "black", MG); K.add("monitor", box(0.02, 0.11, 0.02), "dark", mo).position.set(0.25, 0.08, -0.05); K.add("monitor", rbox(0.1, 0.012, 0.08, 0.004), "dark", mo).position.set(0.25, 0.026, -0.05);
-  const sTex = sonoTex(); const sM = screenMat(sTex); own(K, "monitor", new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.14), sM), MG).position.z = 0.0075;
+  const sTex = sonoTex(); const sM = screenMat(sTex); own(K, "monitor", new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.14), sM), MG).position.z = 0.0155;
   const mk = (c) => glow(K.root, new THREE.RingGeometry(0.96, 1, 48, 1, 0, 1), c, 0);
   const tx = [0, 1, 2].map(() => mk(0x3ad8ff)), rx = [0, 1, 2].map(() => mk(0xffb03a)); [...tx, ...rx].forEach((m) => (m.position.z = 0.002));
   const D = FY - (VY + 0.018);
-  const st = { ex: 0, tx: 0, rx: 0, img: 0 };
-  K.flow({ pts: [[PX - 0.005, FY + 0.13, 0.03], [PX - 0.005, FY + 0.075, 0.025], [PX, FY + 0.04, 0.02]], c0: 0xffd23a, n: 5, speed: 0.08, size: 0.01, active: () => st.ex });
-  K.flow({ pts: [[0.05, FY + 0.3, -0.04], [0.16, 0.24, -0.08], [0.22, 0.12, -0.06]], c0: 0x3ac46a, n: 6, speed: 0.1, size: 0.012, active: () => st.img });
-  const lb = { t: label(K.root, "TX PULSE", "#1aa8e0", V(PX - 0.15, 0.1, 0.06), 0.14), r: label(K.root, "ECHO RX", "#f09a20", V(PX + 0.14, 0.12, 0.06), 0.13), m: label(K.root, "B-MODE", "#3ac46a", V(0.25, 0.33, 0.0), 0.12), h: label(K.root, "3–15 MHz", "#ffd23a", V(PX - 0.13, FY + 0.12, 0.05), 0.14) };
-  return { K, closeup: "piezoArray", closeDir: [0.5, 0.35, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  // v17: 6-step loop (40 s) + live 2D diagram — 1 gel · 2 voltage pulse · 3 into the body · 4 echoes return · 5 depth & brightness · 6 sweep the lines
+  let tcNow = 0; const phase = () => stepIdx(U_STEPS, tcNow);
+  { const c = document.createElement("canvas"); c.width = 320; c.height = 250; const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, 320, 250); g.drawImage(sonoImg(224), 48, 8, 224, 224); g.fillStyle = "#7fd0ff"; g.font = "bold 15px system-ui"; g.fillText("B-MODE  7.5 MHz", 8, 244); const tx2 = new THREE.CanvasTexture(c); tx2.colorSpace = THREE.SRGBColorSpace; sM.map = tx2; sM.needsUpdate = true; }
+  const gelM = ge.children[0]; const bkGlow = glow(bk, box(0.092, 0.03, 0.04), 0x8a5aff, 0); bkGlow.position.set(PX, FY + 0.045, 0);
+  const cover = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.14).translate(-0.09, 0, 0), new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false })); cover.position.set(0.09, 0, 0.0162); cover.material.clippingPlanes = []; cover.raycast = () => {}; MG.add(cover);
+  const sweep = glow(MG, box(0.003, 0.14, 0.002), 0x2ad0ff, 0); sweep.material.clippingPlanes = []; sweep.position.z = 0.0168;
+  K.flow({ pts: [[PX - 0.005, FY + 0.13, 0.03], [PX - 0.005, FY + 0.075, 0.025], [PX, FY + 0.04, 0.02]], c0: 0xffd23a, n: 5, speed: 0.08, size: 0.01, active: () => (phase() === 1 ? 1 : 0) });
+  K.flow({ pts: [[PX, FY + 0.04, 0.02], [PX - 0.005, FY + 0.075, 0.025], [PX - 0.005, FY + 0.13, 0.03]], c0: 0xffb03a, n: 5, speed: 0.08, size: 0.01, active: () => (phase() === 3 ? 1 : 0) });
+  K.flow({ pts: [[0.05, FY + 0.3, -0.04], [0.16, 0.24, -0.08], [0.22, 0.12, -0.06]], c0: 0x3ac46a, n: 6, speed: 0.1, size: 0.012, active: () => (phase() >= 4 ? 1 : 0) });
+  const CAMS = [[[-0.04, 0.15, 0], 0.09, [0.3, 0.45, 1]], [[-0.04, 0.18, 0], 0.07, [0.3, 0.35, 1]], [[-0.03, 0.11, -0.02], 0.12, [0.3, 0.3, 1]], [[-0.03, 0.11, -0.02], 0.12, [0.3, 0.3, 1]], [[0.1, 0.17, -0.02], 0.17, [0.2, 0.35, 1]], [[0.24, 0.2, -0.04], 0.13, [0.1, 0.25, 1]]];
+  const lb = [["1 GEL: NO AIR GAP", "#1aa8e0"], ["2 PULSE > 2 MHz", "#e0b000"], ["3 1540 m/s → ECHOES", "#1aa8e0"], ["4 ECHO → MIC", "#f09a20"], ["5 DEPTH = v·t ÷ 2", "#f09a20"], ["6 B-MODE IMAGE", "#3ac46a"]].map(([txt, col], i) => { const [tg, r] = CAMS[i]; const dx = i === 5 ? -1.25 : -0.7, dy = i === 5 ? 0.5 : 0.38; return label(K.root, txt, col, V(tg[0] + dx * r, tg[1] + dy * r, tg[2] + 0.25 * r), 0.9 * r); });
+  const hud = makeUltrasoundHud();
+  return { K, closeup: "piezoArray", closeDir: [0.5, 0.35, 1.6], steps: U_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { probeShell: [0, 0.2, 0], backing: [0, 0.14, 0.12], piezoArray: [0, 0.09, 0.15], lensLayer: [0, 0.04, 0.17], gel: [0, 0.01, 0.12], tissue: [0, -0.06, -0.04], target: [0, -0.02, 0.14], monitor: [0.1, 0.04, -0.04] },
-    animate(t) { const tc = t % 12;
-      st.ex = tc < 3 ? 1 : 0; st.tx = tc >= 3 && tc < 6 ? 1 : 0; st.rx = tc >= 6 && tc < 9 ? 1 : 0; st.img = tc >= 9 ? 1 : 0;
-      const pulse = tc < 9 ? Math.max(0, Math.sin(t * 14)) : 0.2 * Math.max(0, Math.sin(t * 14));
-      els.forEach((m, i) => { const k = tc < 3 ? Math.max(0, Math.sin(t * 10 - i * 0.6)) : pulse; m.emissive.setRGB(0.2 * k, 0.75 * k, 1 * k); m.emissiveIntensity = 0.9; });
-      pzGlow.material.opacity = tc < 9 ? 0.25 * pulse : 0.05;
-      const txOn = tc >= 2.6 && tc < 9, rxOn = tc >= 5.6 && tc < 11.5;
-      tx.forEach((m, i) => { const u = (t * 0.55 + i / 3) % 1, r = 0.006 + u * D; m.scale.set(r, r, 1); m.position.set(PX, FY, 0.002); m.rotation.z = -Math.PI / 2 - 0.5; m.material.opacity = txOn ? 0.85 * (1 - u * 0.6) : 0; });
+    animate(t) { const tc = ((t % U_T) + U_T) % U_T; tcNow = tc; const ph = phase(), gel = uGel(tc), sw = uSweep(tc);
+      gelM.scale.set(0.07 * (0.15 + 0.85 * gel), 0.01 * Math.max(0.05, gel), 0.045 * (0.15 + 0.85 * gel)); gM.opacity = 0.15 + 0.4 * gel;
+      const burst = ph === 1 ? (((tc - 6) % 1.5) < 0.6 ? 1 : 0.1) : 0;
+      els.forEach((m, i) => { let k = 0, col = [0.2, 0.75, 1];
+        if (ph === 1) k = burst * Math.max(0, Math.sin(t * 40 - i * 0.3));
+        else if (ph === 2) k = 0.25 * Math.max(0, Math.sin(t * 14));
+        else if (ph === 3) { k = 0.6 * Math.max(0, Math.sin(t * 9 - i * 0.4)); col = [1, 0.6, 0.15]; }
+        else if (ph === 5) { const cur = Math.floor(sw * N); k = Math.abs(i - cur) <= 1 ? 1 : 0.05; }
+        m.emissive.setRGB(col[0] * k, col[1] * k, col[2] * k); m.emissiveIntensity = 0.9; });
+      pzGlow.material.opacity = ph === 1 ? 0.35 * burst : ph === 3 ? 0.15 : 0.03;
+      bkGlow.material.opacity = ph === 1 ? 0.25 * (1 - burst) + 0.05 : 0;
+      const txOn = ph === 2 || (ph === 1 && burst > 0.5), rxOn = ph === 3;
+      tx.forEach((m, i) => { const u = (t * 0.55 + i / 3) % 1, r = 0.006 + u * D; m.scale.set(r, r, 1); m.position.set(PX, FY, 0.002); m.rotation.z = -Math.PI / 2 - 0.5; m.material.opacity = txOn ? 0.85 * (1 - u * 0.6) * (ph === 1 ? (u < 0.25 ? 1 : 0) : 1) : 0; });
       rx.forEach((m, i) => { const u = (t * 0.55 + i / 3 + 0.5) % 1, r = 0.004 + u * D; m.scale.set(r, r, 1); m.position.set(PX, VY + 0.018, 0.002); m.rotation.z = Math.PI / 2 - 0.5; m.material.opacity = rxOn ? 0.85 * (1 - u * 0.5) : 0; });
-      const br = tc >= 7 ? Math.min(1, (tc - 7) / 3) : tc < 0.6 ? 1 - tc / 0.6 : 0; sM.color.setScalar(0.35 + 0.65 * br);
-      fade(lb.t, txOn && tc < 6.5); fade(lb.r, rxOn && tc > 6); fade(lb.m, st.img); fade(lb.h, st.ex);
+      sM.color.setScalar(ph >= 4 ? 1 : 0.35);
+      cover.scale.x = ph === 5 ? Math.max(0.0001, 1 - sw) : 1; cover.visible = !(ph === 5 && sw >= 1);
+      sweep.material.opacity = (ph === 5 && sw < 1) || ph === 4 ? 0.9 : 0; sweep.position.x = ph === 4 ? -0.09 + 0.18 * 0.45 : -0.09 + 0.18 * sw;
+      lb.forEach((l, i) => (i === ph ? fade(l, true) : (l.material.opacity = 0)));
+      hud.draw(tc);
     } };
 }

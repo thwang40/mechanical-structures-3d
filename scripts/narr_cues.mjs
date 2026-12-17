@@ -46,7 +46,10 @@ for (const l of ["en", "zh-TW", "id", "ja", "fr"]) for (const id of CATEGORIES.f
   const m = MECHS[id]; jobs.push([l, "mech_" + id, m, null]);
   for (const pid of Object.keys(m.parts)) jobs.push([l, "part_" + id + "_" + pid, m, pid]);
 }
-const cues = {}, stats = { files: 0, segs: 0, matched: 0, err: 0 }; let next = 0;
+// v17: NC_KEYS="en/mech_x,fr/mech_y" refreshes only those clips and keeps every other cue as it is
+const ONLY = process.env.NC_KEYS ? new Set(process.env.NC_KEYS.split(",")) : null;
+if (ONLY) jobs.splice(0, jobs.length, ...jobs.filter(([l, key]) => ONLY.has(l + "/" + key)));
+const cues = ONLY ? JSON.parse((await import("node:fs")).readFileSync(ROOT + "src/narr_cues.json", "utf8")) : {}, stats = { files: 0, segs: 0, matched: 0, err: 0 }; let next = 0;
 async function worker() { while (next < jobs.length) { const [l, key, m, pid] = jobs[next++]; const segs = flatSegments(narrSlots(m, pid, l)); const { sil, dur } = parse(await det(ROOT + "public/audio/" + l + "/" + key + ".mp3")); if (!dur) { stats.missing = (stats.missing || 0) + 1; continue; } cues[l + "/" + key] = cuesFor(segs, l, sil, dur, stats); stats.files++; stats.segs += segs.length; } }
 await Promise.all(Array.from({ length: 8 }, worker));
 const sorted = Object.fromEntries(Object.keys(cues).sort().map((k) => [k, cues[k]]));

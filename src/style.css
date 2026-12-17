@@ -471,3 +471,7 @@ body.ih-drag #info{transition:none}
 .bi-n{flex:0 0 22px;height:22px;border-radius:50%;background:#e0405a;color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:2px}
 .info-bi h5{margin:10px 0 4px;font-size:12.5px}
 .bi-gl{margin:0;display:grid;grid-template-columns:1fr;gap:4px}.bi-gl dt{font-weight:700;font-size:12.5px;margin-top:4px}.bi-gl dt i{font-weight:500;opacity:.75}.bi-gl dd{margin:0 0 0 8px;font-size:12px;line-height:1.45}.bi-gl dd span{opacity:.75}
+/* v17: X-ray & ultrasound live diagrams — compact on phones so the 3D model stays visible */
+.mech-hud.med-hud .hud-min{bottom:auto;top:2px;right:2px}
+@media (max-width:860px){.mech-hud.med-hud{height:118px}#stepbar:has(.med-hud:not(.min)) #step-cap{max-height:26vh;overflow-y:auto;overscroll-behavior:contain}}
+@media (max-width:860px) and (max-height:700px){.mech-hud.med-hud{height:104px}}
