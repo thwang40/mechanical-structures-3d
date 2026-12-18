@@ -3893,6 +3893,240 @@ function paintShv(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintShv.cols = [0.42, 0.28, 0.30];
 export const makeElectricShaverHud = () => makeHud("electricShaver", "shaver-hud", "🪒", "Hide / show diagram", paintShv);
 
+// ======================= Trigger Spray Bottle (v33) =======================
+export const SPR_T = 36, SPR_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function sprayBottleState(tc) {
+  const ph = stepIdx(SPR_STEPS, tc);
+  const press = ph === 0 ? sm(tc / 5.5) * 0.65 : ph === 1 ? lerp(0.65, 0.85, sm((tc - 6) / 5)) : ph === 2 ? lerp(0.85, 0.96, sm((tc - 12) / 5)) : ph === 3 ? 1.0 : ph === 4 ? lerp(1.0, 0.15, sm((tc - 24) / 5.5)) : lerp(0.15, 0.0, sm((tc - 30) / 5));
+  const bar = ph === 0 ? lerp(0, 1.4, sm(tc / 5.5)) : ph === 1 ? lerp(1.4, 2.8, sm((tc - 6) / 5)) : ph === 2 ? lerp(2.8, 3.6, sm((tc - 12) / 5)) : ph === 3 ? 3.8 : ph === 4 ? lerp(3.8, -0.55, sm((tc - 24) / 5.5)) : lerp(-0.55, 0, sm((tc - 30) / 5.5));
+  const disOpen = ph === 2 || ph === 3 ? 1 : 0;
+  const inOpen = ph === 4 || ph === 5 ? 1 : 0;
+  const mist = ph === 3 ? 1 : ph === 2 ? 0.35 : 0;
+  return { ph, press, bar, disOpen, inOpen, mist };
+}
+const SPRL = {
+  en: { a: "Cylinder pressure (bar)", b: "Dual check-ball valves", c: "Stage", sq: "PULL TRIGGER", seal: "INTAKE SEAL", out: "OUTLET OPEN", mist: "ATOMIZE MIST", vac: "SPRING VAC", prime: "PRIME REFILL" },
+  "zh-TW": { a: "泵室正負壓曲線 (bar)", b: "雙球單向閥開閉", c: "噴霧階段", sq: "扣壓板機", seal: "底球封死", out: "上球頂開", mist: "旋流霧化", vac: "彈簧抽真空", prime: "吸管補液" },
+  id: { a: "Tekanan silinder (bar)", b: "Katup bola ganda", c: "Tahap", sq: "TEKAN TUAS", seal: "MASUK TUTUP", out: "KELUAR BUKA", mist: "KABUT HALUS", vac: "VAKUM PEGAS", prime: "ISI ULANG" },
+  ja: { a: "ポンプ室内圧力 (bar)", b: "上下ボール逆止弁", c: "噴霧段階", sq: "トリガー圧縮", seal: "下弁密閉", out: "上弁開放", mist: "旋回霧化", vac: "バネ負圧", prime: "吸上げ補充" },
+  fr: { a: "Pression cylindre (bar)", b: "Clapets à billes", c: "Étape", sq: "GÂCHETTE", seal: "ENTRÉE CLOSE", out: "SORTIE OUVERTE", mist: "ATOMISATION", vac: "VIDE RESSORT", prime: "AMORÇAGE" },
+};
+function paintSpr(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SPRL[lg] || SPRL.en, S = sprayBottleState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 3 || st === 4, T.a, fs);
+  frame(1, st === 1 || st === 2 || st === 5, T.b, fs);
+  frame(2, st === 3 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    const yZero = lerp(y1, y0, 0.8 / 4.8);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, yZero); g.lineTo(x0 + w, yZero); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = sprayBottleState(u * SPR_T), x = x0 + u * w, y = lerp(y1, y0, (s2.bar + 0.8) / 4.8);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / SPR_T) * w, cy = lerp(y1, y0, (S.bar + 0.8) / 4.8);
+    const col = S.bar < 0 ? "#a78bfa" : "#38bdf8";
+    g.fillStyle = col; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit((S.bar >= 0 ? "+" : "") + S.bar.toFixed(1) + " bar · " + (S.mist > 0.5 ? "Swirl Mist" : S.bar < 0 ? "Vacuum" : "Pump"), x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", col);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const topCol = S.disOpen ? "#3ae07a" : "#64748b";
+    const botCol = S.inOpen ? "#3ae07a" : "#64748b";
+    fit("Out: " + (S.disOpen ? "OPEN" : "SEAL"), cx, small ? 35 : 41, w, small ? 10 : 11.5, true, "center", topCol);
+    fit("In: " + (S.inOpen ? "OPEN" : "SEAL"), cx, small ? 52 : 61, w, small ? 10 : 11.5, true, "center", botCol);
+    fit("1-way ball valves", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 3 ? "#38bdf8" : st >= 4 ? "#a78bfa" : st === 1 ? "#ef4444" : "#3ae07a";
+    const lbls = [T.sq, T.seal, T.out, T.mist, T.vac, T.prime];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.sq, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintSpr.cols = [0.42, 0.28, 0.30];
+export const makeSprayBottleHud = () => makeHud("sprayBottle", "spray-hud", "🧴", "Hide / show diagram", paintSpr);
+
+// ======================= Mechanical Pencil (v33) =======================
+export const PEN2_T = 36, PEN2_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function mechanicalPencilState(tc) {
+  const ph = stepIdx(PEN2_STEPS, tc);
+  const stroke = ph === 0 ? lerp(0, 0.45, sm(tc / 5.5)) : ph === 1 ? lerp(0.45, 0.72, sm((tc - 6) / 5.5)) : ph === 2 ? lerp(0.72, 1.0, sm((tc - 12) / 5.5)) : ph === 3 ? 1.0 : ph === 4 ? lerp(1.0, 0.22, sm((tc - 24) / 5.5)) : lerp(0.22, 0.0, sm((tc - 30) / 5));
+  const jawsOpen = ph === 2 ? sm((tc - 12) / 4.5) : ph === 3 ? 1.0 : ph === 4 ? lerp(1.0, 0.25, sm((tc - 24) / 5.5)) : 0;
+  const leadMm = ph === 0 ? lerp(0, 0.3, sm(tc / 5.5)) : ph === 1 ? lerp(0.3, 0.7, sm((tc - 6) / 5.5)) : 0.7;
+  return { ph, stroke, jawsOpen, leadMm };
+}
+const PEN2L = {
+  en: { a: "Chuck stroke & lead advance", b: "3-jaw chuck & retainer", c: "Stage", clk: "THUMB CLICK", clmp: "COLLET CLAMP", open: "JAWS OPEN", hold: "RUBBER HOLD", back: "SPRING BACK", lock: "WRITE LOCK" },
+  "zh-TW": { a: "夾頭行程與出芯位移", b: "三爪夾頭與橡膠套", c: "出芯階段", clk: "按壓筆帽", clmp: "束環夾緊", open: "三爪張開", hold: "橡膠套拉住", back: "彈簧拉回", lock: "鎖死書寫" },
+  id: { a: "Langkah chuck & isi pensil", b: "Rahang 3 & penahan", c: "Tahap", clk: "TEKAN TUTUP", clmp: "JEPIT CINCIN", open: "RAHANG BUKA", hold: "TAHAN KARET", back: "PEGAS BALIK", lock: "KUNCI TULIS" },
+  ja: { a: "チャック移動と芯送り", b: "3爪チャック＆ゴム保持", c: "繰出段階", clk: "ノック押下", clmp: "リング締付", open: "チャック開放", hold: "ゴム芯保持", back: "バネ復帰", lock: "筆記ロック" },
+  fr: { a: "Course mandrin & mine", b: "Mors & bague caoutchouc", c: "Étape", clk: "CLIC POUCE", clmp: "BAGUE SERRE", open: "MORS OUVERTS", hold: "MAINTIEN", back: "RETOUR RESSORT", lock: "VERROU ÉCRIT." },
+};
+function paintPen2(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PEN2L[lg] || PEN2L.en, S = mechanicalPencilState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 1 || st === 4, T.a, fs);
+  frame(1, st === 2 || st === 3 || st === 5, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = mechanicalPencilState(u * PEN2_T), x = x0 + u * w, y = lerp(y1, y0, s2.stroke);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    g.strokeStyle = "#3ae07a"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = mechanicalPencilState(u * PEN2_T), x = x0 + u * w, y = lerp(y1, y0, s2.leadMm / 0.85);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / PEN2_T) * w, cy = lerp(y1, y0, S.stroke);
+    g.fillStyle = "#38bdf8"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit("Lead +" + S.leadMm.toFixed(1) + " mm / click", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#3ae07a");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const isOpen = S.jawsOpen > 0.35;
+    const col = isOpen ? "#f59e0b" : "#38bdf8";
+    fit(isOpen ? "JAWS OPEN" : "CLAMPED", cx, small ? 36 : 43, w, small ? 11 : 13, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * (isOpen ? S.jawsOpen : 1 - S.jawsOpen)), small ? 9 : 11);
+    fit("Retainer: HOLD ✓", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st <= 1 ? "#38bdf8" : st === 2 || st === 3 ? "#f59e0b" : "#3ae07a";
+    const lbls = [T.clk, T.clmp, T.open, T.hold, T.back, T.lock];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.clk, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintPen2.cols = [0.42, 0.28, 0.30];
+export const makeMechanicalPencilHud = () => makeHud("mechanicalPencil", "pencil-hud", "✏️", "Hide / show diagram", paintPen2);
+
+// ======================= Piezo Gas Lighter (v33) =======================
+export const PZO_T = 36, PZO_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function piezoLighterState(tc) {
+  const ph = stepIdx(PZO_STEPS, tc);
+  const press = ph === 0 ? lerp(0, 0.55, sm(tc / 5.5)) : ph === 1 ? lerp(0.55, 0.95, sm((tc - 6) / 5.5)) : ph < 5 ? 1.0 : lerp(1.0, 0.0, sm((tc - 30) / 4.5));
+  const kv = ph === 3 ? 12.0 * Math.exp(-Math.pow((tc - 20.5) / 1.4, 2)) : ph === 2 && tc > 16.5 ? lerp(0, 4.5, (tc - 16.5) / 1.5) : 0;
+  const flameK = ph === 3 && tc > 20.5 ? sm((tc - 20.5) / 2.2) : ph === 4 ? 1.0 : ph === 5 ? lerp(1.0, 0.0, sm((tc - 30) / 3.0)) : 0;
+  return { ph, press, kv, flameK };
+}
+const PZOL = {
+  en: { a: "Piezo voltage (kV) & flame", b: "Striker & butane valve", c: "Stage", vlv: "VALVE OPEN", cock: "COCK HAMMER", hit: "STRIKE PZT", spk: "12 kV SPARK", burn: "AIR+GAS BURN", shut: "VALVE SHUT" },
+  "zh-TW": { a: "壓電高壓脈衝 (kV) 與火焰", b: "撞錘儲能與丁烷閥", c: "點火階段", vlv: "開啟瓦斯閥", cock: "壓縮撞錘簧", hit: "猛擊壓電晶", spk: "12 kV 跳火", burn: "藍焰燃燒", shut: "鬆手關閥" },
+  id: { a: "Tegangan piezo (kV) & api", b: "Pemukul & katup butana", c: "Tahap", vlv: "BUKA GAS", cock: "KOKANG PEGAS", hit: "PUKUL KRISTAL", spk: "PERCIK 12 kV", burn: "API MENYALA", shut: "TUTUP KATUP" },
+  ja: { a: "圧電高電圧 (kV) と炎", b: "ハンマー蓄勢＆ガス弁", c: "点火段階", vlv: "ガス弁開放", cock: "バネ圧縮", hit: "素子打撃", spk: "12 kV 火花", burn: "混合燃焼", shut: "ガス遮断" },
+  fr: { a: "Tension piézo (kV) & flamme", b: "Percuteur & vanne butane", c: "Étape", vlv: "VANNE OUVERTE", cock: "ARMEMENT", hit: "CHOC CRISTAL", spk: "ARC 12 kV", burn: "FLAMME BLEUE", shut: "EXTINCTION" },
+};
+function paintPzo(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PZOL[lg] || PZOL.en, S = piezoLighterState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 2 || st === 3 || st === 4, T.a, fs);
+  frame(1, st === 0 || st === 1 || st === 5, T.b, fs);
+  frame(2, st === 3 || st === 4, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, s2 = piezoLighterState(u * PZO_T), x = x0 + u * w, y = lerp(y1, y0, s2.kv / 13.5);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    g.strokeStyle = "#fb923c"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, s2 = piezoLighterState(u * PZO_T), x = x0 + u * w, y = lerp(y1, y0, s2.flameK * 0.72);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / PZO_T) * w, cy = lerp(y1, y0, st === 3 ? S.kv / 13.5 : S.flameK * 0.72);
+    const col = st === 3 ? "#38bdf8" : "#fb923c";
+    g.fillStyle = col; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(S.kv > 0.5 ? S.kv.toFixed(1) + " kV Spark!" : S.flameK > 0.2 ? "Flame ON · Butane" : "0 kV · Standby", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", col);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 3 ? "#38bdf8" : st === 4 ? "#fb923c" : "#3ae07a";
+    const pct = Math.round(S.press * 100);
+    fit("Gas " + (S.press > 0.15 ? "OPEN" : "SHUT"), cx, small ? 36 : 43, w, small ? 11.5 : 13, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * (pct / 100)), small ? 9 : 11);
+    fit("Zero-battery PZT", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 3 ? "#38bdf8" : st === 4 ? "#ef4444" : st <= 2 ? "#f59e0b" : "#64748b";
+    const lbls = [T.vlv, T.cock, T.hit, T.spk, T.burn, T.shut];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.vlv, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintPzo.cols = [0.42, 0.28, 0.30];
+export const makePiezoLighterHud = () => makeHud("piezoLighter", "piezo-hud", "🔥", "Hide / show diagram", paintPzo);
+
+// ======================= Mechanical Keyboard Switch (v33) =======================
+export const KSW_T = 36, KSW_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function mechKeySwitchState(tc) {
+  const ph = stepIdx(KSW_STEPS, tc);
+  const mm = ph === 0 ? lerp(0, 1.3, sm(tc / 5.5)) : ph === 1 ? lerp(1.3, 1.85, sm((tc - 6) / 5.5)) : ph === 2 ? lerp(1.85, 2.2, sm((tc - 12) / 5)) : ph === 3 ? lerp(2.2, 3.2, sm((tc - 18) / 5)) : ph === 4 ? lerp(3.2, 4.0, sm((tc - 24) / 4.5)) : lerp(4.0, 0.0, sm((tc - 30) / 5.0));
+  // Tactile blue-switch force curve (gf): rises to ~60gf bump around 1.8mm, drops after snap, rises to ~65gf at 4.0mm bottom
+  const bump = 22 * Math.exp(-Math.pow((mm - 1.75) / 0.38, 2));
+  const gf = Math.round(28 + mm * 8.5 + bump);
+  const actuated = mm >= 2.0 ? 1 : 0;
+  return { ph, mm, gf, actuated };
+}
+const KSWL = {
+  en: { a: "Tactile force curve (gf)", b: "Travel & gold contact", c: "Stage", prs: "KEY PRESS", bmp: "60gf BUMP", clk: "CLICK SNAP", act: "2.0mm ACT", deb: "DEBOUNCE", up: "SPRING UP" },
+  "zh-TW": { a: "青軸手感壓力曲線 (gf)", b: "行程與鍍金觸點", c: "按鍵階段", prs: "下壓鍵帽", bmp: "段落阻力", clk: "喀嚓越點", act: "2.0mm 觸發", deb: "消抖送訊號", up: "彈簧回彈" },
+  id: { a: "Kurva gaya taktil (gf)", b: "Jarak & kontak emas", c: "Tahap", prs: "TEKAN TOMBOL", bmp: "TONJOLAN 60gf", clk: "KLIK NYARING", act: "AKTIF 2,0mm", deb: "DEBOUNCE", up: "PEGAS NAIK" },
+  ja: { a: "青軸タクタイル荷重 (gf)", b: "ストロークと金接点", c: "打鍵段階", prs: "キー押下", bmp: "60gf段落感", clk: "クリック音", act: "2.0mm作動", deb: "チャタ防止", up: "バネ復帰" },
+  fr: { a: "Courbe de force (gf)", b: "Course & contact or", c: "Étape", prs: "PRESSION", bmp: "BOSSE 60gf", clk: "CLIC NET", act: "ACTIF 2,0mm", deb: "ANTI-REBOND", up: "RETOUR" },
+};
+function paintKsw(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = KSWL[lg] || KSWL.en, S = mechKeySwitchState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 1 || st === 2 || st === 4, T.a, fs);
+  frame(1, st === 0 || st === 3 || st === 5, T.b, fs);
+  frame(2, st === 3 || st === 4, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    // Draw actuation 2.0mm vertical guide
+    const xAct = x0 + 0.5 * w;
+    g.strokeStyle = "#3ae07a55"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(xAct, y0); g.lineTo(xAct, y1); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const m2 = (i / 40) * 4.0, b2 = 22 * Math.exp(-Math.pow((m2 - 1.75) / 0.38, 2)), f2 = 28 + m2 * 8.5 + b2;
+      const x = x0 + (m2 / 4.0) * w, y = lerp(y1, y0, (f2 - 20) / 55);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (S.mm / 4.0) * w, cy = lerp(y1, y0, (S.gf - 20) / 55);
+    const col = S.actuated ? "#3ae07a" : "#f59e0b";
+    g.fillStyle = col; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(S.mm.toFixed(1) + " mm · " + S.gf + " gf", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", col);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.actuated ? "#3ae07a" : "#38bdf8";
+    fit(S.actuated ? "CLOSED ✓" : "OPEN", cx, small ? 36 : 43, w, small ? 11.5 : 13, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * (S.mm / 4.0)), small ? 9 : 11);
+    fit("Act 2.0 mm · 5 ms deb.", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 1 || st === 2 ? "#f59e0b" : st === 3 || st === 4 ? "#3ae07a" : "#38bdf8";
+    const lbls = [T.prs, T.bmp, T.clk, T.act, T.deb, T.up];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.prs, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintKsw.cols = [0.42, 0.28, 0.30];
+export const makeMechKeySwitchHud = () => makeHud("mechKeySwitch", "keyswitch-hud", "⌨️", "Hide / show diagram", paintKsw);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -3956,4 +4190,8 @@ export const HUD_REGISTRY = {
   steamIron: makeSteamIronHud,
   electricToothbrush: makeElectricToothbrushHud,
   electricShaver: makeElectricShaverHud,
+  sprayBottle: makeSprayBottleHud,
+  mechanicalPencil: makeMechanicalPencilHud,
+  piezoLighter: makePiezoLighterHud,
+  mechKeySwitch: makeMechKeySwitchHud,
 };

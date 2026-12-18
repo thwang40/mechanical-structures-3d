@@ -1,11 +1,20 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, PEN2_T, PEN2_STEPS, mechanicalPencilState, makeMechanicalPencilHud, PZO_T, PZO_STEPS, piezoLighterState, makePiezoLighterHud, KSW_T, KSW_STEPS, mechKeySwitchState, makeMechKeySwitchHud } from "./medviz.js";
+function mkLabel13(parent, text, color, x, y, z, w = 0.26) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb13 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
 function glowMat(c, o = 0.5) { return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); }
 function glow(parent, geo, c, o) { const m = new THREE.Mesh(geo, glowMat(c, o)); m.renderOrder = 30; m.raycast = () => {}; parent.add(m); return m; }
-function setEm(mat, color, k) { if (mat.userData.hl) return; mat.emissive.setRGB(color[0], color[1], color[2]); mat.emissiveIntensity = k; }
+function setEm(mat, color, k) { if (!mat || !mat.emissive || mat.userData.hl) return; mat.emissive.setRGB(color[0], color[1], color[2]); mat.emissiveIntensity = k; }
 function own(K, id, mesh, parent) { mesh.userData.part = id; if (!K.parts[id]) K.group(id); (parent || K.group(id)).add(mesh); K.parts[id].meshes.push(mesh); return mesh; }
 function label(parent, text, color, pos, w = 0.16) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
@@ -52,24 +61,50 @@ export function buildMechanicalPencil() {
   const ld = K.group("lead", R); const lG = new THREE.Group(); ld.add(lG); K.add("lead", cyl(0.0034, 0.3, 16).translate(0, 0.15, 0), "black", lG, "g"); K.mat("lead", "black", "g").color.set(0x3a3c42);
   const rg = K.group("ring", R); const ringM = K.mat("ring", "brass", "r"); ringM.side = THREE.DoubleSide; own(K, "ring", new THREE.Mesh(cutLathe([[0.0075, 0.118], [0.011, 0.118], [0.011, 0.13], [0.0075, 0.13], [0.0075, 0.118]], 32), ringM), rg);
   const ck = K.group("chuck", R); const cG = new THREE.Group(); ck.add(cG); const jaws = [];
-  for (let i = 0; i < 3; i++) { const j = new THREE.Group(); j.rotation.y = (i / 3) * TAU + 0.6; cG.add(j); const jm = K.add("chuck", new THREE.CylinderGeometry(0.0072, 0.0062, 0.05, 12, 1, false, 0.15, TAU / 3 - 0.3).translate(0, 0.145, 0), "brass", j); jaws.push(j); }
+  for (let i = 0; i < 3; i++) { const j = new THREE.Group(); j.rotation.y = (i / 3) * TAU + 0.6; cG.add(j); K.add("chuck", new THREE.CylinderGeometry(0.0072, 0.0062, 0.05, 12, 1, false, 0.15, TAU / 3 - 0.3).translate(0, 0.145, 0), "brass", j); jaws.push(j); }
   K.add("chuck", cyl(0.0055, 0.2, 16, 0.0055, true), "steel", cG, "t").position.y = 0.27; K.mat("chuck", "steel", "t").side = THREE.DoubleSide;
   const sp = K.group("spring", R); const spr = K.add("spring", helix(0.0095, 1, 14, 0.0011), "steel", sp); spr.position.y = 0.175;
   const cp = K.group("cap", R); const capG = new THREE.Group(); cp.add(capG); K.add("cap", cyl(0.016, 0.04, 32), "blue", capG).position.y = 0.465; K.add("cap", cyl(0.012, 0.015, 24), "white", capG).position.y = 0.49;
-  const st = { press: 0, push: 0, ret: 0, hold: 0 }; let d = 0;
+  const st = { press: 0, push: 0, ret: 0 };
   K.flow({ parent: R, pts: [[0.03, 0.56, 0.02], [0.03, 0.5, 0.02]], c0: 0xff6a3a, n: 3, speed: 0.05, size: 0.012, active: () => st.press });
   K.flow({ parent: R, pts: [[0.012, 0.0, 0.02], [0.012, -0.04, 0.02]], c0: 0x3a8aff, n: 3, speed: 0.04, size: 0.01, active: () => st.push });
   K.flow({ parent: R, pts: [[0.02, 0.15, 0.02], [0.02, 0.2, 0.02]], c0: 0x3ac46a, n: 3, speed: 0.04, size: 0.01, active: () => st.ret });
-  const lb = { o: label(K.root, "OPEN", "#3ac46a", V(0.12, 0.17, 0.04), 0.08), c: label(K.root, "CLAMP", "#3a8aff", V(0.12, 0.17, 0.04), 0.09), r: label(K.root, "HOLD", "#f0a030", V(0.26, 0.18, 0.04), 0.08) };
-  return { K, closeup: "chuck", closeDir: [0.3, 0.5, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeMechanicalPencilHud();
+  const lb = [
+    mkLabel13(K.root, "1 · THUMB CAP CLICK", "#fb923c", -0.22, 0.19, 0.08, 0.26),
+    mkLabel13(K.root, "2 · BRASS COLLET CLAMP", "#38bdf8", 0.11, 0.22, 0.08, 0.28),
+    mkLabel13(K.root, "3 · 3-JAW CHUCK OPENS", "#f59e0b", 0.12, 0.22, 0.08, 0.28),
+    mkLabel13(K.root, "4 · RUBBER RETAINER HOLD", "#f59e0b", 0.24, 0.21, 0.08, 0.29),
+    mkLabel13(K.root, "5 · SPRING RETRACTS CHUCK", "#3ae07a", 0.03, 0.22, 0.08, 0.29),
+    mkLabel13(K.root, "6 · COLLET LOCKED (+0.7mm)", "#3ae07a", 0.12, 0.22, 0.08, 0.29),
+  ];
+  const CAMS = [
+    [[-0.14, 0.16, 0.0], 0.72, [0.3, 0.35, 1.5]],
+    [[0.08, 0.15, 0.0], 0.56, [0.35, 0.35, 1.5]],
+    [[0.10, 0.15, 0.0], 0.54, [0.35, 0.35, 1.5]],
+    [[0.20, 0.14, 0.0], 0.52, [0.4, 0.35, 1.5]],
+    [[0.06, 0.15, 0.0], 0.62, [0.35, 0.35, 1.5]],
+    [[0.08, 0.15, 0.0], 0.68, [0.35, 0.38, 1.5]],
+  ];
+  return { K, closeup: "chuck", closeDir: [0.3, 0.5, 1.6], steps: PEN2_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { barrel: [0, 0, -0.12], nose: [-0.06, 0, 0.05], retainer: [-0.03, 0, 0.1], lead: [0, -0.06, 0.06], ring: [0, 0, 0.1], chuck: [0.02, 0.05, 0.1], spring: [0, 0.08, 0.06], cap: [0.07, 0, 0.05] },
-    animate(t) { const tc = t % 12, n = Math.floor(t / 12) % 5;
-      st.press = tc < 3 ? 1 : 0; st.push = tc >= 3 && tc < 6 ? 1 : 0; st.ret = tc >= 6 && tc < 9 ? 1 : 0; st.hold = tc >= 9 ? 1 : 0;
-      d = tc < 6 ? 0.012 * S01((tc - 0.8) / 4) : 0.012 * (1 - S01((tc - 6.2) / 3));
+    animate(t) {
+      const p = ((t % PEN2_T) + PEN2_T) % PEN2_T, ph = stepIdx(PEN2_STEPS, p);
+      const S = mechanicalPencilState(p);
+      const n = Math.floor(t / PEN2_T) % 4;
+      st.press = ph === 0 ? 1 : 0;
+      st.push = ph === 1 || ph === 2 ? 1 : 0;
+      st.ret = ph === 4 ? 1 : 0;
+      const d = S.stroke * 0.013;
       cG.position.y = -d; capG.position.y = -d; spr.scale.y = 0.06 - d;
-      const open = clamp((d - 0.006) / 0.004, 0, 1); jaws.forEach((j) => (j.children[0].position.set(Math.cos(0.6) * 0, 0, 0), j.position.set(Math.sin(j.rotation.y + 0.5) * open * 0.0025, open * 0.0, Math.cos(j.rotation.y + 0.5) * open * 0.0025)));
-      const adv = tc < 4.8 ? Math.min(d, 0.006) : 0.006; lG.position.y = -0.008 - (n * 0.006 + adv);
-      fade(lb.o, open > 0.5); fade(lb.c, open <= 0.5 && tc < 9); fade(lb.r, st.hold || st.ret);
+      const open = S.jawsOpen;
+      jaws.forEach((j) => {
+        j.position.set(Math.sin(j.rotation.y + 0.5) * open * 0.0028, 0, Math.cos(j.rotation.y + 0.5) * open * 0.0028);
+      });
+      lG.position.y = -0.008 - (n * 0.006 + (S.leadMm / 0.7) * 0.006);
+      setEm(ringM, [1, 0.75, 0.2], ph === 1 || ph === 5 ? 0.35 : 0);
+      fadeLb13(lb, ph); hud.draw(p);
     } };
 }
 
@@ -91,24 +126,54 @@ export function buildPiezoLighter() {
   const cry = K.add("piezo", box(0.012, 0.016, 0.012), "white", pz, "c"); cry.position.set(0.03, 0.155, 0); K.mat("piezo", "white", "c").color.set(0xf4f0e0);
   const ham = new THREE.Group(); pz.add(ham); K.add("piezo", cyl(0.008, 0.016, 20), "steel", ham).position.set(0.03, 0.19, 0); const hs = K.add("piezo", helix(0.007, 1, 6, 0.0009), "steel", pz); hs.position.set(0.03, 0.198, 0); hs.scale.y = 0.03;
   const el = K.group("electrode"); K.add("electrode", tube([[0.03, 0.15, 0.01], [0.04, 0.2, 0.012], [0.02, 0.26, 0.01], [-0.012, 0.262, 0.004]], 0.0014, 30), "copper", el); K.add("electrode", cyl(0.0012, 0.008, 6).rotateZ(Math.PI / 2), "steel", el).position.set(-0.014, 0.262, 0.004);
-  const sparkG = new THREE.Group(); K.root.add(sparkG); let sparkM = null;
+  const sparkG = new THREE.Group(); K.root.add(sparkG);
   const fl = flame(K.root, 0, 1, 0.258, -0.025, 0, 0, 2.4);
-  const st = { press: 0, spark: 0, mix: 0, off: 0 }; let p = 0, sp = 0;
-  K.flow({ pts: [[-0.03, 0.03, 0.01], [-0.025, 0.12, 0.012], [-0.025, 0.2, 0.012], [-0.025, 0.25, 0.012]], c0: 0x8ad0ff, c1: 0xd0e8ff, n: 7, speed: 0.08, size: 0.009, active: () => st.press * 0.4 + st.spark + st.mix });
+  const st = { press: 0, spark: 0, mix: 0 };
+  K.flow({ pts: [[-0.03, 0.03, 0.01], [-0.025, 0.12, 0.012], [-0.025, 0.2, 0.012], [-0.025, 0.25, 0.012]], c0: 0x8ad0ff, c1: 0xd0e8ff, n: 7, speed: 0.08, size: 0.009, active: () => st.press * 0.5 + st.spark + st.mix });
   for (const s of [-1, 1]) K.flow({ pts: [[-0.025 + s * 0.04, 0.24, 0.02], [-0.025 + s * 0.01, 0.25, 0.01], [-0.025, 0.27, 0]], c0: 0x9fe8ff, n: 3, speed: 0.05, size: 0.009, active: () => st.mix });
   K.flow({ pts: [[0.022, 0.29, 0.02], [0.022, 0.255, 0.02]], c0: 0xff6a3a, n: 3, speed: 0.05, size: 0.014, active: () => st.press });
-  const lb = { kv: label(K.root, "8–15 kV SPARK", "#9fe8ff", V(0.06, 0.3, 0.04), 0.16), air: label(K.root, "AIR + GAS", "#3aa8ff", V(-0.1, 0.26, 0.03), 0.12) };
-  return { K, closeup: "piezo", closeDir: [0.6, 0.4, 1.5], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makePiezoLighterHud();
+  const lb = [
+    mkLabel13(K.root, "1 · BUTANE VALVE OPENS", "#f59e0b", -0.09, 0.24, 0.07, 0.27),
+    mkLabel13(K.root, "2 · COCK STRIKER SPRING", "#fb923c", 0.11, 0.21, 0.07, 0.28),
+    mkLabel13(K.root, "3 · HAMMER HITS CRYSTAL", "#38bdf8", 0.11, 0.16, 0.07, 0.28),
+    mkLabel13(K.root, "4 · 12 kV PIEZO SPARK", "#38bdf8", 0.08, 0.30, 0.07, 0.27),
+    mkLabel13(K.root, "5 · AIR + BUTANE FLAME", "#ef4444", -0.09, 0.32, 0.07, 0.28),
+    mkLabel13(K.root, "6 · VALVE SHUTS OFF", "#64748b", -0.08, 0.24, 0.07, 0.26),
+  ];
+  const CAMS = [
+    [[0.0, 0.22, 0.0], 0.54, [0.4, 0.25, 1.5]],
+    [[0.03, 0.20, 0.0], 0.48, [0.5, 0.25, 1.5]],
+    [[0.03, 0.17, 0.0], 0.46, [0.55, 0.25, 1.5]],
+    [[0.0, 0.26, 0.0], 0.48, [0.4, 0.3, 1.5]],
+    [[-0.02, 0.28, 0.0], 0.54, [-0.35, 0.3, 1.5]],
+    [[0.0, 0.20, 0.0], 0.60, [0.4, 0.28, 1.5]],
+  ];
+  return { K, closeup: "piezo", closeDir: [0.6, 0.4, 1.5], steps: PZO_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { tank: [0, -0.1, -0.1], button: [0.06, 0.1, 0.05], piezo: [0.1, 0, 0.1], valve: [-0.06, -0.02, 0.1], nozzle: [-0.06, 0.08, 0.1], guard: [-0.08, 0.14, 0], electrode: [0.02, 0.06, 0.14] },
-    animate(t) { const tc = t % 12;
-      st.press = tc < 3 ? 1 : 0; st.spark = tc >= 3 && tc < 6 ? 1 : 0; st.mix = tc >= 6 && tc < 9 ? 1 : 0; st.off = tc >= 9 ? 1 : 0;
-      p = tc < 10 ? S01((tc - 0.5) / 2.5) : 1 - S01((tc - 10) / 0.8); bG.position.y = -0.01 * p; lever.rotation.z = 0.25 * p;
-      const snap = tc >= 3.2; ham.position.y = snap ? (tc < 10 ? -0.02 : -0.02 * (1 - S01((tc - 10) / 0.8))) : -0.012 * p; hs.scale.y = snap ? 0.03 : 0.03 - 0.01 * p;
-      const spk = (tc >= 3.2 && tc < 3.9) || (tc >= 4.6 && tc < 4.9);
-      if (spk && Math.random() < 0.5) { sparkG.clear(); const m = new THREE.Mesh(tube(zig([-0.014, 0.262, 0.004], [-0.025, 0.253, 0], 5, 0.004), 0.0012, 10), glowMat(0xd8f0ff, 0.95)); m.renderOrder = 31; sparkG.add(m); sparkM = m; }
-      sparkG.visible = spk; setEm(K.mat("piezo", "white", "c"), [0.6, 0.9, 1], spk ? 0.8 : 0);
-      const fk = tc >= 3.5 && tc < 10.2 ? S01((tc - 3.5) / 0.6) : 0; sp += (fk - sp) * 0.2; setFlames(fl, t, sp); fuel.scale.y = 0.12 - 0.006 * S01((tc - 3) / 7);
-      fade(lb.kv, spk || (tc >= 3 && tc < 5)); fade(lb.air, st.mix);
+    animate(t) {
+      const p = ((t % PZO_T) + PZO_T) % PZO_T, ph = stepIdx(PZO_STEPS, p);
+      const S = piezoLighterState(p);
+      st.press = ph <= 1 ? 1 : 0;
+      st.spark = ph === 3 ? 1 : 0;
+      st.mix = ph === 4 ? 1 : 0;
+      bG.position.y = -0.011 * S.press;
+      lever.rotation.z = 0.26 * S.press;
+      const snapped = ph >= 2 && ph < 5;
+      ham.position.y = snapped ? -0.022 : -0.012 * S.press;
+      hs.scale.y = snapped ? 0.03 : 0.03 - 0.011 * S.press;
+      const spk = ph === 3 && S.kv > 2.5;
+      if (spk && Math.random() < 0.55) {
+        sparkG.clear();
+        const m = new THREE.Mesh(tube(zig([-0.014, 0.262, 0.004], [-0.025, 0.253, 0], 5, 0.004), 0.0012, 10), glowMat(0xd8f0ff, 0.95));
+        m.renderOrder = 31; sparkG.add(m);
+      }
+      sparkG.visible = spk;
+      setEm(K.mat("piezo", "white", "c"), [0.55, 0.88, 1], ph === 2 || spk ? 0.85 : 0);
+      setFlames(fl, t, S.flameK);
+      fuel.scale.y = 0.12 - 0.006 * clamp(p / 30, 0, 1);
+      fadeLb13(lb, ph); hud.draw(p);
     } };
 }
 
@@ -132,20 +197,44 @@ export function buildMechKeySwitch() {
   const mv = new THREE.Group(); mv.position.set(-0.046, 0.012, 0.012); ct.add(mv); K.add("contacts", box(0.0025, 0.065, 0.012).translate(0, 0.0325, 0), "copper", mv); K.add("contacts", new THREE.SphereGeometry(0.003, 10, 8), "brass", mv, "f").position.set(-0.002, 0.058, 0);
   const kc = K.group("keycap"); const kG = new THREE.Group(); kc.add(kG); const kM = K.mat("keycap", "clearPlastic", "k"); kM.color.set(0xe0e6f0); kM.opacity = 0.28; kM.side = THREE.DoubleSide;
   own(K, "keycap", new THREE.Mesh(rbox(0.18, 0.05, 0.18, 0.02), kM), kG).position.y = 0.17; kc.children[0].children[0].renderOrder = 2;
-  const st = { press: 0, bump: 0, act: 0, ret: 0 }; let p = 0;
+  const st = { press: 0, act: 0, ret: 0 };
   K.flow({ pts: [[0.03, 0.27, 0.06], [0.03, 0.21, 0.06]], c0: 0xff6a3a, n: 3, speed: 0.06, size: 0.016, active: () => st.press });
   K.flow({ pts: [[-0.055, 0.02, 0.0], [-0.08, 0.015, 0.05], [-0.04, 0.015, 0.06], [0, 0.02, 0.06]], c0: 0xffd23a, n: 6, speed: 0.08, size: 0.01, active: () => st.act });
   K.flow({ pts: [[0.07, 0.1, 0.06], [0.07, 0.16, 0.06]], c0: 0x3ac46a, n: 3, speed: 0.05, size: 0.014, active: () => st.ret });
-  const lb = { a: label(K.root, "ACTUATED", "#3ac46a", V(0.16, 0.12, 0.08), 0.14), b: label(K.root, "TACTILE BUMP", "#f0a030", V(-0.17, 0.16, 0.06), 0.17), mm: label(K.root, "2.0 mm", "#3a8aff", V(0.17, 0.2, 0.06), 0.1) };
-  return { K, closeup: "contacts", closeDir: [-0.6, 0.4, 1.5], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeMechKeySwitchHud();
+  const lb = [
+    mkLabel13(K.root, "1 · KEYCAP + BLUE STEM", "#38bdf8", 0.14, 0.21, 0.08, 0.28),
+    mkLabel13(K.root, "2 · 60 gf TACTILE BUMP", "#f59e0b", -0.15, 0.14, 0.08, 0.28),
+    mkLabel13(K.root, "3 · CRISP CLICK SNAP", "#f59e0b", -0.15, 0.10, 0.08, 0.27),
+    mkLabel13(K.root, "4 · 2.0 mm GOLD CONTACT", "#3ae07a", -0.14, 0.07, 0.08, 0.29),
+    mkLabel13(K.root, "5 · 5 ms DEBOUNCE + LED", "#3ae07a", 0.13, 0.06, 0.09, 0.29),
+    mkLabel13(K.root, "6 · COIL SPRING REBOUND", "#38bdf8", 0.15, 0.14, 0.08, 0.29),
+  ];
+  const CAMS = [
+    [[0.0, 0.12, 0.0], 0.62, [0.55, 0.45, 1.4]],
+    [[-0.03, 0.08, 0.02], 0.54, [-0.65, 0.35, 1.4]],
+    [[-0.03, 0.07, 0.02], 0.54, [-0.65, 0.35, 1.4]],
+    [[-0.05, 0.05, 0.02], 0.52, [-0.65, 0.32, 1.4]],
+    [[0.0, 0.06, 0.04], 0.58, [0.5, 0.4, 1.4]],
+    [[0.0, 0.10, 0.0], 0.64, [0.55, 0.45, 1.4]],
+  ];
+  return { K, closeup: "contacts", closeDir: [-0.6, 0.4, 1.5], steps: KSW_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { pcb: [0, -0.1, 0], lowerHousing: [0, -0.04, 0], upperHousing: [0, 0.14, 0], stem: [0, 0.1, 0.12], spring: [0.12, 0.04, 0.06], contacts: [-0.15, 0.02, 0.05], keycap: [0, 0.24, 0] },
-    animate(t) { const tc = t % 12;
-      st.press = tc < 3 ? 1 : 0; st.bump = tc >= 3 && tc < 6 ? 1 : 0; st.act = tc >= 6 && tc < 9 ? 1 : 0; st.ret = tc >= 9 ? 1 : 0;
-      p = tc < 9 ? (tc < 3 ? 0.35 * S01((tc - 0.6) / 2.4) : tc < 6 ? 0.35 + 0.2 * S01((tc - 3) / 2.5) : 0.55 + 0.45 * S01((tc - 6) / 0.8)) : 1 - S01((tc - 9.2) / 2);
-      const y = -0.04 * p; sG.position.y = y; kG.position.y = y; spr.scale.y = 0.06 + y;
-      const actd = p > 0.5; mv.rotation.z += ((actd ? 0 : 0.18) - mv.rotation.z) * 0.35;
-      trace.material.opacity = actd ? 0.9 : 0; led.material.opacity = actd ? 0.95 : 0.05;
-      fade(lb.a, actd); fade(lb.b, st.bump); fade(lb.mm, st.act);
+    animate(t) {
+      const p = ((t % KSW_T) + KSW_T) % KSW_T, ph = stepIdx(KSW_STEPS, p);
+      const S = mechKeySwitchState(p);
+      st.press = ph <= 2 ? 1 : 0;
+      st.act = S.actuated;
+      st.ret = ph === 5 ? 1 : 0;
+      const frac = S.mm / 4.0;
+      const y = -0.042 * frac;
+      sG.position.y = y; kG.position.y = y; spr.scale.y = 0.06 + y;
+      mv.rotation.z += ((S.actuated ? 0 : 0.18) - mv.rotation.z) * 0.35;
+      trace.material.opacity = S.actuated ? 0.92 : 0;
+      led.material.opacity = S.actuated ? 0.95 : 0.06;
+      setEm(K.mat("contacts", "brass", "f"), [1, 0.85, 0.2], S.actuated ? 0.45 : 0);
+      fadeLb13(lb, ph); hud.draw(p);
     } };
 }
 

@@ -7498,5 +7498,155 @@
   "file": "stubble-ex2.mp3",
   "text": "He trimmed his three-day stubble in two minutes before hopping on the morning video call.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "atomize-word.mp3",
+  "text": "atomize",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "atomize-ex1.mp3",
+  "text": "Angled swirl channels inside the nozzle spin the water jet so it atomizes into a wide cloud of fine mist.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "atomize-ex2.mp3",
+  "text": "Perfume bottles use a tiny pump to atomize fragrance evenly onto the skin.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "prime-word.mp3",
+  "text": "prime",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "prime-ex1.mp3",
+  "text": "Squeezing the trigger two or three times expels trapped air and primes the dip tube with fresh liquid.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "prime-ex2.mp3",
+  "text": "Gardeners prime the hand pump with water before drawing from a deep well.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "collet-word.mp3",
+  "text": "collet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "collet-ex1.mp3",
+  "text": "As the mechanical pencil chuck retracts, the tapered brass collet wedges tightly around its three jaws to lock the lead.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "collet-ex2.mp3",
+  "text": "Machinists use precision steel collets to hold drill bits dead-center at high speeds.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "chuck-word.mp3",
+  "text": "chuck",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chuck-ex1.mp3",
+  "text": "A tiny three-jaw brass chuck grips the 0.5 mm graphite lead and advances it forward by 0.7 mm per click.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chuck-ex2.mp3",
+  "text": "Tighten the cordless drill chuck firmly before driving screws into hardwood.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "clasp-word.mp3",
+  "text": "clasp",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clasp-ex1.mp3",
+  "text": "The three brass jaws clasp the slender lead firmly so writing pressure never pushes it back into the barrel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clasp-ex2.mp3",
+  "text": "She clasped the railing tightly while walking down the icy stone steps.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "striker-word.mp3",
+  "text": "striker",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "striker-ex1.mp3",
+  "text": "Once the thumb button trips the latch, a spring-loaded steel striker snaps down onto the piezo crystal with a crisp click.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "striker-ex2.mp3",
+  "text": "A mechanical doorbell uses a tiny solenoid striker to chime two tuned brass bars.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "crystal-word.mp3",
+  "text": "crystal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crystal-ex1.mp3",
+  "text": "Sudden impact squeezes the piezoelectric ceramic crystal, shifting its internal charges to produce an instant high-voltage spark.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crystal-ex2.mp3",
+  "text": "Quartz watches keep accurate time using a tiny crystal vibrating 32,768 times every second.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "voltage-word.mp3",
+  "text": "voltage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "voltage-ex1.mp3",
+  "text": "The piezo module generates over 10,000 volts of electrical voltage—enough to leap across the air gap and ignite butane.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "voltage-ex2.mp3",
+  "text": "Travel adapters let you plug a laptop into outlets with different local line voltages.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "butane-word.mp3",
+  "text": "butane",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "butane-ex1.mp3",
+  "text": "Lifting the valve lever lets pressurized liquid butane boil into gas and rise through the brass nozzle.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "butane-ex2.mp3",
+  "text": "Portable tabletop stoves run on replaceable butane canisters during outdoor picnics.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "debounce-word.mp3",
+  "text": "debounce",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "debounce-ex1.mp3",
+  "text": "After the gold contacts snap together at 2.0 mm, the keyboard chip debounces the signal for 5 milliseconds so one tap never types double letters.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "debounce-ex2.mp3",
+  "text": "Engineers always debounce physical pushbuttons on microcontrollers to prevent accidental double triggers.",
+  "voice": "en-US-GuyNeural"
  }
 ]

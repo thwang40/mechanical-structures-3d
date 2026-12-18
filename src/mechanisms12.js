@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, RVAC_T, RVAC_STEPS, robotVacuumState, makeRobotVacuumHud, PUR_T, PUR_STEPS, airPurifierState, makeAirPurifierHud, IRN_T, IRN_STEPS, steamIronState, makeSteamIronHud, TBR_T, TBR_STEPS, electricToothbrushState, makeElectricToothbrushHud, SHV_T, SHV_STEPS, electricShaverState, makeElectricShaverHud } from "./medviz.js";
+import { stepIdx, RVAC_T, RVAC_STEPS, robotVacuumState, makeRobotVacuumHud, PUR_T, PUR_STEPS, airPurifierState, makeAirPurifierHud, IRN_T, IRN_STEPS, steamIronState, makeSteamIronHud, TBR_T, TBR_STEPS, electricToothbrushState, makeElectricToothbrushHud, SHV_T, SHV_STEPS, electricShaverState, makeElectricShaverHud, SPR_T, SPR_STEPS, sprayBottleState, makeSprayBottleHud } from "./medviz.js";
 function mkLabel12(parent, text, color, x, y, z, w = 0.28) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -415,20 +415,47 @@ export function buildSprayBottle() {
   const nz = K.group("nozzle"); K.add("nozzle", cyl(0.014, 0.022, 24).rotateZ(Math.PI / 2), "orange", nz, "n").position.set(0.135, 0.37, 0); K.mat("nozzle", "orange", "n").color.set(0xe8e8ec);
   K.add("nozzle", new THREE.TorusGeometry(0.006, 0.0015, 6, 20).rotateY(Math.PI / 2), "dark", nz).position.set(0.147, 0.37, 0);
   const mist = glow(K.root, new THREE.ConeGeometry(0.05, 0.15, 32, 1, true).rotateZ(Math.PI / 2).translate(0.225, 0.37, 0), 0x9fe8ff, 0);
-  const st = { sq: 0, open: 0, mist: 0, ret: 0 }; let press = 0, mk = 0;
-  for (const [dy, dz] of [[0, 0], [0.03, 0.02], [-0.03, -0.02], [0.02, -0.03], [-0.02, 0.03], [0.04, -0.01], [-0.04, 0.01]]) K.flow({ pts: [[0.15, 0.37, 0], [0.22, 0.37 + dy * 0.6, dz * 0.6], [0.3, 0.37 + dy * 1.2, dz * 1.2]], c0: 0x5ad0ff, c1: 0xd0f4ff, n: 6, speed: 0.22, size: 0.007, active: () => mk });
+  const st = { sq: 0, open: 0, mist: 0, ret: 0 };
+  for (const [dy, dz] of [[0, 0], [0.03, 0.02], [-0.03, -0.02], [0.02, -0.03], [-0.02, 0.03], [0.04, -0.01], [-0.04, 0.01]]) K.flow({ pts: [[0.15, 0.37, 0], [0.22, 0.37 + dy * 0.6, dz * 0.6], [0.3, 0.37 + dy * 1.2, dz * 1.2]], c0: 0x5ad0ff, c1: 0xd0f4ff, n: 6, speed: 0.22, size: 0.007, active: () => st.mist });
   K.flow({ pts: [[0.018, CY, 0.0], [0.0, CY + 0.02, 0], [0.0, 0.36, 0], [0.06, 0.37, 0], [0.14, 0.37, 0]], c0: 0x5ad0a0, n: 7, speed: 0.12, size: 0.01, active: () => st.open + st.mist });
   K.flow({ pts: [[0, 0.02, 0], [0, 0.15, 0], [0, 0.27, 0], [0, CY, 0], [0.02, CY, 0]], c0: 0x2a9a70, c1: 0x5ad0a0, n: 9, speed: 0.15, size: 0.01, active: () => st.ret });
   K.flow({ pts: [[0.13, 0.25, 0.03], [0.1, 0.25, 0.03]], c0: 0xff6a3a, n: 2, speed: 0.04, size: 0.016, active: () => st.sq });
-  const lb = { io: label(K.root, "OPEN", "#3ac46a", V(-0.06, 0.28, 0.04), 0.08), is: label(K.root, "SEALED", "#3a8aff", V(-0.06, 0.28, 0.04), 0.1), oo: label(K.root, "OPEN", "#3ac46a", V(-0.06, 0.34, 0.04), 0.08), os: label(K.root, "SEALED", "#3a8aff", V(-0.06, 0.34, 0.04), 0.1), sw: label(K.root, "SWIRL MIST", "#3aa8ff", V(0.22, 0.44, 0), 0.13) };
-  return { K, closeup: "piston", closeDir: [0.5, 0.3, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeSprayBottleHud();
+  const lb = [
+    mkLabel12(K.root, "1 · TRIGGER + PISTON", "#fb923c", 0.16, 0.28, 0.08, 0.26),
+    mkLabel12(K.root, "2 · INTAKE BALL SEALED", "#ef4444", -0.10, 0.28, 0.08, 0.28),
+    mkLabel12(K.root, "3 · OUTLET BALL OPEN", "#3ae07a", -0.10, 0.36, 0.08, 0.27),
+    mkLabel12(K.root, "4 · SWIRL ATOMIZER MIST", "#38bdf8", 0.24, 0.44, 0.08, 0.29),
+    mkLabel12(K.root, "5 · SPRING VACUUM", "#a78bfa", 0.08, 0.32, 0.09, 0.26),
+    mkLabel12(K.root, "6 · DIP TUBE REFILL", "#3ae07a", -0.10, 0.18, 0.08, 0.26),
+  ];
+  const CAMS = [
+    [[0.05, 0.31, 0.0], 0.68, [0.45, 0.25, 1.5]],
+    [[0.0, 0.29, 0.0], 0.58, [0.4, 0.2, 1.5]],
+    [[0.02, 0.34, 0.0], 0.58, [0.4, 0.25, 1.5]],
+    [[0.14, 0.36, 0.0], 0.72, [0.35, 0.25, 1.55]],
+    [[0.04, 0.31, 0.0], 0.62, [0.45, 0.25, 1.5]],
+    [[0.0, 0.20, 0.0], 0.74, [0.4, 0.25, 1.5]],
+  ];
+  return { K, closeup: "piston", closeDir: [0.5, 0.3, 1.6], steps: SPR_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { bottle: [0, -0.2, 0], dipTube: [-0.1, -0.1, 0.12], piston: [0, 0.05, 0.18], spring: [-0.05, 0.08, 0.22], intakeValve: [-0.1, 0, 0.2], dischargeValve: [-0.1, 0.08, 0.2], trigger: [0.1, -0.04, 0.12], nozzle: [0.15, 0.06, 0.1] },
-    animate(t) { const tc = t % 12;
-      st.sq = tc < 3 ? 1 : 0; st.open = tc >= 3 && tc < 6 ? 1 : 0; st.mist = tc >= 6 && tc < 9 ? 1 : 0; st.ret = tc >= 9 ? 1 : 0;
-      press = tc < 8.5 ? S01((tc - 0.5) / 3) : 1 - S01((tc - 8.5) / 2.5);
-      const d = press * 0.025; pG.position.x = -d; tG.rotation.z = -press * 0.28; spr.scale.x = 0.043 - d; fill.scale.x = Math.max(0.002, 0.043 - d);
-      const disOpen = tc >= 2.5 && tc < 8.5; const inOpen = tc >= 8.7; oBall.position.set(0, 0.335 + (disOpen ? 0.006 : 0), 0); iBall.position.set(0, 0.278 + (inOpen ? 0.006 : 0), 0);
-      mk = tc >= 3 && tc < 8.6 ? 1 : 0; mist.material.opacity += (mk * 0.22 * (0.8 + 0.2 * Math.sin(t * 20)) - mist.material.opacity) * 0.15; liq.scale.y = 0.15;
-      fade(lb.io, inOpen); fade(lb.is, !inOpen); fade(lb.oo, disOpen); fade(lb.os, !disOpen); fade(lb.sw, mk);
+    animate(t) {
+      const p = ((t % SPR_T) + SPR_T) % SPR_T, ph = stepIdx(SPR_STEPS, p);
+      const S = sprayBottleState(p);
+      st.sq = ph <= 1 ? 1 : 0;
+      st.open = ph === 2 ? 1 : 0;
+      st.mist = S.mist;
+      st.ret = ph >= 4 ? 1 : 0;
+      const d = S.press * 0.025;
+      pG.position.x = -d;
+      tG.rotation.z = -S.press * 0.28;
+      spr.scale.x = 0.043 - d;
+      fill.scale.x = Math.max(0.002, 0.043 - d);
+      oBall.position.set(0, 0.335 + (S.disOpen ? 0.0065 : 0), 0);
+      iBall.position.set(0, 0.278 + (S.inOpen ? 0.0065 : 0), 0);
+      mist.material.opacity += (S.mist * 0.25 * (0.8 + 0.2 * Math.sin(t * 20)) - mist.material.opacity) * 0.18;
+      liq.scale.y = 0.15;
+      fadeLb12(lb, ph); hud.draw(p);
     } };
 }
