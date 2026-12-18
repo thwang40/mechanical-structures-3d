@@ -2744,6 +2744,267 @@ function paintBd(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintBd.cols = [0.43, 0.25, 0.32];
 export const makeBidetHud = () => makeHud("bidetSeat", "bidet-hud", "🚽", "Hide / show diagram", paintBd);
 
+// ======================= Thermostatic Shower Mixer (v28) =======================
+export const TSF_T = 36, TSF_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function thermostaticState(tc) {
+  const ph = stepIdx(TSF_STEPS, tc);
+  let coldP = 1, dial = 0, waxExp = 0.2, hotOpen = 0.48, coldOpen = 0.52, temp = 38.0, shutoff = 0;
+  if (ph === 0) {
+    const u = sm(tc / 5);
+    coldP = 1; waxExp = 0.18 + 0.04 * u; hotOpen = 0.48; coldOpen = 0.52; temp = 38.0;
+  } else if (ph === 1) {
+    dial = Math.sin(((tc - 6) / 6) * Math.PI);
+    waxExp = 0.22 + 0.06 * dial; temp = 38.0;
+  } else if (ph === 2) {
+    waxExp = 0.26 + 0.04 * Math.sin((tc - 12) * 1.6); temp = 38.0;
+  } else if (ph === 3) {
+    const u = sm((tc - 18) / 2.2), rec = sm((tc - 20.2) / 3.2);
+    coldP = lerp(1, 0.28, u);
+    temp = 38.0 + 4.2 * u * (1 - 0.65 * rec);
+    waxExp = lerp(0.26, 0.86, sm((tc - 18.6) / 3.0));
+    hotOpen = lerp(0.48, 0.22, rec);
+    coldOpen = lerp(0.52, 0.78, rec);
+  } else if (ph === 4) {
+    const u = sm((tc - 24) / 2.2);
+    coldP = 0.28;
+    waxExp = lerp(0.86, 0.90, u);
+    hotOpen = lerp(0.22, 0.14, u);
+    coldOpen = lerp(0.78, 0.88, u);
+    temp = lerp(39.4, 38.0, u);
+  } else {
+    const u = sm((tc - 31.5) / 2.0);
+    coldP = lerp(0.28, 0.0, u);
+    shutoff = u > 0.35 ? 1 : 0;
+    waxExp = lerp(0.90, 1.0, u);
+    hotOpen = lerp(0.14, 0.0, u);
+    coldOpen = lerp(0.88, 1.0, u);
+    temp = 38.0;
+  }
+  return { ph, coldP, dial, waxExp, hotOpen, coldOpen, temp, shutoff };
+}
+const TSFL = {
+  en: { a: "38°C lock vs cold drop", b: "Wax & shuttle valve", c: "Anti-scald status", lock: "38°C LOCKED", drop: "COLD DROP!", scald: "SCALD SHUTOFF", dial: "38°C DIAL SET", hot: "Hot", cold: "Cold", wax: "Wax" },
+  "zh-TW": { a: "38°C 鎖溫與冷水壓降", b: "蠟丸與滑閥開度", c: "防燙狀態", lock: "38°C 鎖溫穩定", drop: "冷水驟降!", scald: "斷水防燙關閉", dial: "38°C 旋鈕設定", hot: "熱水", cold: "冷水", wax: "蠟丸" },
+  id: { a: "Kunci 38°C vs tekanan", b: "Lilin & katup geser", c: "Status anti-lepuh", lock: "38°C TERKUNCI", drop: "DINGIN TURUN!", scald: "TUTUP ANTI-LEPUH", dial: "SETELAN 38°C", hot: "Panas", cold: "Dingin", wax: "Lilin" },
+  ja: { a: "38°C維持と冷水圧低下", b: "ワックスと弁開度", c: "やけど防止状態", lock: "38°C 安定ロック", drop: "冷水圧低下!", scald: "お湯自動遮断", dial: "38°C ダイヤル", hot: "お湯", cold: "水", wax: "ワックス" },
+  fr: { a: "Maintien 38°C / chute", b: "Cire & tiroir", c: "Sécurité anti-brûlure", lock: "38°C VERROUILLÉ", drop: "CHUTE FROIDE!", scald: "COUPURE CHAUD", dial: "RÉGLAGE 38°C", hot: "Chaud", cold: "Froid", wax: "Cire" },
+};
+function paintTsf(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TSFL[lg] || TSFL.en, S = thermostaticState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 3 || st === 5, T.a, fs);
+  frame(1, st === 1 || st === 2 || st === 4, T.b, fs);
+  frame(2, st >= 3, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y1 = H - (small ? 18 : 22), h = y1 - (small ? 22 : 26);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    // Cold pressure curve (blue dashed)
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.5; g.setLineDash([3, 3]); g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const s = thermostaticState(i), x = x0 + (i / 36) * w, y = y1 - c01(s.coldP) * h;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke(); g.setLineDash([]);
+    // Outlet temp curve (coral solid, 34..44°C)
+    g.strokeStyle = "#ff8a6a"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const s = thermostaticState(i), x = x0 + (i / 36) * w, y = y1 - c01((s.temp - 34) / 10) * h;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / TSF_T) * w, cy = y1 - c01((S.temp - 34) / 10) * h;
+    g.fillStyle = "#ff8a6a"; g.beginPath(); g.arc(cx, cy, 4, 0, TAU); g.fill();
+    fit(`${S.temp.toFixed(1)}°C · Cold ${Math.round(S.coldP * 100)}%`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#ff8a6a");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, bh = small ? 7 : 9;
+    const rows = [[T.hot, S.hotOpen, "#ef4444"], [T.cold, S.coldOpen, "#38bdf8"], [T.wax, S.waxExp, "#f59e0b"]];
+    rows.forEach(([lbl, val, col], idx) => {
+      const y = (small ? 24 : 28) + idx * (small ? 15 : 18);
+      fit(lbl, x0, y + bh - 1, w * 0.36, fs2 - 1, false, "left", C.mute);
+      const bx = x0 + w * 0.38, bw = w * 0.62;
+      g.fillStyle = C.grid; g.fillRect(bx, y, bw, bh);
+      g.fillStyle = col; g.fillRect(bx, y, bw * c01(val), bh);
+    });
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.shutoff ? "#ef4444" : st === 3 ? "#f59e0b" : "#3ae07a";
+    const lbl = S.shutoff ? T.scald : st === 3 ? T.drop : st === 1 ? T.dial : T.lock;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintTsf.cols = [0.42, 0.30, 0.28];
+export const makeThermostaticHud = () => makeHud("thermostaticFaucet", "thermostatic-hud", "🚿", "Hide / show diagram", paintTsf);
+
+// ======================= Mechanical Water Meter (v28) =======================
+export const WMR_T = 36, WMR_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function waterMeterState(tc) {
+  const ph = stepIdx(WMR_STEPS, tc);
+  let flow = 12, rpm = 360, mag = 0, leak = 0;
+  if (ph === 0) { const u = sm(tc / 5); flow = 12 * u; rpm = 360 * u; }
+  else if (ph === 1) { flow = 12; rpm = 360; }
+  else if (ph === 2) { flow = 14; rpm = 420; }
+  else if (ph === 3) { flow = 14; rpm = 420; mag = 1; }
+  else if (ph === 4) { flow = 14; rpm = 420; mag = 1; }
+  else { flow = 0.25; rpm = 18; leak = 1; mag = 1; }
+  const m3 = 124.500 + (tc / WMR_T) * 0.085;
+  return { ph, flow, rpm, mag, leak, m3 };
+}
+const WMRL = {
+  en: { a: "Flow & impeller RPM", b: "Magnetic dry barrier", c: "Odometer & leak star", wet: "WET", dry: "DRY", drip: "DRIP DETECTED", norm: "COUNTING m³", check: "Check valve OK" },
+  "zh-TW": { a: "流量與葉輪轉速", b: "磁耦乾濕隔離壁", c: "度數與漏水紅星", wet: "濕區", dry: "乾區", drip: "微漏偵測中!", norm: "累計度數 m³", check: "止回防倒流" },
+  id: { a: "Aliran & RPM kipas", b: "Sekat magnet kering", c: "Odometer & bintang", wet: "BASAH", dry: "KERING", drip: "TETES TERDETEKSI", norm: "HITUNG m³", check: "Anti balik OK" },
+  ja: { a: "流量と羽根車RPM", b: "磁気乾式バリア", c: "積算計と漏水星", wet: "湿式", dry: "乾式", drip: "微少漏水検知!", norm: "積算カウント", check: "逆止弁OK" },
+  fr: { a: "Débit & tr/min", b: "Barrière magnétique", c: "Compteur & fuite", wet: "EAU", dry: "SEC", drip: "FUITE DÉTECTÉE", norm: "COMPTAGE m³", check: "Clapet OK" },
+};
+function paintWmr(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = WMRL[lg] || WMRL.en, S = waterMeterState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st <= 2, T.a, fs);
+  frame(1, st === 3, T.b, fs);
+  frame(2, st >= 4, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, cx = (a + b) / 2;
+    const col = S.leak ? "#f59e0b" : "#38bdf8";
+    fit(`${S.flow.toFixed(1)} L/min`, cx, small ? 35 : 42, w, small ? 14 : 17, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 46 : 54, Math.max(3, w * c01(S.flow / 16)), small ? 9 : 11);
+    fit(`${Math.round(S.rpm)} RPM impeller`, cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2, y = small ? 28 : 34, bh = small ? 26 : 30;
+    const half = w * 0.42;
+    g.fillStyle = "#38bdf828"; g.strokeStyle = "#38bdf8"; g.lineWidth = 1.1; g.fillRect(x0, y, half, bh); g.strokeRect(x0, y, half, bh);
+    fit(T.wet, x0 + half / 2, y + bh * 0.64, half - 4, fs2 - 0.8, true, "center", "#38bdf8");
+    g.fillStyle = "#d97706"; g.fillRect(cx - 2, y - 2, 4, bh + 4);
+    g.fillStyle = "#f59e0b24"; g.strokeStyle = "#f59e0b"; g.fillRect(x0 + w - half, y, half, bh); g.strokeRect(x0 + w - half, y, half, bh);
+    fit(T.dry, x0 + w - half / 2, y + bh * 0.64, half - 4, fs2 - 0.8, true, "center", "#f59e0b");
+    fit("N ⇄ S", cx, H - (small ? 7 : 9), w, fs2 - 0.5, true, "center", S.mag ? "#e879f9" : C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    g.fillStyle = C.box; g.strokeStyle = C.grid; g.lineWidth = 1.1;
+    g.beginPath(); g.roundRect(x0, small ? 24 : 28, w, small ? 20 : 23, 5); g.fill(); g.stroke();
+    fit(`${S.m3.toFixed(3)} m³`, cx, small ? 38 : 44, w - 6, small ? 11.5 : 13.5, true, "center", C.ink);
+    const col = S.leak ? "#ef4444" : "#3ae07a";
+    fit(S.leak ? `★ ${T.drip}` : T.check, cx, H - (small ? 7 : 9), w, fs2 - 0.8, true, "center", col);
+  }
+}
+paintWmr.cols = [0.35, 0.30, 0.35];
+export const makeWaterMeterHud = () => makeHud("waterMeter", "watermeter-hud", "🔢", "Hide / show diagram", paintWmr);
+
+// ======================= Office Chair Gas Lift (v28) =======================
+export const OCL_T = 36, OCL_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function chairLiftState(tc) {
+  const ph = stepIdx(OCL_STEPS, tc);
+  let valve = 0, height = 46, load = 0, bar = 18, bounce = 0;
+  if (ph === 0) { valve = 0; height = 46; load = 0; bar = 18; }
+  else if (ph === 1) { const u = sm((tc - 6) / 2.0); valve = u; height = 46; load = 0; }
+  else if (ph === 2) { const u = sm((tc - 12) / 4.8); valve = 1; height = lerp(46, 56, u); load = 0; bar = lerp(18, 16.5, u); }
+  else if (ph === 3) { const u = sm((tc - 18) / 4.8); valve = 1; height = lerp(56, 44, u); load = 70; bar = lerp(16.5, 19.5, u); }
+  else if (ph === 4) { const u = sm((tc - 24) / 1.5); valve = 1 - u; height = 44; load = 70; bar = 19.5; }
+  else { valve = 0; load = 70; bounce = Math.sin((tc - 30) * 2.2) * Math.exp(-(tc - 30) * 0.45); height = 44 + bounce * 1.2; bar = 19.5; }
+  return { ph, valve, height, load, bar, bounce };
+}
+const OCLL = {
+  en: { a: "N₂ chambers & bypass", b: "Height vs body load", c: "Valve & lock", open: "BYPASS OPEN", lock: "LOCKED RIGID", cush: "OIL CUSHION", gas: "18 bar N₂", up: "UP", lo: "LO" },
+  "zh-TW": { a: "氮氣上下腔與氣門", b: "座高與受力平衡", c: "氣門狀態", open: "旁通氣門開啟", lock: "氣體鎖定高度", cush: "油壓緩衝減震", gas: "18 bar 氮氣", up: "上腔", lo: "下腔" },
+  id: { a: "Ruang N₂ & katup", b: "Tinggi vs beban", c: "Status katup", open: "KATUP TERBUKA", lock: "TERKUNCI KUAT", cush: "REDAMAN OLI", gas: "N₂ 18 bar", up: "ATAS", lo: "BWH" },
+  ja: { a: "N₂室とバイパス弁", b: "座面高さと荷重", c: "弁・ロック状態", open: "バイパス開放", lock: "高さロック", cush: "オイル緩衝", gas: "N₂ 18 bar", up: "上室", lo: "下室" },
+  fr: { a: "Chambres N₂ & valve", b: "Hauteur / charge", c: "État du vérin", open: "BYPASS OUVERT", lock: "VERROUILLÉ", cush: "AMORTI HUILE", gas: "N₂ 18 bar", up: "HAUT", lo: "BAS" },
+};
+function paintOcl(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = OCLL[lg] || OCLL.en, S = chairLiftState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 1, T.a, fs);
+  frame(1, st === 2 || st === 3, T.b, fs);
+  frame(2, st >= 4, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y = small ? 24 : 28, bh = small ? 12 : 14;
+    const uFrac = c01((58 - S.height) / 16);
+    g.fillStyle = "#38bdf833"; g.strokeStyle = "#38bdf8"; g.lineWidth = 1.1; g.fillRect(x0, y, w * 0.72, bh); g.strokeRect(x0, y, w * 0.72, bh);
+    fit(`${T.up} ${S.bar.toFixed(1)} bar`, x0 + 4, y + bh - 2, w * 0.68, fs2 - 1, false, "left", "#38bdf8");
+    g.fillStyle = "#3b82f644"; g.strokeStyle = "#3b82f6"; g.fillRect(x0, y + bh + 5, w * 0.72, bh); g.strokeRect(x0, y + bh + 5, w * 0.72, bh);
+    fit(`${T.lo} ${S.bar.toFixed(1)} bar`, x0 + 4, y + bh * 2 + 3, w * 0.68, fs2 - 1, false, "left", "#60a5fa");
+    // Bypass pipe indicator
+    const vx = x0 + w * 0.84, vCol = S.valve > 0.4 ? "#3ae07a" : "#94a3b8";
+    g.strokeStyle = vCol; g.lineWidth = 2.5; g.beginPath(); g.moveTo(vx, y + 4); g.lineTo(vx, y + bh * 2 + 1); g.stroke();
+    g.fillStyle = vCol; g.beginPath(); g.arc(vx, y + bh + 2.5, 4, 0, TAU); g.fill();
+    fit(S.valve > 0.4 ? "OPEN" : "SEAL", vx, H - (small ? 6 : 8), w * 0.34, fs2 - 1.2, true, "center", vCol);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.load > 0 ? "#fb923c" : "#38bdf8";
+    fit(`${S.height.toFixed(0)} cm`, cx, small ? 35 : 42, w, small ? 14 : 18, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 46 : 54, w * c01((S.height - 40) / 18), small ? 9 : 11);
+    fit(S.load > 0 ? `Load ${S.load} kg ▼` : "Gas lift ▲", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 5 ? "#f59e0b" : S.valve > 0.4 ? "#38bdf8" : "#3ae07a";
+    const lbl = st === 5 ? T.cush : S.valve > 0.4 ? T.open : st === 0 ? T.gas : T.lock;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintOcl.cols = [0.38, 0.32, 0.30];
+export const makeChairLiftHud = () => makeHud("officeChairLift", "chairlift-hud", "🪑", "Hide / show diagram", paintOcl);
+
+// ======================= Soft-Close Cabinet Hinge (v28) =======================
+export const SCH_T = 36, SCH_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function softCloseHingeState(tc) {
+  const ph = stepIdx(SCH_STEPS, tc);
+  let ang = 0, speed = 0, oilRes = 0, springSnap = 0;
+  if (ph === 0) { const u = sm(tc / 5.2); ang = 98 * u; speed = 22 * Math.sin(u * Math.PI); }
+  else if (ph === 1) { ang = 98; speed = 0; }
+  else if (ph === 2) { const u = sm((tc - 12) / 5.4); ang = lerp(98, 20, u); speed = 42 * Math.sin(u * Math.PI); springSnap = ang < 38 ? 1 : 0; }
+  else if (ph === 3) { const u = sm((tc - 18) / 5.4); ang = lerp(20, 10, u); speed = 8; oilRes = lerp(0.25, 0.75, u); springSnap = 1; }
+  else if (ph === 4) { const u = sm((tc - 24) / 5.5); ang = lerp(10, 1.5, u); speed = 3; oilRes = lerp(0.75, 1.0, u); springSnap = 1; }
+  else { const u = sm((tc - 30) / 2.2); ang = lerp(1.5, 0, u); speed = 0; oilRes = 1 - 0.5 * u; springSnap = 1; }
+  return { ph, ang, speed, oilRes, springSnap };
+}
+const SCHL = {
+  en: { a: "Door angle (98°→0°)", b: "Silicone oil brake", c: "Stage", open: "OPEN 98°", snap: "35° SPRING SNAP", damp: "20° OIL BRAKE", shut: "0° SILENT SHUT" },
+  "zh-TW": { a: "門片角度 (98°→0°)", b: "矽油阻尼煞車", c: "關門階段", open: "開啟 98°", snap: "35° 彈簧拉回", damp: "20° 矽油減速", shut: "0° 靜音密合" },
+  id: { a: "Sudut pintu (98°→0°)", b: "Rem oli silikon", c: "Tahap", open: "BUKA 98°", snap: "35° PEGAS TARIK", damp: "20° REM OLI", shut: "0° TUTUP HALUS" },
+  ja: { a: "扉角度 (98°→0°)", b: "シリコーン油制動", c: "動作段階", open: "開放 98°", snap: "35° ばね反転", damp: "20° 油圧ブレーキ", shut: "0° 静音密着" },
+  fr: { a: "Angle porte (98°→0°)", b: "Frein huile silicone", c: "Étape", open: "OUVERT 98°", snap: "35° RESSORT", damp: "20° FREIN HUILE", shut: "0° SILENCIEUX" },
+};
+function paintSch(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SCHL[lg] || SCHL.en, S = softCloseHingeState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st <= 2, T.a, fs);
+  frame(1, st === 3 || st === 4, T.b, fs);
+  frame(2, st >= 2, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y1 = H - (small ? 18 : 22), h = y1 - (small ? 22 : 26);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    // 20° damper threshold line
+    const y20 = y1 - (20 / 100) * h;
+    g.strokeStyle = "#f59e0b88"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(x0, y20); g.lineTo(x0 + w, y20); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = "#f0a030"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const s = softCloseHingeState(i), x = x0 + (i / 36) * w, y = y1 - c01(s.ang / 100) * h;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / SCH_T) * w, cy = y1 - c01(S.ang / 100) * h;
+    g.fillStyle = "#f0a030"; g.beginPath(); g.arc(cx, cy, 4, 0, TAU); g.fill();
+    fit(`${S.ang.toFixed(0)}° · ${S.speed.toFixed(0)}°/s`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#f0a030");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.oilRes > 0.15 ? "#f59e0b" : "#94a3b8";
+    fit(`${Math.round(S.oilRes * 100)}%`, cx, small ? 35 : 42, w, small ? 14 : 18, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 46 : 54, w * c01(S.oilRes), small ? 9 : 11);
+    fit(S.oilRes > 0.15 ? "Oil throttling" : "Spring ready", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 5 ? "#3ae07a" : st >= 3 ? "#f59e0b" : st === 2 ? "#fb923c" : "#38bdf8";
+    const lbl = st === 5 ? T.shut : st >= 3 ? T.damp : st === 2 ? T.snap : T.open;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintSch.cols = [0.42, 0.28, 0.30];
+export const makeSoftCloseHingeHud = () => makeHud("softCloseHinge", "hinge-hud", "🚪", "Hide / show diagram", paintSch);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -2787,4 +3048,8 @@ export const HUD_REGISTRY = {
   pressureCooker: makePressureHud,
   roPurifier: makeRoHud,
   bidetSeat: makeBidetHud,
+  thermostaticFaucet: makeThermostaticHud,
+  waterMeter: makeWaterMeterHud,
+  officeChairLift: makeChairLiftHud,
+  softCloseHinge: makeSoftCloseHingeHud,
 };

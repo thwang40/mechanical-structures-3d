@@ -6748,5 +6748,155 @@
   "file": "capacitive-ex2.mp3",
   "text": "Modern smartphones use a capacitive glass touchscreen that responds to a light fingertip.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "scald-word.mp3",
+  "text": "scald",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scald-ex1.mp3",
+  "text": "If the cold pipe fails completely, the thermostatic piston shuts hot water off to prevent scalding.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scald-ex2.mp3",
+  "text": "Be careful not to scald your tongue on freshly brewed tea.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "calibrated-word.mp3",
+  "text": "calibrated",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "calibrated-ex1.mp3",
+  "text": "Each liter of water spins the lightweight impeller by a calibrated number of revolutions.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "calibrated-ex2.mp3",
+  "text": "The hospital’s digital thermometers are calibrated every month for accuracy.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "grit-word.mp3",
+  "text": "grit",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grit-ex1.mp3",
+  "text": "Pressurized tap water enters the meter through an inlet strainer that traps grit before it hits the impeller.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grit-ex2.mp3",
+  "text": "After hiking on the beach, I had to shake fine grit out of my sneakers.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pneumatic-word.mp3",
+  "text": "pneumatic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pneumatic-ex1.mp3",
+  "text": "An office chair uses a sealed pneumatic nitrogen cylinder to lift or lower the seat smoothly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pneumatic-ex2.mp3",
+  "text": "Auto mechanics use a pneumatic wrench to loosen tight wheel bolts in seconds.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rigid-word.mp3",
+  "text": "rigid",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rigid-ex1.mp3",
+  "text": "Once the bypass valve snaps shut, trapped nitrogen locks the chair rigidly at your chosen height.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rigid-ex2.mp3",
+  "text": "The suitcase has a rigid polycarbonate shell that protects fragile gear inside.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cushion-word.mp3",
+  "text": "cushion",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cushion-ex1.mp3",
+  "text": "A small amount of damping oil and a rubber bumper cushion every sit-down gently.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cushion-ex2.mp3",
+  "text": "Thick foam soles cushion your knees when jogging on hard pavement.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "articulated-word.mp3",
+  "text": "articulated",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "articulated-ex1.mp3",
+  "text": "A four-bar articulated linkage pivots the cabinet door past 95 degrees without hitting the next door.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "articulated-ex2.mp3",
+  "text": "An articulated desk lamp bends at two joints so you can aim light anywhere.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "silicone-word.mp3",
+  "text": "silicone",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "silicone-ex1.mp3",
+  "text": "Viscous silicone oil squeezes through tiny channels in the hinge damper to brake the door silently.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "silicone-ex2.mp3",
+  "text": "A silicone spatula won’t melt when you stir hot sauce in a pan.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "torsion-word.mp3",
+  "text": "torsion",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "torsion-ex1.mp3",
+  "text": "A built-in torsion spring stores closing energy and pulls the cabinet door snug once it passes 35 degrees.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "torsion-ex2.mp3",
+  "text": "The bridge cables are engineered to resist strong wind torsion during storms.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "clearance-word.mp3",
+  "text": "clearance",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clearance-ex1.mp3",
+  "text": "Oil squeezes through microscopic clearance channels around the piston, creating smooth hydraulic braking.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clearance-ex2.mp3",
+  "text": "Check the overhead clearance sign before driving a tall van into the garage.",
+  "voice": "en-US-GuyNeural"
  }
 ]

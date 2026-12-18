@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, thread, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, BD_T, BD_STEPS, bidetState, makeBidetHud } from "./medviz.js";
+import { stepIdx, BD_T, BD_STEPS, bidetState, makeBidetHud, TSF_T, TSF_STEPS, thermostaticState, makeThermostaticHud, WMR_T, WMR_STEPS, waterMeterState, makeWaterMeterHud, OCL_T, OCL_STEPS, chairLiftState, makeChairLiftHud, SCH_T, SCH_STEPS, softCloseHingeState, makeSoftCloseHingeHud } from "./medviz.js";
 function mkLabel9(parent, text, color, x, y, z, w = 0.28) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -157,7 +157,7 @@ export function buildThermostaticFaucet() {
   for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; K.add("piston", box(0.07, 0.008, 0.008), "dark", sleeve).position.set(0, Math.cos(a) * (R - 0.006), Math.sin(a) * (R - 0.006)); }
   // wax element
   const wx = K.group("wax"); const wG = new THREE.Group(); wG.position.set(0.1, Y, 0); wx.add(wG);
-  const wCase = K.add("wax", cyl(0.022, 0.07, 32).rotateZ(Math.PI / 2), "copper", wG); 
+  K.add("wax", cyl(0.022, 0.07, 32).rotateZ(Math.PI / 2), "copper", wG);
   const wM = K.mat("wax", "orange", "wax"); wM.color.set(0xf4e6b0);
   const waxCore = K.add("wax", cyl(0.016, 0.06, 24).rotateZ(Math.PI / 2), "orange", wG, "wax"); waxCore.position.x = 0.0;
   const push = K.add("wax", cyl(0.006, 0.08, 12).rotateZ(Math.PI / 2), "steel", wx); push.position.set(0.03, Y, 0);
@@ -170,23 +170,46 @@ export function buildThermostaticFaucet() {
   K.add("knob", box(0.004, 0.03, 0.008), "red", knob).position.set(0.027, 0.045, 0);
   K.add("knob", cyl(0.01, 0.13, 16).rotateZ(Math.PI / 2), "brass", kn).position.set(0.2, Y, 0);
   // flows
-  const st = { normal: 0, drop: 0, choke: 0, adj: 0 }; let hotK = 1, coldK = 1;
+  let hotK = 1, coldK = 1, outK = 1;
   K.flow({ pts: [[-0.14, Y - 0.25, -0.02], [-0.14, Y - 0.1, -0.01], [-0.11, Y - 0.03, 0], [-0.06, Y, 0.04], [-0.02, Y - 0.03, 0.03], [0, Y - 0.08, 0.01], [0, Y - 0.18, 0.06]], c0: 0xff3a2a, c1: 0xff9a5a, n: 12, speed: 0.22, size: 0.016, active: () => hotK });
   K.flow({ pts: [[0.14, Y - 0.25, -0.02], [0.14, Y - 0.1, -0.01], [0.11, Y - 0.03, 0], [0.06, Y, -0.04], [0.02, Y - 0.03, -0.03], [0, Y - 0.08, -0.01], [0, Y - 0.18, 0.06]], c0: 0x2a7aff, c1: 0x9a8aff, n: 12, speed: 0.22, size: 0.016, active: () => coldK });
-  K.flow({ pts: [[0, Y - 0.1, 0.01], [0, Y - 0.16, 0.04], [0, Y - 0.21, 0.09], [0, Y - 0.32, 0.12]], c0: 0xff8aa8, c1: 0xffb08a, n: 6, speed: 0.25, size: 0.018, active: () => 1 });
-  const lb = { hot: label(K.root, "60°C", "#ff4a3a", V(-0.2, Y - 0.22, 0.05), 0.13), cold: label(K.root, "18°C", "#3a8aff", V(0.2, Y - 0.22, 0.05), 0.13), mix: label(K.root, "38°C", "#ff8a6a", V(0.08, Y - 0.3, 0.14), 0.14), drop: label(K.root, "COLD ↓", "#3a8aff", V(0.24, Y - 0.1, 0.05), 0.15), wax: label(K.root, "WAX ↔", "#d8a040", V(0.1, Y + 0.13, 0.03), 0.15) };
-  return { K, closeup: "wax", closeDir: [0.6, 0.8, 2.4], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  K.flow({ pts: [[0, Y - 0.1, 0.01], [0, Y - 0.16, 0.04], [0, Y - 0.21, 0.09], [0, Y - 0.32, 0.12]], c0: 0xff8aa8, c1: 0xffb08a, n: 6, speed: 0.25, size: 0.018, active: () => outK });
+  const hud = makeThermostaticHud();
+  const lb = [
+    mkLabel9(K.root, "1 · CHECK VALVES", "#38bdf8", 0.0, Y - 0.22, 0.06, 0.28),
+    mkLabel9(K.root, "2 · 38°C DIAL SET", "#f59e0b", 0.26, Y + 0.12, 0.04, 0.28),
+    mkLabel9(K.root, "3 · WAX SENSOR", "#fb923c", 0.10, Y + 0.13, 0.04, 0.26),
+    mkLabel9(K.root, "4 · COLD DROP!", "#38bdf8", 0.16, Y - 0.12, 0.08, 0.26),
+    mkLabel9(K.root, "5 · SHUTTLE CHOKE", "#ef4444", -0.05, Y + 0.13, 0.05, 0.30),
+    mkLabel9(K.root, "6 · 38°C ANTI-SCALD", "#3ae07a", 0.0, Y - 0.28, 0.14, 0.30),
+  ];
+  const CAMS = [
+    [[0.0, Y - 0.06, 0.0], 0.96, [0.4, 0.55, 2.1]],
+    [[0.18, Y, 0.0], 0.85, [0.9, 0.55, 1.9]],
+    [[0.06, Y, 0.0], 0.82, [0.5, 0.55, 1.9]],
+    [[0.08, Y - 0.04, 0.0], 0.86, [0.6, 0.55, 1.9]],
+    [[-0.02, Y, 0.0], 0.80, [0.35, 0.55, 1.9]],
+    [[0.0, Y - 0.08, 0.04], 0.92, [0.45, 0.55, 2.0]],
+  ];
+  return { K, closeup: "wax", closeDir: [0.6, 0.8, 2.4], steps: TSF_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { body: [0, 0.25, -0.15], hotInlet: [-0.1, -0.15, 0], coldInlet: [0.1, -0.15, 0], outlet: [0, -0.12, 0.15], piston: [0, 0.0, 0.2], wax: [0.08, 0.0, 0.3], spring: [-0.15, 0, 0.2], knob: [0.2, 0, 0] },
-    animate(t) { const tc = t % 12;
-      st.normal = tc < 3 ? 1 : 0; st.drop = tc >= 3 && tc < 6 ? 1 : 0; st.choke = tc >= 6 && tc < 9 ? 1 : 0; st.adj = tc >= 9 ? 1 : 0;
-      const exp = tc < 3 ? 0 : tc < 4 ? S01((tc - 3) / 0.6) : tc < 9 ? 1 : 1 - S01((tc - 9) / 0.8);
-      const turn = st.adj ? Math.sin(((tc - 9) / 3) * Math.PI) : 0;
-      knob.rotation.x = turn * 1.2; const sh = -0.022 * exp - 0.012 * turn;
-      sleeve.position.x = sh; wG.position.x = 0.1 + sh * 0.3; push.position.x = 0.03 + sh; wG.scale.set(1 + exp * 0.25, 1, 1);
-      wM.color.setRGB(0.96, lerp(0.9, 0.6, exp), lerp(0.69, 0.3, exp));
-      spr.position.x = -0.045 + sh; spr.scale.set(0.225 + sh, 1, 1);
-      coldK = st.drop || st.choke ? 0.35 : 1; hotK = st.drop || st.choke ? lerp(1, 0.3, exp) : st.adj ? 1 - turn * 0.4 : 1;
-      fade(lb.hot, 1); fade(lb.cold, 1); fade(lb.mix, 1); fade(lb.drop, st.drop || st.choke); fade(lb.wax, st.drop || st.choke);
+    animate(t) {
+      const p = ((t % TSF_T) + TSF_T) % TSF_T, ph = stepIdx(TSF_STEPS, p);
+      const S = thermostaticState(p);
+      knob.rotation.x = S.dial * 1.25;
+      const sh = -0.026 * S.waxExp - 0.01 * S.dial;
+      sleeve.position.x = sh;
+      wG.position.x = 0.1 + sh * 0.3;
+      push.position.x = 0.03 + sh;
+      wG.scale.set(1 + S.waxExp * 0.28, 1, 1);
+      wM.color.setRGB(0.96, lerp(0.9, 0.55, S.waxExp), lerp(0.69, 0.25, S.waxExp));
+      spr.position.x = -0.045 + sh;
+      spr.scale.set(0.225 + sh, 1, 1);
+      coldK = S.coldP;
+      hotK = S.shutoff ? 0 : Math.max(0.18, S.hotOpen * 1.8);
+      outK = S.shutoff ? 0.08 : 1;
+      fadeLb9(lb, ph); hud.draw(p);
     } };
 }
 
@@ -220,8 +243,6 @@ export function buildWaterMeter() {
   // gears
   const gr = K.group("gears"); const gears = []; const gp = [[0, 0.19, 0, 12, 1], [0.045, 0.19, 0.0, 24, -0.5], [0.045, 0.205, 0, 10, -0.5], [0.08, 0.205, 0.03, 20, 0.25], [0.08, 0.22, 0.03, 10, 0.25], [0.05, 0.22, 0.065, 22, -0.11]];
   gp.forEach(([x, y, z, n, k], i) => { const g = K.add("gears", gear(n, 0.0035, 0.006).rotateX(Math.PI / 2), i % 2 ? "brass" : "white", gr, i % 2 ? undefined : "pg"); g.position.set(x, y, z); gears.push([g, k]); });
-  K.mat("gears", "white", "pg").color.set(0xe8e0d0);
-  // register
   const rg = K.group("register"); K.add("register", cyl(R - 0.01, 0.006, 64), "white", rg).position.y = 0.245;
   const dTex = digitTex(); const rollers = []; const rM = new THREE.MeshPhysicalMaterial({ map: dTex, roughness: 0.4 });
   for (let i = 0; i < 5; i++) { const g = new THREE.CylinderGeometry(0.016, 0.016, 0.018, 32, 1, true).rotateZ(Math.PI / 2); const m = own(K, "register", new THREE.Mesh(g, rM), rg); m.position.set(-0.05 + i * 0.022, 0.262, -0.04); rollers.push(m); }
@@ -230,21 +251,45 @@ export function buildWaterMeter() {
   for (let i = 0; i < 4; i++) K.add("register", box(0.05, 0.003, 0.008), "red", dial).rotation.y = (i / 4) * Math.PI;
   for (const [x, z] of [[0.08, -0.02], [-0.08, 0.04], [0.06, 0.07]]) { const p = new THREE.Group(); p.position.set(x, 0.252, z); rg.add(p); K.add("register", box(0.022, 0.003, 0.004), "red", p).position.x = 0.011; rollers.push(p); }
   // flows
-  const st = { in: 0, spin: 0, mag: 0, count: 0 };
-  K.flow({ pts: [[-(R + 0.25), 0.07, 0], [-(R + 0.02), 0.07, 0], [-0.12, 0.07, 0.04], [-0.07, 0.07, 0.07]], c0: 0x3a8aff, n: 8, speed: 0.2, size: 0.018, active: () => 1 });
-  for (let k = 0; k < 3; k++) { const ph = k * 2.1; const pts = []; for (let i = 0; i <= 20; i++) { const a = ph + (i / 20) * 1.4 * Math.PI; pts.push([Math.cos(a) * 0.09, 0.07, Math.sin(a) * 0.09]); } K.flow({ pts, c0: 0x6ac8ff, n: 5, speed: 0.15, size: 0.014, active: () => st.spin + st.mag + st.count }); }
-  K.flow({ pts: [[0.07, 0.07, -0.07], [0.12, 0.07, -0.04], [R + 0.02, 0.07, 0], [R + 0.25, 0.07, 0]], c0: 0x3a8aff, n: 8, speed: 0.2, size: 0.018, active: () => 1 });
-  const lb = { mag: label(K.root, "N ⇄ S", "#ff4ad8", V(0.2, 0.17, 0.12), 0.14), dry: label(K.root, "DRY", "#d8a040", V(-0.24, 0.24, 0.05), 0.11), wet: label(K.root, "WET", "#3a8aff", V(-0.24, 0.02, 0.05), 0.11), m3: label(K.root, "m³", "#1d1f24", V(0.0, 0.34, -0.04), 0.1) };
+  let flowK = 1, swirlK = 1;
+  K.flow({ pts: [[-(R + 0.25), 0.07, 0], [-(R + 0.02), 0.07, 0], [-0.12, 0.07, 0.04], [-0.07, 0.07, 0.07]], c0: 0x3a8aff, n: 8, speed: 0.2, size: 0.018, active: () => flowK });
+  for (let k = 0; k < 3; k++) { const ph = k * 2.1; const pts = []; for (let i = 0; i <= 20; i++) { const a = ph + (i / 20) * 1.4 * Math.PI; pts.push([Math.cos(a) * 0.09, 0.07, Math.sin(a) * 0.09]); } K.flow({ pts, c0: 0x6ac8ff, n: 5, speed: 0.15, size: 0.014, active: () => swirlK }); }
+  K.flow({ pts: [[0.07, 0.07, -0.07], [0.12, 0.07, -0.04], [R + 0.02, 0.07, 0], [R + 0.25, 0.07, 0]], c0: 0x3a8aff, n: 8, speed: 0.2, size: 0.018, active: () => flowK });
+  const hud = makeWaterMeterHud();
+  const lb = [
+    mkLabel9(K.root, "1 · INLET STRAINER", "#38bdf8", -0.22, 0.16, 0.06, 0.28),
+    mkLabel9(K.root, "2 · MULTI-JETS", "#60a5fa", -0.14, 0.10, 0.12, 0.26),
+    mkLabel9(K.root, "3 · IMPELLER SPIN", "#f59e0b", 0.0, 0.08, 0.16, 0.28),
+    mkLabel9(K.root, "4 · N⇄S DRY WALL", "#e879f9", 0.18, 0.17, 0.12, 0.28),
+    mkLabel9(K.root, "5 · GEAR ODOMETER", "#3ae07a", 0.0, 0.34, -0.02, 0.28),
+    mkLabel9(K.root, "6 · ★ LEAK STAR", "#ef4444", 0.02, 0.32, 0.10, 0.26),
+  ];
+  const CAMS = [
+    [[-0.08, 0.10, 0.0], 0.88, [1.0, 0.65, 1.8]],
+    [[0.0, 0.09, 0.0], 0.78, [1.1, 0.55, 1.7]],
+    [[0.0, 0.10, 0.0], 0.75, [1.2, 0.6, 1.7]],
+    [[0.0, 0.16, 0.0], 0.76, [1.2, 0.65, 1.8]],
+    [[0.0, 0.24, 0.0], 0.78, [0.9, 1.05, 1.5]],
+    [[0.0, 0.26, 0.04], 0.76, [0.7, 1.25, 1.3]],
+  ];
   let ang = 0, pt = 0;
-  return { K, closeup: "magnets", closeDir: [1.4, 0.9, 2.0], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  return { K, closeup: "magnets", closeDir: [1.4, 0.9, 2.0], steps: WMR_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { body: [0, 0, 0], lens: [0, 0.45, 0], pipes: [0, -0.12, 0], jets: [0, -0.05, 0.25], impeller: [0, 0.0, 0.42], plate: [0, 0.1, 0.25], magnets: [0.25, 0.12, 0.2], gears: [0, 0.28, 0.2], register: [0, 0.36, 0] },
-    animate(t) { const tc = t % 12; const dt = Math.max(0, Math.min(0.1, t - pt)); pt = t;
-      st.in = tc < 3 ? 1 : 0; st.spin = tc >= 3 && tc < 6 ? 1 : 0; st.mag = tc >= 6 && tc < 9 ? 1 : 0; st.count = tc >= 9 ? 1 : 0;
-      const w = tc < 3 ? S01(tc / 3) * 6 : 8; ang += w * dt; imp.rotation.y = ang; lowM.rotation.y = ang; upM.rotation.y = ang;
-      gears.forEach(([g, k]) => (g.rotation.y = ang * k)); dial.rotation.y = -ang * 0.5;
+    animate(t) {
+      const p = ((t % WMR_T) + WMR_T) % WMR_T, ph = stepIdx(WMR_STEPS, p);
+      const S = waterMeterState(p);
+      const dt = Math.max(0, Math.min(0.1, t - pt)); pt = t;
+      const w = (S.rpm / 420) * 8.5;
+      ang += w * dt;
+      imp.rotation.y = ang; lowM.rotation.y = ang; upM.rotation.y = ang;
+      gears.forEach(([g, k]) => (g.rotation.y = ang * k));
+      dial.rotation.y = -ang * (S.leak ? 1.8 : 0.5);
       rollers.forEach((r, i) => { if (r.isMesh) { const sp = Math.pow(0.1, 4 - i); r.rotation.x = -(ang * 0.4 * sp) % TAU; } else r.rotation.y = -ang * (0.08 / (i - 4)); });
-      field.forEach((f, i) => (f.material.opacity = st.mag ? 0.5 + 0.3 * Math.sin(t * 6 + i) : 0));
-      fade(lb.mag, st.mag); fade(lb.dry, st.mag); fade(lb.wet, st.mag || st.spin); fade(lb.m3, st.count);
+      flowK = S.leak ? 0.25 : Math.max(0.2, S.flow / 14);
+      swirlK = S.leak ? 0.2 : (ph >= 1 ? 1 : 0.4);
+      field.forEach((f, i) => (f.material.opacity = ph === 3 ? 0.55 + 0.3 * Math.sin(t * 6 + i) : 0));
+      fadeLb9(lb, ph); hud.draw(p);
     } };
 }
 
@@ -256,7 +301,6 @@ export function buildOfficeChairLift() {
   K.add("base", cyl(0.06, 0.07, 40, 0.05), "black", bs).position.y = 0.07;
   // outer column (cutaway, fixed)
   const cl = K.group("column"); cutMesh(K, "column", [[0.042, 0.06], [0.042, 0.36], [0.036, 0.36], [0.036, 0.06]], "dark", cl);
-  // piston rod + piston (fixed to base)
   const pn = K.group("piston"); K.add("piston", cyl(0.007, 0.25, 16), "steel", pn, "rod").position.y = 0.175; K.mat("piston", "steel", "rod").roughness = 0.1;
   K.add("piston", cyl(0.026, 0.016, 32), "dark", pn).position.y = 0.3; K.add("piston", new THREE.TorusGeometry(0.026, 0.003, 8, 32).rotateX(Math.PI / 2), "black", pn).position.y = 0.3;
   // moving assembly
@@ -274,22 +318,44 @@ export function buildOfficeChairLift() {
   K.add("seat", rbox(0.42, 0.4, 0.04, 0.08), "glass", se, 0x2a3240).position.set(0, 0.85, -0.22);
   K.add("seat", box(0.2, 0.02, 0.18), "dark", se).position.y = 0.567; K.add("seat", cyl(0.045, 0.03, 24, 0.04), "dark", se).position.y = 0.545;
   // flows
-  const st = { lock: 0, rise: 0, sink: 0, hold: 0 };
+  const st = { rise: 0, sink: 0 };
   K.flow({ parent: mov, pts: [[-0.0, 0.16, 0.0], [-0.02, 0.18, -0.02], [-0.027, 0.35, -0.012], [-0.02, 0.5, -0.01], [0, 0.505, 0]], c0: 0x3a8aff, c1: 0x5ad8ff, n: 8, speed: 0.3, size: 0.012, active: () => st.sink });
   K.flow({ parent: mov, pts: [[0, 0.505, 0], [-0.02, 0.5, -0.01], [-0.027, 0.35, -0.012], [-0.02, 0.18, -0.02], [-0.0, 0.16, 0.0]], c0: 0x5ad8ff, c1: 0x3a8aff, n: 8, speed: 0.3, size: 0.012, active: () => st.rise });
   for (const x of [-0.12, 0, 0.12]) K.flow({ parent: mov, pts: [[x, 0.78, 0.05], [x, 0.66, 0.05]], c0: 0xff6a3a, n: 2, speed: 0.06, size: 0.022, active: () => st.sink });
   K.flow({ parent: mov, pts: [[0.05, 0.4, 0.06], [0.05, 0.47, 0.06]], c0: 0x5ad8ff, n: 2, speed: 0.08, size: 0.016, active: () => st.rise });
-  const lb = { n2: label(K.root, "N₂ 10 bar", "#3a8aff", V(0.2, 0.3, 0.1), 0.18), lock: label(K.root, "LOCKED", "#3ac46a", V(-0.22, 0.5, 0.1), 0.15), up: label(K.root, "▲ UP", "#5ad8ff", V(-0.22, 0.5, 0.1), 0.12), dn: label(K.root, "▼ DOWN", "#ff6a3a", V(-0.22, 0.5, 0.1), 0.14) };
-  return { K, closeup: "valve", closeDir: [1.4, 0.6, 2.0], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeChairLiftHud();
+  const lb = [
+    mkLabel9(K.root, "1 · N₂ 18 bar", "#38bdf8", 0.20, 0.34, 0.10, 0.26),
+    mkLabel9(K.root, "2 · BYPASS OPEN", "#3ae07a", 0.22, 0.56, 0.08, 0.28),
+    mkLabel9(K.root, "3 · ▲ GAS LIFT", "#5ad8ff", -0.22, 0.52, 0.10, 0.26),
+    mkLabel9(K.root, "4 · ▼ BODY LOAD", "#fb923c", -0.22, 0.56, 0.10, 0.28),
+    mkLabel9(K.root, "5 · LOCKED RIGID", "#3ae07a", -0.22, 0.46, 0.10, 0.28),
+    mkLabel9(K.root, "6 · OIL CUSHION", "#f59e0b", 0.20, 0.20, 0.10, 0.28),
+  ];
+  const CAMS = [
+    [[0.0, 0.36, 0.0], 1.25, [1.2, 0.45, 1.9]],
+    [[0.06, 0.50, 0.0], 0.95, [1.2, 0.45, 1.8]],
+    [[0.0, 0.46, 0.0], 1.20, [1.1, 0.45, 1.9]],
+    [[0.0, 0.48, 0.0], 1.22, [1.1, 0.45, 1.9]],
+    [[0.0, 0.42, 0.0], 1.10, [1.2, 0.45, 1.85]],
+    [[0.0, 0.28, 0.0], 1.05, [1.2, 0.45, 1.85]],
+  ];
+  return { K, closeup: "valve", closeDir: [1.4, 0.6, 2.0], steps: OCL_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { base: [0, -0.1, 0], column: [-0.2, 0, 0.1], piston: [0.2, 0, 0.12], cylinder: [0, 0.12, 0.25], bypass: [-0.15, 0.12, 0.25], valve: [0.15, 0.35, 0.1], seat: [0, 0.45, 0] },
-    animate(t) { const tc = t % 12;
-      st.lock = tc < 3 ? 1 : 0; st.rise = tc >= 3.4 && tc < 6 ? 1 : 0; st.sink = tc >= 6 && tc < 8.8 ? 1 : 0; st.hold = tc >= 9 ? 1 : 0;
-      const lift = tc < 3.4 ? 0 : tc < 6 ? 0.09 * S01((tc - 3.4) / 2.4) : tc < 9 ? lerp(0.09, -0.03, S01((tc - 6) / 2.8)) : tc < 11.3 ? -0.03 : lerp(-0.03, 0, S01((tc - 11.3) / 0.6));
-      mov.position.y = lift; const pull = tc >= 3 && tc < 9 ? S01((tc - 3) / 0.3) * (tc < 8.8 ? 1 : 1 - S01((tc - 8.8) / 0.2)) : 0;
-      lev.rotation.z = pull * 0.25; pinG.position.y = -pull * 0.008;
+    animate(t) {
+      const p = ((t % OCL_T) + OCL_T) % OCL_T, ph = stepIdx(OCL_STEPS, p);
+      const S = chairLiftState(p);
+      st.rise = ph === 2 ? 1 : 0;
+      st.sink = ph === 3 ? 1 : 0;
+      const lift = ((S.height - 46) / 10) * 0.09;
+      mov.position.y = lift;
+      lev.rotation.z = S.valve * 0.22;
+      pinG.position.y = -S.valve * 0.012;
       const pY = 0.308 - lift, top = 0.515, bot = 0.145;
-      upper.position.y = pY; upper.scale.y = Math.max(0.001, top - pY); lower.position.y = bot; lower.scale.y = Math.max(0.001, pY - 0.016 - bot);
-      fade(lb.n2, 1); fade(lb.lock, st.lock || st.hold); fade(lb.up, st.rise); fade(lb.dn, st.sink);
+      upper.position.y = pY; upper.scale.y = Math.max(0.001, top - pY);
+      lower.position.y = bot; lower.scale.y = Math.max(0.001, pY - 0.016 - bot);
+      fadeLb9(lb, ph); hud.draw(p);
     } };
 }
 
@@ -328,22 +394,43 @@ export function buildSoftCloseHinge() {
   const oil = own(K, "damper", new THREE.Mesh(cyl(0.006, 1, 16).rotateX(Math.PI / 2).translate(0, 0, 0.5), oilM), dG); oil.position.z = 0.01; oil.renderOrder = 2;
   const dp = K.add("damper", cyl(0.0065, 0.005, 16).rotateX(Math.PI / 2), "dark", dG); const rod = K.add("damper", cyl(0.0022, 0.04, 8).rotateX(Math.PI / 2), "steel", dG);
   // flows
-  const st = { open: 0, swing: 0, damp: 0, soft: 0 };
-  K.flow({ parent: dG, pts: [[0, 0.004, 0.012], [0, 0.009, 0.03], [0, 0.004, 0.05]], c0: 0xf0c040, c1: 0xffe08a, n: 4, speed: 0.04, size: 0.008, active: () => st.damp + st.soft * 0.5 });
-  const arc = []; for (let i = 0; i <= 20; i++) { const a = (i / 20) * 1.6; arc.push([PV.x + Math.sin(a) * 0.5, Y + 0.2, PV.z + Math.cos(a) * 0.5 - 0.5 + 0.0]); }
-  const lb = { a110: label(K.root, "110°", "#2a5fc8", V(0.15, Y + 0.2, 0.3), 0.07), a30: label(K.root, "30° → DAMP", "#f0a030", V(0.12, Y + 0.2, 0.2), 0.12), soft: label(K.root, "SOFT CLOSE", "#3ac46a", V(0.12, Y + 0.2, 0.12), 0.12), oil: label(K.root, "OIL", "#d8a040", V(0.05, Y + 0.07, -0.02), 0.06) };
-  const cw = new THREE.Vector3(), q = new THREE.Vector3(); let ang = 0;
-  return { K, closeup: "damper", closeDir: [1.2, 1.0, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  let dampFlow = 0;
+  K.flow({ parent: dG, pts: [[0, 0.004, 0.012], [0, 0.009, 0.03], [0, 0.004, 0.05]], c0: 0xf0c040, c1: 0xffe08a, n: 4, speed: 0.04, size: 0.008, active: () => dampFlow });
+  const hud = makeSoftCloseHingeHud();
+  const lb = [
+    mkLabel9(K.root, "1 · 4-BAR 98° OPEN", "#38bdf8", 0.14, Y + 0.18, 0.24, 0.26),
+    mkLabel9(K.root, "2 · SPRING HOLD", "#60a5fa", 0.08, Y + 0.14, -0.02, 0.24),
+    mkLabel9(K.root, "3 · 35° SNAP PULL", "#fb923c", 0.12, Y + 0.18, 0.16, 0.26),
+    mkLabel9(K.root, "4 · 20° DAMPER HIT", "#f59e0b", 0.08, Y + 0.14, 0.06, 0.26),
+    mkLabel9(K.root, "5 · SILICONE BRAKE", "#f59e0b", 0.05, Y + 0.12, -0.01, 0.26),
+    mkLabel9(K.root, "6 · 0° SILENT SHUT", "#3ae07a", 0.12, Y + 0.16, 0.10, 0.26),
+  ];
+  const CAMS = [
+    [[0.06, Y, 0.04], 0.92, [1.2, 0.85, 1.5]],
+    [[0.04, Y, 0.0], 0.78, [1.1, 0.75, 1.4]],
+    [[0.08, Y, 0.04], 0.88, [1.2, 0.85, 1.45]],
+    [[0.04, Y, 0.0], 0.72, [1.15, 0.8, 1.35]],
+    [[0.03, Y + 0.02, -0.02], 0.65, [1.1, 0.8, 1.3]],
+    [[0.08, Y, 0.02], 0.86, [1.2, 0.85, 1.45]],
+  ];
+  const cw = new THREE.Vector3(), q = new THREE.Vector3();
+  return { K, closeup: "damper", closeDir: [1.2, 1.0, 1.6], steps: SCH_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { cabinet: [-0.15, 0, -0.1], door: [0.0, 0, 0.2], cup: [0.05, 0.08, 0.25], baseplate: [-0.05, 0.12, -0.05], arms: [0.0, 0.18, 0.08], spring: [0.05, 0.25, 0.0], damper: [0.0, 0.3, 0.05] },
-    animate(t) { const tc = t % 12; const D = Math.PI / 180;
-      st.open = tc < 3 ? 1 : 0; st.swing = tc >= 3 && tc < 6 ? 1 : 0; st.damp = tc >= 6 && tc < 9 ? 1 : 0; st.soft = tc >= 9 ? 1 : 0;
-      ang = tc < 3 ? 110 * S01(tc / 2) : tc < 6 ? lerp(110, 30, Math.pow((tc - 3) / 3, 1.6)) : tc < 9 ? lerp(30, 4, S01((tc - 6) / 3)) : tc < 10.5 ? lerp(4, 0, S01((tc - 9) / 1.5)) : 0;
+    animate(t) {
+      const p = ((t % SCH_T) + SCH_T) % SCH_T, ph = stepIdx(SCH_STEPS, p);
+      const S = softCloseHingeState(p);
+      const D = Math.PI / 180, ang = S.ang;
       door.rotation.y = -ang * D;
       cw.set(0.075, 0, 0.0).applyEuler(door.rotation).add(door.position);
       for (const [g, b, off] of [[a1, B1, 0.015], [a2, B2, -0.015]]) { q.copy(cw).add(V(0, off, 0)).sub(b); g.rotation.set(0, Math.atan2(q.x, q.z), 0); g.children[0].scale.z = Math.hypot(q.x, q.z); }
       dG.rotation.y = a1.rotation.y;
-      const comp = ang < 30 ? 1 - ang / 30 : 0; dp.position.z = 0.05 - comp * 0.035; rod.position.z = 0.07 - comp * 0.035; oil.scale.z = Math.max(0.002, 0.04 - comp * 0.035);
-      spr.scale.z = 1 - comp * 0.4 + (ang > 90 ? 0.2 : 0);
-      fade(lb.a110, st.open); fade(lb.a30, st.swing || st.damp); fade(lb.soft, st.soft); fade(lb.oil, st.damp || st.soft);
+      const comp = ang < 22 ? 1 - ang / 22 : 0;
+      dp.position.z = 0.05 - comp * 0.035;
+      rod.position.z = 0.07 - comp * 0.035;
+      oil.scale.z = Math.max(0.002, 0.04 - comp * 0.035);
+      spr.scale.z = 1 - comp * 0.4 + (ang > 85 ? 0.2 : 0);
+      dampFlow = ph === 3 || ph === 4 ? 1 : ph === 5 ? 0.35 : 0;
+      fadeLb9(lb, ph); hud.draw(p);
     } };
 }
