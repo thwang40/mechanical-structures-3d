@@ -276,15 +276,16 @@ export function buildMouseEncoder() {
     mkLabel13(K.root, "SPRING REBOUND", "#38bdf8", -0.06, 0.105, -0.01, 0.17),
   ];
   const hud = makeMouseEncoderHud();
-  return { K, closeup: "switchBody", closeDir: [-0.4, 0.5, 1.5], steps: MOU_STEPS, hud,
-    stepCam: [
-      { dir: [0.6, 0.6, 1.2], target: [0.0, 0.07, 0.06], dist: 0.36 },
-      { dir: [1.1, 0.45, 0.7], target: [0.025, 0.075, 0.06], dist: 0.30 },
-      { dir: [1.0, 0.55, 0.9], target: [0.025, 0.06, 0.04], dist: 0.34 },
-      { dir: [-0.7, 0.55, 1.1], target: [-0.05, 0.04, -0.02], dist: 0.30 },
-      { dir: [-0.4, 0.45, 1.3], target: [-0.05, 0.032, -0.02], dist: 0.27 },
-      { dir: [-0.6, 0.6, 1.2], target: [-0.02, 0.05, 0.01], dist: 0.38 },
-    ],
+  const CAMS = [
+    [[0.0, 0.07, 0.06], 0.36, [0.6, 0.6, 1.2]],
+    [[0.025, 0.075, 0.06], 0.30, [1.1, 0.45, 0.7]],
+    [[0.025, 0.06, 0.04], 0.34, [1.0, 0.55, 0.9]],
+    [[-0.05, 0.04, -0.02], 0.30, [-0.7, 0.55, 1.1]],
+    [[-0.05, 0.032, -0.02], 0.27, [-0.4, 0.45, 1.3]],
+    [[-0.02, 0.05, 0.01], 0.38, [-0.6, 0.6, 1.2]],
+  ];
+  return { K, closeup: "switchBody", closeDir: [-0.4, 0.5, 1.5], steps: MOU_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { pcb: [0, -0.08, 0], shell: [0, 0.18, 0], shaft: [0.08, 0.06, 0.06], wheel: [0, 0.1, 0.08], encoder: [0.14, 0.04, 0.06], switchBody: [-0.12, 0.02, 0.02], plunger: [-0.12, 0.1, 0.02], leaf: [-0.12, 0.06, 0.1] },
     animate(t) { const p = t % MOU_T, S = mouseEncoderState(p), ph = S.ph;
       st.scroll = ph === 0 ? 1 : 0; st.pulse = ph === 1 || ph === 2 ? 1 : 0;
@@ -330,15 +331,16 @@ export function buildDrawerSlide() {
     mkLabel13(K.root, "OIL SOFT-CLOSE", "#3ae07a", -0.17, Y + 0.08, 0.01, 0.22),
   ];
   const hud = makeDrawerSlideHud();
-  return { K, closeup: "balls", closeDir: [0.3, 0.4, 1.6], steps: DRW_STEPS, hud,
-    stepCam: [
-      { dir: [0.2, 0.45, 1.5], target: [0.0, Y, 0.02], dist: 0.78 },
-      { dir: [0.3, 0.4, 1.5], target: [0.12, Y, 0.02], dist: 0.85 },
-      { dir: [0.25, 0.5, 1.6], target: [0.22, Y, 0.03], dist: 1.02 },
-      { dir: [0.3, 0.45, 1.5], target: [0.10, Y, 0.02], dist: 0.84 },
-      { dir: [-0.25, 0.35, 1.4], target: [-0.15, Y - 0.01, 0.0], dist: 0.46 },
-      { dir: [-0.3, 0.35, 1.4], target: [-0.16, Y - 0.02, 0.0], dist: 0.44 },
-    ],
+  const CAMS = [
+    [[0.0, Y, 0.02], 0.78, [0.2, 0.45, 1.5]],
+    [[0.12, Y, 0.02], 0.85, [0.3, 0.4, 1.5]],
+    [[0.22, Y, 0.03], 1.02, [0.25, 0.5, 1.6]],
+    [[0.10, Y, 0.02], 0.84, [0.3, 0.45, 1.5]],
+    [[-0.15, Y - 0.01, 0.0], 0.46, [-0.25, 0.35, 1.4]],
+    [[-0.16, Y - 0.02, 0.0], 0.44, [-0.3, 0.35, 1.4]],
+  ];
+  return { K, closeup: "balls", closeDir: [0.3, 0.4, 1.6], steps: DRW_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { outerRail: [0, 0, -0.1], middleRail: [0, 0.06, -0.05], innerRail: [0, 0.12, 0], drawer: [0, 0.25, 0.1], balls: [0, 0.03, 0.08], damper: [0, -0.08, 0.04], hook: [-0.05, -0.05, 0.08] },
     animate(t) { const p = t % DRW_T, S = drawerSlideState(p), ph = S.ph, e = S.ext;
       st.pull = ph === 1 || ph === 2 ? 1 : 0; st.push = ph === 3 ? 1 : 0; st.soft = ph >= 4 ? 1 : 0;
@@ -380,15 +382,16 @@ export function buildSeatbeltRetractor() {
     mkLabel13(K.root, "SETTLES & UNLOCKS", "#3ae07a", 0.11, 0.22, 0.08, 0.20),
   ];
   const hud = makeSeatbeltRetractorHud();
-  return { K, closeup: "ratchet", closeDir: [0.6, 0.3, 1.5], steps: SBT_STEPS, hud,
-    stepCam: [
-      { dir: [0.6, 0.4, 1.4], target: [0.02, 0.16, 0.0], dist: 0.56 },
-      { dir: [-0.9, 0.35, -1.2], target: [0.0, CY, -0.06], dist: 0.46 },
-      { dir: [0.5, 0.45, 1.4], target: [0.0, 0.16, 0.0], dist: 0.56 },
-      { dir: [0.7, 0.25, 1.3], target: [0.06, 0.08, 0.07], dist: 0.42 },
-      { dir: [0.55, 0.3, 1.35], target: [0.04, 0.11, 0.07], dist: 0.40 },
-      { dir: [0.6, 0.4, 1.45], target: [0.02, 0.13, 0.02], dist: 0.54 },
-    ],
+  const CAMS = [
+    [[0.02, 0.16, 0.0], 0.56, [0.6, 0.4, 1.4]],
+    [[0.0, CY, -0.06], 0.46, [-0.9, 0.35, -1.2]],
+    [[0.0, 0.16, 0.0], 0.56, [0.5, 0.45, 1.4]],
+    [[0.06, 0.08, 0.07], 0.42, [0.7, 0.25, 1.3]],
+    [[0.04, 0.11, 0.07], 0.40, [0.55, 0.3, 1.35]],
+    [[0.02, 0.13, 0.02], 0.54, [0.6, 0.4, 1.45]],
+  ];
+  return { K, closeup: "ratchet", closeDir: [0.6, 0.3, 1.5], steps: SBT_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { frame: [0, -0.1, 0], spool: [0, 0.05, 0], webbing: [0, 0.12, 0.0], clockSpring: [0, 0, -0.16], ratchet: [0, 0, 0.12], pawl: [0.08, -0.04, 0.16], pendulum: [0.12, -0.08, 0.14] },
     animate(t) { const p = t % SBT_T, S = seatbeltRetractorState(p), ph = S.ph, pay = S.pay;
       st.pull = ph === 0 || ph === 1 ? 1 : 0; st.ret = ph === 2 || (ph === 5 && p > 32.5) ? 1 : 0; st.brake = ph === 3 || ph === 4 ? 1 : 0;
