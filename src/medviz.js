@@ -3005,6 +3005,242 @@ function paintSch(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintSch.cols = [0.42, 0.28, 0.30];
 export const makeSoftCloseHingeHud = () => makeHud("softCloseHinge", "hinge-hud", "🚪", "Hide / show diagram", paintSch);
 
+// ======================= Lotion Pump Dispenser (v29) =======================
+export const LP_T = 36, LP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function lotionState(tc) {
+  const ph = stepIdx(LP_STEPS, tc);
+  let press = 0, pressure = 0, lowerOpen = 0, upperOpen = 0, dose = 0, refill = 0;
+  if (ph === 0) { const u = sm(tc / 5.2); press = 0.35 * u; pressure = 0.55 * u; }
+  else if (ph === 1) { const u = sm((tc - 6) / 5.0); press = lerp(0.35, 0.55, u); pressure = lerp(0.55, 0.95, u); lowerOpen = 0; }
+  else if (ph === 2) { const u = sm((tc - 12) / 5.2); press = lerp(0.55, 0.85, u); pressure = 1.0; upperOpen = 1; dose = lerp(0, 1.2, u); }
+  else if (ph === 3) { const u = sm((tc - 18) / 5.2); press = lerp(0.85, 1.0, u); pressure = lerp(1.0, 0.4, u); upperOpen = 1; dose = lerp(1.2, 2.0, u); }
+  else if (ph === 4) { const u = sm((tc - 24) / 5.2); press = lerp(1.0, 0.35, u); pressure = lerp(0.2, -0.85, u); upperOpen = 0; lowerOpen = u > 0.35 ? 1 : 0; dose = 2.0; refill = u * 0.4; }
+  else { const u = sm((tc - 30) / 5.2); press = lerp(0.35, 0, u); pressure = lerp(-0.85, 0, u); upperOpen = 0; lowerOpen = u < 0.8 ? 1 : 0; dose = 2.0; refill = lerp(0.4, 1.0, u); }
+  return { ph, press, pressure, lowerOpen, upperOpen, dose, refill };
+}
+const LPL = {
+  en: { a: "Chamber pressure", b: "Dual ball valves", c: "Dose & refill", up: "Upper", lo: "Lower", open: "OPEN", seal: "SEALED", disp: "2.0 mL DOSE", ref: "VACUUM REFILL", push: "+PUSH PRESS" },
+  "zh-TW": { a: "泵室壓力（推／吸）", b: "雙球單向閥", c: "定量出液與補液", up: "上閥", lo: "底球", open: "開啟", seal: "密封", disp: "定量 2.0 mL", ref: "負壓吸液補滿", push: "下壓加壓" },
+  id: { a: "Tekanan ruang", b: "Katup bola ganda", c: "Dosis & isi ulang", up: "Atas", lo: "Bawah", open: "BUKA", seal: "TUTUP", disp: "DOSIS 2.0 mL", ref: "VAKUM ISI ULANG", push: "TEKAN +DORONG" },
+  ja: { a: "室圧（加圧／負圧）", b: "上下逆止ボール弁", c: "吐出と再充填", up: "上弁", lo: "底球", open: "開", seal: "閉", disp: "定量 2.0 mL", ref: "負圧で再吸入", push: "押下げ加圧" },
+  fr: { a: "Pression chambre", b: "Clapets à bille", c: "Dose & recharge", up: "Haut", lo: "Bas", open: "OUVERT", seal: "FERMÉ", disp: "DOSE 2,0 mL", ref: "ASPIRATION VIDE", push: "PRESSION +" },
+};
+function paintLp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = LPL[lg] || LPL.en, S = lotionState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 4, T.a, fs);
+  frame(1, st === 1 || st === 2 || st === 5, T.b, fs);
+  frame(2, st === 3 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, midY = small ? 40 : 48, amp = small ? 14 : 18;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, midY); g.lineTo(x0 + w, midY); g.stroke();
+    g.strokeStyle = "#f08ac0"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const s = lotionState(i), x = x0 + (i / 36) * w, y = midY - s.pressure * amp;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / LP_T) * w, cy = midY - S.pressure * amp;
+    g.fillStyle = S.pressure < 0 ? "#a855f7" : "#f08ac0"; g.beginPath(); g.arc(cx, cy, 4, 0, TAU); g.fill();
+    fit(S.pressure < -0.1 ? "− Vacuum suction" : "+ Chamber push", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", S.pressure < -0.1 ? "#a855f7" : "#f08ac0");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, bh = small ? 16 : 19;
+    const rows = [[T.up, S.upperOpen], [T.lo, S.lowerOpen]];
+    rows.forEach(([lbl, on], idx) => {
+      const y = (small ? 24 : 28) + idx * (bh + 6);
+      const col = on ? "#3ae07a" : "#3b82f6";
+      g.fillStyle = col + "22"; g.strokeStyle = col; g.lineWidth = 1.1;
+      g.beginPath(); g.roundRect(x0, y, w, bh, 5); g.fill(); g.stroke();
+      fit(`${lbl}: ${on ? T.open : T.seal}`, x0 + w / 2, y + bh * 0.68, w - 6, fs2 - 0.8, true, "center", col);
+    });
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st >= 4 ? "#a855f7" : st === 3 ? "#f08ac0" : "#38bdf8";
+    const lbl = st >= 4 ? T.ref : st === 3 ? T.disp : T.push;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 44 : 52, w - 6, fs2 - 0.8, true, "center", col);
+    fit(`${S.dose.toFixed(1)} mL · ${Math.round(S.refill * 100)}% refill`, cx, H - (small ? 6 : 8), w, fs2 - 1, false, "center", C.mute);
+  }
+}
+paintLp.cols = [0.40, 0.28, 0.32];
+export const makeLotionHud = () => makeHud("lotionPump", "lotion-hud", "🧴", "Hide / show diagram", paintLp);
+
+// ======================= Desktop Stapler (v29) =======================
+export const STP_T = 36, STP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function staplerState(tc) {
+  const ph = stepIdx(STP_STEPS, tc);
+  let armDown = 0, blade = 0, bend = 0, feed = 0;
+  if (ph === 0) { armDown = 0; blade = 0; bend = 0; feed = sm(tc / 5); }
+  else if (ph === 1) { const u = sm((tc - 6) / 5); armDown = u; blade = 0.2 * u; }
+  else if (ph === 2) { const u = sm((tc - 12) / 5); armDown = 1; blade = lerp(0.2, 0.55, u); }
+  else if (ph === 3) { const u = sm((tc - 18) / 5); armDown = 1; blade = lerp(0.55, 1.0, u); }
+  else if (ph === 4) { const u = sm((tc - 24) / 5); armDown = 1; blade = 1.0; bend = 90 * u; }
+  else { const u = sm((tc - 30) / 5); armDown = 1 - u; blade = 1 - u; bend = 90; feed = u; }
+  return { ph, armDown, blade, bend, feed };
+}
+const STPL = {
+  en: { a: "Blade stroke & clinch", b: "Leg bend angle", c: "Magazine & anvil", ready: "READY FEED", shear: "SHEAR 1 STAPLE", pierce: "PIERCE PAPER", clinch: "90° INWARD CLINCH", next: "SPRING ADVANCE" },
+  "zh-TW": { a: "推刀行程與彎腳", b: "針腳折彎角", c: "彈匣與底座砧槽", ready: "彈簧補針就位", shear: "薄鋼推刀切針", pierce: "貫穿紙疊", clinch: "90° 內彎扣牢", next: "回彈補下一針" },
+  id: { a: "Langkah bilah & tekuk", b: "Sudut kaki staples", c: "Magasin & landasan", ready: "SIAP DORONG", shear: "POTONG 1 STAPLES", pierce: "TEMBUS KERTAS", clinch: "90° TEKUK DALAM", next: "PEGAS MAJU" },
+  ja: { a: "ドライバ行程と曲げ", b: "針足曲げ角度", c: "マガジン＆アンビル", ready: "ばね送り待機", shear: "1本切り出し", pierce: "紙束を貫通", clinch: "90° 内曲げ固定", next: "復帰・次針送り" },
+  fr: { a: "Course lame & pliage", b: "Angle des pattes", c: "Magasin & enclume", ready: "PRÊT À AGRAFER", shear: "COUPE 1 AGRAFE", pierce: "PERCE LE PAPIER", clinch: "PLIAGE 90°", next: "AVANCE RESSORT" },
+};
+function paintStp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = STPL[lg] || STPL.en, S = staplerState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 1 || st === 2 || st === 3, T.a, fs);
+  frame(1, st === 4, T.b, fs);
+  frame(2, st === 0 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y1 = H - (small ? 18 : 22), h = y1 - (small ? 22 : 26);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#3a5a9a"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const s = staplerState(i), x = x0 + (i / 36) * w, y = y1 - s.blade * h;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / STP_T) * w, cy = y1 - S.blade * h;
+    g.fillStyle = "#f59e0b"; g.beginPath(); g.arc(cx, cy, 4, 0, TAU); g.fill();
+    fit(`Blade ${Math.round(S.blade * 100)}% down`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#3a5a9a");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.bend > 10 ? "#f59e0b" : "#64748b";
+    fit(`${Math.round(S.bend)}°`, cx, small ? 35 : 42, w, small ? 15 : 19, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 46 : 54, w * c01(S.bend / 90), small ? 9 : 11);
+    fit("Permanent / Pin", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 4 ? "#f59e0b" : st === 5 || st === 0 ? "#3ae07a" : "#38bdf8";
+    const lbl = st === 0 ? T.ready : st === 1 || st === 2 ? T.shear : st === 3 ? T.pierce : st === 4 ? T.clinch : T.next;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintStp.cols = [0.40, 0.28, 0.32];
+export const makeStaplerHud = () => makeHud("stapler", "stapler-hud", "📎", "Hide / show diagram", paintStp);
+
+// ======================= Combination Lock (v29) =======================
+export const CMB_T = 36, CMB_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function comboLockState(tc) {
+  const ph = stepIdx(CMB_STEPS, tc);
+  // 3 dials: start offsets in degrees from 0° gate alignment
+  const sOff = [108, 180, 252];
+  let offs = [...sOff], fenceIn = 0, unlocked = 0;
+  if (ph === 0) { const u = sm(tc / 5.0); offs = [lerp(144, 108, u), 180, 252]; }
+  else if (ph === 1) { offs = [108, 180, 252]; }
+  else if (ph === 2) {
+    const u0 = sm((tc - 12) / 1.8), u1 = sm((tc - 13.8) / 1.8), u2 = sm((tc - 15.6) / 1.8);
+    offs = [lerp(108, 0, u0), lerp(180, 0, u1), lerp(252, 0, u2)];
+  } else if (ph === 3) { offs = [0, 0, 0]; fenceIn = sm((tc - 18) / 2.2); }
+  else if (ph === 4) { offs = [0, 0, 0]; fenceIn = 1; unlocked = sm((tc - 24) / 2.5); }
+  else {
+    const u = sm((tc - 30.8) / 4.2);
+    unlocked = 1 - sm((tc - 30) / 1.2);
+    fenceIn = 1 - sm((tc - 30.5) / 1.2);
+    offs = [lerp(0, 108, u), lerp(0, 180, u), lerp(0, 252, u)];
+  }
+  const aligned = offs.every((a) => Math.abs(a) < 3);
+  return { ph, offs, aligned, fenceIn, unlocked };
+}
+const CMBL = {
+  en: { a: "3-dial gate alignment", b: "Sidebar / fence", c: "Lock status", lock: "LOCKED", block: "RIM BLOCKED", align: "GATES ALIGNED", open: "UNLOCKED!" },
+  "zh-TW": { a: "三輪缺口對齊角度", b: "鎖栓溝槽間隙", c: "鎖體狀態", lock: "已上鎖", block: "凸輪阻擋", align: "缺口成一直線", open: "已解鎖彈開!" },
+  id: { a: "Penjajaran 3 celah", b: "Bilah pengunci", c: "Status kunci", lock: "TERKUNCI", block: "TERHALANG", align: "CELAH SEJAJAR", open: "TERBUKA!" },
+  ja: { a: "3ダイヤル切欠き整列", b: "ロックバー位置", c: "施錠状態", lock: "施錠中", block: "カム干渉阻止", align: "切欠き一直線", open: "解錠オープン!" },
+  fr: { a: "Alignement 3 encoches", b: "Barre de verrou", c: "État serrure", lock: "VERROUILLÉ", block: "BLOQUÉ", align: "ENCOCHES ALIGNÉES", open: "DÉVERROUILLÉ!" },
+};
+function paintCmb(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CMBL[lg] || CMBL.en, S = comboLockState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 1 || st === 2 || st === 5, T.a, fs);
+  frame(1, st === 1 || st === 3, T.b, fs);
+  frame(2, st >= 3, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, r = small ? 12 : 15, cy = small ? 42 : 48;
+    const digits = [3, 7, 1];
+    for (let i = 0; i < 3; i++) {
+      const cx = x0 + ((i + 0.5) / 3) * w, ok = Math.abs(S.offs[i]) < 3;
+      const col = ok ? "#3ae07a" : "#f59e0b";
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();
+      const ang = -Math.PI / 2 + (S.offs[i] * Math.PI) / 180;
+      g.fillStyle = col; g.beginPath(); g.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, 3.2, 0, TAU); g.fill();
+      fit(ok ? String(digits[i]) : `${Math.round(S.offs[i])}°`, cx, cy + 4, r * 1.8, fs2 - 0.8, true, "center", col);
+    }
+    fit("Code 3 · 7 · 1 → 0°", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.fenceIn > 0.5 ? "#3ae07a" : "#ef4444";
+    fit(S.fenceIn > 0.5 ? "SLID IN" : "BLOCKED", cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * c01(S.fenceIn)), small ? 9 : 11);
+    fit("Channel clearance", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.unlocked > 0.4 ? "#3ae07a" : S.aligned ? "#38bdf8" : "#ef4444";
+    const lbl = S.unlocked > 0.4 ? T.open : S.aligned ? T.align : st === 1 ? T.block : T.lock;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintCmb.cols = [0.42, 0.28, 0.30];
+export const makeComboLockHud = () => makeHud("combinationLock", "combolock-hud", "🔐", "Hide / show diagram", paintCmb);
+
+// ======================= Dynamic Speaker Driver (v29) =======================
+export const SPK_T = 36, SPK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function speakerState(tc) {
+  const ph = stepIdx(SPK_STEPS, tc);
+  const hz = ph < 2 ? 440 : ph < 4 ? 1000 : 1200;
+  const amp = ph === 0 ? 0.35 : ph === 1 ? 0.15 : ph === 2 ? 0.85 : ph === 3 ? 1.0 : ph === 4 ? 0.9 : 1.0;
+  const sig = Math.sin(tc * 5.5) * amp;
+  const exc = sig * 4.5; // mm
+  return { ph, hz, amp, sig, exc };
+}
+const SPKL = {
+  en: { a: "AC signal vs cone (mm)", b: "Lorentz F = B·I·L", c: "Sound wave", push: "PUSH (+)", pull: "PULL (−)", comp: "COMPRESSION", rare: "RAREFACTION" },
+  "zh-TW": { a: "音訊交流電與紙盆位移", b: "勞倫茲推拉力", c: "空氣聲波", push: "向外推 (+)", pull: "向內拉 (−)", comp: "密部壓縮波", rare: "疏部稀疏波" },
+  id: { a: "Sinyal AC vs konus (mm)", b: "Gaya Lorentz", c: "Gelombang suara", push: "DORONG (+)", pull: "TARIK (−)", comp: "RAPATAN", rare: "RENGGANGAN" },
+  ja: { a: "音声ACと振動板変位", b: "ローレンツ力", c: "空気の音波", push: "前へ押す (+)", pull: "後ろへ引く (−)", comp: "密（圧縮）", rare: "疎（膨張）" },
+  fr: { a: "Signal AC / cône (mm)", b: "Force de Lorentz", c: "Onde sonore", push: "POUSSE (+)", pull: "TIRE (−)", comp: "COMPRESSION", rare: "RARÉFACTION" },
+};
+function paintSpk(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SPKL[lg] || SPKL.en, S = speakerState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 3 || st === 4, T.a, fs);
+  frame(1, st === 1 || st === 2, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, midY = small ? 40 : 48, amp = small ? 13 : 17;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, midY); g.lineTo(x0 + w, midY); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, x = x0 + u * w, y = midY - Math.sin(u * Math.PI * 6 + tc * 4) * amp * S.amp;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    fit(`${S.hz} Hz · ${S.exc >= 0 ? "+" : ""}${S.exc.toFixed(1)} mm`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const pos = S.sig >= 0, col = pos ? "#fb923c" : "#38bdf8";
+    fit(pos ? T.push : T.pull, cx, small ? 35 : 42, w, small ? 12 : 14, true, "center", col);
+    // Bidirectional bar from center
+    const by = small ? 46 : 54, bh = small ? 9 : 11;
+    g.fillStyle = C.grid; g.fillRect(x0, by, w, bh);
+    const bw = Math.abs(S.sig) * (w / 2);
+    g.fillStyle = col; g.fillRect(pos ? cx : cx - bw, by, bw, bh);
+    fit("20 Hz – 20 kHz", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const pos = S.sig >= 0, col = st === 5 ? (pos ? "#38bdf8" : "#a855f7") : "#3ae07a";
+    const lbl = pos ? T.comp : T.rare;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintSpk.cols = [0.40, 0.30, 0.30];
+export const makeSpeakerHud = () => makeHud("dynamicSpeaker", "speaker-hud", "🔊", "Hide / show diagram", paintSpk);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -3052,4 +3288,8 @@ export const HUD_REGISTRY = {
   waterMeter: makeWaterMeterHud,
   officeChairLift: makeChairLiftHud,
   softCloseHinge: makeSoftCloseHingeHud,
+  lotionPump: makeLotionHud,
+  stapler: makeStaplerHud,
+  combinationLock: makeComboLockHud,
+  dynamicSpeaker: makeSpeakerHud,
 };

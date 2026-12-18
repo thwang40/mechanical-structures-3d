@@ -6898,5 +6898,155 @@
   "file": "clearance-ex2.mp3",
   "text": "Check the overhead clearance sign before driving a tall van into the garage.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dose-word.mp3",
+  "text": "dose",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dose-ex1.mp3",
+  "text": "Pressing the lotion pump head dispenses a measured two-milliliter dose smoothly out the nozzle.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dose-ex2.mp3",
+  "text": "Take one measured dose of cough syrup after dinner as the label directs.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hollow-word.mp3",
+  "text": "hollow",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hollow-ex1.mp3",
+  "text": "Pressurized lotion lifts the upper seal and shoots straight up the hollow piston stem to the nozzle.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hollow-ex2.mp3",
+  "text": "Bamboo stems are strong yet surprisingly light because they are hollow inside.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "chisel-word.mp3",
+  "text": "chisel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chisel-ex1.mp3",
+  "text": "The steel blade drives both chisel-pointed staple legs straight down through the paper stack.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chisel-ex2.mp3",
+  "text": "Woodworkers keep a sharp steel chisel on the bench to carve crisp joints.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "magazine-word.mp3",
+  "text": "magazine",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "magazine-ex1.mp3",
+  "text": "A coil pusher spring inside the stapler magazine slides the strip of staples steadily forward.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "magazine-ex2.mp3",
+  "text": "Reload the nail gun’s magazine before framing the second wall.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "scramble-word.mp3",
+  "text": "scramble",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scramble-ex1.mp3",
+  "text": "Scrambling the numbered dials rotates the solid cam rims back across the channel to lock the shackle.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scramble-ex2.mp3",
+  "text": "Always scramble your luggage combination after zipping it shut at the hotel.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "shackle-word.mp3",
+  "text": "shackle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shackle-ex1.mp3",
+  "text": "Once every gate notch lines up in one straight channel, the shackle pops free smoothly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shackle-ex2.mp3",
+  "text": "A hardened steel shackle resists bolt cutters far better than soft brass.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "excursion-word.mp3",
+  "text": "excursion",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "excursion-ex1.mp3",
+  "text": "The corrugated spider keeps the voice coil centered while allowing smooth forward and backward excursion.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "excursion-ex2.mp3",
+  "text": "Deep bass notes require much larger cone excursion than high-pitched flute tones.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rarefaction-word.mp3",
+  "text": "rarefaction",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rarefaction-ex1.mp3",
+  "text": "As the speaker cone pulls back, it creates a low-pressure rarefaction zone between air compression waves.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rarefaction-ex2.mp3",
+  "text": "Sound travels through air as alternating bands of high-pressure compression and low-pressure rarefaction.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "radial-word.mp3",
+  "text": "radial",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "radial-ex1.mp3",
+  "text": "The copper voice coil sits suspended inside the strong radial magnetic gap of a ring magnet.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "radial-ex2.mp3",
+  "text": "Modern car tires use radial plies running straight across the tread for better grip.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "lockstep-word.mp3",
+  "text": "lockstep",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lockstep-ex1.mp3",
+  "text": "Glued straight to the voice coil, the lightweight speaker cone moves in exact lockstep with every electrical pulse.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lockstep-ex2.mp3",
+  "text": "The robotic arms work in lockstep so every circuit board is soldered in three seconds.",
+  "voice": "en-US-GuyNeural"
  }
 ]

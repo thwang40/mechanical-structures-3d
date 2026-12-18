@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, LP_T, LP_STEPS, lotionState, makeLotionHud, STP_T, STP_STEPS, staplerState, makeStaplerHud, CMB_T, CMB_STEPS, comboLockState, makeComboLockHud, SPK_T, SPK_STEPS, speakerState, makeSpeakerHud } from "./medviz.js";
+function mkLabel10(parent, text, color, x, y, z, w = 0.28) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb10 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
@@ -66,22 +75,44 @@ export function buildLotionPump() {
   const hd = K.group("head"); const hG = new THREE.Group(); hd.add(hG);
   K.add("head", rbox(0.07, 0.04, 0.07, 0.015).rotateX(Math.PI / 2).rotateX(-Math.PI / 2), "white", hG, "hd").position.y = 0.555;
   K.add("head", tube([[0, 0.56, 0], [0.05, 0.565, 0], [0.11, 0.55, 0]], 0.007, 20), "white", hG, "hd"); K.mat("head", "white", "hd").color.set(0xf0f0f4);
-  const st = { seal: 0, squirt: 0, up: 0, refill: 0 }; let press = 0;
+  const st = { push: 0, squirt: 0, refill: 0 };
   const out = new THREE.Group(); hd.add(out);
   K.flow({ parent: out, pts: [[0, 0.43, 0], [0, 0.5, 0], [0.02, 0.555, 0], [0.11, 0.55, 0], [0.16, 0.5, 0], [0.18, 0.42, 0]], c0: 0xf08ac0, c1: 0xffd0e8, n: 8, speed: 0.35, size: 0.012, active: () => st.squirt });
   K.flow({ pts: [[0, 0.03, 0], [0, 0.2, 0], [0, 0.31, 0], [0, 0.38, 0]], c0: 0xe07ab0, c1: 0xf0b8d8, n: 8, speed: 0.2, size: 0.012, active: () => st.refill });
-  K.flow({ pts: [[0.05, 0.62, 0], [0.03, 0.59, 0]], c0: 0xff6a3a, n: 2, speed: 0.08, size: 0.016, active: () => st.seal + st.squirt });
-  const lb = { closed: label(K.root, "SEALED", "#3a8aff", V(-0.1, 0.31, 0.05), 0.1), open: label(K.root, "OPEN", "#3ac46a", V(-0.1, 0.31, 0.05), 0.08), vac: label(K.root, "VACUUM", "#b48cff", V(0.1, 0.38, 0.05), 0.1), uo: label(K.root, "OPEN", "#3ac46a", V(-0.1, 0.45, 0.05), 0.08) };
-  return { K, closeup: "chamber", closeDir: [1.2, 0.4, 2.0], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  K.flow({ pts: [[0.05, 0.62, 0], [0.03, 0.59, 0]], c0: 0xff6a3a, n: 2, speed: 0.08, size: 0.016, active: () => st.push });
+  const hud = makeLotionHud();
+  const lb = [
+    mkLabel10(K.root, "1 · PRESS DOWN", "#fb923c", 0.14, 0.58, 0.05, 0.24),
+    mkLabel10(K.root, "2 · BALL SEALS", "#38bdf8", -0.14, 0.31, 0.06, 0.24),
+    mkLabel10(K.root, "3 · UPPER OPEN", "#3ae07a", -0.14, 0.44, 0.06, 0.24),
+    mkLabel10(K.root, "4 · 2 mL DOSE", "#f08ac0", 0.18, 0.50, 0.05, 0.24),
+    mkLabel10(K.root, "5 · −VACUUM UP", "#a855f7", 0.15, 0.39, 0.06, 0.24),
+    mkLabel10(K.root, "6 · REFILL BALL", "#3ae07a", -0.14, 0.26, 0.06, 0.24),
+  ];
+  const CAMS = [
+    [[0.02, 0.42, 0.0], 0.96, [1.1, 0.35, 1.9]],
+    [[0.0, 0.34, 0.0], 0.78, [1.1, 0.3, 1.8]],
+    [[0.0, 0.42, 0.0], 0.78, [1.1, 0.35, 1.8]],
+    [[0.06, 0.48, 0.0], 0.85, [1.0, 0.35, 1.85]],
+    [[0.0, 0.38, 0.0], 0.82, [1.1, 0.35, 1.8]],
+    [[0.0, 0.28, 0.0], 0.92, [1.1, 0.3, 1.85]],
+  ];
+  return { K, closeup: "chamber", closeDir: [1.2, 0.4, 2.0], steps: LP_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { bottle: [0, -0.2, -0.1], chamber: [0, 0.05, 0.15], dipTube: [0, -0.1, 0.2], lowerValve: [0.1, 0, 0.2], piston: [0, 0.15, 0.2], upperValve: [0.12, 0.15, 0.22], spring: [-0.12, 0.08, 0.2], head: [0, 0.3, 0] },
-    animate(t) { const tc = t % 12;
-      press = tc < 6 ? S01(tc / 5) : 1 - S01((tc - 6) / 5);
-      st.seal = tc < 3 ? 1 : 0; st.squirt = tc >= 2 && tc < 6 ? 1 : 0; st.up = tc >= 6 && tc < 9 ? 1 : 0; st.refill = tc >= 7 ? 1 : 0;
-      const d = press * 0.06; pG.position.y = -d; uG.position.y = -d; hG.position.y = -d; out.position.y = -d;
-      spr.scale.y = 0.105 - d; uBall.position.y = 0.43 + (tc < 6 && tc > 1.5 ? 0.006 : 0);
-      lBall.position.y = 0.31 + (tc >= 6.5 ? 0.008 * (0.6 + 0.4 * Math.sin(t * 8)) : 0);
-      fill.scale.y = Math.max(0.01, 0.105 - d - 0.005); lot.scale.y = 0.27 - ((t / 12) % 1) * 0.0;
-      fade(lb.closed, tc < 6); fade(lb.open, tc >= 6.5); fade(lb.vac, st.up); fade(lb.uo, st.squirt);
+    animate(t) {
+      const p = ((t % LP_T) + LP_T) % LP_T, ph = stepIdx(LP_STEPS, p);
+      const S = lotionState(p);
+      st.push = ph <= 2 ? 1 : 0;
+      st.squirt = ph === 2 || ph === 3 ? 1 : 0;
+      st.refill = ph === 5 || (ph === 4 && S.lowerOpen) ? 1 : 0;
+      const d = S.press * 0.06;
+      pG.position.y = -d; uG.position.y = -d; hG.position.y = -d; out.position.y = -d;
+      spr.scale.y = Math.max(0.03, 0.105 - d);
+      uBall.position.y = 0.43 + (S.upperOpen ? 0.007 : 0);
+      lBall.position.y = 0.31 + (S.lowerOpen ? 0.009 * (0.65 + 0.35 * Math.sin(t * 8)) : 0);
+      fill.scale.y = Math.max(0.015, 0.105 - d - 0.005);
+      fadeLb10(lb, ph); hud.draw(p);
     } };
 }
 
@@ -111,24 +142,49 @@ export function buildStapler() {
   const ar = K.group("arm", arm, true); K.add("arm", rbox(0.47, 0.03, 0.06, 0.014), "glass", ar, 0x3a5a9a).position.set(0.235, 0.045, 0);
   K.add("arm", rbox(0.1, 0.012, 0.062, 0.006), "black", ar).position.set(0.38, 0.064, 0);
   const dr = K.group("driver", arm); K.add("driver", box(0.004, 0.035, 0.014), "steel", dr, "blade").position.set(0.43, 0.02, 0); K.mat("driver", "steel", "blade").color.set(0xe0e6ee);
-  const st = { press: 0, drive: 0, clinch: 0, feed: 0 }; const AX = HX + 0.43;
-  K.flow({ pts: [[AX, 0.18, 0.04], [AX, 0.1, 0.04]], c0: 0xff6a3a, n: 3, speed: 0.12, size: 0.02, active: () => st.press + st.drive });
+  const st = { press: 0, clinch: 0, feed: 0 }; const AX = HX + 0.43;
+  K.flow({ pts: [[AX, 0.18, 0.04], [AX, 0.1, 0.04]], c0: 0xff6a3a, n: 3, speed: 0.12, size: 0.02, active: () => st.press });
   for (const s of [-1, 1]) K.flow({ pts: [[AX, 0.03, s * 0.008], [AX, 0.024, s * 0.004], [AX, 0.028, 0]], c0: 0xffd23a, n: 2, speed: 0.05, size: 0.008, active: () => st.clinch });
   K.flow({ pts: [[HX + 0.15, HY + 0.03, 0.03], [HX + 0.3, HY + 0.03, 0.03]], c0: 0x3ac46a, n: 3, speed: 0.1, size: 0.014, active: () => st.feed });
-  const lb = { cl: label(K.root, "CLINCH", "#f0a030", V(AX + 0.05, 0.0, 0.08), 0.12), feed: label(K.root, "FEED →", "#3ac46a", V(HX + 0.2, HY + 0.07, 0.06), 0.12) };
-  return { K, closeup: "anvil", closeDir: [0.8, 0.5, 2.2], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeStaplerHud();
+  const lb = [
+    mkLabel10(K.root, "1 · SPRING FEED", "#3ae07a", HX + 0.20, HY + 0.09, 0.06, 0.24),
+    mkLabel10(K.root, "2 · DRIVER DOWN", "#fb923c", AX, 0.17, 0.06, 0.24),
+    mkLabel10(K.root, "3 · SHEAR ONE", "#38bdf8", AX, 0.12, 0.07, 0.24),
+    mkLabel10(K.root, "4 · PIERCE PAPER", "#38bdf8", AX + 0.04, 0.09, 0.08, 0.24),
+    mkLabel10(K.root, "5 · 90° CLINCH", "#f59e0b", AX + 0.04, 0.04, 0.09, 0.24),
+    mkLabel10(K.root, "6 · NEXT STAPLE", "#3ae07a", HX + 0.24, HY + 0.10, 0.06, 0.24),
+  ];
+  const CAMS = [
+    [[0.0, 0.06, 0.0], 0.92, [0.5, 0.55, 1.9]],
+    [[0.12, 0.08, 0.0], 0.85, [0.65, 0.5, 1.85]],
+    [[0.18, 0.06, 0.0], 0.72, [0.7, 0.45, 1.8]],
+    [[0.18, 0.05, 0.0], 0.70, [0.75, 0.4, 1.8]],
+    [[0.20, 0.04, 0.0], 0.68, [0.8, 0.45, 1.8]],
+    [[0.05, 0.07, 0.0], 0.90, [0.55, 0.55, 1.9]],
+  ];
+  return { K, closeup: "anvil", closeDir: [0.8, 0.5, 2.2], steps: STP_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { base: [0, -0.08, 0], anvil: [0, -0.04, 0.1], paper: [0.05, -0.02, 0.15], hinge: [-0.1, 0, 0], magazine: [0, 0.06, 0.1], feeder: [-0.05, 0.08, 0.15], arm: [0, 0.2, 0], driver: [0, 0.14, 0.12] },
-    animate(t) { const tc = t % 12;
-      st.press = tc < 3 ? 1 : 0; st.drive = tc >= 3 && tc < 6 ? 1 : 0; st.clinch = tc >= 6 && tc < 9 ? 1 : 0; st.feed = tc >= 9.6 && tc < 11.5 ? 1 : 0;
-      const magA = -0.068 * (tc < 2 ? S01(tc / 2) : tc < 9 ? 1 : 1 - S01((tc - 9) / 0.8));
-      const extra = -0.06 * (tc < 3 ? 0 : tc < 6 ? S01((tc - 3) / 2.5) : tc < 9 ? 1 : 1 - S01((tc - 9) / 0.8));
+    animate(t) {
+      const p = ((t % STP_T) + STP_T) % STP_T, ph = stepIdx(STP_STEPS, p);
+      const S = staplerState(p);
+      st.press = ph >= 1 && ph <= 3 ? 1 : 0;
+      st.clinch = ph === 4 ? 1 : 0;
+      st.feed = ph === 0 || ph === 5 ? 1 : 0;
+      const magA = -0.068 * S.armDown;
+      const extra = -0.06 * S.blade;
       mag.rotation.z = magA; arm.rotation.z = magA * 1.05 + extra; leaf.rotation.z = 0.15 + (magA + extra) * 0.8;
-      const sy0 = HY + Math.sin(magA) * 0.43 + 0.004; const drop = tc < 3 ? 0 : tc < 6 ? S01((tc - 3) / 2.5) : 1;
-      const y = lerp(sy0, 0.032, drop); ds.position.set(AX, y, 0); ds.visible = tc >= 2.9 && tc < 11.8; ds.rotation.z = 0;
-      const curl = tc < 6 ? 0 : tc < 8 ? S01((tc - 6) / 2) : 1; legs.forEach(([tip, s]) => (tip.rotation.x = s * curl * 1.6));
-      const feed = tc < 9.6 ? 0 : S01((tc - 9.6) / 1.4); row.position.x = tc >= 3 ? -0.0055 + feed * 0.0055 : 0; staples[0].visible = tc < 3 || tc >= 11;
-      pusher.position.set(0.43 - 14 * 0.0055 - 0.01 + row.position.x, 0, 0); fspr.position.x = 0.02; fspr.scale.x = Math.max(0.05, 0.43 - 14 * 0.0055 - 0.03 + row.position.x); fspr.position.x = pusher.position.x - 0.01;
-      fade(lb.cl, st.clinch); fade(lb.feed, st.feed);
+      const sy0 = HY + Math.sin(magA) * 0.43 + 0.004;
+      const y = lerp(sy0, 0.032, S.blade);
+      ds.position.set(AX, y, 0); ds.visible = ph >= 2 && ph <= 4; ds.rotation.z = 0;
+      const curl = S.bend / 90; legs.forEach(([tip, s]) => (tip.rotation.x = s * curl * 1.6));
+      row.position.x = ph >= 2 && ph < 5 ? -0.0055 : -0.0055 * (1 - S.feed);
+      staples[0].visible = ph < 2 || ph === 5;
+      pusher.position.set(0.43 - 14 * 0.0055 - 0.01 + row.position.x, 0, 0);
+      fspr.scale.x = Math.max(0.05, 0.43 - 14 * 0.0055 - 0.03 + row.position.x);
+      fspr.position.x = pusher.position.x - 0.01;
+      fadeLb10(lb, ph); hud.draw(p);
     } };
 }
 
@@ -141,7 +197,7 @@ export function buildCombinationLock() {
   const cmG = K.group("cams");
   const notch = new THREE.Shape(); { const r = 0.037, gw = 0.009, gd = 0.01; const a0 = -Math.PI / 2 + Math.asin(gw / 2 / r); notch.moveTo(gw / 2, -r + gd); notch.lineTo(gw / 2, -r * Math.cos(Math.asin(gw / 2 / r))); notch.absarc(0, 0, r, a0, a0 + TAU - 2 * Math.asin(gw / 2 / r), false); notch.lineTo(-gw / 2, -r + gd); notch.lineTo(gw / 2, -r + gd); }
   const camGeo = extrude(notch, 0.01).rotateY(Math.PI / 2);
-  XS.forEach((x, i) => { const g = new THREE.Group(); g.position.set(x, Y, 0); dl.add(g); const m = new THREE.MeshPhysicalMaterial({ map: dTex, roughness: 0.4 }); const dm = own(K, "dials", new THREE.Mesh(new THREE.CylinderGeometry(DR, DR, 0.035, 40, 1, true).rotateZ(Math.PI / 2), m), g);
+  XS.forEach((x, i) => { const g = new THREE.Group(); g.position.set(x, Y, 0); dl.add(g); const m = new THREE.MeshPhysicalMaterial({ map: dTex, roughness: 0.4 }); own(K, "dials", new THREE.Mesh(new THREE.CylinderGeometry(DR, DR, 0.035, 40, 1, true).rotateZ(Math.PI / 2), m), g);
     for (const s of [-1, 1]) K.add("dials", cyl(DR, 0.002, 40).rotateZ(Math.PI / 2), "dark", g).position.x = s * 0.018; dials.push(g);
     const c = new THREE.Group(); c.position.set(x + 0.026, Y, 0); cmG.add(c); K.add("cams", camGeo, "brass", c); cams.push(c); });
   K.add("cams", cyl(0.006, 0.26, 16).rotateZ(Math.PI / 2), "steel", cmG).position.set(0, Y, 0);
@@ -153,21 +209,45 @@ export function buildCombinationLock() {
   const lt = K.group("latch"); const hook = new THREE.Group(); hook.position.set(0.13, Y - 0.04, 0); lt.add(hook);
   K.add("latch", box(0.06, 0.012, 0.02), "steel", hook).position.set(0.03, 0, 0); K.add("latch", box(0.012, 0.03, 0.02), "steel", hook).position.set(0.055, -0.018, 0);
   const zl = K.add("latch", new THREE.TorusGeometry(0.015, 0.004, 8, 24), "dark", lt); zl.position.set(0.19, Y - 0.07, 0);
-  const code = [3, 7, 1]; const start = [6, 2, 8];
-  const st = { locked: 0, turn: 0, align: 0, open: 0 };
-  K.flow({ pts: [[0.21, Y + 0.08, 0.05], [0.19, Y + 0.035, 0.03]], c0: 0xff4a3a, n: 2, speed: 0.08, size: 0.016, active: () => st.open + st.locked * 0.6 });
+  const st = { blocked: 0, align: 0, open: 0 };
+  K.flow({ pts: [[0.21, Y + 0.08, 0.05], [0.19, Y + 0.035, 0.03]], c0: 0xff4a3a, n: 2, speed: 0.08, size: 0.016, active: () => st.open + st.blocked * 0.6 });
   for (const x of XS) K.flow({ pts: [[x + 0.026, Y - 0.085, 0.03], [x + 0.026, Y - 0.05, 0.03]], c0: 0x3ac46a, n: 2, speed: 0.06, size: 0.012, active: () => st.align });
-  const lb = { lock: label(K.root, "🔒 LOCKED", "#ff4a3a", V(0, Y + 0.13, 0.05), 0.16), code: label(K.root, "3 · 7 · 1", "#3a8aff", V(0, Y + 0.13, 0.05), 0.15), open: label(K.root, "🔓 OPEN", "#3ac46a", V(0, Y + 0.13, 0.05), 0.15) };
-  return { K, closeup: "cams", closeDir: [1.0, 0.3, 2.0], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeComboLockHud();
+  const lb = [
+    mkLabel10(K.root, "1 · CAM WHEELS", "#f59e0b", 0, Y + 0.13, 0.05, 0.24),
+    mkLabel10(K.root, "2 · RIM BLOCKED", "#ef4444", 0, Y + 0.13, 0.05, 0.24),
+    mkLabel10(K.root, "3 · CODE 3·7·1", "#38bdf8", 0, Y + 0.13, 0.05, 0.24),
+    mkLabel10(K.root, "4 · FENCE SLIDES", "#3ae07a", 0, Y - 0.11, 0.06, 0.24),
+    mkLabel10(K.root, "5 · 🔓 UNLOCKED", "#3ae07a", 0.12, Y + 0.13, 0.05, 0.24),
+    mkLabel10(K.root, "6 · 🔒 SCRAMBLE", "#ef4444", 0, Y + 0.13, 0.05, 0.24),
+  ];
+  const CAMS = [
+    [[0.0, Y, 0.0], 0.72, [0.9, 0.35, 1.8]],
+    [[0.0, Y - 0.02, 0.0], 0.68, [0.9, 0.25, 1.8]],
+    [[0.0, Y, 0.0], 0.70, [0.7, 0.35, 1.8]],
+    [[0.0, Y - 0.03, 0.0], 0.66, [0.95, 0.2, 1.8]],
+    [[0.08, Y - 0.01, 0.0], 0.74, [0.8, 0.3, 1.8]],
+    [[0.0, Y, 0.0], 0.72, [0.9, 0.35, 1.8]],
+  ];
+  return { K, closeup: "cams", closeDir: [1.0, 0.3, 2.0], steps: CMB_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { housing: [0, 0.2, -0.1], dials: [0, 0.1, 0.12], cams: [0, 0, 0.2], fence: [0, -0.08, 0.15], spring: [0, -0.14, 0.12], button: [0.1, 0.08, 0.05], latch: [0.12, -0.08, 0.05] },
-    animate(t) { const tc = t % 12;
-      st.locked = tc < 3 ? 1 : 0; st.turn = tc >= 3 && tc < 6 ? 1 : 0; st.align = tc >= 6 && tc < 9 ? 1 : 0; st.open = tc >= 9 ? 1 : 0;
-      dials.forEach((g, i) => { const k = tc < 3 + i ? 0 : tc < 4 + i ? S01(tc - 3 - i) : tc < 11.4 ? 1 : 1 - S01((tc - 11.4) / 0.5); const v = lerp(start[i], code[i] + 10 * (code[i] < start[i] ? 1 : 0), k); const a = -((v - code[i]) / 10) * TAU;
-        g.rotation.x = a; cams[i].rotation.x = a; g.children[0].material.map.offset.x = 0; });
-      const rise = tc < 6 ? 0 : tc < 6.6 ? S01((tc - 6) / 0.6) : tc < 11.4 ? 1 : 1 - S01((tc - 11.4) / 0.5); fG.position.y = rise * 0.011;
-      springs.forEach((s) => (s.scale.y = 0.02 + rise * 0.011));
-      const op = tc < 9 ? 0 : tc < 9.8 ? S01((tc - 9) / 0.8) : tc < 11.3 ? 1 : 1 - S01((tc - 11.3) / 0.6); btn.position.x = 0.17 + op * 0.02 - (st.locked ? 0.004 * Math.max(0, Math.sin(t * 6)) : 0); hook.rotation.z = op * 0.6; zl.position.y = Y - 0.07 - op * 0.04;
-      fade(lb.lock, tc < 6); fade(lb.code, st.align); fade(lb.open, st.open);
+    animate(t) {
+      const p = ((t % CMB_T) + CMB_T) % CMB_T, ph = stepIdx(CMB_STEPS, p);
+      const S = comboLockState(p);
+      st.blocked = ph === 1 ? 1 : 0;
+      st.align = ph === 3 ? 1 : 0;
+      st.open = ph === 4 ? 1 : 0;
+      dials.forEach((g, i) => {
+        const a = -(S.offs[i] * Math.PI) / 180;
+        g.rotation.x = a; cams[i].rotation.x = a;
+      });
+      fG.position.y = S.fenceIn * 0.011;
+      springs.forEach((s) => (s.scale.y = 0.02 + S.fenceIn * 0.011));
+      btn.position.x = 0.17 + S.unlocked * 0.02 - (st.blocked ? 0.004 * Math.max(0, Math.sin(t * 6)) : 0);
+      hook.rotation.z = S.unlocked * 0.6;
+      zl.position.y = Y - 0.07 - S.unlocked * 0.04;
+      fadeLb10(lb, ph); hud.draw(p);
     } };
 }
 
@@ -201,20 +281,47 @@ export function buildDynamicSpeaker() {
   K.add("basket", box(0.03, 0.02, 0.01), "red", bk).position.set(0.0, -0.27, 0.19); K.add("basket", box(0.03, 0.02, 0.01), "black", bk).position.set(0.05, -0.265, 0.19);
   // waves
   const waves = []; for (let i = 0; i < 5; i++) { const w = glow(root, new THREE.TorusGeometry(0.2, 0.004, 6, 72), 0x3aa8ff, 0); waves.push(w); }
-  const st = { field: 0, signal: 0, force: 0, sound: 0 };
-  field.forEach((a) => K.flow({ parent: root, pts: [[Math.cos(a) * 0.04, Math.sin(a) * 0.04, 0.068], [Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.068]], c0: 0xff4ad8, n: 1, speed: 0.04, size: 0.008, active: () => st.field + st.force * 0.5 }));
+  const st = { field: 0, signal: 0, force: 0 };
+  field.forEach((a) => K.flow({ parent: root, pts: [[Math.cos(a) * 0.04, Math.sin(a) * 0.04, 0.068], [Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.068]], c0: 0xff4ad8, n: 1, speed: 0.04, size: 0.008, active: () => st.field }));
   let sig = 0;
-  K.flow({ parent: root, pts: [[0.0, -0.27, 0.2], [0.02, -0.18, 0.16], [0.03, -0.1, 0.12], [0.0, -0.046, 0.085]], c0: 0xff4a3a, c1: 0x3a8aff, n: 7, speed: 0.3, size: 0.012, active: () => st.signal + st.force * 0.5, colorAt: (u, c) => c.setHSL(sig > 0 ? 0.0 : 0.6, 0.9, 0.55) });
+  K.flow({ parent: root, pts: [[0.0, -0.27, 0.2], [0.02, -0.18, 0.16], [0.03, -0.1, 0.12], [0.0, -0.046, 0.085]], c0: 0xff4a3a, c1: 0x3a8aff, n: 7, speed: 0.3, size: 0.012, active: () => st.signal, colorAt: (u, c) => c.setHSL(sig > 0 ? 0.0 : 0.6, 0.9, 0.55) });
   K.flow({ parent: root, pts: [[0.0, 0.0, 0.22], [0, 0, 0.3]], c0: 0xff6a3a, n: 3, speed: 0.1, size: 0.02, active: () => st.force });
-  const lb = { f: label(root, "N ⇢ S  B", "#ff4ad8", V(0.14, 0.12, 0.08), 0.16), ac: label(root, "~ AC", "#ff6a3a", V(0.12, -0.2, 0.2), 0.12), lz: label(root, "F = B·I·L", "#f0a030", V(-0.18, 0.18, 0.15), 0.18), hz: label(root, "1 kHz", "#3aa8ff", V(0, 0.26, 0.45), 0.13) };
-  return { K, closeup: "coil", closeDir: [1.6, 0.6, 1.4], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeSpeakerHud();
+  const lb = [
+    mkLabel10(root, "1 · AC SIGNAL", "#fb923c", 0.10, -0.20, 0.20, 0.24),
+    mkLabel10(root, "2 · RADIAL B GAP", "#e879f9", 0.14, 0.12, 0.08, 0.26),
+    mkLabel10(root, "3 · F = B·I·L", "#f59e0b", -0.16, 0.16, 0.14, 0.24),
+    mkLabel10(root, "4 · CONE PUMP", "#38bdf8", 0.0, 0.22, 0.22, 0.24),
+    mkLabel10(root, "5 · SPIDER CENTER", "#3ae07a", 0.16, 0.10, 0.18, 0.26),
+    mkLabel10(root, "6 · SOUND WAVES", "#38bdf8", 0.0, 0.24, 0.40, 0.26),
+  ];
+  const CAMS = [
+    [[0.0, Y - 0.04, 0.08], 1.10, [1.5, 0.45, 1.4]],
+    [[0.0, Y, 0.04], 0.92, [1.6, 0.5, 1.3]],
+    [[0.0, Y, 0.08], 0.96, [1.5, 0.55, 1.4]],
+    [[0.0, Y, 0.12], 1.08, [1.4, 0.5, 1.5]],
+    [[0.0, Y, 0.12], 1.02, [1.5, 0.5, 1.4]],
+    [[0.0, Y, 0.18], 1.25, [1.4, 0.55, 1.6]],
+  ];
+  return { K, closeup: "coil", closeDir: [1.6, 0.6, 1.4], steps: SPK_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { magnet: [0, 0, -0.2], pole: [0, 0, -0.35], coil: [0.0, 0.15, 0.05], spider: [0, 0, 0.12], surround: [0, 0, 0.32], cone: [0, 0, 0.24], basket: [0, -0.1, 0.0] },
-    animate(t) { const tc = t % 12;
-      st.field = tc < 3 ? 1 : 0; st.signal = tc >= 3 && tc < 6 ? 1 : 0; st.force = tc >= 6 && tc < 9 ? 1 : 0; st.sound = tc >= 9 ? 1 : 0;
-      sig = Math.sin(t * 6); const amp = tc < 3 ? 0 : tc < 6 ? 0.004 : 0.012; mov.position.z = Math.sin(t * 6) * amp;
-      setEm(cM, [1, 0.5, 0.2], st.signal || st.force ? 0.3 + 0.3 * Math.abs(sig) : 0);
-      waves.forEach((w, i) => { const ph = ((t * 0.5 + i / waves.length) % 1); w.position.z = 0.22 + ph * 0.45; const s = 1 + ph * 0.8; w.scale.set(s, s, 1); w.material.opacity = (tc >= 7 ? 1 : 0) * (1 - ph) * 0.7; });
-      fade(lb.f, st.field || st.force); fade(lb.ac, st.signal); fade(lb.lz, st.force); fade(lb.hz, st.sound);
+    animate(t) {
+      const p = ((t % SPK_T) + SPK_T) % SPK_T, ph = stepIdx(SPK_STEPS, p);
+      const S = speakerState(p);
+      st.field = ph === 1 || ph === 2 ? 1 : 0.35;
+      st.signal = ph === 0 || ph === 2 || ph >= 3 ? 1 : 0.25;
+      st.force = ph >= 2 ? 1 : 0;
+      sig = S.sig;
+      mov.position.z = S.sig * 0.014;
+      setEm(cM, [1, 0.5, 0.2], st.signal ? 0.25 + 0.35 * Math.abs(S.sig) : 0);
+      waves.forEach((w, i) => {
+        const wp = ((t * 0.5 + i / waves.length) % 1);
+        w.position.z = 0.22 + wp * 0.45;
+        const s = 1 + wp * 0.8; w.scale.set(s, s, 1);
+        w.material.opacity = (ph >= 3 ? 1 : 0) * (1 - wp) * 0.72;
+      });
+      fadeLb10(lb, ph); hud.draw(p);
     } };
 }
 
