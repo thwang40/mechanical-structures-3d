@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { Kit, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, EL_T, EL_STEPS, elevatorState, makeElevatorHud, ES_T, ES_STEPS, makeEscalatorHud, IC_T, IC_STEPS, inductionState, makeInductionHud, OV_T, OV_STEPS, ovenState, makeOvenHud } from "./medviz.js";
+function mkLabel5(parent, text, color, x, y, z, w = 0.34) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb5 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
@@ -89,23 +98,40 @@ export function buildElevator() {
   K.flow({ pts: [[-0.27, 0.45, 0.0], [-0.27, 0.05, 0.0]], c0: 0xff4a2a, n: 5, speed: 0.5, size: 0.026, parent: cabG, active: () => st.fall });
   for (const s of [-1, 1]) K.flow({ pts: [[s * 0.33, -0.03, 0.06], [s * 0.25, -0.01, 0.06]], c0: 0xff4a2a, n: 3, speed: 0.12, size: 0.022, parent: cabG, active: () => st.trip });
   K.flow({ pts: [[SX - 0.2, SY + 0.12, -0.04], [SX - 0.15, SY + 0.12, -0.04]], c0: 0xffd24a, n: 3, speed: 0.1, size: 0.016, parent: mg, active: () => st.brake });
-  const cabYAt = (tc) => tc < 2 ? 0.12 : tc < 6.6 ? lerp(0.12, 1.0, S01((tc - 2) / 4.6)) : tc < 7.9 ? 1.0 : tc < 9 ? 1.0 - 0.35 * ((tc - 7.9) / 1.1) ** 2 : tc < 9.25 ? lerp(0.65, 0.62, S01((tc - 9) / 0.25)) : tc < 11 ? 0.62 : lerp(0.62, 0.12, S01(tc - 11));
-  return { K, closeup: "machine", steps: [[0, 2], [2, 5.5], [5.5, 7.6], [7.6, 11]],
+  const hud = makeElevatorHud();
+  const lb = [
+    mkLabel5(K.root, "① Cables link cab & CW", "#38bdf8", 0.08, SY + 0.28, 0.18, 0.48),
+    mkLabel5(K.root, "② CW balances ~45% load", "#f59e0b", CWX, 1.35, 0.22, 0.48),
+    mkLabel5(K.root, "③ Motor raises cab smoothly", "#3ae07a", 0.0, 1.05, 0.28, 0.50),
+    mkLabel5(K.root, "④ EM brake holds floor level", "#f59e0b", SX, SY + 0.26, 0.18, 0.50),
+    mkLabel5(K.root, "⑤ Governor watches speed", "#fb923c", -0.35, 1.48, 0.22, 0.48),
+    mkLabel5(K.root, "⑥ Wedges clamp guide rails!", "#ef4444", CX, 0.58, 0.30, 0.50),
+  ];
+  const CAMS = [
+    [[0.05, 1.15, 0], 2.2, [0.45, 0.35, 1.8]],
+    [[0.15, 0.95, 0], 2.0, [0.55, 0.25, 1.8]],
+    [[0.0, 0.95, 0], 2.1, [0.4, 0.3, 1.8]],
+    [[0.06, 1.65, 0], 1.35, [0.4, 0.35, 1.8]],
+    [[-0.22, 1.35, 0], 1.45, [-0.35, 0.3, 1.8]],
+    [[-0.12, 0.72, 0], 1.35, [0.3, 0.2, 1.8]],
+  ];
+  return { K, closeup: "machine", steps: EL_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { shaft: [0, 0, -0.7], rails: [0, 0, -0.4], machine: [0, 0.4, -0.1], cables: [0, 0.12, 0.3], cabin: [-0.35, 0, 0.35], counterweight: [0.4, 0, 0.1], governor: [-0.4, 0, 0.25], buffers: [0, -0.3, 0.1] },
     animate(t) {
-      const tc = t % 12, y = cabYAt(tc), v = (cabYAt(tc + 0.02) - y) / 0.02;
-      cabG.position.y = y; const cwy = 1.15 - (y - 0.12); cwG.position.y = cwy;
-      const door = tc < 0.3 ? 1 : tc < 1.8 ? 1 - S01((tc - 0.3) / 1.5) : tc < 6.6 ? 0 : tc < 7.4 ? S01((tc - 6.6) / 0.8) : tc < 7.85 ? 1 - S01((tc - 7.4) / 0.45) : tc > 11.6 ? S01((tc - 11.6) / 0.4) : 0;
-      for (const { d, s } of doors) d.position.set(s * (0.1 + door * 0.17), 0, 0.212);
-      const brakeOpen = (tc > 1.8 && tc < 6.8) || (tc > 7.85 && tc < 9) || tc > 10.9 ? 1 : 0;
-      brakeL.position.x = -brakeOpen * 0.012; brakeR.position.x = brakeOpen * 0.012;
+      const p = ((t % EL_T) + EL_T) % EL_T, ph = stepIdx(EL_STEPS, p);
+      const S = elevatorState(p), S2 = elevatorState((p + 0.05) % EL_T);
+      const y = S.y, cwy = S.cwy, v = (S2.y - y) / 0.05;
+      cabG.position.y = y; cwG.position.y = cwy;
+      for (const { d, s } of doors) d.position.set(s * (0.1 + S.door * 0.17), 0, 0.212);
+      brakeL.position.x = -S.brakeOpen * 0.012; brakeR.position.x = S.brakeOpen * 0.012;
       shv.rotation.z = -(y - 0.12) / SR; drum.rotation.y = 0;
-      const trip = tc > 8.9 && tc < 11.1 ? S01((tc - 8.9) / 0.2) * (1 - S01((tc - 10.8) / 0.3)) : 0;
-      for (const w of wedges) { w.position.set(-w.userData.s * trip * 0.008, trip * 0.02, 0); }
+      for (const w of wedges) { w.position.set(-w.userData.s * S.trip * 0.008, S.trip * 0.02, 0); }
       gw.rotation.z = -(y - 0.12) / GR; tp.rotation.z = gw.rotation.z;
-      const spread = clamp(Math.abs(v) / 1.2, 0, 1); fly[0].position.x = -0.025 - spread * 0.012; fly[1].position.x = 0.025 + spread * 0.012;
+      const spread = clamp(Math.abs(v) / 0.45, 0, 1); fly[0].position.x = -0.025 - spread * 0.012; fly[1].position.x = 0.025 + spread * 0.012;
       for (const s of strands) { setBar(s.a, V(CX, y + 0.5, s.z), V(CX, SY, s.z)); setBar(s.b, V(CWX, cwy + 0.37, s.z), V(CWX, SY, s.z)); }
-      st.up = v > 0.05 ? 1 : 0; st.fall = tc > 7.95 && tc < 9 ? 1 : 0; st.trip = trip > 0.5 ? 1 : 0; st.brake = (tc > 1.6 && tc < 2.4) ? 1 : 0;
+      st.up = v > 0.03 ? 1 : 0; st.fall = S.fall; st.trip = S.trip > 0.4 ? 1 : 0; st.brake = ph === 3 ? 1 : 0;
+      fadeLb5(lb, ph); hud.draw(p);
     } };
 }
 
@@ -172,13 +198,33 @@ export function buildEscalator() {
   K.flow({ pts: [[0.45, yA(0.45) + 0.2, 0], [0.62, HT + 0.18, 0], [0.95, HT + 0.18, 0]], c0: 0xffd24a, n: 6, speed: 0.2, size: 0.028, parent: sg, active: () => st.c });
   K.flow({ pts: [[0.95, yA(0.95) - DROP - 0.1, 0], [-0.95, yA(-0.95) - DROP - 0.1, 0]], c0: 0x5fb8ff, n: 10, speed: 0.15, size: 0.026, parent: sg, active: () => st.d });
   for (const z of [-0.29, 0.29]) K.flow({ pts: hp.map(([x, y]) => [x, y + 0.04, z]), c0: 0x4dff9a, n: 10, speed: 0.12, size: 0.02, parent: hr, active: () => st.d });
-  return { K, closeup: "sprocket", steps: [[0, 2.5], [2.5, 5], [5, 7.5], [7.5, 10]],
+  const hud = makeEscalatorHud();
+  const lb = [
+    mkLabel5(K.root, "① Top sprocket pulls chains", "#f59e0b", 0.55, 0.62, 0.30, 0.46),
+    mkLabel5(K.root, "② Twin front & rear tracks", "#38bdf8", 0.0, 0.36, 0.32, 0.46),
+    mkLabel5(K.root, "③ Flat tracks at landings", "#3ae07a", -0.58, 0.22, 0.30, 0.46),
+    mkLabel5(K.root, "④ Offset tracks form stairs", "#fb923c", 0.0, 0.52, 0.32, 0.46),
+    mkLabel5(K.root, "⑤ Handrail synced to steps", "#3ae07a", 0.10, 0.78, 0.34, 0.46),
+    mkLabel5(K.root, "⑥ Comb plates guide shoes off", "#a855f7", 0.62, 0.74, 0.30, 0.48),
+  ];
+  const CAMS = [
+    [[0.45, 0.48, 0], 1.4, [0.4, 0.3, 1.8]],
+    [[0.0, 0.35, 0], 1.9, [0.25, 0.25, 1.8]],
+    [[-0.55, 0.12, 0], 1.3, [-0.25, 0.3, 1.8]],
+    [[0.0, 0.38, 0], 1.75, [0.3, 0.3, 1.8]],
+    [[0.05, 0.52, 0], 1.85, [0.35, 0.4, 1.8]],
+    [[0.58, 0.62, 0], 1.25, [0.35, 0.35, 1.8]],
+  ];
+  return { K, closeup: "sprocket", steps: ES_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { truss: [0, 0, -0.75], steps: [0, 0.3, 0], handrail: [0, 0.45, 0.2], combs: [0, 0.25, 0.4], motor: [0.35, -0.3, -0.2], sprocket: [0.3, 0, 0.3], chain: [0, -0.2, 0.3], tracks: [0, -0.4, 0] },
     animate(t) {
-      const tc = t % 10, s = t * 0.12;
-      for (let i = 0; i < N; i++) { const u = (((s / LC) + i / N) % 1 + 1) % 1; const p = curve.getPointAt(u), tg = curve.getTangentAt(u); stepsA[i].position.set(p.x, p.y, 0); stepsA[i].rotation.z = Math.PI * (0.5 - 0.5 * clamp(tg.x / 0.86, -1, 1)); }
+      const p = ((t % ES_T) + ES_T) % ES_T, ph = stepIdx(ES_STEPS, p);
+      const s = t * 0.12;
+      for (let i = 0; i < N; i++) { const u = (((s / LC) + i / N) % 1 + 1) % 1; const pt = curve.getPointAt(u), tg = curve.getTangentAt(u); stepsA[i].position.set(pt.x, pt.y, 0); stepsA[i].rotation.z = Math.PI * (0.5 - 0.5 * clamp(tg.x / 0.86, -1, 1)); }
       drive.rotation.z = -s / SPR; ret.rotation.z = -s / SPR; msp.rotation.z = -s / SPR * 2.5;
-      st.a = tc < 2.5 ? 1 : 0; st.b = tc >= 2.5 && tc < 5 ? 1 : 0; st.c = tc >= 5 && tc < 7.5 ? 1 : 0; st.d = tc >= 7.5 ? 1 : 0;
+      st.a = ph === 0 ? 1 : 0; st.b = ph === 1 || ph === 2 ? 1 : 0; st.c = ph === 3 ? 1 : 0; st.d = ph === 4 || ph === 5 ? 1 : 0;
+      fadeLb5(lb, ph); hud.draw(p);
     } };
 }
 
@@ -237,17 +283,36 @@ export function buildInductionCooktop() {
   for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; K.flow({ pts: fieldPts(a).slice(0, 5), c0: 0x38d8ff, n: 4, speed: 0.12, size: 0.014, parent: co, active: () => st.field }); }
   for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.8; K.flow({ pts: [[Math.cos(a) * 0.06, GY + 0.1, Math.sin(a) * 0.06], [Math.cos(a) * 0.07, GY + 0.32, Math.sin(a) * 0.07]], c0: 0xff9a3a, c1: 0xeeeeee, n: 4, speed: 0.15, size: 0.022, active: () => st.heat }); }
   K.flow({ pts: [[-0.2, 0.035, 0.24], [-0.2, 0.035, 0.15], [0.0, 0.05, 0.2], [0.13, 0.07, 0.2], [0.3, 0.06, 0.2]], c0: 0x5fb8ff, n: 8, speed: 0.2, size: 0.018, active: () => st.heat });
-  return { K, closeup: "coil", steps: [[0, 2.5], [2.5, 5], [5, 7.5], [7.5, 10]],
+  const hud = makeInductionHud();
+  const lb = [
+    mkLabel5(K.root, "① Inverter → 25 kHz AC", "#38bdf8", 0.22, 0.14, 0.22, 0.34),
+    mkLabel5(K.root, "② Flat copper spiral coil", "#f59e0b", 0.0, 0.20, 0.22, 0.34),
+    mkLabel5(K.root, "③ Magnetic field skips glass", "#38bdf8", 0.0, 0.26, 0.22, 0.36),
+    mkLabel5(K.root, "④ Eddy currents swirl in pan", "#fbbf24", 0.0, 0.34, 0.22, 0.36),
+    mkLabel5(K.root, "⑤ Pan heats itself (220 °C)", "#ef4444", 0.0, 0.42, 0.22, 0.36),
+    mkLabel5(K.root, "⑥ Glass stays cooler · fan on", "#3ae07a", -0.18, 0.20, 0.22, 0.36),
+  ];
+  const CAMS = [
+    [[0.12, 0.10, 0], 0.92, [0.5, 0.45, 1.7]],
+    [[0.0, 0.14, 0], 0.85, [0.35, 0.55, 1.7]],
+    [[0.0, 0.18, 0], 0.88, [0.4, 0.45, 1.7]],
+    [[0.0, 0.22, 0], 0.82, [0.35, 0.55, 1.7]],
+    [[0.0, 0.26, 0], 0.95, [0.45, 0.5, 1.7]],
+    [[-0.08, 0.16, 0], 0.98, [-0.35, 0.45, 1.7]],
+  ];
+  return { K, closeup: "coil", steps: IC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { glass: [0, 0.32, 0], pot: [0, 0.62, 0], coil: [0, 0.16, 0], ferrite: [0, 0.04, 0], inverter: [0.28, -0.12, 0.2], fan: [-0.28, -0.12, 0.2], casing: [0, -0.3, 0] },
     animate(t) {
-      const tc = t % 10, ph = Math.sin(t * 9);
-      st.cur = 1; st.field = tc >= 2.5 ? 1 : 0; st.eddy = tc >= 5 ? 1 : 0; st.heat = tc >= 7.5 ? 1 : 0;
-      const f = S01((tc - 2.5) / 0.6), e = S01((tc - 5) / 0.6), h = S01((tc - 7.5) / 0.8);
-      loopsG.forEach((l, i) => (l.material.opacity = f * (0.35 + 0.3 * Math.abs(ph))));
-      eddy.forEach((r, i) => { r.material.opacity = e * (0.45 + 0.35 * Math.sin(t * 6 + i * 1.3)); r.rotation.y = t * (i % 2 ? -3 : 3); r.scale.setScalar(1 + 0.04 * Math.sin(t * 9 + i)); });
-      setEm(baseM, [1, 0.3, 0.05], e * 0.35 + h * 0.6);
-      for (const b of bubbles) { const u = (t * 0.35 + b.userData.ph) % 1; b.position.set(Math.cos(b.userData.a) * b.userData.r, 0.02 + u * 0.075, Math.sin(b.userData.a) * b.userData.r); b.material.opacity = h * 0.6 * Math.sin(u * Math.PI); }
-      fr.rotation.y = -t * (tc >= 7.5 ? 14 : 4);
+      const p = ((t % IC_T) + IC_T) % IC_T, ph = stepIdx(IC_STEPS, p);
+      const S = inductionState(p), osc = Math.sin(t * 9);
+      st.cur = 1; st.field = p >= 11 ? 1 : 0; st.eddy = p >= 17 ? 1 : 0; st.heat = p >= 23 ? 1 : 0;
+      loopsG.forEach((l) => (l.material.opacity = S.f * (0.35 + 0.3 * Math.abs(osc))));
+      eddy.forEach((r, i) => { r.material.opacity = S.e * (0.45 + 0.35 * Math.sin(t * 6 + i * 1.3)); r.rotation.y = t * (i % 2 ? -3 : 3); r.scale.setScalar(1 + 0.04 * Math.sin(t * 9 + i)); });
+      setEm(baseM, [1, 0.3, 0.05], S.e * 0.35 + S.h * 0.65);
+      for (const b of bubbles) { const u = (t * 0.35 + b.userData.ph) % 1; b.position.set(Math.cos(b.userData.a) * b.userData.r, 0.02 + u * 0.075, Math.sin(b.userData.a) * b.userData.r); b.material.opacity = S.h * 0.6 * Math.sin(u * Math.PI); }
+      fr.rotation.y = -t * (S.fanOn ? 14 : 4);
+      fadeLb5(lb, ph); hud.draw(p);
     } };
 }
 
@@ -303,20 +368,38 @@ export function buildElectricOven() {
   K.flow({ pts: [[0.33, 0.33, 0.25], [0.3, 0.46, 0.0], [0.16, Y1 - 0.03, -0.1]], c0: 0xffd24a, n: 5, speed: 0.2, size: 0.016, active: () => st.pow });
   for (const x of [-0.3, -0.18, -0.06, 0.08]) { K.flow({ pts: [[x, Y1 - 0.04, 0.1], [x, 0.3, 0.1]], c0: 0xff4a2a, n: 3, speed: 0.12, size: 0.018, active: () => st.ir }); K.flow({ pts: [[x, Y0 + 0.04, 0.1], [x, 0.15, 0.1]], c0: 0xff4a2a, n: 2, speed: 0.08, size: 0.016, active: () => st.ir }); }
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) K.flow({ pts: [[FC.x + sx * 0.02, FC.y + sy * 0.01, Z0 + 0.06], [FC.x + sx * 0.2, FC.y + sy * 0.12, Z0 + 0.06], [FC.x + sx * 0.24, FC.y + sy * 0.14, 0.05], [FC.x + sx * 0.18, FC.y + sy * 0.1, 0.19], [FC.x + sx * 0.05, FC.y + sy * 0.03, 0.14], [FC.x + sx * 0.01, FC.y + sy * 0.005, Z0 + 0.12]], c0: 0xffa040, c1: 0xff4a2a, n: 10, speed: 0.12, size: 0.018, active: () => st.conv });
-  return { K, closeup: "fan", steps: [[0, 2.5], [2.5, 5.5], [5.5, 9], [9, 12]],
+  const hud = makeOvenHud();
+  const lb = [
+    mkLabel5(K.root, "① Set 180 °C → power on", "#38bdf8", 0.24, 0.26, 0.26, 0.38),
+    mkLabel5(K.root, "② Elements glow red-hot", "#ef4444", -0.05, 0.24, 0.26, 0.38),
+    mkLabel5(K.root, "③ Rear fan circulates hot air", "#f59e0b", -0.05, 0.16, 0.24, 0.40),
+    mkLabel5(K.root, "④ Double walls trap heat", "#3ae07a", 0.0, 0.30, 0.26, 0.38),
+    mkLabel5(K.root, "⑤ Sensor reaches 180 °C", "#a855f7", 0.20, 0.22, 0.26, 0.38),
+    mkLabel5(K.root, "⑥ Thermostat cycles ON/OFF", "#fb923c", 0.18, 0.26, 0.26, 0.40),
+  ];
+  const CAMS = [
+    [[0.05, 0.06, 0], 1.15, [0.45, 0.35, 1.8]],
+    [[-0.04, 0.06, 0], 1.05, [0.35, 0.3, 1.8]],
+    [[-0.06, 0.04, 0], 0.98, [0.25, 0.25, 1.8]],
+    [[0.0, 0.06, 0], 1.18, [0.45, 0.35, 1.8]],
+    [[0.08, 0.06, 0], 1.08, [0.5, 0.3, 1.8]],
+    [[0.04, 0.06, 0], 1.12, [0.4, 0.32, 1.8]],
+  ];
+  return { K, closeup: "fan", steps: OV_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { cabinet: [0, 0.45, -0.45], door: [0, 0, 0.5], cavity: [0, 0, -0.1], elements: [0, 0.14, 0.25], fan: [0, 0, -0.5], rack: [0, -0.06, 0.4], thermostat: [0.38, 0, 0.25] },
     animate(t) {
-      const tc = t % 12;
-      door.rotation.x = tc < 1.2 ? lerp(0.6, 0, S01(tc / 1.2)) : tc > 11.5 ? lerp(0, 0.6, S01((tc - 11.5) / 0.5)) : 0;
-      knob.rotation.z = -lerp(0, 2.4, S01((tc - 0.6) / 1.2));
-      let g, on;
-      if (tc < 9) { g = S01((tc - 1.2) / 3); on = tc > 1.2 ? 1 : 0; } else { const p = ((tc - 9) % 1.5) / 1.5; on = p < 0.5 ? 1 : 0; g = p < 0.5 ? lerp(0.55, 1, S01(p / 0.5)) : lerp(1, 0.55, S01((p - 0.5) / 0.5)); }
-      if (tc > 11.5) g *= 1 - S01((tc - 11.5) / 0.5);
-      setEm(elM, [1, 0.18 + 0.32 * g, 0.04], g * 2.6);
-      lampM.emissiveIntensity = on ? 2.2 : 0.05;
-      setEm(foodM, [0.5, 0.2, 0.0], 0.0); foodM.color.setRGB(lerp(0.95, 0.6, S01((tc - 5) / 6)), lerp(0.75, 0.38, S01((tc - 5) / 6)), lerp(0.4, 0.15, S01((tc - 5) / 6)));
-      fan.rotation.z = -t * (tc >= 5.5 ? 16 : 0) ;
-      st.pow = tc > 1 && tc < 2.6 ? 1 : 0; st.ir = tc >= 2.5 && tc < 5.5 ? 1 : 0; st.conv = tc >= 5.5 ? 1 : 0; st.cyc = tc >= 9 ? on : 0;
+      const p = ((t % OV_T) + OV_T) % OV_T, ph = stepIdx(OV_STEPS, p);
+      const S = ovenState(p);
+      door.rotation.x = p < 2.2 ? lerp(0.55, 0, S01(p / 2.2)) : 0;
+      knob.rotation.z = -lerp(0, 2.4, S01(p / 3.5));
+      setEm(elM, [1, 0.18 + 0.32 * S.glow, 0.04], S.glow * 2.6);
+      lampM.emissiveIntensity = S.elemOn ? 2.2 : 0.05;
+      const bake = S01((p - 12) / 18);
+      setEm(foodM, [0.5, 0.2, 0.0], 0.0); foodM.color.setRGB(lerp(0.95, 0.6, bake), lerp(0.75, 0.38, bake), lerp(0.4, 0.15, bake));
+      fan.rotation.z = -t * (S.fanOn ? 16 : 0);
+      st.pow = ph === 0 ? 1 : 0; st.ir = ph === 1 ? 1 : 0; st.conv = S.fanOn; st.cyc = ph === 5 ? S.elemOn : 0;
+      fadeLb5(lb, ph); hud.draw(p);
     } };
 }
 

@@ -1588,6 +1588,267 @@ function paintNc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintNc.cols = [0.42, 0.32, 0.26];
 export const makeNailClipperHud = () => makeHud("nailclipper", "nailclipper-hud", "✂️", "Hide / show diagram", paintNc);
 
+
+// ---- 21. Traction elevator ----
+export const EL_T = 36, EL_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const ELL = {
+  en: { a: "Cab vs counterweight", b: "Travel & overspeed trip", c: "Safety & brake", cab: "Cab", cw: "CW", brk: "EM Brake", gov: "Safety gear", hold: "CLAMPED", open: "RELEASED", arm: "ARMED", trip: "RAIL CLAMPED!" },
+  "zh-TW": { a: "車廂與配重塊平衡", b: "高度曲線與超速攔截", c: "煞車與安全鉗", cab: "車廂", cw: "配重", brk: "電磁煞車", gov: "安全鉗", hold: "鎖死停靠", open: "鬆開行駛", arm: "監控待命", trip: "咬死導軌！" },
+  id: { a: "Kabin vs penyeimbang", b: "Gerak & uji kecepatan", c: "Rem & pengaman", cab: "Kabin", cw: "Beban", brk: "Rem EM", gov: "Rem darurat", hold: "TERKUNCI", open: "TERBUKA", arm: "SIAGA", trip: "JEPIT REL!" },
+  ja: { a: "かごと釣合おもり", b: "昇降と過速テスト", c: "ブレーキ・非常止め", cab: "かご", cw: "おもり", brk: "電磁ブレーキ", gov: "非常止め", hold: "固定中", open: "解放運転", arm: "監視中", trip: "レール挟持！" },
+  fr: { a: "Cabine & contrepoids", b: "Trajet & survitesse", c: "Frein & parachute", cab: "Cabine", cw: "Contrep.", brk: "Frein EM", gov: "Parachute", hold: "BLOQUÉ", open: "LIBRE", arm: "ARMÉ", trip: "RAILS SERRÉS !" },
+};
+export function elevatorState(tc) {
+  let y = 0.12, brakeOpen = 0, fall = 0, trip = 0, door = 0;
+  if (tc < 6) { y = 0.12; door = tc < 2 ? 1 - sm(tc / 2) : 0; }
+  else if (tc < 12) { y = 0.12; }
+  else if (tc < 18) { y = lerp(0.12, 1.0, sm((tc - 12) / 5.4)); brakeOpen = 1; }
+  else if (tc < 24) { y = 1.0; door = tc < 20.5 ? sm((tc - 18.4) / 1.5) : 1 - sm((tc - 21.8) / 1.6); }
+  else if (tc < 30) {
+    brakeOpen = 1;
+    const u = c01((tc - 24.8) / 4.4);
+    y = 1.0 - 0.36 * u * u;
+    fall = tc > 25.0 && tc < 29.4 ? 1 : 0;
+  } else {
+    trip = tc < 33.8 ? sm((tc - 30) / 0.4) * (1 - sm((tc - 33.0) / 0.8)) : 0;
+    y = tc < 33.8 ? 0.64 : lerp(0.64, 0.12, sm((tc - 33.8) / 2.0));
+    brakeOpen = tc >= 33.8 ? 1 : 0;
+  }
+  const cwy = 1.15 - (y - 0.12);
+  const cabPct = c01((y - 0.12) / 0.88);
+  const cwPct = c01((cwy - 0.27) / 0.88);
+  return { y, cwy, cabPct, cwPct, brakeOpen, fall, trip, door };
+}
+function paintEl(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ELL[lg] || ELL.en, st = stepIdx(EL_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 1 || st === 2, T.a, fs); frame(1, st === 2 || st === 4, T.b, fs); frame(2, st === 3 || st === 5, T.c, fs);
+  const S = elevatorState(tc);
+  // A: Cab vs counterweight twin columns
+  { const [a, b] = cols[0], x0 = a + 10, x1 = b - 10, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const bw = Math.min(26, w * 0.28);
+    const drawShaft = (cx, frac, col, lbl) => {
+      g.strokeStyle = C.grid; g.lineWidth = 1.2; g.strokeRect(cx - bw / 2, top, bw, ch);
+      const cy = bot - frac * (ch - 14) - 14;
+      g.strokeStyle = "#94a3b8"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx, top); g.lineTo(cx, cy); g.stroke();
+      g.fillStyle = col; g.fillRect(cx - bw / 2 + 2, cy, bw - 4, 14);
+      fit(lbl, cx, H - (small ? 5 : 7), bw + 14, fs2 - 0.8, true, "center", col);
+    };
+    drawShaft(x0 + w * 0.28, S.cabPct, "#38bdf8", T.cab);
+    drawShaft(x0 + w * 0.72, S.cwPct, "#f59e0b", T.cw);
+    // top sheave arc
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0 + w * 0.28, top); g.lineTo(x0 + w * 0.72, top); g.stroke();
+  }
+  // B: Travel & overspeed curve
+  { const [a, b] = cols[1], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (v) => bot - v * ch;
+    g.strokeStyle = S.trip > 0.3 ? "#ef4444" : "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = yOf(elevatorState(u * EL_T).cabPct); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / EL_T) * w, yOf(S.cabPct), 3.4, 0, TAU); g.fill();
+    fit("F" + (1 + Math.round(S.cabPct * 9)) + (S.fall ? " · OVERSPEED!" : ""), (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", S.fall ? "#ef4444" : "#38bdf8");
+  }
+  // C: EM Brake & Safety gear pills
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const pill = (y, name, txt, col) => {
+      fit(name, x0, y - 3, w, fs2 - 0.8, false, "left", C.mute);
+      g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.2;
+      g.beginPath(); g.roundRect(x0, y, w, small ? 16 : 19, 5); g.fill(); g.stroke();
+      fit(txt, cx, y + (small ? 11 : 13), w - 6, fs2 - 0.8, true, "center", col);
+    };
+    pill(small ? 32 : 38, T.brk, S.brakeOpen ? T.open : T.hold, S.brakeOpen ? "#3ae07a" : "#f59e0b");
+    pill(small ? 62 : 74, T.gov, S.trip > 0.3 ? T.trip : T.arm, S.trip > 0.3 ? "#ef4444" : "#38bdf8");
+  }
+}
+paintEl.cols = [0.34, 0.38, 0.28];
+export const makeElevatorHud = () => makeHud("elevator", "elevator-hud", "🛗", "Hide / show diagram", paintEl);
+
+// ---- 22. Escalator ----
+export const ES_T = 36, ES_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const ESL = {
+  en: { a: "Dual-track profile (0°→30°→0°)", b: "Chain & handrail sync", c: "Comb-plate safety", chn: "Step chain", hnd: "Handrail", sync: "100% SYNC ✓", cmb: "MESHED · SAFE ✓" },
+  "zh-TW": { a: "雙軌剖面（平地→30°→平地）", b: "踏板鍊條與扶手同步", c: "梳齒板防夾保護", chn: "踏板鍊條", hnd: "橡膠扶手帶", sync: "100% 同速 ✓", cmb: "齒槽密合防夾 ✓" },
+  id: { a: "Profil rel ganda (0°→30°→0°)", b: "Sinkron rantai & pegangan", c: "Keamanan pelat sisir", chn: "Rantai anak", hnd: "Pegangan", sync: "SINKRON 100% ✓", cmb: "RAPAT · AMAN ✓" },
+  ja: { a: "複線レール（平坦→30°→平坦）", b: "ステップ・手すり同期", c: "くし板安全機構", chn: "踏段チェーン", hnd: "移動手すり", sync: "100% 同速 ✓", cmb: "溝噛合・安全 ✓" },
+  fr: { a: "Double rail (plat→30°→plat)", b: "Synchro marches & main", c: "Peigne de sécurité", chn: "Chaîne", hnd: "Main courante", sync: "SYNCHRO 100% ✓", cmb: "ENGRENÉ · SÛR ✓" },
+};
+function paintEs(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ESL[lg] || ESL.en, st = stepIdx(ES_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 1 || st === 2 || st === 3, T.a, fs); frame(1, st === 0 || st === 4, T.b, fs); frame(2, st === 5, T.c, fs);
+  // A: Dual-track elevation profile with moving steps
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 28 : 34, bot = H - (small ? 18 : 22);
+    const p = (u) => {
+      const x = x0 + u * w;
+      const y = u < 0.22 ? bot : u < 0.78 ? lerp(bot, top, (u - 0.22) / 0.56) : top;
+      return [x, y];
+    };
+    // main front track (yellow) & offset rear track (blue)
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 40; i++) { const [px, py] = p(i / 40); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 40; i++) { const u = i / 40, [px, py] = p(u), dy = u > 0.22 && u < 0.78 ? 7 : 0; i ? g.lineTo(px, py + dy) : g.moveTo(px, py + dy); }
+    g.stroke();
+    // animated horizontal steps
+    const shift = (tc * 0.14) % 1;
+    g.fillStyle = "#eab308";
+    for (let i = 0; i < 8; i++) {
+      const u = (i / 8 + shift) % 1, [sx, sy] = p(u);
+      g.fillRect(sx - 5, sy - 3, 10, 3);
+    }
+    fit("Flat → 30° Stairs → Flat", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2 - 0.5, false, "center", C.mute);
+  }
+  // B: Speed sync bars
+  { const [a, b] = cols[1], x0 = a + 8, w = b - a - 16;
+    const bar = (y, lbl, col) => {
+      fit(lbl, x0, y - 3, w * 0.62, fs2 - 0.8, false, "left", C.mute);
+      fit("0.50 m/s", x0 + w, y - 3, w * 0.38, fs2 - 0.6, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
+      g.fillStyle = col; g.fillRect(x0, y, w * 0.78, small ? 6 : 8);
+    };
+    bar(small ? 36 : 44, T.chn, "#f59e0b");
+    bar(small ? 64 : 76, T.hnd, "#3ae07a");
+  }
+  // C: Comb plate safety
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    g.fillStyle = "rgba(58,224,122,.16)"; g.strokeStyle = "#3ae07a"; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 22 : 26, 6); g.fill(); g.stroke();
+    fit(T.cmb, cx, small ? 45 : 53, w - 6, fs2 - 0.8, true, "center", "#3ae07a");
+    fit(T.sync, cx, H - (small ? 6 : 8), w, fs2 - 0.8, true, "center", "#38bdf8");
+  }
+}
+paintEs.cols = [0.42, 0.30, 0.28];
+export const makeEscalatorHud = () => makeHud("escalator", "escalator-hud", "🛤️", "Hide / show diagram", paintEs);
+
+// ---- 23. Induction cooktop ----
+export const IC_T = 36, IC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const ICL = {
+  en: { a: "25 kHz field & eddy currents", b: "Pan vs glass temp", c: "Pot & cooling", pan: "Iron pan", gls: "Glass top", ok: "IRON / STEEL ✓", fan: "Fan cooling" },
+  "zh-TW": { a: "25 kHz 磁場與鍋底渦電流", b: "鐵鍋與微晶玻璃溫差", c: "導磁鍋與散熱", pan: "鐵鍋鍋底", gls: "微晶玻璃", ok: "導磁鐵鍋 ✓", fan: "底部風扇散熱" },
+  id: { a: "Medan 25 kHz & arus pusar", b: "Suhu panci vs kaca", c: "Panci & kipas", pan: "Dasar panci", gls: "Kaca keramik", ok: "BESI / BAJA ✓", fan: "Kipas pendingin" },
+  ja: { a: "25 kHz 磁界と渦電流", b: "鍋底 vs ガラストップ温度", c: "磁性鍋・冷却", pan: "鉄鍋底", gls: "ガラストップ", ok: "磁性鍋 OK ✓", fan: "冷却ファン稼働" },
+  fr: { a: "Champ 25 kHz & Foucault", b: "Temp. poêle vs verre", c: "Fond & ventilo", pan: "Fond acier", gls: "Vitrocéram.", ok: "FERROMAGN. ✓", fan: "Ventilateur ON" },
+};
+export function inductionState(tc) {
+  const f = sm((tc - 11.0) / 3.5);
+  const e = sm((tc - 17.0) / 3.5);
+  const h = sm((tc - 23.0) / 4.5);
+  const panC = Math.round(25 + h * 195);
+  const glassC = Math.round(25 + sm((tc - 28.0) / 5.5) * 50);
+  const fanOn = tc >= 28;
+  return { f, e, h, panC, glassC, fanOn };
+}
+function paintIc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ICL[lg] || ICL.en, st = stepIdx(IC_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st === 4 || st === 5, T.b, fs); frame(2, st === 0 || st === 3 || st === 5, T.c, fs);
+  const S = inductionState(tc);
+  // A: Coil -> Glass -> Magnetic loops -> Eddy rings in pan
+  { const [a, b] = cols[0], cx = (a + b) / 2, w = b - a - 16, yPan = small ? 36 : 42, yGls = small ? 52 : 60, yCoil = small ? 64 : 74;
+    // Pan base (heats orange-red)
+    g.fillStyle = S.h > 0.1 ? "rgba(239,68,68," + (0.28 + 0.55 * S.h) + ")" : "#64748b";
+    g.fillRect(cx - w * 0.36, yPan, w * 0.72, 10);
+    // Cool glass layer
+    g.fillStyle = "rgba(56,189,248,0.28)"; g.fillRect(cx - w * 0.44, yGls, w * 0.88, 5);
+    // Copper coil
+    g.fillStyle = "#d97706"; g.fillRect(cx - w * 0.34, yCoil, w * 0.68, 5);
+    // Oscillating magnetic loops
+    if (S.f > 0.05) {
+      const pulse = 0.4 + 0.6 * Math.abs(Math.sin(tc * 6));
+      g.strokeStyle = "rgba(56,189,248," + (S.f * pulse) + ")"; g.lineWidth = 1.6;
+      for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * w * 0.18, yGls, w * 0.15, 18, 0, 0, TAU); g.stroke(); }
+    }
+    // Eddy current swirls on pan
+    if (S.e > 0.05) {
+      g.strokeStyle = "rgba(251,191,36," + S.e + ")"; g.lineWidth = 1.6;
+      g.beginPath(); g.ellipse(cx, yPan + 5, w * 0.24, 3.5, 0, 0, TAU); g.stroke();
+    }
+    fit("25 kHz AC", cx, H - (small ? 5 : 7), w, fs2 - 0.5, true, "center", "#38bdf8");
+  }
+  // B: Pan vs Glass temperature bars
+  { const [a, b] = cols[1], x0 = a + 8, w = b - a - 16;
+    const bar = (y, lbl, val, col) => {
+      fit(lbl, x0, y - 3, w * 0.62, fs2 - 0.8, false, "left", C.mute);
+      fit(val + " °C", x0 + w, y - 3, w * 0.38, fs2 - 0.5, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(val / 240), small ? 6 : 8);
+    };
+    bar(small ? 36 : 44, T.pan, S.panC, "#ef4444");
+    bar(small ? 64 : 76, T.gls, S.glassC, "#38bdf8");
+  }
+  // C: Pot check & cooling fan
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    g.fillStyle = "rgba(58,224,122,.16)"; g.strokeStyle = "#3ae07a"; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 20 : 24, 5); g.fill(); g.stroke();
+    fit(T.ok, cx, small ? 42 : 50, w - 6, fs2 - 0.8, true, "center", "#3ae07a");
+    fit(T.fan + (S.fanOn ? " ON" : " ···"), cx, H - (small ? 7 : 9), w, fs2 - 0.8, true, "center", S.fanOn ? "#38bdf8" : C.mute);
+  }
+}
+paintIc.cols = [0.40, 0.34, 0.26];
+export const makeInductionHud = () => makeHud("induction", "induction-hud", "🍳", "Hide / show diagram", paintIc);
+
+// ---- 24. Electric convection oven ----
+export const OV_T = 36, OV_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const OVL = {
+  en: { a: "Cavity temp (180 °C band)", b: "Top / Bottom elements", c: "Convection fan", top: "Top element", bot: "Bottom elem", on: "ON", off: "OFF", fan: "FAN ACTIVE", ins: "Insulated ✓" },
+  "zh-TW": { a: "爐腔升溫與 180 °C 恆溫帶", b: "上下電熱管功率", c: "熱風循環與保溫", top: "上火電熱管", bot: "下火電熱管", on: "加熱中", off: "暫停省電", fan: "熱風均勻對流", ins: "雙層隔熱鎖溫 ✓" },
+  id: { a: "Suhu rongga (pita 180 °C)", b: "Elemen atas / bawah", c: "Kipas konveksi", top: "Elemen atas", bot: "Elemen bawah", on: "NYALA", off: "MATI", fan: "KIPAS AKTIF", ins: "Terisolasi ✓" },
+  ja: { a: "庫内温度（180 °C 恒温帯）", b: "上下ヒーター出力", c: "熱風ファン・断熱", top: "上ヒーター", bot: "下ヒーター", on: "通電 ON", off: "OFF 待機", fan: "熱風循環中", ins: "断熱キープ ✓" },
+  fr: { a: "Temp. cavité (bande 180 °C)", b: "Résistances haut / bas", c: "Chaleur tournante", top: "Voûte (haut)", bot: "Sole (bas)", on: "ACTIF", off: "ARRÊT", fan: "VENTILO ACTIF", ins: "Bien isolé ✓" },
+};
+export function ovenState(tc) {
+  let tempC = 25, elemOn = 1, glow = 0, fanOn = 0;
+  if (tc < 6) { const u = sm(tc / 5.5); tempC = 25 + u * 35; glow = u * 0.45; elemOn = 1; }
+  else if (tc < 12) { const u = sm((tc - 6) / 5.5); tempC = 60 + u * 55; glow = 0.45 + u * 0.55; elemOn = 1; }
+  else if (tc < 18) { const u = sm((tc - 12) / 5.5); tempC = 115 + u * 40; glow = 1.0; elemOn = 1; fanOn = 1; }
+  else if (tc < 24) { const u = sm((tc - 18) / 5.5); tempC = 155 + u * 21; glow = 0.95; elemOn = 1; fanOn = 1; }
+  else if (tc < 30) { const u = sm((tc - 24) / 5.2); tempC = 176 + u * 7; glow = tc < 28 ? 0.9 : 0.4; elemOn = tc < 28 ? 1 : 0; fanOn = 1; }
+  else {
+    const p = ((tc - 30) % 3) / 3;
+    elemOn = p >= 0.5 ? 1 : 0;
+    tempC = p < 0.5 ? lerp(183, 176, p * 2) : lerp(176, 183, (p - 0.5) * 2);
+    glow = elemOn ? 0.85 : 0.35;
+    fanOn = 1;
+  }
+  return { tempC: Math.round(tempC), elemOn, glow, fanOn };
+}
+function paintOv(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = OVL[lg] || OVL.en, st = stepIdx(OV_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 3 || st === 4 || st === 5, T.a, fs); frame(1, st === 0 || st === 1 || st === 5, T.b, fs); frame(2, st === 2 || st === 3, T.c, fs);
+  const S = ovenState(tc);
+  // A: Cavity temp curve with 176-184 C hysteresis band
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (c) => bot - c01((c - 20) / 185) * ch;
+    g.fillStyle = "rgba(58,224,122,.16)"; g.fillRect(x0, yOf(184), w, yOf(176) - yOf(184));
+    g.setLineDash([3, 2]); g.strokeStyle = "#3ae07a"; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, yOf(180)); g.lineTo(x1, yOf(180)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = "#f97316"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = yOf(ovenState(u * OV_T).tempC); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / OV_T) * w, yOf(S.tempC), 3.4, 0, TAU); g.fill();
+    fit(S.tempC + " °C / 180 °C", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", "#f97316");
+  }
+  // B: Top & Bottom element status
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const pill = (y, name) => {
+      fit(name, x0, y - 3, w, fs2 - 0.8, false, "left", C.mute);
+      const col = S.elemOn ? "#ef4444" : "#64748b";
+      g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.2;
+      g.beginPath(); g.roundRect(x0, y, w, small ? 16 : 19, 5); g.fill(); g.stroke();
+      fit(S.elemOn ? T.on : T.off, cx, y + (small ? 11 : 13), w - 6, fs2 - 0.8, true, "center", col);
+    };
+    pill(small ? 32 : 38, T.top);
+    pill(small ? 62 : 74, T.bot);
+  }
+  // C: Convection fan & insulation
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.fanOn ? "#f59e0b" : C.mute;
+    g.fillStyle = S.fanOn ? "rgba(245,158,11,.16)" : C.grid; g.strokeStyle = col; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 20 : 24, 5); g.fill(); g.stroke();
+    fit(S.fanOn ? T.fan : "Standby", cx, small ? 42 : 50, w - 6, fs2 - 0.8, true, "center", col);
+    fit(T.ins, cx, H - (small ? 7 : 9), w, fs2 - 0.8, true, "center", "#3ae07a");
+  }
+}
+paintOv.cols = [0.42, 0.30, 0.28];
+export const makeOvenHud = () => makeHud("oven", "oven-hud", "🔥", "Hide / show diagram", paintOv);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -1611,4 +1872,8 @@ export const HUD_REGISTRY = {
   foldingUmbrella: makeUmbrellaHud,
   zipper: makeZipperHud,
   nailClipper: makeNailClipperHud,
+  elevator: makeElevatorHud,
+  escalator: makeEscalatorHud,
+  inductionCooktop: makeInductionHud,
+  electricOven: makeOvenHud,
 };

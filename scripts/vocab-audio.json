@@ -5998,5 +5998,155 @@
   "file": "buckle-ex2.mp3",
   "text": "The thin plastic ruler started to buckle when he pressed too hard.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "traction-word.mp3",
+  "text": "traction",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "traction-ex1.mp3",
+  "text": "Steel traction cables grip the grooved drive sheave to lift the elevator cab smoothly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "traction-ex2.mp3",
+  "text": "Winter tires provide much better traction on icy roads.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "imbalance-word.mp3",
+  "text": "imbalance",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "imbalance-ex1.mp3",
+  "text": "Because the counterweight matches most of the cab’s weight, the elevator motor only lifts the small imbalance.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "imbalance-ex2.mp3",
+  "text": "A wheel imbalance can make the steering wheel vibrate at highway speeds.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "incline-word.mp3",
+  "text": "incline",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "incline-ex1.mp3",
+  "text": "Along the escalator’s 30-degree incline, twin offset tracks separate flat steps into level stairs.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "incline-ex2.mp3",
+  "text": "Cyclists shift to a lower gear before climbing a steep incline.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "synchronized-word.mp3",
+  "text": "synchronized",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "synchronized-ex1.mp3",
+  "text": "A synchronized rubber handrail runs off the same drive shaft as the escalator steps.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "synchronized-ex2.mp3",
+  "text": "The swimmers performed a perfectly synchronized dive into the pool.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "snag-word.mp3",
+  "text": "snag",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "snag-ex1.mp3",
+  "text": "Metal comb plates mesh with escalator step grooves to guide shoes off safely without snagging.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "snag-ex2.mp3",
+  "text": "Be careful not to snag your sweater on the rough wooden fence.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "oscillating-word.mp3",
+  "text": "oscillating",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "oscillating-ex1.mp3",
+  "text": "An induction coil generates a rapidly oscillating magnetic field right through the ceramic glass.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "oscillating-ex2.mp3",
+  "text": "An oscillating fan sweeps cool air gently across the entire room.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "swirling-word.mp3",
+  "text": "swirling",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "swirling-ex1.mp3",
+  "text": "The magnetic field induces swirling eddy currents directly inside the iron pan base.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "swirling-ex2.mp3",
+  "text": "Watch the swirling steam rise from the freshly brewed coffee.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sheath-word.mp3",
+  "text": "sheath",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sheath-ex1.mp3",
+  "text": "A metal sheath protects the glowing nichrome wire inside an electric oven’s heating element.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sheath-ex2.mp3",
+  "text": "Always slide the chef’s knife back into its protective sheath after washing.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tempered-word.mp3",
+  "text": "tempered",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tempered-ex1.mp3",
+  "text": "An oven’s tempered glass door handles high baking heat while letting you watch the food.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tempered-ex2.mp3",
+  "text": "Most smartphone screens are covered with a layer of tempered glass.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hysteresis-word.mp3",
+  "text": "hysteresis",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hysteresis-ex1.mp3",
+  "text": "The oven thermostat’s hysteresis band switches power off at 183 °C and back on at 176 °C.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hysteresis-ex2.mp3",
+  "text": "Thermostat hysteresis keeps your air conditioner compressor from turning on and off every few seconds.",
+  "voice": "en-US-GuyNeural"
  }
 ]
