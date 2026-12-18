@@ -7648,5 +7648,155 @@
   "file": "debounce-ex2.mp3",
   "text": "Engineers always debounce physical pushbuttons on microcontrollers to prevent accidental double triggers.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "quadrature-word.mp3",
+  "text": "quadrature",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "quadrature-ex1.mp3",
+  "text": "Two offset photodiodes produce 90-degree quadrature pulses so the mouse chip knows instantly whether you scroll up or down.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "quadrature-ex2.mp3",
+  "text": "Industrial motor shafts rely on quadrature encoders to track exact rotation direction.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "photodiode-word.mp3",
+  "text": "photodiode",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "photodiode-ex1.mp3",
+  "text": "As the slotted disc spins, the infrared beam flashes onto a pair of photodiodes on the opposite side.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "photodiode-ex2.mp3",
+  "text": "TV remote receivers use a tiny photodiode behind dark plastic to read infrared button codes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "beryllium-word.mp3",
+  "text": "beryllium",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "beryllium-ex1.mp3",
+  "text": "Pressing the mouse button bends an arched beryllium-copper leaf spring that snaps over-center with a crisp click.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "beryllium-ex2.mp3",
+  "text": "Aerospace engineers prize beryllium alloys because they stay stiff and light under repeated stress.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slotted-word.mp3",
+  "text": "slotted",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slotted-ex1.mp3",
+  "text": "The hexagonal shaft turns a 12-spoke slotted encoder disc that rhythmically chops the infrared beam.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slotted-ex2.mp3",
+  "text": "Use a slotted spoon to lift boiled dumplings out of the pot while letting the water drain away.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "raceway-word.mp3",
+  "text": "raceway",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "raceway-ex1.mp3",
+  "text": "Hardened steel balls roll quietly along curved steel raceways between the nested drawer rails.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "raceway-ex2.mp3",
+  "text": "Dirt inside a bicycle hub raceway can pit the steel and make the wheel feel gritty.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cantilever-word.mp3",
+  "text": "cantilever",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cantilever-ex1.mp3",
+  "text": "Three-stage steel rails easily support a heavily loaded cantilevered drawer at 100% full extension.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cantilever-ex2.mp3",
+  "text": "The glass observation deck cantilevers ten meters out over the canyon floor.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "nested-word.mp3",
+  "text": "nested",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nested-ex1.mp3",
+  "text": "When closed, three nested C-shaped steel rails tuck inside a slim 12.7 mm cabinet gap.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nested-ex2.mp3",
+  "text": "Nested measuring cups stack together neatly so they take up almost no drawer space.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "deceleration-word.mp3",
+  "text": "deceleration",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "deceleration-ex1.mp3",
+  "text": "Hard braking triggers sudden deceleration past 0.45 g, swinging the brass pendulum forward to lock the belt.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "deceleration-ex2.mp3",
+  "text": "Smooth deceleration before a red light saves brake pads and makes passengers much more comfortable.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slack-word.mp3",
+  "text": "slack",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slack-ex1.mp3",
+  "text": "The flat spiral clock spring automatically reels in loose slack webbing so the seatbelt stays snug.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slack-ex2.mp3",
+  "text": "Pull the slack out of the tent guy line before hammering the stake into the ground.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "jolt-word.mp3",
+  "text": "jolt",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "jolt-ex1.mp3",
+  "text": "A sudden 0.85 g braking jolt tips the inertia pendulum and jams the red pawl into the ratchet teeth.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "jolt-ex2.mp3",
+  "text": "The train stopped with a brief jolt, spilling a few drops of coffee on the tray.",
+  "voice": "en-US-GuyNeural"
  }
 ]

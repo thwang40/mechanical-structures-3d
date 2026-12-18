@@ -4127,6 +4127,209 @@ function paintKsw(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintKsw.cols = [0.42, 0.28, 0.30];
 export const makeMechKeySwitchHud = () => makeHud("mechKeySwitch", "keyswitch-hud", "⌨️", "Hide / show diagram", paintKsw);
 
+// ======================= Mouse Scroll Wheel & Microswitch (v34) =======================
+export const MOU_T = 36, MOU_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function mouseEncoderState(tc) {
+  const ph = stepIdx(MOU_STEPS, tc);
+  const scrolling = ph < 3;
+  const spinSpeed = ph === 0 ? lerp(0.3, 1.0, sm(tc / 4)) : ph === 1 ? 1.0 : ph === 2 ? 1.0 : 0;
+  const wheelAngle = scrolling ? tc * 2.2 : 18 * 2.2;
+  const chA = scrolling && Math.sin(wheelAngle * 12) > 0 ? 1 : 0;
+  const chB = scrolling && Math.sin(wheelAngle * 12 - Math.PI / 2) > 0 ? 1 : 0;
+  const press = ph === 3 ? sm((tc - 18) / 4.5) * 0.65 : ph === 4 ? lerp(0.65, 1.0, sm((tc - 24) / 1.8)) : ph === 5 ? lerp(1.0, 0.0, sm((tc - 30) / 3.5)) : 0;
+  const snapped = ph === 4 || (ph === 5 && tc < 31.2);
+  const gf = Math.round(press * 70);
+  return { ph, scrolling, spinSpeed, wheelAngle, chA, chB, press, snapped, gf };
+}
+const MOUL = {
+  en: { a: "Quadrature IR pulses (A / B)", b: "Microswitch leaf", c: "Stage", scr: "WHEEL TURN", ir: "IR SLOT CHOP", qd: "90° QUADRATURE", prs: "PLUNGER PUSH", snp: "SNAP CLICK!", rel: "LEAF REBOUND" },
+  "zh-TW": { a: "紅外線正交雙脈衝 (A / B)", b: "微動開關彈片", c: "運作階段", scr: "轉動滾輪軸", ir: "光柵遮斷紅外", qd: "90° 正交判向", prs: "下壓微動柱塞", snp: "翻越瞬斷喀嚓", rel: "鬆手彈片復位" },
+  id: { a: "Pulsa IR kuadratur (A / B)", b: "Pegas mikrosakelar", c: "Tahap", scr: "PUTAR RODA", ir: "POTONG SINAR IR", qd: "KUADRATUR 90°", prs: "TEKAN PLUNYER", snp: "KLIK CEPAT!", rel: "PEGAS BALIK" },
+  ja: { a: "赤外線直交パルス (A / B)", b: "マイクロスイッチ", c: "作動段階", scr: "ホイール回転", ir: "スリット遮光", qd: "90° 位相差判別", prs: "プランジャ押下", snp: "スナップ反転", rel: "板バネ復帰" },
+  fr: { a: "Impulsions IR quadrature (A/B)", b: "Lame micro-rupteur", c: "Étape", scr: "ROTATION ROUE", ir: "HACHAGE IR", qd: "QUADRATURE 90°", prs: "POUSSOIR BAS", snp: "CLIC BRUSQUE !", rel: "RETOUR LAME" },
+};
+function paintMou(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = MOUL[lg] || MOUL.en, S = mouseEncoderState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st <= 2, T.a, fs);
+  frame(1, st >= 3, T.b, fs);
+  frame(2, true, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 28 : 34, y1 = H - (small ? 18 : 22);
+    const mid = (y0 + y1) / 2, hA = (mid - y0) * 0.72, hB = (y1 - mid) * 0.72;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, mid); g.lineTo(x0 + w, mid); g.stroke();
+    const phaseShift = S.scrolling ? tc * 3.5 : 18 * 3.5;
+    g.strokeStyle = "#ff3a6a"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, x = x0 + u * w, hi = Math.sin(u * TAU * 3 + phaseShift) > 0 ? 1 : 0;
+      const y = mid - 2 - (hi ? hA : 2);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, x = x0 + u * w, hi = Math.sin(u * TAU * 3 + phaseShift - Math.PI / 2) > 0 ? 1 : 0;
+      const y = y1 - 1 - (hi ? hB : 2);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    fit("A:" + S.chA + "  B:" + S.chB + "  (90° phase)", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", S.scrolling ? "#ff3a6a" : C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.snapped ? "#3ae07a" : S.press > 0.1 ? "#f59e0b" : "#38bdf8";
+    fit(S.snapped ? "CLICK! NO" : "REST NC", cx, small ? 36 : 43, w, small ? 11 : 13, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * S.press), small ? 9 : 11);
+    fit("Force: " + S.gf + " gf", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st <= 2 ? "#ff3a6a" : st === 4 ? "#3ae07a" : "#38bdf8";
+    const lbls = [T.scr, T.ir, T.qd, T.prs, T.snp, T.rel];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.scr, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintMou.cols = [0.42, 0.28, 0.30];
+export const makeMouseEncoderHud = () => makeHud("mouseEncoder", "mouse-hud", "🖱️", "Hide / show diagram", paintMou);
+
+// ======================= Ball-Bearing Drawer Slide (v34) =======================
+export const DRW_T = 36, DRW_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function drawerSlideState(tc) {
+  const ph = stepIdx(DRW_STEPS, tc);
+  const ext = ph === 0 ? lerp(0, 0.08, sm(tc / 5.5))
+    : ph === 1 ? lerp(0.08, 0.72, sm((tc - 6) / 5.6))
+    : ph === 2 ? lerp(0.72, 1.0, sm((tc - 12) / 3.8))
+    : ph === 3 ? lerp(1.0, 0.16, sm((tc - 18) / 5.6))
+    : ph === 4 ? lerp(0.16, 0.11, sm((tc - 24) / 5.2))
+    : lerp(0.11, 0.0, sm((tc - 30) / 5.4));
+  const cage = ext * 0.5;
+  const hooked = ext <= 0.14;
+  const damping = ph === 5 || (ph === 4 && tc > 26);
+  const mm = Math.round(ext * 420);
+  return { ph, ext, cage, hooked, damping, mm };
+}
+const DRWL = {
+  en: { a: "Rail (100%) vs ball cage (½)", b: "Soft-close damper", c: "Stage", nst: "3 NESTED RAILS", rol: "½-SPEED BALLS", ful: "100% EXTENDED", psh: "RETURN GLIDE", hok: "HOOK CATCHES", sft: "OIL SOFT-CLOSE" },
+  "zh-TW": { a: "內軌行程 (100%) 與珠架 (½)", b: "油壓緩衝器狀態", c: "滑軌階段", nst: "三節收合嵌套", rol: "滾珠半速滾動", ful: "100% 全展承重", psh: "推回順滑滾動", hok: "尾端掛鉤扣入", sft: "油壓慢速靜關" },
+  id: { a: "Rel dalam (100%) vs bola (½)", b: "Peredam soft-close", c: "Tahap", nst: "3 REL TERSUSUN", rol: "BOLA ½ KECEPATAN", ful: "BUKA 100% PENUH", psh: "DORONG KEMBALI", hok: "KAIT MENANGKAP", sft: "TUTUP HALUS" },
+  ja: { a: "内レール (100%) ＆ 玉保持器 (½)", b: "オイルダンパー", c: "動作段階", nst: "3段入れ子収納", rol: "鋼球 1/2 速転動", ful: "100% フル展開", psh: "滑らか押戻し", hok: "フック捕捉", sft: "静音ソフト閉" },
+  fr: { a: "Rail (100%) vs cage billes (½)", b: "Amortisseur doux", c: "Étape", nst: "3 RAILS EMBOÎTÉS", rol: "BILLES ½ VITESSE", ful: "EXTENSION 100%", psh: "RETOUR FLUIDE", hok: "CROCHET CAPTE", sft: "FERMETURE DOUCE" },
+};
+function paintDrw(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DRWL[lg] || DRWL.en, S = drawerSlideState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st <= 3, T.a, fs);
+  frame(1, st >= 4, T.b, fs);
+  frame(2, true, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 28 : 34, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.moveTo(x0, (y0 + y1) / 2); g.lineTo(x0 + w, (y0 + y1) / 2); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = drawerSlideState(u * DRW_T), x = x0 + u * w, y = lerp(y1, y0, s2.ext);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    g.strokeStyle = "#3ae07a"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = drawerSlideState(u * DRW_T), x = x0 + u * w, y = lerp(y1, y0, s2.cage);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / DRW_T) * w, cy = lerp(y1, y0, S.ext);
+    g.fillStyle = "#f06a3a"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit("Rail " + S.mm + " mm · Cage " + Math.round(S.mm / 2) + " mm", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.damping ? "#3ae07a" : S.hooked ? "#f59e0b" : "#38bdf8";
+    fit(S.damping ? "SOFT-CLOSE" : S.hooked ? "HOOKED" : "FREE ROLL", cx, small ? 36 : 43, w, small ? 11 : 13, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    const pct = S.damping ? clamp((0.14 - S.ext) / 0.14, 0.1, 1) : S.ext;
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * pct), small ? 9 : 11);
+    fit("Last 40 mm oil cushion", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 2 ? "#f06a3a" : st >= 4 ? "#3ae07a" : "#38bdf8";
+    const lbls = [T.nst, T.rol, T.ful, T.psh, T.hok, T.sft];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.nst, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintDrw.cols = [0.42, 0.28, 0.30];
+export const makeDrawerSlideHud = () => makeHud("drawerSlide", "drawer-hud", "🗄️", "Hide / show diagram", paintDrw);
+
+// ======================= Seatbelt Inertia Retractor (v34) =======================
+export const SBT_T = 36, SBT_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function seatbeltRetractorState(tc) {
+  const ph = stepIdx(SBT_STEPS, tc);
+  const pay = ph === 0 ? lerp(0.05, 0.85, sm(tc / 5.4))
+    : ph === 1 ? lerp(0.85, 0.95, sm((tc - 6) / 5.0))
+    : ph === 2 ? lerp(0.95, 0.42, sm((tc - 12) / 5.4))
+    : ph === 3 ? lerp(0.42, 0.47, sm((tc - 18) / 2.2))
+    : ph === 4 ? 0.47
+    : lerp(0.47, 0.05, sm((tc - 32.5) / 3.2));
+  const decelG = ph === 3 ? lerp(0.05, 0.85, sm((tc - 18.5) / 3.0))
+    : ph === 4 ? 0.85
+    : ph === 5 ? lerp(0.85, 0.0, sm((tc - 30.2) / 2.4))
+    : 0.05;
+  const locked = decelG >= 0.45;
+  const tilt = clamp((decelG - 0.1) / 0.75, 0, 1);
+  return { ph, pay, decelG, locked, tilt };
+}
+const SBTL = {
+  en: { a: "Deceleration (g) & lock 0.45g", b: "Ratchet & pawl lock", c: "Stage", pul: "GENTLE PULL", spr: "CLOCK SPRING", rew: "SLACK REWIND", jlt: "0.85g BRAKE!", pwl: "PAWL JAMS TEETH", rel: "SETTLE & UNLOCK" },
+  "zh-TW": { a: "煞車減速度 (g) 與 0.45g 鎖止線", b: "棘輪與棘爪狀態", c: "守護階段", pul: "輕拉順暢出帶", spr: "蝸形簧蓄力貼身", rew: "放手自動回捲", jlt: "0.85g 急煞甩錘", pwl: "棘爪瞬咬棘輪", rel: "平穩自動解鎖" },
+  id: { a: "Perlambatan (g) & batas 0,45g", b: "Kunci ratchet & pawl", c: "Tahap", pul: "TARIK HALUS", spr: "PEGAS SPIRAL", rew: "GULUNG OTOMATIS", jlt: "REM 0,85g!", pwl: "PAWL KUNCI GIGI", rel: "STABIL & BUKA" },
+  ja: { a: "減速度 (g) と 0.45g ロック線", b: "ラチェット＆ロック爪", c: "作動段階", pul: "ゆっくり引出し", spr: "渦巻きバネ蓄力", rew: "たるみ自動巻取", jlt: "0.85g 急減速!", pwl: "爪が瞬時噛合", rel: "安定・自動解除" },
+  fr: { a: "Décélération (g) & seuil 0,45g", b: "Rochet & cliquet", c: "Étape", pul: "TIRAGE DOUX", spr: "RESSORT SPIRAL", rew: "ENROULEMENT", jlt: "FREINAGE 0,85g!", pwl: "CLIQUET BLOQUÉ", rel: "DÉVERROUILLAGE" },
+};
+function paintSbt(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SBTL[lg] || SBTL.en, S = seatbeltRetractorState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st >= 3, T.a, fs);
+  frame(1, S.locked, T.b, fs);
+  frame(2, true, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 28 : 34, y1 = H - (small ? 18 : 22);
+    const yTh = lerp(y1, y0, 0.45 / 1.0);
+    g.strokeStyle = "#ff3a3a88"; g.lineWidth = 1; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(x0, yTh); g.lineTo(x0 + w, yTh); g.stroke();
+    g.setLineDash([]);
+    g.strokeStyle = "#ff3a3a"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = seatbeltRetractorState(u * SBT_T), x = x0 + u * w, y = lerp(y1, y0, s2.decelG);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = seatbeltRetractorState(u * SBT_T), x = x0 + u * w, y = lerp(y1, y0, s2.pay * 0.9);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / SBT_T) * w, cy = lerp(y1, y0, S.decelG);
+    g.fillStyle = S.locked ? "#ff3a3a" : "#38bdf8"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(S.decelG.toFixed(2) + " g  (lock ≥ 0.45 g)", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", S.locked ? "#ff3a3a" : "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.locked ? "#ff3a3a" : "#3ae07a";
+    fit(S.locked ? "LOCKED!" : "FREE SPOOL", cx, small ? 36 : 43, w, small ? 11 : 13, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * S.tilt), small ? 9 : 11);
+    fit(S.locked ? "Pawl jammed in <15 ms" : "Clock spring snug", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 3 || st === 4 ? "#ff3a3a" : st === 5 ? "#3ae07a" : "#38bdf8";
+    const lbls = [T.pul, T.spr, T.rew, T.jlt, T.pwl, T.rel];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.pul, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintSbt.cols = [0.42, 0.28, 0.30];
+export const makeSeatbeltRetractorHud = () => makeHud("seatbeltRetractor", "seatbelt-hud", "🚗", "Hide / show diagram", paintSbt);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -4194,4 +4397,7 @@ export const HUD_REGISTRY = {
   mechanicalPencil: makeMechanicalPencilHud,
   piezoLighter: makePiezoLighterHud,
   mechKeySwitch: makeMechKeySwitchHud,
+  mouseEncoder: makeMouseEncoderHud,
+  drawerSlide: makeDrawerSlideHud,
+  seatbeltRetractor: makeSeatbeltRetractorHud,
 };

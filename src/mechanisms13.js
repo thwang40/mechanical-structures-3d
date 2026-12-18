@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, PEN2_T, PEN2_STEPS, mechanicalPencilState, makeMechanicalPencilHud, PZO_T, PZO_STEPS, piezoLighterState, makePiezoLighterHud, KSW_T, KSW_STEPS, mechKeySwitchState, makeMechKeySwitchHud } from "./medviz.js";
+import { stepIdx, PEN2_T, PEN2_STEPS, mechanicalPencilState, makeMechanicalPencilHud, PZO_T, PZO_STEPS, piezoLighterState, makePiezoLighterHud, KSW_T, KSW_STEPS, mechKeySwitchState, makeMechKeySwitchHud, MOU_T, MOU_STEPS, mouseEncoderState, makeMouseEncoderHud, DRW_T, DRW_STEPS, drawerSlideState, makeDrawerSlideHud, SBT_T, SBT_STEPS, seatbeltRetractorState, makeSeatbeltRetractorHud } from "./medviz.js";
 function mkLabel13(parent, text, color, x, y, z, w = 0.26) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -262,20 +262,40 @@ export function buildMouseEncoder() {
   const lbtn = K.add("plunger", box(0.07, 0.004, 0.08), "white", pG, "btn"); lbtn.position.set(MX, MY + 0.03, MZ + 0.01); K.mat("plunger", "white", "btn").color.set(0xd8dde6);
   const lf = K.group("leaf"); const up = new THREE.Group(), dn = new THREE.Group(); lf.add(up); lf.add(dn);
   K.add("leaf", tube([[MX - 0.022, MY - 0.005, MZ], [MX, MY + 0.008, MZ], [MX + 0.018, MY + 0.007, MZ]], 0.0012, 20), "copper", up); K.add("leaf", tube([[MX - 0.022, MY - 0.005, MZ], [MX, MY - 0.002, MZ], [MX + 0.018, MY - 0.007, MZ]], 0.0012, 20), "copper", dn);
-  const st = { scroll: 0, pulse: 0, click: 0, contact: 0 }; let ang = 0, sw = 0;
-  K.flow({ pts: [[ax, ay + 0.06, az + 0.04], [ax, ay + 0.045, az - 0.02], [ax, ay + 0.02, az - 0.05]], c0: 0xff6a3a, n: 3, speed: 0.06, size: 0.012, active: () => st.scroll });
-  K.flow({ pts: [[ax + 0.025, 0.012, az + 0.02], [ax - 0.04, 0.012, az + 0.0], [-0.06, 0.012, -0.08]], c0: 0xff3a6a, n: 6, speed: 0.12, size: 0.009, active: () => st.pulse * (Math.sin(ang * 12) > 0 ? 1 : 0.2) });
-  K.flow({ pts: [[MX + 0.02, MY - 0.012, MZ], [MX + 0.04, 0.01, MZ - 0.04], [0.02, 0.01, -0.1]], c0: 0xffd23a, n: 5, speed: 0.1, size: 0.009, active: () => st.contact * sw });
-  const lb = { c: label(K.root, "CLICK!", "#ff6a3a", V(-0.13, 0.11, 0.0), 0.11), p: label(K.root, "IR PULSES", "#ff3a6a", V(0.12, 0.13, 0.08), 0.14) };
-  return { K, closeup: "switchBody", closeDir: [-0.4, 0.5, 1.5], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const st = { scroll: 0, pulse: 0, click: 0, contact: 0 };
+  K.flow({ pts: [[ax, ay + 0.05, az + 0.04], [ax, ay + 0.04, az - 0.02]], c0: 0x3a8aff, n: 3, speed: 0.06, size: 0.012, active: () => st.scroll });
+  K.flow({ pts: [[ax + 0.033, ay + 0.012, az], [ax + 0.033, ay + 0.012, az - 0.07]], c0: 0xff3a6a, n: 5, speed: 0.08, size: 0.009, active: () => st.pulse });
+  K.flow({ pts: [[MX, MY + 0.07, MZ], [MX, MY + 0.038, MZ]], c0: 0xff6a3a, n: 3, speed: 0.06, size: 0.012, active: () => st.click });
+  K.flow({ pts: [[MX - 0.02, MY - 0.009, MZ], [MX + 0.02, MY - 0.009, MZ], [MX + 0.02, 0.01, MZ - 0.05]], c0: 0x3ac46a, n: 4, speed: 0.08, size: 0.009, active: () => st.contact });
+  const lb = [
+    mkLabel13(K.root, "SCROLL + HEX SHAFT", "#38bdf8", 0.0, 0.145, 0.07, 0.17),
+    mkLabel13(K.root, "12-SLOT IR BEAM", "#ff3a6a", 0.075, 0.13, 0.06, 0.17),
+    mkLabel13(K.root, "90° QUADRATURE A/B", "#ff3a6a", 0.07, 0.095, 0.01, 0.18),
+    mkLabel13(K.root, "PLUNGER PUSHES LEAF", "#f59e0b", -0.07, 0.105, -0.02, 0.18),
+    mkLabel13(K.root, "SNAP-ACTION CLICK!", "#3ae07a", -0.07, 0.095, -0.02, 0.18),
+    mkLabel13(K.root, "SPRING REBOUND", "#38bdf8", -0.06, 0.105, -0.01, 0.17),
+  ];
+  const hud = makeMouseEncoderHud();
+  return { K, closeup: "switchBody", closeDir: [-0.4, 0.5, 1.5], steps: MOU_STEPS, hud,
+    stepCam: [
+      { dir: [0.6, 0.6, 1.2], target: [0.0, 0.07, 0.06], dist: 0.36 },
+      { dir: [1.1, 0.45, 0.7], target: [0.025, 0.075, 0.06], dist: 0.30 },
+      { dir: [1.0, 0.55, 0.9], target: [0.025, 0.06, 0.04], dist: 0.34 },
+      { dir: [-0.7, 0.55, 1.1], target: [-0.05, 0.04, -0.02], dist: 0.30 },
+      { dir: [-0.4, 0.45, 1.3], target: [-0.05, 0.032, -0.02], dist: 0.27 },
+      { dir: [-0.6, 0.6, 1.2], target: [-0.02, 0.05, 0.01], dist: 0.38 },
+    ],
     explode: { pcb: [0, -0.08, 0], shell: [0, 0.18, 0], shaft: [0.08, 0.06, 0.06], wheel: [0, 0.1, 0.08], encoder: [0.14, 0.04, 0.06], switchBody: [-0.12, 0.02, 0.02], plunger: [-0.12, 0.1, 0.02], leaf: [-0.12, 0.06, 0.1] },
-    animate(t) { const tc = t % 12;
-      st.scroll = tc < 3 ? 1 : 0; st.pulse = tc >= 3 && tc < 6 ? 1 : 0; st.click = tc >= 6 && tc < 9 ? 1 : 0; st.contact = tc >= 9 ? 1 : 0;
-      if (tc < 6) ang += 0.025; wG.rotation.x = -ang; sfG.rotation.x = -ang; eG.rotation.x = -ang;
-      beam.material.opacity = tc < 6 && Math.sin(ang * 12) > 0 ? 0.9 : 0.05;
-      const ph = tc >= 6 ? ((tc - 6) % 1.5) / 1.5 : 1; const pr = ph < 0.4 ? S01(ph / 0.4) : 1 - S01((ph - 0.5) / 0.4); pG.position.y = -0.004 * pr; sw = pr > 0.6 ? 1 : 0;
-      up.visible = !sw; dn.visible = !!sw;
-      fade(lb.c, tc >= 6 && sw); fade(lb.p, st.pulse);
+    animate(t) { const p = t % MOU_T, S = mouseEncoderState(p), ph = S.ph;
+      st.scroll = ph === 0 ? 1 : 0; st.pulse = ph === 1 || ph === 2 ? 1 : 0;
+      st.click = ph === 3 ? 1 : 0; st.contact = S.snapped ? 1 : 0;
+      wG.rotation.x = -S.wheelAngle; sfG.rotation.x = -S.wheelAngle; eG.rotation.x = -S.wheelAngle;
+      beam.material.opacity = S.scrolling ? (S.chA ? 0.95 : 0.12) : 0.04;
+      pG.position.y = -0.0045 * S.press;
+      up.visible = !S.snapped; dn.visible = !!S.snapped;
+      setEm(K.mat("encoder", "white", "ir"), [1.0, 0.25, 0.42], S.scrolling ? 0.75 : 0);
+      setEm(K.mat("switchBody", "brass", "c"), [0.25, 0.95, 0.45], S.snapped ? 0.85 : 0);
+      fadeLb13(lb, ph); hud.draw(p);
     } };
 }
 
@@ -297,21 +317,37 @@ export function buildDrawerSlide() {
   const hk = K.group("hook"); const hG = new THREE.Group(); hk.add(hG); const hs = new THREE.Shape(); hs.moveTo(0, 0); hs.lineTo(0.03, 0); hs.lineTo(0.03, 0.022); hs.lineTo(0.022, 0.022); hs.lineTo(0.022, 0.008); hs.lineTo(0.008, 0.008); hs.lineTo(0.008, 0.022); hs.lineTo(0, 0.022); hs.lineTo(0, 0);
   K.add("hook", extrude(hs, 0.006).translate(-0.015, -0.03, -0.003), "orange", hG, "h"); K.mat("hook", "orange", "h").color.set(0xf06a3a); hG.position.set(-0.195, Y + 0.004, -0.004);
   K.add("hook", helix(0.004, 1, 8, 0.0007).rotateZ(Math.PI / 2), "steel", hk).position.set(-0.21, Y - 0.02, -0.006); hk.children[1].scale.x = 0.04;
-  const st = { pull: 0, roll: 0, push: 0, soft: 0 }; let e = 0;
-  K.flow({ pts: [[0.25, Y + 0.09, 0.2], [0.38, Y + 0.09, 0.2]], c0: 0xff6a3a, n: 3, speed: 0.08, size: 0.016, active: () => st.pull });
-  K.flow({ pts: [[0.38, Y + 0.09, 0.2], [0.25, Y + 0.09, 0.2]], c0: 0x3a8aff, n: 3, speed: 0.08, size: 0.016, active: () => st.push });
-  K.flow({ pts: [[-0.08, Y - 0.06, 0.0], [-0.16, Y - 0.06, 0.0]], c0: 0x3ac46a, n: 3, speed: 0.03, size: 0.012, active: () => st.soft });
-  const lb = { h: label(K.root, "½ SPEED", "#3a8aff", V(0.05, Y + 0.07, -0.02), 0.11), s: label(K.root, "SOFT-CLOSE", "#3ac46a", V(-0.2, Y + 0.08, 0.0), 0.15) };
-  return { K, closeup: "balls", closeDir: [0.3, 0.4, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const st = { pull: 0, push: 0, soft: 0 };
+  K.flow({ pts: [[0.25, Y + 0.09, 0.2], [0.42, Y + 0.09, 0.2]], c0: 0xff6a3a, n: 3, speed: 0.08, size: 0.016, active: () => st.pull });
+  K.flow({ pts: [[0.42, Y + 0.09, 0.2], [0.25, Y + 0.09, 0.2]], c0: 0x3a8aff, n: 3, speed: 0.08, size: 0.016, active: () => st.push });
+  K.flow({ pts: [[-0.08, Y - 0.06, 0.0], [-0.18, Y - 0.06, 0.0]], c0: 0x3ac46a, n: 3, speed: 0.035, size: 0.012, active: () => st.soft });
+  const lb = [
+    mkLabel13(K.root, "3 NESTED RAILS", "#38bdf8", 0.0, Y + 0.11, 0.0, 0.22),
+    mkLabel13(K.root, "BALL CAGE ½ SPEED", "#3ae07a", 0.12, Y + 0.11, -0.01, 0.24),
+    mkLabel13(K.root, "100% TELESCOPIC", "#f06a3a", 0.26, Y + 0.12, 0.02, 0.24),
+    mkLabel13(K.root, "SMOOTH RACEWAYS", "#38bdf8", 0.14, Y + 0.11, 0.0, 0.23),
+    mkLabel13(K.root, "PIN CATCHES HOOK", "#f59e0b", -0.17, Y + 0.08, 0.01, 0.23),
+    mkLabel13(K.root, "OIL SOFT-CLOSE", "#3ae07a", -0.17, Y + 0.08, 0.01, 0.22),
+  ];
+  const hud = makeDrawerSlideHud();
+  return { K, closeup: "balls", closeDir: [0.3, 0.4, 1.6], steps: DRW_STEPS, hud,
+    stepCam: [
+      { dir: [0.2, 0.45, 1.5], target: [0.0, Y, 0.02], dist: 0.78 },
+      { dir: [0.3, 0.4, 1.5], target: [0.12, Y, 0.02], dist: 0.85 },
+      { dir: [0.25, 0.5, 1.6], target: [0.22, Y, 0.03], dist: 1.02 },
+      { dir: [0.3, 0.45, 1.5], target: [0.10, Y, 0.02], dist: 0.84 },
+      { dir: [-0.25, 0.35, 1.4], target: [-0.15, Y - 0.01, 0.0], dist: 0.46 },
+      { dir: [-0.3, 0.35, 1.4], target: [-0.16, Y - 0.02, 0.0], dist: 0.44 },
+    ],
     explode: { outerRail: [0, 0, -0.1], middleRail: [0, 0.06, -0.05], innerRail: [0, 0.12, 0], drawer: [0, 0.25, 0.1], balls: [0, 0.03, 0.08], damper: [0, -0.08, 0.04], hook: [-0.05, -0.05, 0.08] },
-    animate(t) { const tc = t % 12;
-      st.pull = tc < 3 ? 1 : 0; st.roll = tc >= 3 && tc < 6 ? 1 : 0; st.push = tc >= 6 && tc < 9 ? 1 : 0; st.soft = tc >= 9 ? 1 : 0;
-      e = tc < 6 ? S01((tc - 0.5) / 5) : tc < 9 ? 1 - 0.88 * S01((tc - 6.3) / 2.5) : 0.12 * (1 - S01((tc - 9.1) / 2.6));
+    animate(t) { const p = t % DRW_T, S = drawerSlideState(p), ph = S.ph, e = S.ext;
+      st.pull = ph === 1 || ph === 2 ? 1 : 0; st.push = ph === 3 ? 1 : 0; st.soft = ph >= 4 ? 1 : 0;
       mG.position.x = e * 0.2; iG.position.x = e * 0.42; dG.position.x = e * 0.42; c1.position.x = e * 0.1; c2.position.x = e * 0.1;
       balls.forEach((b) => (b.rotation.z = -e * 40));
-      const he = Math.min(e, 0.12); hG.position.x = -0.195 + he * 0.42; hG.rotation.z = e > 0.12 ? -0.5 : 0; hk.children[1].scale.x = 0.04 + he * 0.3;
+      const he = Math.min(e, 0.14); hG.position.x = -0.195 + he * 0.42; hG.rotation.z = e > 0.14 ? -0.5 : 0; hk.children[1].scale.x = 0.04 + he * 0.3;
       rod.position.x = he * 0.42 * 0.8;
-      fade(lb.h, st.roll || st.pull); fade(lb.s, st.soft);
+      setEm(K.mat("hook", "orange", "h"), [1.0, 0.55, 0.15], ph === 4 ? 0.7 : 0);
+      fadeLb13(lb, ph); hud.draw(p);
     } };
 }
 
@@ -328,23 +364,39 @@ export function buildSeatbeltRetractor() {
   K.add("clockSpring", tube(pts, 0.0012, 400), "blued", csG); const chM = K.mat("clockSpring", "clearPlastic", "h"); chM.opacity = 0.3; chM.side = THREE.DoubleSide; own(K, "clockSpring", new THREE.Mesh(cyl(0.062, 0.012, 48, 0.062, true).rotateX(Math.PI / 2), chM), cs).position.set(0, CY, -0.075);
   const rt = K.group("ratchet"); const rG = new THREE.Group(); rG.position.set(0, CY, 0.068); rt.add(rG); K.add("ratchet", gear(18, 0.006, 0.006), "steel", rG, "r").position.z = -0.003; K.mat("ratchet", "steel", "r").color.set(0xa8b0bc);
   const pw = K.group("pawl"); const pwG = new THREE.Group(); pwG.position.set(0.075, CY - 0.05, 0.068); pw.add(pwG); const ps = new THREE.Shape(); ps.moveTo(0, -0.005); ps.lineTo(0, 0.005); ps.lineTo(-0.035, 0.012); ps.lineTo(-0.04, 0.004); ps.lineTo(0, -0.005);
-  K.add("pawl", extrude(ps, 0.006).translate(0, 0, -0.003), "red", pwG); K.add("pawl", cyl(0.003, 0.012, 10).rotateX(Math.PI / 2), "steel", pw).position.set(0.075, CY - 0.05, 0.068);
-  const pd = K.group("pendulum"); const pdG = new THREE.Group(); pdG.position.set(0.08, 0.07, 0.068); pd.add(pdG); K.add("pendulum", cyl(0.0018, 0.04, 8).translate(0, -0.02, 0), "steel", pdG); K.add("pendulum", new THREE.SphereGeometry(0.011, 20, 14), "brass", pdG).position.y = -0.042;
+  K.add("pawl", extrude(ps, 0.006).translate(0, 0, -0.003), "red", pwG, "pw"); K.add("pawl", cyl(0.003, 0.012, 10).rotateX(Math.PI / 2), "steel", pw).position.set(0.075, CY - 0.05, 0.068);
+  const pd = K.group("pendulum"); const pdG = new THREE.Group(); pdG.position.set(0.08, 0.07, 0.068); pd.add(pdG); K.add("pendulum", cyl(0.0018, 0.04, 8).translate(0, -0.02, 0), "steel", pdG); K.add("pendulum", new THREE.SphereGeometry(0.011, 20, 14), "brass", pdG, "b").position.y = -0.042;
   K.add("pendulum", cyl(0.016, 0.01, 24, 0.022, true), "dark", pd).position.set(0.08, 0.02, 0.068);
-  const st = { pull: 0, ret: 0, brake: 0, lock: 0 }; let pay = 0, ang = 0, tilt = 0;
-  K.flow({ pts: [[0.03, 0.24, 0.06], [0.03, 0.31, 0.06]], c0: 0xff6a3a, n: 3, speed: 0.08, size: 0.016, active: () => st.pull });
-  K.flow({ pts: [[0.03, 0.31, 0.06], [0.03, 0.24, 0.06]], c0: 0x3a8aff, n: 3, speed: 0.08, size: 0.016, active: () => st.ret });
-  K.flow({ pts: [[0.2, 0.06, 0.1], [0.12, 0.06, 0.1]], c0: 0xff3a3a, n: 3, speed: 0.08, size: 0.02, active: () => st.brake });
-  const lb = { b: label(K.root, "BRAKE! LOCKED", "#ff3a3a", V(0.17, 0.24, 0.08), 0.17), c: label(K.root, "CLOCK SPRING", "#3a8aff", V(-0.17, 0.22, -0.06), 0.16) };
-  return { K, closeup: "ratchet", closeDir: [0.6, 0.3, 1.5], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const st = { pull: 0, ret: 0, brake: 0 };
+  K.flow({ pts: [[0.03, 0.24, 0.06], [0.03, 0.32, 0.06]], c0: 0xff6a3a, n: 3, speed: 0.08, size: 0.016, active: () => st.pull });
+  K.flow({ pts: [[0.03, 0.32, 0.06], [0.03, 0.24, 0.06]], c0: 0x3a8aff, n: 3, speed: 0.08, size: 0.016, active: () => st.ret });
+  K.flow({ pts: [[0.21, 0.06, 0.1], [0.11, 0.06, 0.1]], c0: 0xff3a3a, n: 3, speed: 0.08, size: 0.02, active: () => st.brake });
+  const lb = [
+    mkLabel13(K.root, "SMOOTH WEBBING PULL", "#38bdf8", 0.0, 0.31, 0.02, 0.20),
+    mkLabel13(K.root, "CLOCK SPRING COILS", "#38bdf8", -0.14, 0.22, -0.08, 0.20),
+    mkLabel13(K.root, "AUTO SLACK REWIND", "#3ae07a", 0.0, 0.31, 0.02, 0.20),
+    mkLabel13(K.root, "0.85g BRAKE JOLT!", "#ff3a3a", 0.15, 0.09, 0.09, 0.19),
+    mkLabel13(K.root, "PAWL LOCKS RATCHET!", "#ff3a3a", 0.12, 0.22, 0.09, 0.21),
+    mkLabel13(K.root, "SETTLES & UNLOCKS", "#3ae07a", 0.11, 0.22, 0.08, 0.20),
+  ];
+  const hud = makeSeatbeltRetractorHud();
+  return { K, closeup: "ratchet", closeDir: [0.6, 0.3, 1.5], steps: SBT_STEPS, hud,
+    stepCam: [
+      { dir: [0.6, 0.4, 1.4], target: [0.02, 0.16, 0.0], dist: 0.56 },
+      { dir: [-0.9, 0.35, -1.2], target: [0.0, CY, -0.06], dist: 0.46 },
+      { dir: [0.5, 0.45, 1.4], target: [0.0, 0.16, 0.0], dist: 0.56 },
+      { dir: [0.7, 0.25, 1.3], target: [0.06, 0.08, 0.07], dist: 0.42 },
+      { dir: [0.55, 0.3, 1.35], target: [0.04, 0.11, 0.07], dist: 0.40 },
+      { dir: [0.6, 0.4, 1.45], target: [0.02, 0.13, 0.02], dist: 0.54 },
+    ],
     explode: { frame: [0, -0.1, 0], spool: [0, 0.05, 0], webbing: [0, 0.12, 0.0], clockSpring: [0, 0, -0.16], ratchet: [0, 0, 0.12], pawl: [0.08, -0.04, 0.16], pendulum: [0.12, -0.08, 0.14] },
-    animate(t) { const tc = t % 12;
-      st.pull = tc < 3 ? 1 : 0; st.ret = tc >= 3 && tc < 6 ? 1 : 0; st.brake = tc >= 6 && tc < 9 ? 1 : 0; st.lock = tc >= 9 ? 1 : 0;
-      pay = tc < 3 ? S01((tc - 0.3) / 2.6) : tc < 6 ? 1 - 0.6 * S01((tc - 3) / 2.6) : tc < 6.5 ? 0.4 + 0.04 * S01((tc - 6) / 0.5) : tc < 11.3 ? 0.44 : 0.44 * (1 - S01((tc - 11.3) / 0.7));
-      ang = pay * 14; sG.rotation.z = ang; rG.rotation.z = ang; csG.rotation.z = ang * 0.5; tex.offset.y = -ang * 0.3; tex2.offset.y = -pay * 2.5;
+    animate(t) { const p = t % SBT_T, S = seatbeltRetractorState(p), ph = S.ph, pay = S.pay;
+      st.pull = ph === 0 || ph === 1 ? 1 : 0; st.ret = ph === 2 || (ph === 5 && p > 32.5) ? 1 : 0; st.brake = ph === 3 || ph === 4 ? 1 : 0;
+      const ang = pay * 14; sG.rotation.z = ang; rG.rotation.z = ang; csG.rotation.z = ang * 0.5; tex.offset.y = -ang * 0.3; tex2.offset.y = -pay * 2.5;
       const r = 0.055 - pay * 0.02; wound.scale.set(r, r, 1); strap.position.set(r, CY, 0);
-      const brk = tc >= 6 && tc < 11.2; tilt += ((brk ? 0.6 : 0) - tilt) * 0.2; pdG.rotation.z = tilt; pwG.rotation.z = -tilt * 0.9;
-      fade(lb.b, brk && tc > 6.3); fade(lb.c, st.ret);
+      const tilt = S.tilt * 0.62; pdG.rotation.z = tilt; pwG.rotation.z = -tilt * 0.9;
+      setEm(K.mat("pendulum", "brass", "b"), [1.0, 0.55, 0.1], ph === 3 ? 0.75 : 0);
+      setEm(K.mat("pawl", "red", "pw"), [1.0, 0.2, 0.2], S.locked ? 0.85 : 0);
+      fadeLb13(lb, ph); hud.draw(p);
     } };
 }
-
