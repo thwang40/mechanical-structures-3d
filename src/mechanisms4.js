@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { Kit, extrude, helix, spiral, lathe, cyl, box, bar, tube, rbox, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, DC_T, DC_STEPS, doorAngle, makeDoorCloserHud } from "./medviz.js";
+function mkLabel4(parent, text, color, x, y, z, w = 0.32) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb4 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const toX = (g) => { g.rotateZ(-Math.PI / 2); return g; };
@@ -53,20 +62,42 @@ export function buildDoorCloser() {
   K.flow({ pts: [[X1 - 0.02, -0.07, 0.0], [0.08, -0.07, 0.0]], c0: 0xff5a3a, n: 5, speed: 0.12, size: 0.026, active: () => st.close });
   K.flow({ pts: [[0.36, 0.16, 0.36], [0.36, 0.16, 0.12]], c0: 0x4dff9a, n: 5, speed: 0.15, size: 0.026, active: () => st.open });
   const H = V(-0.38, 0.16, 0.18);
-  return { K, closeup: "piston", steps: [[0, 2.5], [0.5, 2.8], [3.8, 6], [6, 9.5]],
+  const hud = makeDoorCloserHud();
+  const lb = [
+    mkLabel4(K.root, "① Open → load spring", "#3ae07a", 0.10, 0.22, 0.14, 0.34),
+    mkLabel4(K.root, "② Oil passes check valve", "#f59e0b", -0.05, 0.14, 0.14, 0.35),
+    mkLabel4(K.root, "③ Spring pushes back", "#ef4444", 0.16, -0.10, 0.14, 0.34),
+    mkLabel4(K.root, "④ Needle valve throttles", "#f59e0b", -0.22, 0.14, 0.14, 0.35),
+    mkLabel4(K.root, "⑤ Smooth sweep 90°→15°", "#fb923c", 0.0, 0.22, 0.16, 0.36),
+    mkLabel4(K.root, "⑥ Gentle latch 15°→0°", "#a855f7", -0.18, 0.16, 0.14, 0.35),
+  ];
+  const CAMS = [
+    [[0.04, 0.08, 0], 0.86, [0.4, 0.65, 1.7]],
+    [[-0.04, 0.02, 0], 0.68, [0.2, 0.45, 1.8]],
+    [[0.12, 0.0, 0], 0.72, [0.6, 0.45, 1.7]],
+    [[-0.18, 0.02, 0], 0.60, [-0.4, 0.45, 1.7]],
+    [[0.0, 0.06, 0], 0.86, [0.3, 0.6, 1.8]],
+    [[-0.10, 0.04, 0], 0.72, [-0.2, 0.5, 1.8]],
+  ];
+  return { K, closeup: "piston", steps: DC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { housing: [0, 0, -0.35], oil: [0, -0.25, 0.1], piston: [0, -0.15, 0.25], pinion: [0, 0.2, 0.1], arm: [0, 0.35, 0.1], spring: [0.2, -0.2, 0.2], valves: [-0.2, 0.1, 0.2], door: [0, -0.1, -0.5] },
     animate(t) {
-      const tc = t % 10;
-      const a = tc < 2.5 ? 1.5 * sm(tc / 2.5) : tc < 4 ? 1.5 : tc < 7.5 ? lerp(1.5, 0.18, sm((tc - 4) / 3.5)) : tc < 9.4 ? lerp(0.18, 0, sm((tc - 7.5) / 1.9)) : 0;
-      st.open = tc > 0.2 && tc < 2.4 ? 1 : 0; st.close = tc > 4 && tc < 9.3 ? 1 : 0;
+      const p = ((t % DC_T) + DC_T) % DC_T, ph = stepIdx(DC_STEPS, p);
+      const a = doorAngle(p);
+      st.open = p >= 0.4 && p < 11.5 ? 1 : 0;
+      st.close = p >= 12.2 && p < 35.2 ? 1 : 0;
       pin.rotation.y = -a; top.rotation.y = -a + 0.25;
       const px = a * PR; pis.position.x = px;
       const sL = X1 - (px + 0.07); spr.position.x = px + 0.07; spr.scale.set(Math.max(0.05, sL), 1, 1);
+      ball.position.x = st.open ? -0.082 : -0.071;
       top.updateMatrixWorld(true); ag.updateMatrixWorld(true);
       const T = top.localToWorld(V(0.205, 0, 0)); ag.worldToLocal(T);
-      const b = a * 0.62; const S = V(H.x + Math.cos(b - 0.05) * 0.62, 0.16, H.z + Math.sin(-b + 0.05) * 0.62 * -1 + 0.0);
+      const b = a * 0.62; const S = V(H.x + Math.cos(b - 0.05) * 0.62, 0.16, H.z + Math.sin(-b + 0.05) * 0.62 * -1);
       shoe.position.copy(S); shoe.rotation.y = -b;
       elbow.position.copy(T); setBar(fore, T, S); fore.scale.x = fore.scale.z = 1;
+      fadeLb4(lb, ph);
+      hud.draw(p);
     } };
 }
 

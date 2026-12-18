@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, extrude, helix, lathe, cyl, box, bar, tube, rbox, glowSprite, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, TT_T, TT_STEPS, toiletLevel, makeToiletHud, MF_T, MF_STEPS, faucetState, makeFaucetHud, CB_T, CB_STEPS, makeBreakerHud } from "./medviz.js";
+import { stepIdx, TT_T, TT_STEPS, toiletLevel, makeToiletHud, MF_T, MF_STEPS, faucetState, makeFaucetHud, CB_T, CB_STEPS, makeBreakerHud, TS_T, TS_STEPS, makeToasterHud, RC_T, RC_STEPS, riceTemp, makeRiceHud, CP_T, CP_STEPS, compAngle, makeCompressorHud } from "./medviz.js";
 function mkLabel3(parent, text, color, x, y, z, w = 0.32) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -360,19 +360,40 @@ export function buildToaster() {
   for (const z of [-0.06, 0.06]) for (const s of [-1, 1]) for (const y of [0.12, 0.2]) K.flow({ pts: [[-0.03, y, z + s * 0.045], [-0.03, y, z + s * 0.014]], c0: 0xff7a2a, n: 3, speed: 0.06, size: 0.016, active: () => st.heat });
   K.flow({ pts: [[0.12, 0.02, 0.09], [0.19, 0.02, 0.09], [0.19, 0.05, 0.075]], c0: 0x7fd0ff, n: 5, speed: 0.12, size: 0.012, active: () => st.mag });
   const pale = new THREE.Color(0xf3dfae), gold = new THREE.Color(0xc98a3a), dark = new THREE.Color(0x8a5224);
-  return { K, closeup: "elements", steps: [[0.5, 2.2], [1.8, 3.4], [3, 9], [8.6, 11]],
+  const hud = makeToasterHud();
+  const lb = [
+    mkLabel3(K.root, "① Push lever down", "#f59e0b", 0.22, 0.24, 0.14, 0.32),
+    mkLabel3(K.root, "② Latch closes power", "#38bdf8", 0.16, 0.08, 0.16, 0.33),
+    mkLabel3(K.root, "③ Coils toast bread", "#ff6b35", 0.0, 0.30, 0.14, 0.33),
+    mkLabel3(K.root, "④ Timer counts down", "#eab308", 0.16, 0.16, 0.18, 0.33),
+    mkLabel3(K.root, "⑤ Magnet cuts off", "#38bdf8", 0.18, 0.08, 0.16, 0.32),
+    mkLabel3(K.root, "⑥ Spring pops toast!", "#3ae07a", 0.0, 0.36, 0.12, 0.33),
+  ];
+  const CAMS = [
+    [[0.12, 0.14, 0], 0.72, [1.2, 0.55, 1.6]],
+    [[0.15, 0.06, 0.05], 0.56, [0.9, 0.35, 1.6]],
+    [[0.0, 0.18, 0], 0.68, [0.7, 0.65, 1.6]],
+    [[0.12, 0.12, 0.12], 0.58, [0.7, 0.45, 1.7]],
+    [[0.16, 0.06, 0.05], 0.56, [0.9, 0.35, 1.6]],
+    [[0.02, 0.22, 0], 0.74, [0.8, 0.6, 1.6]],
+  ];
+  return { K, closeup: "elements", steps: TS_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { shell: [0, 0, -0.45], toast: [0, 0.35, 0], carriage: [0.1, 0.12, 0.25], spring: [0.25, -0.05, 0.2], lever: [0.25, 0.05, 0.05], latch: [0.15, -0.12, 0.25], elements: [0, 0.05, 0.35], knob: [0.05, 0, 0.25] },
-    animate(t, dt) {
-      const tc = t % 12;
-      const down = tc < 1 ? 0 : tc < 2 ? sm(tc - 1) : tc < 9 ? 1 : tc < 9.35 ? 1 - (tc - 9) / 0.35 : tc < 9.6 ? -0.08 * Math.sin(((tc - 9.35) / 0.25) * Math.PI) : 0;
+    animate(t) {
+      const p = ((t % TS_T) + TS_T) % TS_T, ph = stepIdx(TS_STEPS, p);
+      const down = p < 1.2 ? 0 : p < 4.5 ? sm((p - 1.2) / 3.3) : p < 30.2 ? 1 : p < 31.2 ? 1 - sm((p - 30.2) / 1.0) : p < 32.0 ? -0.08 * Math.sin(((p - 31.2) / 0.8) * Math.PI) : 0;
       const y = 0.06 - down * 0.11; car.position.y = y; toastG.position.y = y; lev.position.y = y;
       spr.position.y = 0.105 + y; spr.scale.y = Math.max(0.02, 0.29 - (0.105 + y));
-      const heating = tc > 2 && tc < 9; st.mag = heating ? 1 : 0;
-      const hk = heating ? sm((tc - 2) / 0.8) : tc < 9.5 ? Math.max(0, 1 - (tc - 9) / 0.5) * (tc >= 9 ? 1 : 0) : 0; st.heat = hk;
+      const magOn = p >= 7.0 && p < 25.5; st.mag = magOn ? 1 : 0;
+      const hk = p >= 7.0 && p < 25.5 ? sm((p - 7.0) / 3.5) : p >= 25.5 ? Math.max(0, 1 - (p - 25.5) / 4.5) : 0;
+      st.heat = hk;
       if (!coilMat.userData.hl) { coilMat.emissive.set(0xff5a1a); coilMat.emissiveIntensity = hk * 5; }
-      glowM.material.opacity = st.mag * (0.5 + 0.3 * Math.sin(t * 6));
-      const b = tc < 2 ? 0 : tc < 9 ? (tc - 2) / 7 : 1;
+      glowM.material.opacity = st.mag * (0.5 + 0.3 * Math.sin(p * 6));
+      const b = clamp((p - 9) / 18, 0, 1);
       if (!toastMat.userData.hl) toastMat.color.copy(pale).lerp(gold, Math.min(1, b * 1.3)).lerp(dark, Math.max(0, b - 0.75) * 1.2);
+      fadeLb3(lb, ph);
+      hud.draw(p);
     } };
 }
 
@@ -426,23 +447,45 @@ export function buildRiceCooker() {
   K.flow({ pts: [[0.32, 0.01, 0.05], [0.2, 0.012, 0.03], [0.13, 0.028, 0.0], [0.0, 0.03, -0.12], [-0.12, 0.03, 0.0]], c0: 0xffe066, n: 14, speed: 0.22, size: 0.014, active: () => st.cur });
   for (const [x, z] of [[0.09, 0], [-0.09, 0], [0, 0.09], [0, -0.09]]) K.flow({ pts: [[x, 0.04, z], [x, 0.1, z], [x * 0.8, 0.18, z * 0.8]], c0: 0xff7a2a, n: 4, speed: 0.06, size: 0.016, active: () => st.heat });
   for (const [x, z] of [[0.05, 0.03], [-0.05, -0.02], [0.0, -0.06]]) K.flow({ pts: [[x, 0.2, z], [x * 1.2, 0.3, z], [x * 1.6, 0.45, z], [x * 2, 0.55, z]], c0: 0xe8f4ff, c1: 0xaad8ff, n: 6, speed: 0.12, size: 0.018, active: () => st.steam });
-  return { K, closeup: "magnet", steps: [[0.5, 2.2], [2, 7], [6.5, 8.2], [7.8, 10.5]],
+  const hud = makeRiceHud();
+  const lb = [
+    mkLabel3(K.root, "① Press cook lever", "#f59e0b", 0.24, 0.14, 0.10, 0.32),
+    mkLabel3(K.root, "② Boil water 100°C", "#ff6b35", 0.0, 0.24, 0.14, 0.32),
+    mkLabel3(K.root, "③ 100°C stays magnetic", "#38bdf8", 0.0, 0.02, 0.16, 0.34),
+    mkLabel3(K.root, "④ Water dry → >103°C", "#ef4444", 0.0, 0.18, 0.16, 0.34),
+    mkLabel3(K.root, "⑤ Curie loses magnet", "#ef4444", 0.0, 0.0, 0.16, 0.34),
+    mkLabel3(K.root, "⑥ Snap → Keep Warm", "#3ae07a", 0.22, 0.12, 0.12, 0.33),
+  ];
+  const CAMS = [
+    [[0.12, 0.06, 0], 0.68, [1.1, 0.45, 1.6]],
+    [[0.0, 0.16, 0], 0.74, [0.7, 0.6, 1.7]],
+    [[0.0, 0.08, 0], 0.64, [0.6, 0.4, 1.7]],
+    [[0.0, 0.12, 0], 0.66, [0.7, 0.5, 1.7]],
+    [[0.0, 0.02, 0], 0.54, [0.7, 0.25, 1.6]],
+    [[0.14, 0.08, 0], 0.68, [1.1, 0.4, 1.6]],
+  ];
+  return { K, closeup: "magnet", steps: RC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { outerPot: [0, -0.2, -0.4], lid: [0, 0.4, 0], innerPot: [0, 0.26, 0], rice: [0, 0.4, 0.25], heater: [0, -0.05, 0.25], magnet: [0, -0.2, 0.25], lever: [0.15, -0.25, 0.2], switch: [0.3, -0.05, 0.1] },
     animate(t) {
-      const tc = t % 12;
-      const pressed = tc < 1 ? 0 : tc < 1.6 ? sm((tc - 1) / 0.6) : tc < 8 ? 1 : tc < 8.25 ? 1 - (tc - 8) / 0.25 : 0;
+      const p = ((t % RC_T) + RC_T) % RC_T, ph = stepIdx(RC_STEPS, p);
+      const pressed = p < 1.5 ? 0 : p < 4.0 ? sm((p - 1.5) / 2.5) : p < 30.2 ? 1 : p < 31.0 ? 1 - sm((p - 30.2) / 0.8) : 0;
       btn.position.y = -pressed * 0.022; lev.rotation.z = -pressed * 0.16;
       pm.position.y = lerp(0.0, 0.056, pressed); msp.scale.y = lerp(0.04, 0.02, pressed); msp.position.y = -0.045;
-      const cooking = tc > 1.6 && tc < 8; const warm = tc >= 8.2 || tc < 1;
-      const temp = tc < 1.6 ? 25 : tc < 3 ? lerp(25, 100, (tc - 1.6) / 1.4) : tc < 6.8 ? 100 : tc < 8 ? lerp(100, 104, (tc - 6.8) / 1.2) : lerp(104, 70, Math.min(1, (tc - 8) / 3));
-      st.cur = cooking ? 1 : warm ? 0.25 : 0; st.heat = cooking ? 1 : 0; st.steam = tc > 3 && tc < 6.8 ? 1 : 0;
-      const em = cooking ? 1 : warm && tc > 8.2 ? 0.15 : 0; if (!ele.material.userData.hl) { ele.material.emissive.set(0xff5a1a); ele.material.emissiveIntensity = em * 4; } hglow.intensity = em * 1.2;
-      const wl = tc < 3 ? 0.03 : tc < 6.8 ? lerp(0.03, 0.0, (tc - 3) / 3.8) : 0;
-      const riceH = tc < 3 ? 0.06 : lerp(0.06, 0.08, Math.min(1, (tc - 3) / 4));
+      const cooking = p >= 5.5 && p < 30.2; const warm = p >= 30.5 || p < 1.5;
+      const temp = riceTemp(p);
+      st.cur = cooking ? 1 : warm ? 0.25 : 0; st.heat = cooking ? 1 : 0; st.steam = p >= 9 && p < 19 ? 1 : 0;
+      const em = cooking ? 1 : warm && p >= 30.5 ? 0.15 : 0;
+      if (!ele.material.userData.hl) { ele.material.emissive.set(0xff5a1a); ele.material.emissiveIntensity = em * 4; }
+      hglow.intensity = em * 1.2;
+      const wl = p < 10 ? 0.03 : p < 19 ? lerp(0.03, 0.0, (p - 10) / 9) : 0;
+      const riceH = p < 10 ? 0.06 : lerp(0.06, 0.082, Math.min(1, (p - 10) / 10));
       riceM.scale.y = riceH; riceM.position.y = 0.07 + riceH / 2; wat.visible = wl > 0.001; wat.scale.y = Math.max(0.001, wl + 0.004); wat.position.y = 0.07 + riceH - 0.002 + wl / 2;
-      if (!ferrite.material.userData.hl) { ferrite.material.emissive.set(0xff3a1a); ferrite.material.emissiveIntensity = clamp((temp - 100) / 4, 0, 1) * 0.8; }
+      if (!ferrite.material.userData.hl) { ferrite.material.emissive.set(0xff3a1a); ferrite.material.emissiveIntensity = clamp((temp - 100) / 4, 0, 1) * 0.9; }
       if (!lampC.material.userData.hl) lampC.material.emissiveIntensity = cooking ? 2.5 : 0;
-      if (!lampW.material.userData.hl) lampW.material.emissiveIntensity = warm && tc > 8.2 ? 2.5 : 0;
+      if (!lampW.material.userData.hl) lampW.material.emissiveIntensity = warm && p >= 30.5 ? 2.5 : 0;
+      fadeLb3(lb, ph);
+      hud.draw(p);
     } };
 }
 
@@ -507,20 +550,43 @@ export function buildCompressor() {
   K.flow({ pts: [[0.022, 0.27, 0.0], [0.022, 0.315, 0.0], [0.06, 0.335, 0.0], [0.13, 0.335, 0.0], [0.17, 0.26, 0.0], [0.26, 0.25, 0.0]], c0: 0xff7a2a, c1: 0xff3a1a, n: 14, speed: 0.3, size: 0.017, active: () => st.outT });
   const cB = new THREE.Color(0x5fb8ff), cO = new THREE.Color(0xff6a20);
   let ang = 0;
-  return { K, closeup: "valves", steps: [[0, 1.96], [1.96, 3.4], [3.4, 3.93], [0, 7.85]],
+  const hud = makeCompressorHud();
+  const lb = [
+    mkLabel3(K.root, "① Crank drives piston", "#f59e0b", 0.0, 0.02, 0.16, 0.33),
+    mkLabel3(K.root, "② Piston drops → low P", "#38bdf8", 0.0, 0.22, 0.14, 0.34),
+    mkLabel3(K.root, "③ Intake reed opens", "#38bdf8", -0.09, 0.35, 0.12, 0.33),
+    mkLabel3(K.root, "④ Piston compresses", "#fb923c", 0.0, 0.25, 0.14, 0.33),
+    mkLabel3(K.root, "⑤ Discharge reed opens", "#ef4444", 0.09, 0.35, 0.12, 0.34),
+    mkLabel3(K.root, "⑥ Check valve seals", "#3ae07a", 0.18, 0.28, 0.12, 0.33),
+  ];
+  const CAMS = [
+    [[0.0, 0.12, 0], 0.72, [0.5, 0.35, 1.8]],
+    [[0.0, 0.20, 0], 0.64, [0.3, 0.3, 1.8]],
+    [[-0.04, 0.30, 0], 0.56, [-0.2, 0.35, 1.7]],
+    [[0.0, 0.22, 0], 0.62, [0.3, 0.3, 1.8]],
+    [[0.04, 0.30, 0], 0.56, [0.3, 0.35, 1.7]],
+    [[0.10, 0.26, 0], 0.64, [0.6, 0.35, 1.7]],
+  ];
+  return { K, closeup: "valves", steps: CP_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { crankcase: [0, 0, 0.45], head: [0, 0.3, 0], valves: [0, 0.2, 0.15], manifolds: [0, 0.4, -0.1], motor: [0, 0, -0.3], crankshaft: [0, -0.18, 0], conrod: [0.2, 0.05, 0.12], piston: [0, 0.12, 0.25] },
     animate(t) {
-      const th = t * 1.6; const a = th % TAU;
+      const p = ((t % CP_T) + CP_T) % CP_T, ph = stepIdx(CP_STEPS, p);
+      const th = compAngle(p); const a = ((th % TAU) + TAU) % TAU;
       crank.rotation.z = -th; rotG.rotation.z = -th;
       const px = R * Math.sin(th), py = R * Math.cos(th); const yP = py + Math.sqrt(Lr * Lr - px * px);
       pin.position.set(0, R, 0);
       rod.position.set(px, py, 0); rod.rotation.z = Math.atan2(px, yP - py);
       pis.position.y = yP;
-      const intake = a < Math.PI; const p = intake ? 0 : a < 1.75 * Math.PI ? (a - Math.PI) / (0.75 * Math.PI) : 1;
-      const disch = !intake && a >= 1.75 * Math.PI;
+      const intake = a < Math.PI;
+      const compK = intake ? 0 : a < 1.72 * Math.PI ? (a - Math.PI) / (0.72 * Math.PI) : 1;
+      const disch = !intake && a >= 1.72 * Math.PI;
       st.inT = intake ? Math.sin(a) ** 0.5 : 0; st.outT = disch ? 1 : 0;
-      sRe.rotation.z = intake ? -0.35 * Math.sin(a) : 0; dRe.rotation.z = disch ? 0.35 * Math.sin((a - 1.75 * Math.PI) / (0.25 * Math.PI) * Math.PI) : 0;
+      sRe.rotation.z = intake ? -0.35 * Math.sin(a) : 0;
+      dRe.rotation.z = disch ? 0.35 * Math.sin(((a - 1.72 * Math.PI) / (0.28 * Math.PI)) * Math.PI) : 0;
       const top = 0.29, bot = yP + 0.06; gas.scale.y = Math.max(0.002, top - bot); gas.position.y = (top + bot) / 2;
-      gasM.color.copy(cB).lerp(cO, p * p); gasM.opacity = 0.25 + 0.3 * p; gasM.emissive.copy(cO).multiplyScalar(p * p * 0.5);
+      gasM.color.copy(cB).lerp(cO, compK * compK); gasM.opacity = 0.25 + 0.3 * compK; gasM.emissive.copy(cO).multiplyScalar(compK * compK * 0.5);
+      fadeLb3(lb, ph);
+      hud.draw(p);
     } };
 }

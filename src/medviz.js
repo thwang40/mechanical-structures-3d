@@ -1079,6 +1079,244 @@ function paintCb(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintCb.cols = [0.42, 0.30, 0.28];
 export const makeBreakerHud = () => makeHud("breaker", "breaker-hud", "⚡", "Hide / show diagram", paintCb);
 
+
+// ---- 13. Pop-up toaster ----
+export const TS_T = 36, TS_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const TSL = {
+  en: { a: "Nichrome heat & toast", b: "Electromagnet latch", c: "Spring & switch", hold: "HOLDING DOWN", rel: "RELEASED!", pop: "POPPED UP ✓", down: "LATCHED DOWN", off: "POWER OFF", on: "COILS ON" },
+  "zh-TW": { a: "電熱絲溫度與烘烤進度", b: "電磁鐵吸住／釋放", c: "彈簧與開關狀態", hold: "通電吸住", rel: "斷電放開！", pop: "吐司彈起 ✓", down: "壓下鎖住", off: "自動斷電", on: "加熱烘烤中" },
+  id: { a: "Panas nikrom & roti", b: "Kait elektromagnet", c: "Pegas & sakelar", hold: "MENAHAN", rel: "DILEPAS!", pop: "MELONTAR ✓", down: "TERKUNCI", off: "LISTRIK MATI", on: "MEMANGGANG" },
+  ja: { a: "ニクロム温度と焼き色", b: "電磁石の保持・解除", c: "バネと電源スイッチ", hold: "吸着保持中", rel: "磁力オフ！", pop: "ポップアップ ✓", down: "押し下げ中", off: "自動電源オフ", on: "加熱中" },
+  fr: { a: "Chaleur & dorage", b: "Électroaimant", c: "Ressort & contact", hold: "MAINTIEN ON", rel: "RELÂCHÉ !", pop: "ÉJECTÉ ✓", down: "VERROUILLÉ", off: "COUPÉ", on: "CHAUFFE ON" },
+};
+function paintTs(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TSL[lg] || TSL.en, st = stepIdx(TS_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 2 || st === 3, T.a, fs); frame(1, st === 1 || st === 2 || st === 4, T.b, fs); frame(2, st === 0 || st === 5, T.c, fs);
+  const magOn = tc >= 7.0 && tc < 25.5;
+  const popped = tc < 2.0 || tc >= 30.8;
+  const tempAt = (t) => t < 7 ? 25 : t < 13 ? 25 + 625 * sm((t - 7) / 5.5) : t < 25.5 ? 650 : 650 - 500 * sm((t - 25.5) / 10);
+  const brown = c01((tc - 9) / 18);
+  const curT = Math.round(tempAt(tc));
+  // A: temperature curve + browning bar
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 24 : 28), ch = bot - top;
+    const yOf = (deg) => bot - c01((deg - 20) / 680) * ch;
+    g.strokeStyle = curT > 200 ? "#ff6b35" : "#94a3b8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 60; i++) { const u = i / 60, px = x0 + u * w, py = yOf(tempAt(u * TS_T)); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / TS_T) * w, yOf(curT), 3.2, 0, TAU); g.fill();
+    // browning progress bar
+    const by = H - (small ? 14 : 16);
+    g.fillStyle = C.grid; g.fillRect(x0, by, w, 5);
+    g.fillStyle = brown > 0.7 ? "#b45309" : "#eab308"; g.fillRect(x0, by, w * brown, 5);
+    fit(curT + " °C · " + Math.round(brown * 100) + "%", (x0 + x1) / 2, H - 3, w, fs2 - 0.8, true, "center", curT > 200 ? "#ff6b35" : C.mute);
+  }
+  // B: electromagnet hold / release
+  { const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, cx = (a + b) / 2, cy = H * 0.46;
+    g.fillStyle = magOn ? "rgba(56,189,248,.22)" : C.grid;
+    g.strokeStyle = magOn ? "#38bdf8" : C.mute; g.lineWidth = 1.6;
+    g.beginPath(); g.roundRect(cx - 18, cy - 11, 36, 22, 5); g.fill(); g.stroke();
+    fit("N  S", cx, cy + 4, 34, fs2, true, "center", magOn ? "#38bdf8" : C.mute);
+    const py = H - (small ? 22 : 26);
+    g.fillStyle = magOn ? "rgba(56,189,248,.16)" : "rgba(245,158,11,.16)";
+    g.strokeStyle = magOn ? "#38bdf8" : "#f59e0b"; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, py, w, small ? 16 : 19, 5); g.fill(); g.stroke();
+    fit(magOn ? T.hold : T.rel, cx, py + (small ? 11 : 13), w - 6, fs2 - 0.8, true, "center", magOn ? "#38bdf8" : "#f59e0b");
+  }
+  // C: spring & switch status
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const pill = (y, txt, col) => {
+      g.fillStyle = col + "22"; g.strokeStyle = col; g.lineWidth = 1.2;
+      g.beginPath(); g.roundRect(x0, y, w, small ? 18 : 21, 5); g.fill(); g.stroke();
+      fit(txt, cx, y + (small ? 12 : 14), w - 6, fs2 - 0.8, true, "center", col);
+    };
+    pill(small ? 30 : 36, popped ? T.pop : T.down, popped ? "#3ae07a" : "#f59e0b");
+    pill(small ? 58 : 68, magOn ? T.on : T.off, magOn ? "#ff6b35" : "#94a3b8");
+  }
+}
+paintTs.cols = [0.40, 0.30, 0.30];
+export const makeToasterHud = () => makeHud("toaster", "toaster-hud", "🍞", "Hide / show diagram", paintTs);
+
+// ---- 14. Magnetic rice cooker ----
+export const RC_T = 36, RC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const RCL = {
+  en: { a: "Pot-bottom temp (Curie 103 °C)", b: "Magnetic sensor", c: "Heater mode", magOn: "MAGNETIC HOLD", magOff: "LOST MAGNETISM!", cook: "COOK 700 W", warm: "KEEP WARM 45 W", plat: "100 °C boiling plateau", curie: "103 °C Curie" },
+  "zh-TW": { a: "鍋底溫度曲線（居里點 103 °C）", b: "感溫磁鐵吸力", c: "加熱／保溫模式", magOn: "牢牢吸住", magOff: "失去磁性！", cook: "炊飯 700 W", warm: "保溫 45 W", plat: "100 °C 沸騰平台", curie: "103 °C 居里點" },
+  id: { a: "Suhu dasar panci (Curie 103 °C)", b: "Sensor magnet", c: "Mode pemanas", magOn: "MENEMPEL KUAT", magOff: "MAGNET HILANG!", cook: "MASAK 700 W", warm: "HANGAT 45 W", plat: "Dataran 100 °C", curie: "Curie 103 °C" },
+  ja: { a: "鍋底温度（キュリー点 103 °C）", b: "感温フェライト磁力", c: "加熱モード", magOn: "磁力で吸着中", magOff: "磁力消失！", cook: "炊飯 700 W", warm: "保温 45 W", plat: "100 °C 沸騰維持", curie: "103 °C キュリー点" },
+  fr: { a: "Temp. fond (Curie 103 °C)", b: "Capteur magnétique", c: "Mode chauffe", magOn: "AIMANT COLLÉ", magOff: "PERTE MAGNÉTIQUE !", cook: "CUISSON 700 W", warm: "MAINTIEN 45 W", plat: "Palier 100 °C", curie: "Curie 103 °C" },
+};
+export function riceTemp(tc) {
+  if (tc < 6) return 25;
+  if (tc < 11) return 25 + 75 * sm((tc - 6) / 4.8);
+  if (tc < 18) return 100;
+  if (tc < 24) return 100 + 4.5 * sm((tc - 18) / 5.5);
+  if (tc < 30) return 104.5 + 0.5 * sm((tc - 24) / 3);
+  return 105 - 35 * sm((tc - 30) / 5.5);
+}
+function paintRc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = RCL[lg] || RCL.en, st = stepIdx(RC_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1 && st <= 3, T.a, fs); frame(1, st === 0 || st === 2 || st === 4, T.b, fs); frame(2, st === 1 || st === 5, T.c, fs);
+  const curT = riceTemp(tc);
+  const magPull = tc < 2 ? 0 : tc < 24.5 ? 1 : tc < 27.5 ? 1 - sm((tc - 24.5) / 2.8) : 0;
+  const cooking = tc >= 5.5 && tc < 30.2;
+  // A: temperature curve with 100°C plateau & 103°C Curie line
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (deg) => bot - c01((deg - 15) / 100) * ch;
+    const yCur = yOf(103);
+    g.setLineDash([3, 3]); g.strokeStyle = "#ef4444"; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, yCur); g.lineTo(x1, yCur); g.stroke(); g.setLineDash([]);
+    fit(T.curie, x1, yCur - 2, w * 0.65, fs2 - 1.5, false, "right", "#ef4444");
+    g.strokeStyle = curT >= 103 ? "#ef4444" : curT >= 98 ? "#f59e0b" : "#3aa0ff"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = yOf(riceTemp(u * RC_T)); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / RC_T) * w, yOf(curT), 3.4, 0, TAU); g.fill();
+    fit(Math.round(curT) + " °C" + (st === 2 ? " · " + T.plat : ""), (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2 - 0.5, true, "center", curT >= 103 ? "#ef4444" : "#f59e0b");
+  }
+  // B: magnetic pull strength
+  { const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, cx = (a + b) / 2, yBar = small ? 42 : 50;
+    g.fillStyle = C.grid; g.fillRect(x0, yBar, w, small ? 8 : 10);
+    g.fillStyle = magPull > 0.3 ? "#38bdf8" : "#ef4444"; g.fillRect(x0, yBar, w * magPull, small ? 8 : 10);
+    const py = H - (small ? 22 : 26);
+    g.fillStyle = magPull > 0.3 ? "rgba(56,189,248,.16)" : "rgba(239,68,68,.16)";
+    g.strokeStyle = magPull > 0.3 ? "#38bdf8" : "#ef4444"; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, py, w, small ? 16 : 19, 5); g.fill(); g.stroke();
+    fit(magPull > 0.3 ? T.magOn : T.magOff, cx, py + (small ? 11 : 13), w - 6, fs2 - 0.8, true, "center", magPull > 0.3 ? "#38bdf8" : "#ef4444");
+  }
+  // C: heater mode pill
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2, py = H * 0.42;
+    const col = cooking ? "#ef4444" : "#3ae07a";
+    g.fillStyle = col + "22"; g.strokeStyle = col; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(x0, py, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(cooking ? T.cook : T.warm, cx, py + (small ? 15 : 18), w - 6, fs2 - 0.5, true, "center", col);
+  }
+}
+paintRc.cols = [0.42, 0.30, 0.28];
+export const makeRiceHud = () => makeHud("rice", "rice-hud", "🍚", "Hide / show diagram", paintRc);
+
+// ---- 15. Reciprocating compressor ----
+export const CP_T = 36, CP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const CPL = {
+  en: { a: "Cylinder pressure vs stroke", b: "One-way reed valves", c: "Storage tank", inv: "Intake reed", dis: "Discharge reed", open: "OPEN", shut: "SEALED", chk: "No backflow ✓" },
+  "zh-TW": { a: "汽缸壓力與行程曲線", b: "單向簧片閥狀態", c: "儲氣桶壓力", inv: "進氣簧片閥", dis: "排氣簧片閥", open: "開啟", shut: "緊閉", chk: "單向防倒流 ✓" },
+  id: { a: "Tekanan silinder vs langkah", b: "Katup buluh satu arah", c: "Tangki udara", inv: "Katup masuk", dis: "Katup buang", open: "BUKA", shut: "TUTUP", chk: "Anti balik ✓" },
+  ja: { a: "シリンダ圧力と行程", b: "一方向リード弁", c: "貯気タンク圧", inv: "吸気リード弁", dis: "吐出リード弁", open: "開", shut: "閉", chk: "逆流防止 ✓" },
+  fr: { a: "Pression cylindre vs course", b: "Clapets à lamelles", c: "Réservoir d’air", inv: "Admission", dis: "Refoulement", open: "OUVERT", shut: "FERMÉ", chk: "Anti-retour ✓" },
+};
+export function compAngle(tc) {
+  // Smooth cycle mapped cleanly to the 6 steps:
+  // step 0 (0-6): full spin demo (0 -> 2π); step 1-2 (6-18): intake stroke (0 -> π);
+  // step 3 (18-24): compression (π -> 1.72π); step 4-5 (24-36): discharge & repeat (1.72π -> 2.3π)
+  if (tc < 6) return (tc / 6) * TAU;
+  if (tc < 18) return ((tc - 6) / 12) * Math.PI;
+  if (tc < 24) return Math.PI + ((tc - 18) / 6) * 0.72 * Math.PI;
+  if (tc < 30) return 1.72 * Math.PI + ((tc - 24) / 6) * 0.28 * Math.PI;
+  return ((tc - 30) / 6) * TAU;
+}
+function paintCp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CPL[lg] || CPL.en, st = stepIdx(CP_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 1 || st === 3 || st === 4, T.a, fs); frame(1, st === 2 || st === 4 || st === 5, T.b, fs); frame(2, st >= 4, T.c, fs);
+  const a = compAngle(tc) % TAU;
+  const intake = a < Math.PI;
+  const disch = a >= 1.72 * Math.PI;
+  const barAt = (ang) => {
+    const u = ((ang % TAU) + TAU) % TAU;
+    if (u < Math.PI) return 0.85 - 0.15 * Math.sin(u);
+    if (u < 1.72 * Math.PI) return 1.0 + 7.2 * Math.pow((u - Math.PI) / (0.72 * Math.PI), 1.8);
+    return 8.2;
+  };
+  const curBar = barAt(a);
+  const tankBar = st < 4 ? 7.2 : st === 4 ? 7.2 + 0.6 * sm((tc - 24) / 5) : 7.8 + 0.2 * sm((tc - 30) / 5);
+  // A: cylinder pressure curve
+  { const [a0, b0] = cols[0], x0 = a0 + 8, x1 = b0 - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (bar) => bot - c01(bar / 9.2) * ch;
+    g.setLineDash([3, 3]); g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, yOf(1)); g.lineTo(x1, yOf(1)); g.stroke(); g.setLineDash([]);
+    fit("1 bar", x1, yOf(1) - 2, 34, fs2 - 1.5, false, "right", C.mute);
+    g.strokeStyle = disch ? "#ef4444" : !intake ? "#f59e0b" : "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 60; i++) { const u = i / 60, px = x0 + u * w, py = yOf(barAt(u * TAU)); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (a / TAU) * w, yOf(curBar), 3.4, 0, TAU); g.fill();
+    fit(curBar.toFixed(1) + " bar", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", disch ? "#ef4444" : !intake ? "#f59e0b" : "#38bdf8");
+  }
+  // B: reed valve pills
+  { const [a0, b0] = cols[1], x0 = a0 + 7, w = b0 - a0 - 14, cx = (a0 + b0) / 2;
+    const pill = (y, name, isOpen, col) => {
+      fit(name, x0, y - 3, w, fs2 - 0.8, false, "left", C.mute);
+      g.fillStyle = isOpen ? col + "26" : C.grid; g.strokeStyle = isOpen ? col : C.mute; g.lineWidth = 1.2;
+      g.beginPath(); g.roundRect(x0, y, w, small ? 16 : 19, 5); g.fill(); g.stroke();
+      fit(isOpen ? T.open : T.shut, cx, y + (small ? 11 : 13), w - 6, fs2 - 0.8, true, "center", isOpen ? col : C.mute);
+    };
+    pill(small ? 32 : 38, T.inv, intake, "#38bdf8");
+    pill(small ? 62 : 74, T.dis, disch, "#ef4444");
+  }
+  // C: storage tank readout
+  { const [a0, b0] = cols[2], x0 = a0 + 8, w = b0 - a0 - 16, cx = (a0 + b0) / 2;
+    fit(tankBar.toFixed(1) + " bar", cx, small ? 46 : 54, w, fs + 1, true, "center", "#f59e0b");
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 54 : 64, w, small ? 7 : 9);
+    g.fillStyle = "#f59e0b"; g.fillRect(x0, small ? 54 : 64, w * c01(tankBar / 10), small ? 7 : 9);
+    fit(T.chk, cx, H - (small ? 6 : 8), w, fs2 - 0.8, true, "center", "#3ae07a");
+  }
+}
+paintCp.cols = [0.42, 0.30, 0.28];
+export const makeCompressorHud = () => makeHud("compressor", "compressor-hud", "🧊", "Hide / show diagram", paintCp);
+
+// ---- 16. Hydraulic door closer ----
+export const DC_T = 36, DC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const DCL = {
+  en: { a: "Door angle (90° → 15° → 0°)", b: "Oil valve routing", c: "Closing brake", chk: "Check valve", swp: "Sweep valve", lch: "Latch valve", free: "FREE FLOW", shut: "SHUT", act: "ACTIVE", noslam: "No slam ✓" },
+  "zh-TW": { a: "門扇角度曲線（90°→15°→0°）", b: "液壓油閥門路徑", c: "緩衝防甩門", chk: "單向止回閥", swp: "主關門節流閥", lch: "鎖門段微調閥", free: "順暢開啟", shut: "關閉阻擋", act: "節流緩衝中", noslam: "輕聲合門 ✓" },
+  id: { a: "Sudut pintu (90° → 15° → 0°)", b: "Jalur katup oli", c: "Rem penutup", chk: "Katup cek", swp: "Katup ayun", lch: "Katup kunci", free: "ALIR BEBAS", shut: "TUTUP", act: "AKTIF", noslam: "Tanpa banting ✓" },
+  ja: { a: "ドア角度（90° → 15° → 0°）", b: "油圧バルブ経路", c: "閉扉ブレーキ", chk: "逆止弁", swp: "第 1 速度弁", lch: "ラッチ速度弁", free: "自由通過", shut: "閉止", act: "絞り作動中", noslam: "静かに閉鎖 ✓" },
+  fr: { a: "Angle porte (90° → 15° → 0°)", b: "Circuit d’huile", c: "Freinage doux", chk: "Clapet anti-retour", swp: "Vanne balayage", lch: "Vanne verrou", free: "LIBRE", shut: "FERMÉ", act: "ACTIF", noslam: "Sans claquer ✓" },
+};
+export function doorAngle(tc) {
+  // returns radians 0..1.57 (0°..90°)
+  if (tc < 6) return 1.57 * sm(tc / 5.2);
+  if (tc < 12) return 1.57;
+  if (tc < 18) return 1.57 - 0.17 * sm((tc - 12) / 5.5);
+  if (tc < 24) return 1.40 - 0.55 * sm((tc - 18) / 5.5);
+  if (tc < 30) return 0.85 - 0.59 * sm((tc - 24) / 5.5); // down to 0.26 rad (~15°)
+  return 0.26 * (1 - sm((tc - 30) / 5.2));
+}
+function paintDc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DCL[lg] || DCL.en, st = stepIdx(DC_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 4 || st === 5, T.a, fs); frame(1, st === 1 || st === 3 || st === 5, T.b, fs); frame(2, st === 2 || st === 4 || st === 5, T.c, fs);
+  const rad = doorAngle(tc), deg = Math.round((rad * 180) / Math.PI);
+  const opening = tc < 11.5;
+  const sweep = tc >= 12 && tc < 30;
+  const latch = tc >= 30;
+  // A: door angle curve (90 -> 15 -> 0)
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (d) => bot - c01(d / 95) * ch;
+    const y15 = yOf(15);
+    g.setLineDash([3, 3]); g.strokeStyle = "#f59e0b"; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y15); g.lineTo(x1, y15); g.stroke(); g.setLineDash([]);
+    fit("15°", x1, y15 - 2, 26, fs2 - 1.5, false, "right", "#f59e0b");
+    g.strokeStyle = opening ? "#3ae07a" : latch ? "#a855f7" : "#f59e0b"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = yOf((doorAngle(u * DC_T) * 180) / Math.PI); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / DC_T) * w, yOf(deg), 3.4, 0, TAU); g.fill();
+    fit(deg + "°", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", opening ? "#3ae07a" : latch ? "#a855f7" : "#f59e0b");
+  }
+  // B: valve routing pills
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const row = (y, name, val, col) => {
+      fit(name, x0, y, w * 0.58, fs2 - 1, false, "left", C.mute);
+      fit(val, x0 + w, y, w * 0.44, fs2 - 0.8, true, "right", col);
+    };
+    row(small ? 36 : 42, T.chk, opening ? T.free : T.shut, opening ? "#3ae07a" : "#ef4444");
+    row(small ? 56 : 64, T.swp, sweep ? T.act : "—", sweep ? "#f59e0b" : C.mute);
+    row(small ? 76 : 86, T.lch, latch ? T.act : "—", latch ? "#a855f7" : C.mute);
+  }
+  // C: damped speed & no-slam badge
+  { const [a, b] = cols[2], cx = (a + b) / 2, w = b - a - 12;
+    const spd = opening ? 0.85 : sweep ? 0.35 : 0.16;
+    const col = opening ? "#3ae07a" : sweep ? "#f59e0b" : "#a855f7";
+    g.fillStyle = C.grid; g.fillRect(a + 8, H * 0.44, w - 4, small ? 8 : 10);
+    g.fillStyle = col; g.fillRect(a + 8, H * 0.44, (w - 4) * spd, small ? 8 : 10);
+    fit(T.noslam, cx, H * 0.78, w, fs2, true, "center", "#3ae07a");
+  }
+}
+paintDc.cols = [0.40, 0.34, 0.26];
+export const makeDoorCloserHud = () => makeHud("doorcloser", "doorcloser-hud", "🚪", "Hide / show diagram", paintDc);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -1094,4 +1332,8 @@ export const HUD_REGISTRY = {
   toiletTank: makeToiletHud,
   mixerFaucet: makeFaucetHud,
   circuitBreaker: makeBreakerHud,
+  toaster: makeToasterHud,
+  riceCooker: makeRiceHud,
+  compressor: makeCompressorHud,
+  doorCloser: makeDoorCloserHud,
 };

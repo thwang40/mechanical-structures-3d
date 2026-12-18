@@ -5698,5 +5698,155 @@
   "file": "siphon-ex2.mp3",
   "text": "You can siphon water out of a fish tank with a simple clear hose.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "plateau-word.mp3",
+  "text": "plateau",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plateau-ex1.mp3",
+  "text": "Boiling water pins the rice cooker’s pot bottom on a flat 100 °C plateau.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plateau-ex2.mp3",
+  "text": "After months of rapid progress, her running times hit a brief plateau.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "atmospheric-word.mp3",
+  "text": "atmospheric",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "atmospheric-ex1.mp3",
+  "text": "When the compressor piston moves down, cylinder pressure drops below atmospheric pressure.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "atmospheric-ex2.mp3",
+  "text": "Atmospheric pressure is noticeably lower at the top of a high mountain.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "backflow-word.mp3",
+  "text": "backflow",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "backflow-ex1.mp3",
+  "text": "A one-way check valve blocks high-pressure air backflow from the storage tank.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "backflow-ex2.mp3",
+  "text": "Plumbing codes require a backflow preventer to keep drinking water clean.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rack-word.mp3",
+  "text": "rack",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rack-ex1.mp3",
+  "text": "The door closer’s pinion gear slides a toothed steel rack piston sideways.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rack-ex2.mp3",
+  "text": "Slide the toast into the metal rack before pressing the lever down.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "scorch-word.mp3",
+  "text": "scorch",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scorch-ex1.mp3",
+  "text": "Cutting the 700 W rice cooker heater at 103 °C keeps the rice from scorching.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scorch-ex2.mp3",
+  "text": "Watch the toast closely so the edges don’t scorch.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "simmer-word.mp3",
+  "text": "simmer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "simmer-ex1.mp3",
+  "text": "Let the rice simmer and rest for ten minutes after the cooker clicks off.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "simmer-ex2.mp3",
+  "text": "Turn the burner down and let the soup simmer for twenty minutes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "compress-word.mp3",
+  "text": "compress",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compress-ex1.mp3",
+  "text": "Pushing the door open compresses the heavy main spring inside the closer.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compress-ex2.mp3",
+  "text": "The upward piston stroke compresses trapped air to eight times normal pressure.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "throttle-word.mp3",
+  "text": "throttle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "throttle-ex1.mp3",
+  "text": "A tiny needle valve throttles the returning oil so the door closes gently.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "throttle-ex2.mp3",
+  "text": "Ease off the throttle as you approach the tight corner.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "needle-valve-word.mp3",
+  "text": "needle valve",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "needle-valve-ex1.mp3",
+  "text": "Turning the brass needle valve adjusts how fast hydraulic oil drains back.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "needle-valve-ex2.mp3",
+  "text": "Lab gas lines use needle valves for super-precise flow control.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "check-valve-word.mp3",
+  "text": "check valve",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "check-valve-ex1.mp3",
+  "text": "The door closer’s check valve opens freely on the push, then seals shut on return.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "check-valve-ex2.mp3",
+  "text": "Every sump pump needs a check valve so pumped water cannot drain back down.",
+  "voice": "en-US-GuyNeural"
  }
 ]
