@@ -1,6 +1,7 @@
 // v17: live 2D diagram panels (HUD) for the X-ray machine and the ultrasound machine, synced to the 3D loop time tc
 const TAU = Math.PI * 2;
 const c01 = (x) => Math.max(0, Math.min(1, x));
+const lerp = (a, b, t) => a + (b - a) * t;
 const sm = (x) => { x = c01(x); return x * x * (3 - 2 * x); };
 export const stepIdx = (S, tc) => Math.max(0, S.findIndex(([a, b]) => tc >= a && tc < b));
 
