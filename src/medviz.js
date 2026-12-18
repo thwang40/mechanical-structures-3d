@@ -1849,6 +1849,243 @@ function paintOv(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintOv.cols = [0.42, 0.30, 0.28];
 export const makeOvenHud = () => makeHud("oven", "oven-hud", "🔥", "Hide / show diagram", paintOv);
 
+
+// ---- 25. Espresso machine (9-bar extraction & 3-way solenoid vent) ----
+export const EM_T = 36, EM_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const EML = {
+  en: { a: "Pressure (bar) & 93 °C brew", b: "3-way solenoid valve", c: "Crema & puck safety", brew: "BREW OPEN", vent: "VENT TO TRAY", stby: "CLOSED", crema: "Golden crema", safe: "SAFE UNLOCK ✓", ext: "Extracting oils" },
+  "zh-TW": { a: "壓力（bar）與 93 °C 萃取", b: "三通電磁閥狀態", c: "油脂 Crema 與洩壓", brew: "開啟萃取通路", vent: "洩壓排入水盤", stby: "待機閉合", crema: "金黃 Crema", safe: "已洩壓可安全拆把 ✓", ext: "高壓乳化油脂" },
+  id: { a: "Tekanan (bar) & suhu 93 °C", b: "Katup solenoid 3-arah", c: "Krema & buang tekanan", brew: "JALUR SEDUH", vent: "BUANG KE BAKI", stby: "TERTUTUP", crema: "Krema emas", safe: "AMAN DIBUKA ✓", ext: "Ekstraksi minyak" },
+  ja: { a: "圧力(bar)と 93 °C 抽出", b: "三方電磁弁", c: "クレマと残圧逃がし", brew: "抽出流路 開", vent: "トレイへ排圧", stby: "閉止", crema: "黄金クレマ", safe: "排圧完了・安全 ✓", ext: "香油を乳化抽出" },
+  fr: { a: "Pression (bar) & 93 °C", b: "Électrovanne 3 voies", c: "Crema & décharge", brew: "VOIE EXTRACTION", vent: "PURGE AU BAC", stby: "FERMÉE", crema: "Crema dorée", safe: "DÉVERROUILLAGE SÛR ✓", ext: "Émulsion des huiles" },
+};
+export function espressoState(tc) {
+  let bar = 0, tempC = 25, valve = 0, crema = 0, fill = 0, pumping = 0, vent = 0;
+  if (tc < 6) { const u = sm(tc / 5.2); bar = 9 * u; tempC = 25 + 15 * u; pumping = 1; }
+  else if (tc < 12) { const u = sm((tc - 6) / 5.2); bar = 9; tempC = 40 + 53 * u; pumping = 1; }
+  else if (tc < 18) { bar = 9; tempC = 93; valve = 1; pumping = 1; }
+  else if (tc < 24) { const u = sm((tc - 18) / 5.2); bar = 9; tempC = 93; valve = 1; fill = 0.25 * u; crema = 0.2 * u; pumping = 1; }
+  else if (tc < 30) { const u = sm((tc - 24) / 5.2); bar = 9; tempC = 93; valve = 1; fill = 0.25 + 0.75 * u; crema = 0.2 + 0.8 * u; pumping = 1; }
+  else { const u = sm((tc - 30) / 2.2); bar = 9 * (1 - u); tempC = 93 - 6 * u; valve = 2; fill = 1; crema = 1; vent = tc < 34.8 ? 1 : 0; }
+  return { bar: +bar.toFixed(1), tempC: Math.round(tempC), valve, crema, fill, pumping, vent };
+}
+function paintEm(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = EML[lg] || EML.en, st = stepIdx(EM_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 1 || st === 3, T.a, fs); frame(1, st === 2 || st === 5, T.b, fs); frame(2, st === 4 || st === 5, T.c, fs);
+  const S = espressoState(tc);
+  // A: Pressure curve (0-10 bar) + 93 °C badge
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (v) => bot - (v / 10.5) * ch;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(x0, yOf(9)); g.lineTo(x1, yOf(9)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = yOf(espressoState(u * EM_T).bar); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / EM_T) * w, yOf(S.bar), 3.4, 0, TAU); g.fill();
+    fit(S.bar.toFixed(1) + " bar · " + S.tempC + " °C", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", S.bar > 7 ? "#f59e0b" : "#38bdf8");
+  }
+  // B: 3-way solenoid valve status
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.valve === 1 ? "#3ae07a" : S.valve === 2 ? "#38bdf8" : "#64748b";
+    const lbl = S.valve === 1 ? T.brew : S.valve === 2 ? T.vent : T.stby;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 22 : 26, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 45 : 53, w - 6, fs2 - 0.6, true, "center", col);
+    fit("Puck: " + S.bar.toFixed(1) + " bar", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  // C: Crema extraction bar & safe unlock
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    fit(T.crema, x0, small ? 32 : 38, w * 0.72, fs2 - 0.8, false, "left", C.mute);
+    fit(Math.round(S.crema * 100) + "%", x0 + w, small ? 32 : 38, w * 0.28, fs2 - 0.6, true, "right", "#d97706");
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 36 : 43, w, small ? 7 : 9);
+    g.fillStyle = "#d97706"; g.fillRect(x0, small ? 36 : 43, w * c01(S.crema), small ? 7 : 9);
+    const done = st === 5 && S.bar < 1;
+    fit(done ? T.safe : T.ext, cx, H - (small ? 7 : 9), w, fs2 - 0.8, true, "center", done ? "#3ae07a" : "#f59e0b");
+  }
+}
+paintEm.cols = [0.42, 0.30, 0.28];
+export const makeEspressoHud = () => makeHud("espresso", "espresso-hud", "☕", "Hide / show diagram", paintEm);
+
+// ---- 26. Power bank (Buck/Boost DC-DC, BMS & USB-PD) ----
+export const PB_T = 36, PB_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const PBL = {
+  en: { a: "DC-DC Buck ↔ Boost", b: "BMS protection", c: "Fuel gauge (SoC)", buck: "BUCK 20V→4.2V", boost: "BOOST 3.7V→9V", pd: "USB-PD 9V", ok: "OVP·OTP·SCP OK ✓", bal: "Cell balance", chg: "Charging", dis: "Fast output" },
+  "zh-TW": { a: "降壓充電 ↔ 升壓快充", b: "BMS 保護系統", c: "電量計（SoC）", buck: "降壓 20V→4.2V", boost: "升壓 3.7V→9V", pd: "PD 協商 9V", ok: "過充/過溫/短路 OK ✓", bal: "電芯均衡中", chg: "蓄電中", dis: "快充輸出中" },
+  id: { a: "DC-DC Buck ↔ Boost", b: "Proteksi BMS", c: "Pengukur SoC", buck: "BUCK 20V→4.2V", boost: "BOOST 3.7V→9V", pd: "USB-PD 9V", ok: "OVP·OTP·SCP OK ✓", bal: "Seimbang sel", chg: "Mengisi", dis: "Keluaran cepat" },
+  ja: { a: "降圧充電 ↔ 昇圧出力", b: "BMS 保護回路", c: "残量ゲージ (SoC)", buck: "降圧 20V→4.2V", boost: "昇圧 3.7V→9V", pd: "USB-PD 9V", ok: "過充電・過熱保護 ✓", bal: "セル均等化", chg: "充電中", dis: "急速出力中" },
+  fr: { a: "DC-DC Buck ↔ Boost", b: "Protection BMS", c: "Jauge SoC", buck: "BUCK 20V→4.2V", boost: "BOOST 3.7V→9V", pd: "USB-PD 9V", ok: "OVP·OTP·SCP OK ✓", bal: "Équilibrage", chg: "Charge", dis: "Sortie rapide" },
+};
+export function powerBankState(tc) {
+  let mode = 0, inV = 0, cellV = 3.7, outV = 0, soc = 45, sw = 0; // mode: 0 buck in, 1 charging, 2 bms, 3 pd, 4 boost, 5 out
+  if (tc < 6) { mode = 0; inV = 20; cellV = 3.75 + 0.1 * sm(tc / 5.2); soc = 45 + 15 * sm(tc / 5.2); }
+  else if (tc < 12) { mode = 1; inV = 20; cellV = 3.85 + 0.35 * sm((tc - 6) / 5.2); soc = 60 + 35 * sm((tc - 6) / 5.2); }
+  else if (tc < 18) { mode = 2; inV = 5; cellV = 4.20; soc = 95 + 5 * sm((tc - 12) / 4.5); }
+  else if (tc < 24) { mode = 3; outV = tc < 20.5 ? 5 : 9; cellV = 4.18; soc = 100; }
+  else if (tc < 30) { mode = 4; outV = 9; cellV = 4.12 - 0.18 * sm((tc - 24) / 5.2); soc = 100 - 12 * sm((tc - 24) / 5.2); sw = 1; }
+  else { mode = 5; outV = 9; cellV = 3.94 - 0.2 * sm((tc - 30) / 5.2); soc = 88 - 20 * sm((tc - 30) / 5.2); sw = 1; }
+  return { mode, inV, cellV: +cellV.toFixed(2), outV, soc: Math.round(soc), sw };
+}
+function paintPb(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PBL[lg] || PBL.en, st = stepIdx(PB_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 1 || st === 3 || st === 4, T.a, fs); frame(1, st === 2, T.b, fs); frame(2, st === 5 || st === 1, T.c, fs);
+  const S = powerBankState(tc);
+  // A: Buck / Boost converter flow diagram
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, cy = H * 0.54;
+    const isIn = st <= 2, col = isIn ? "#ffb030" : "#38bdf8";
+    const bx = (x, bw, lbl, sub, active) => {
+      g.fillStyle = active ? col + "26" : C.grid; g.strokeStyle = active ? col : C.mute; g.lineWidth = 1.2;
+      g.beginPath(); g.roundRect(x, cy - 16, bw, 32, 5); g.fill(); g.stroke();
+      fit(lbl, x + bw / 2, cy - 3, bw - 4, fs2 - 0.8, true, "center", active ? col : C.txt);
+      fit(sub, x + bw / 2, cy + 10, bw - 4, fs2 - 1.5, false, "center", C.mute);
+    };
+    const bw = w * 0.42;
+    bx(x0, bw, isIn ? S.inV + "V IN" : S.outV + "V PD", isIn ? "USB-C" : "Phone", st === 0 || st === 3 || st === 5);
+    bx(x1 - bw, bw, S.cellV.toFixed(2) + "V", "Li-ion", st === 1 || st === 2 || st === 4);
+    fit(isIn ? "→" : "←", (x0 + x1) / 2, cy + 2, 18, fs + 2, true, "center", col);
+    const foot = st <= 1 ? T.buck : st === 3 ? T.pd : st >= 4 ? T.boost : T.bal;
+    fit(foot, (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2 - 0.6, true, "center", col);
+  }
+  // B: BMS protection pill
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 2 ? "#c084fc" : "#3ae07a";
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 22 : 26, 6); g.fill(); g.stroke();
+    fit(T.ok, cx, small ? 45 : 53, w - 6, fs2 - 0.8, true, "center", col);
+    fit("NTC 31 °C · " + T.bal, cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  // C: SoC fuel gauge
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.soc > 70 ? "#3ae07a" : "#38bdf8";
+    g.strokeStyle = col; g.lineWidth = 1.4; g.strokeRect(x0, small ? 30 : 36, w - 4, small ? 18 : 22);
+    g.fillStyle = col; g.fillRect(x0 + w - 4, small ? 35 : 42, 4, small ? 8 : 10);
+    g.fillRect(x0 + 2, (small ? 30 : 36) + 2, (w - 8) * (S.soc / 100), (small ? 18 : 22) - 4);
+    fit(S.soc + "%", cx, small ? 43 : 51, w - 8, fs2, true, "center", C.txt);
+    fit(st <= 2 ? T.chg : T.dis, cx, H - (small ? 7 : 9), w, fs2 - 0.8, true, "center", col);
+  }
+}
+paintPb.cols = [0.44, 0.30, 0.26];
+export const makePowerBankHud = () => makeHud("powerBank", "powerbank-hud", "🔋", "Hide / show diagram", paintPb);
+
+// ---- 27. Portable butane stove (Regulator, Venturi, Piezo & Auto-Eject) ----
+export const BS_T = 36, BS_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const BSL = {
+  en: { a: "Canister vs regulated pressure", b: "Venturi gas + air mix", c: "Piezo & safety eject", can: "Canister", reg: "Burner 28 mbar", air: "Primary air", spark: "⚡ PIEZO SPARK", flame: "BLUE FLAME 🔥", eject: "AUTO-EJECT CUT!", safe: "Sealed OK" },
+  "zh-TW": { a: "罐內高壓 vs 穩壓輸出", b: "文氏管混合一次空氣", c: "壓電點火與過壓斷氣", can: "瓦斯罐壓", reg: "爐頭穩壓 28 mbar", air: "一次空氣", spark: "⚡ 壓電火花點火", flame: "藍焰燃燒 🔥", eject: "過壓自動彈罐斷氣！", safe: "鎖定密合" },
+  id: { a: "Tekanan tabung vs regulator", b: "Campuran gas + udara", c: "Piezo & pengaman", can: "Tabung", reg: "Tungku 28 mbar", air: "Udara primer", spark: "⚡ PERCIKAN PIEZO", flame: "API BIRU 🔥", eject: "LEPAS OTOMATIS!", safe: "Terkunci aman" },
+  ja: { a: "缶内圧 vs 減圧後ガス圧", b: "ベンチュリー空気混合", c: "圧電着火と安全離脱", can: "缶内圧", reg: "減圧後 28 mbar", air: "一次空気", spark: "⚡ 圧電スパーク", flame: "青火燃焼 🔥", eject: "過圧自動離脱！", safe: "密閉ロック" },
+  fr: { a: "Pression cartouche vs détendeur", b: "Mélange Venturi gaz + air", c: "Piézo & éjection sûre", can: "Cartouche", reg: "Brûleur 28 mbar", air: "Air primaire", spark: "⚡ ÉTINCELLE PIÉZO", flame: "FLAMME BLEUE 🔥", eject: "ÉJECTION AUTO !", safe: "Verrouillé" },
+};
+export function butaneState(tc) {
+  let seat = 1, canBar = 3.2, regMbar = 0, airMix = 0, spark = 0, flame = 0, eject = 0;
+  if (tc < 6) { seat = sm(tc / 4.2); canBar = 3.0 * seat; }
+  else if (tc < 12) { canBar = 3.0 + 0.6 * sm((tc - 6) / 4.8); }
+  else if (tc < 18) { canBar = 3.6; regMbar = 28 * sm((tc - 12) / 3.8); }
+  else if (tc < 24) { canBar = 3.6; regMbar = 28; airMix = sm((tc - 18) / 4.0); }
+  else if (tc < 30) { canBar = 3.6; regMbar = 28; airMix = 1; spark = tc < 26.2 ? 1 : 0; flame = sm((tc - 25.0) / 1.5); }
+  else {
+    const spike = sm((tc - 30) / 2.2);
+    if (tc < 32.5) { canBar = 3.6 + 2.6 * spike; regMbar = 28; airMix = 1; flame = 1; }
+    else { eject = sm((tc - 32.5) / 0.8); canBar = 6.2 * (1 - 0.5 * eject); regMbar = 28 * (1 - eject); airMix = 1 - eject; flame = 1 - eject; }
+  }
+  return { seat, canBar: +canBar.toFixed(1), regMbar: Math.round(regMbar), airMix, spark, flame, eject };
+}
+function paintBs(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = BSL[lg] || BSL.en, st = stepIdx(BS_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 1 || st === 2 || st === 5, T.a, fs); frame(1, st === 3 || st === 4, T.b, fs); frame(2, st === 0 || st === 4 || st === 5, T.c, fs);
+  const S = butaneState(tc);
+  // A: Canister pressure curve vs 5 bar safety threshold
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (v) => bot - (v / 7) * ch;
+    g.strokeStyle = "#ef4444"; g.lineWidth = 1; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(x0, yOf(5.0)); g.lineTo(x1, yOf(5.0)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = S.canBar >= 5 ? "#ef4444" : "#f59e0b"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = yOf(butaneState(u * BS_T).canBar); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / BS_T) * w, yOf(S.canBar), 3.4, 0, TAU); g.fill();
+    fit(S.canBar.toFixed(1) + " bar → " + S.regMbar + " mbar", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2 - 0.5, true, "center", S.canBar >= 5 ? "#ef4444" : "#f59e0b");
+  }
+  // B: Venturi gas + primary air mix bars
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14;
+    const bar = (y, lbl, frac, col) => {
+      fit(lbl, x0, y - 3, w * 0.72, fs2 - 0.8, false, "left", C.mute);
+      fit(Math.round(frac * 100) + "%", x0 + w, y - 3, w * 0.28, fs2 - 0.8, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(frac), small ? 6 : 8);
+    };
+    bar(small ? 36 : 43, T.reg, S.regMbar / 28, "#f59e0b");
+    bar(small ? 62 : 73, T.air, S.airMix, "#38bdf8");
+  }
+  // C: Piezo / Flame / Auto-Eject pill
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const isEj = S.eject > 0.1 || S.canBar >= 5, isSp = S.spark > 0, isFl = S.flame > 0.2 && !isEj;
+    const col = isEj ? "#ef4444" : isSp ? "#e0f2fe" : isFl ? "#3b82f6" : "#3ae07a";
+    const lbl = isEj ? T.eject : isSp ? T.spark : isFl ? T.flame : T.safe;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 32 : 38, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 48 : 56, w - 6, fs2 - 0.6, true, "center", col);
+  }
+}
+paintBs.cols = [0.42, 0.30, 0.28];
+export const makeButaneHud = () => makeHud("butaneStove", "butane-hud", "🔥", "Hide / show diagram", paintBs);
+
+// ---- 28. Split air conditioner (4-stage refrigeration heat-pump loop) ----
+export const AC_T = 36, AC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const ACL = {
+  en: { a: "4-stage refrigeration loop", b: "Pressure & temp", c: "Heat transfer", cmp: "Comp", cnd: "Cond", exp: "Valve", evp: "Evap", hi: "High 18 bar", lo: "Low 4.5 bar", out: "OUTDOOR: HEAT OUT", inn: "INDOOR: COOL + DRY", ret: "Return loop" },
+  "zh-TW": { a: "冷媒四段循環迴路", b: "高低壓與溫度", c: "室內外熱搬運", cmp: "壓縮機", cnd: "冷凝器", exp: "膨脹閥", evp: "蒸發器", hi: "高壓 18 bar", lo: "低壓 4.5 bar", out: "室外：排熱散出", inn: "室內：吸熱除濕", ret: "回流再循環" },
+  id: { a: "Siklus pendingin 4-tahap", b: "Tekanan & suhu", c: "Perpindahan panas", cmp: "Komp", cnd: "Kond", exp: "Katup", evp: "Evap", hi: "Tinggi 18 bar", lo: "Rendah 4.5 bar", out: "LUAR: BUANG PANAS", inn: "DALAM: SERAP PANAS", ret: "Sirkulasi ulang" },
+  ja: { a: "4段階冷凍サイクル", b: "圧力と温度", c: "熱の移動", cmp: "圧縮機", cnd: "凝縮器", exp: "膨張弁", evp: "蒸発器", hi: "高圧 18 bar", lo: "低圧 4.5 bar", out: "室外：放熱", inn: "室内：吸熱・除湿", ret: "循環ループ" },
+  fr: { a: "Cycle frigorifique 4 étapes", b: "Pression & temp.", c: "Transfert thermique", cmp: "Comp", cnd: "Cond", exp: "Dét.", evp: "Évap", hi: "Haute 18 bar", lo: "Basse 4,5 bar", out: "EXT. : REJET CHALEUR", inn: "INT. : FROID + SEC", ret: "Boucle retour" },
+};
+export function acState(tc) {
+  const st = stepIdx(AC_STEPS, tc);
+  const temps = [80, 42, 5, 10, 14, 15];
+  const highSide = st === 0 || st === 1;
+  return { st, tempC: temps[st], highSide, bar: highSide ? 18.0 : 4.5, heatOut: st === 1 ? 1 : 0, heatIn: st === 3 || st === 4 ? 1 : 0, drain: st === 4 ? 1 : 0 };
+}
+function paintAc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ACL[lg] || ACL.en, st = stepIdx(AC_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, true, T.a, fs); frame(1, st === 0 || st === 2, T.b, fs); frame(2, st === 1 || st === 3 || st === 4, T.c, fs);
+  const S = acState(tc);
+  // A: 4-stage loop (Comp -> Cond -> Exp -> Evap)
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 25 : 30, bot = H - (small ? 14 : 17), my = (top + bot) / 2;
+    const bw = w * 0.42, bh = small ? 18 : 22;
+    const node = (x, y, txt, col, act) => {
+      g.fillStyle = act ? col + "33" : C.grid; g.strokeStyle = act ? col : C.mute; g.lineWidth = act ? 1.8 : 1;
+      g.beginPath(); g.roundRect(x, y, bw, bh, 4); g.fill(); g.stroke();
+      fit(txt, x + bw / 2, y + bh * 0.68, bw - 4, fs2 - 1, true, "center", act ? col : C.txt);
+    };
+    node(x0, top, T.cmp, "#ef4444", st === 0);
+    node(x1 - bw, top, T.cnd, "#f59e0b", st === 1);
+    node(x1 - bw, bot - bh, T.exp, "#38bdf8", st === 2);
+    node(x0, bot - bh, T.evp, "#38d8ff", st === 3 || st === 4 || st === 5);
+    // connecting arrows
+    fit("→", (x0 + x1) / 2, top + bh * 0.68, 16, fs2, true, "center", "#ef4444");
+    fit("←", (x0 + x1) / 2, bot - bh * 0.32, 16, fs2, true, "center", "#38bdf8");
+    fit("↓", x1 - bw / 2, my + 3, 14, fs2, true, "center", "#f59e0b");
+    fit("↑", x0 + bw / 2, my + 3, 14, fs2, true, "center", "#38d8ff");
+  }
+  // B: Pressure & Temp readout
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.highSide ? "#ef4444" : "#38bdf8";
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 20 : 24, 5); g.fill(); g.stroke();
+    fit(S.highSide ? T.hi : T.lo, cx, small ? 41 : 50, w - 6, fs2 - 0.6, true, "center", col);
+    fit(S.tempC + " °C", cx, H - (small ? 7 : 10), w, fs + 1, true, "center", col);
+  }
+  // C: Indoor / Outdoor heat transfer
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.heatOut ? "#f59e0b" : S.heatIn ? "#38d8ff" : "#94a3b8";
+    const lbl = S.heatOut ? T.out : S.heatIn ? T.inn : T.ret;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 22 : 26, 5); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 43 : 51, w - 6, fs2 - 0.8, true, "center", col);
+    fit(S.drain ? "💧 Drain OK" : "28°C → 23°C", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+}
+paintAc.cols = [0.44, 0.28, 0.28];
+export const makeAcHud = () => makeHud("airConditioner", "ac-hud", "❄️", "Hide / show diagram", paintAc);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -1876,4 +2113,8 @@ export const HUD_REGISTRY = {
   escalator: makeEscalatorHud,
   inductionCooktop: makeInductionHud,
   electricOven: makeOvenHud,
+  espressoMachine: makeEspressoHud,
+  powerBank: makePowerBankHud,
+  butaneStove: makeButaneHud,
+  airConditioner: makeAcHud,
 };

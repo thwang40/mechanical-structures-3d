@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { Kit, helix, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, PB_T, PB_STEPS, powerBankState, makePowerBankHud, BS_T, BS_STEPS, butaneState, makeButaneHud } from "./medviz.js";
+function mkLabel6(parent, text, color, x, y, z, w = 0.24) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb6 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
@@ -79,25 +88,50 @@ export function buildPowerBank() {
   K.flow({ pts: [[-0.1, 0.045, -0.088], [0.155, 0.0, -0.088], [0.24, 0.02, -0.03]], c0: 0xffb030, n: 7, speed: 0.15, size: 0.018, active: () => st.boost + st.out });
   K.flow({ pts: [[0.24, 0.02, -0.03], [0.3, 0.0, -0.08], [0.36, -0.005, -0.08], [0.62, -0.005, -0.08]], c0: 0x38d8ff, n: 8, speed: 0.22, size: 0.022, active: () => st.out });
   K.flow({ pts: [[0.24, 0.02, -0.03], [0.3, 0.0, 0.08], [0.36, -0.002, 0.08], [0.62, -0.002, 0.08]], c0: 0x4dff9a, n: 8, speed: 0.22, size: 0.022, active: () => st.out });
-  const lb = { inn: label(K.root, "4.2V CC/CV", "#ffb030", V(-0.1, 0.17, -0.1), 0.2), cell: label(K.root, "3.7V", "#ffb030", V(-0.1, 0.17, 0.0)), boost: label(K.root, "3.7V → 9V", "#38d8ff", V(0.24, 0.17, -0.06), 0.2), out: label(K.root, "5V / 9V PD", "#4dff9a", V(0.5, 0.11, 0.0), 0.2), bms: label(K.root, "BMS · NTC", "#c38bff", V(0.08, 0.2, 0.1), 0.18) };
-  return { K, closeup: "inductor", steps: [[0, 3], [3, 5.5], [5.5, 8.5], [8.5, 12]],
+  const hud = makePowerBankHud();
+  const lb = [
+    mkLabel6(K.root, "1 · USB-C 20V IN", "#ffb030", 0.34, 0.18, -0.08, 0.25),
+    mkLabel6(K.root, "2 · BUCK → 4.2V", "#ffb030", -0.08, 0.18, 0.0, 0.25),
+    mkLabel6(K.root, "3 · BMS GUARD", "#c084fc", 0.06, 0.20, 0.10, 0.24),
+    mkLabel6(K.root, "4 · USB-PD 9V", "#38bdf8", 0.42, 0.18, -0.02, 0.24),
+    mkLabel6(K.root, "5 · BOOST COIL", "#38d8ff", 0.24, 0.18, -0.04, 0.24),
+    mkLabel6(K.root, "6 · FUEL GAUGE", "#4dff9a", 0.20, 0.18, 0.16, 0.24),
+  ];
+  const CAMS = [
+    [[0.18, 0.02, 0], 1.10, [0.55, 0.55, 1.35]],
+    [[-0.04, 0.02, 0], 1.08, [0.35, 0.65, 1.35]],
+    [[0.06, 0.02, 0.04], 1.02, [0.35, 0.65, 1.35]],
+    [[0.26, 0.02, 0], 1.05, [0.65, 0.50, 1.30]],
+    [[0.22, 0.02, -0.02], 0.96, [0.45, 0.62, 1.30]],
+    [[0.16, 0.03, 0.08], 1.08, [0.45, 0.60, 1.35]],
+  ];
+  return { K, closeup: "inductor", steps: PB_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { housing: [0, 0.32, 0], cells: [-0.12, -0.1, 0], pcb: [0.18, -0.12, 0], inductor: [0.18, 0.12, -0.12], ntc: [-0.05, 0.22, 0.15], ports: [0.32, 0, 0], leds: [0.05, 0.25, 0.2], button: [0.15, 0.25, 0.25] },
     animate(t) {
-      const tc = t % 12, charging = tc < 5.5;
-      plugC.position.set(charging ? lerp(0.62, 0.36, S01(tc / 0.8)) - (tc > 5 ? lerp(0, -0.26, S01((tc - 5) / 0.5)) : 0) : (tc < 6 ? 0.62 : lerp(0.62, 0.36, S01((tc - 6) / 0.6))), -0.005, -0.08);
-      if (tc > 11.4) plugC.position.x = lerp(0.36, 0.62, S01((tc - 11.4) / 0.5));
-      plugA.position.set(tc > 8.3 && tc < 11.6 ? lerp(0.62, 0.36, S01((tc - 8.3) / 0.6)) : 0.62, -0.002, 0.08);
-      plugA.visible = tc > 8.2 && tc < 11.7; plugC.visible = plugC.position.x < 0.61;
-      btn.position.y = tc > 5.4 && tc < 5.7 ? -0.004 : 0;
-      st.inn = tc > 0.8 && tc < 5.3 ? 1 : 0; st.mon = tc >= 3 && tc < 5.5 ? 1 : 0; st.boost = tc >= 5.8 && tc < 8.5 ? 1 : 0; st.out = tc >= 6.4 && tc < 11.4 ? 1 : 0;
-      const sw = st.boost || st.out ? 1 : 0; setEm(coilM, [0.3, 0.85, 1], sw ? 0.25 + 0.25 * Math.abs(Math.sin(t * 30)) : 0);
-      ring.material.opacity = sw ? 0.25 + 0.3 * Math.abs(Math.sin(t * 24)) : 0;
-      ntcGlow.material.opacity = st.mon ? 0.35 + 0.3 * Math.sin(t * 8) : 0;
-      let lvl, blink = -1;
-      if (charging) { lvl = 1 + Math.floor(S01((tc - 0.8) / 4.4) * 3.99); blink = lvl - 1; } else if (tc < 8.5) lvl = 4; else lvl = Math.max(1, 4 - Math.floor((tc - 8.5) / 0.85));
-      ledM.forEach((m, i) => { const on = i < lvl ? (i === blink ? (Math.sin(t * 6) > 0 ? 1 : 0.1) : 1) : 0.03; if (!m.userData.hl) m.emissiveIntensity = on * 2.2; });
-      const fade = (s, on) => (s.material.opacity += ((on ? 1 : 0) - s.material.opacity) * 0.15);
-      fade(lb.inn, st.inn && tc < 3); fade(lb.bms, st.mon); fade(lb.cell, st.boost); fade(lb.boost, st.boost); fade(lb.out, st.out && tc > 7);
+      const p = ((t % PB_T) + PB_T) % PB_T, ph = stepIdx(PB_STEPS, p);
+      const S = powerBankState(p);
+      const charging = ph <= 2;
+      plugC.position.set(
+        ph === 0 ? lerp(0.62, 0.36, S01(p / 2.2))
+        : ph === 1 || ph === 2 ? 0.36
+        : ph === 3 ? lerp(0.62, 0.36, S01((p - 18) / 2.0))
+        : 0.36, -0.005, -0.08
+      );
+      plugA.position.set(ph >= 4 ? lerp(0.62, 0.36, S01((p - 24) / 2.2)) : 0.62, -0.002, 0.08);
+      plugA.visible = ph >= 4; plugC.visible = plugC.position.x < 0.61;
+      btn.position.y = ph === 5 && (p % 3) < 0.6 ? -0.004 : 0;
+      st.inn = ph === 0 || ph === 1 ? 1 : 0;
+      st.mon = ph === 2 ? 1 : 0;
+      st.boost = ph === 3 || ph === 4 ? 1 : 0;
+      st.out = ph === 4 || ph === 5 ? 1 : 0;
+      setEm(coilM, [0.3, 0.85, 1], S.sw ? 0.3 + 0.3 * Math.abs(Math.sin(t * 28)) : (ph === 1 ? 0.22 : 0));
+      ring.material.opacity = S.sw ? 0.28 + 0.3 * Math.abs(Math.sin(t * 22)) : 0;
+      ntcGlow.material.opacity = ph === 2 ? 0.4 + 0.3 * Math.sin(t * 8) : 0;
+      const lvl = Math.max(1, Math.min(4, Math.ceil(S.soc / 25)));
+      const blink = charging ? lvl - 1 : -1;
+      ledM.forEach((m, i) => { const on = i < lvl ? (i === blink ? (Math.sin(t * 6) > 0 ? 1 : 0.15) : 1) : 0.03; if (!m.userData.hl) m.emissiveIntensity = on * 2.2; });
+      fadeLb6(lb, ph); hud.draw(p);
     } };
 }
 
@@ -173,24 +207,45 @@ export function buildButaneStove() {
   K.flow({ pts: [[0.0, 0.05, 0.17], [-0.05, 0.06, 0.12], [BC.x + 0.07, 0.085, 0.05], [BC.x + 0.06, 0.12, 0.03]], c0: 0xd8f0ff, n: 6, speed: 0.4, size: 0.014, active: () => st.spark });
   K.flow({ pts: [[BC.x + 0.12, 0.16, 0], [0.18, 0.13, 0], [CAN.x, CAN.y + 0.05, 0]], c0: 0xff4a2a, n: 6, speed: 0.15, size: 0.022, active: () => st.heat });
   K.flow({ pts: [[CAN.x, CAN.y + 0.06, -0.05], [CAN.x, CAN.y + 0.06, 0.15]], c0: 0xff4a2a, n: 5, speed: 0.25, size: 0.024, active: () => st.pop });
-  const lb = { air: label(K.root, "GAS + AIR", "#9fd8ff", V(0.03, 0.2, 0.08), 0.18), spark: label(K.root, "⚡ PIEZO", "#d8f0ff", V(BC.x + 0.06, 0.24, 0.05), 0.16), safe: label(K.root, "SAFETY CUT", "#ff6a4a", V(CAN.x, 0.22, 0.0), 0.2) };
-  return { K, closeup: "regulator", closeDir: [0.6, 0.6, -0.5], steps: [[0, 2.5], [2.5, 5], [5, 7.5], [8.5, 12]],
+  const hud = makeButaneHud();
+  const lb = [
+    mkLabel6(K.root, "1 · LOCK & SEAL", "#3ae07a", CAN.x, 0.24, -0.05, 0.26),
+    mkLabel6(K.root, "2 · EVAPORATE", "#f59e0b", CAN.x, 0.22, 0.04, 0.25),
+    mkLabel6(K.root, "3 · REGULATOR", "#ffb030", RP.x - 0.04, 0.22, RP.z, 0.26),
+    mkLabel6(K.root, "4 · VENTURI AIR", "#38bdf8", 0.02, 0.22, 0.04, 0.26),
+    mkLabel6(K.root, "5 · PIEZO FLAME", "#60a5fa", BC.x, 0.28, 0.02, 0.26),
+    mkLabel6(K.root, "6 · AUTO-EJECT!", "#ef4444", CAN.x, 0.24, 0.0, 0.26),
+  ];
+  const CAMS = [
+    [[0.22, 0.08, -0.04], 1.05, [0.70, 0.60, 1.25]],
+    [[0.26, 0.08, 0.0], 1.00, [0.65, 0.55, 1.30]],
+    [[0.18, 0.08, -0.10], 0.98, [0.45, 0.60, 1.30]],
+    [[0.02, 0.08, 0.02], 1.02, [0.30, 0.65, 1.35]],
+    [[-0.08, 0.12, 0.02], 1.05, [-0.25, 0.55, 1.45]],
+    [[0.20, 0.10, 0.0], 1.12, [0.60, 0.58, 1.30]],
+  ];
+  return { K, closeup: "regulator", closeDir: [0.6, 0.6, -0.5], steps: BS_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { body: [0, -0.28, 0], canister: [0.32, 0.05, 0.1], lock: [0.25, 0.2, -0.2], regulator: [0.18, 0.08, -0.3], knob: [0.05, 0, 0.3], igniter: [-0.05, 0.12, 0.3], venturi: [0, -0.1, 0.15], burner: [-0.05, 0.3, 0] },
     animate(t) {
-      const tc = t % 12;
-      lidP.rotation.z = -(tc < 1.6 ? 1.2 : tc < 2.3 ? lerp(1.2, 0, S01((tc - 1.6) / 0.7)) : tc > 11.3 ? lerp(0, 1.2, S01((tc - 11.3) / 0.5)) : 0);
-      const seat = S01((tc - 0.3) / 1.0); const pop = tc > 10.2 && tc < 11.6 ? S01((tc - 10.2) / 0.25) : tc >= 11.6 ? 1 - S01((tc - 11.6) / 0.4) : 0;
-      can.position.z = lerp(0.03, 0, seat) + pop * 0.045;
-      lev.rotation.x = pop > 0 ? -0.9 * pop : lerp(-0.9, 0, S01((tc - 0.9) / 0.7));
-      const kang = tc < 2.5 ? 0 : tc < 4.6 ? lerp(0, 1.5, S01((tc - 2.5) / 2.1)) : tc < 5.4 ? lerp(1.5, 2.0, S01((tc - 4.6) / 0.8)) : tc < 10.3 ? 2.0 : lerp(2.0, 0, S01((tc - 10.3) / 0.6));
+      const p = ((t % BS_T) + BS_T) % BS_T, ph = stepIdx(BS_STEPS, p);
+      const S = butaneState(p);
+      lidP.rotation.z = -(ph === 0 ? lerp(1.1, 0, S01((p - 3.0) / 2.2)) : ph === 5 && S.eject > 0.2 ? lerp(0, 0.7, S.eject) : 0);
+      can.position.z = lerp(0.032, 0, S.seat) + S.eject * 0.048;
+      lev.rotation.x = S.eject > 0.05 ? -0.9 * S.eject : lerp(-0.9, 0, S01((p - 2.0) / 2.5));
+      const kang = ph < 3 ? 0 : ph === 3 ? lerp(0, 1.5, S01((p - 18) / 4.5)) : ph === 4 ? lerp(1.5, 2.0, S01((p - 24) / 1.8)) : lerp(2.0, 0, S.eject);
       knob.rotation.z = -kang;
-      const strike = tc > 5.2 && tc < 5.9 ? 1 : 0; ham.position.x = strike ? lerp(0.075, 0.05, S01((tc - 5.2) / 0.15)) : 0.075;
-      spark.material.opacity = strike && Math.sin(t * 60) > 0 ? 0.95 : 0;
-      const over = tc > 9.2 && tc < 10.4 ? S01((tc - 9.2) / 1.0) : 0; dia.scale.set(1, 1 + over * 0.6, 1 + over * 0.6); dia.position.x = CAN.x - 0.034 - over * 0.006; spr.scale.x = 1 - over * 0.35;
-      const fl = tc > 5.55 && tc < 10.4 ? S01((tc - 5.55) / 0.35) : tc >= 10.4 && tc < 10.7 ? 1 - S01((tc - 10.4) / 0.3) : 0;
-      for (const f of flames) { const k = 1 + 0.18 * Math.sin(t * 14 + f.ph) + 0.1 * Math.sin(t * 23 + f.ph * 2); f.g.scale.set(1, k * (0.4 + 0.6 * fl), 1); f.o.material.opacity = fl * 0.55; f.inr.material.opacity = fl * 0.8; }
-      st.seat = tc > 0.2 && tc < 1.6 ? 1 : 0; st.gas = tc > 3 && tc < 10.3 ? 1 : 0; st.air = tc > 3.2 && tc < 10.3 ? 1 : 0; st.spark = strike; st.heat = tc > 8.6 && tc < 10.3 ? 1 : 0; st.pop = tc > 10.2 && tc < 11.3 ? 1 : 0;
-      const fade = (s, on) => (s.material.opacity += ((on ? 1 : 0) - s.material.opacity) * 0.15);
-      fade(lb.air, tc > 3.2 && tc < 5); fade(lb.spark, tc > 5.1 && tc < 7.5); fade(lb.safe, tc > 9.8 && tc < 11.6);
+      ham.position.x = S.spark ? lerp(0.075, 0.05, S01((p - 24) / 0.8)) : 0.075;
+      spark.material.opacity = S.spark && Math.sin(t * 50) > 0 ? 0.95 : 0;
+      const over = ph === 5 ? S01((p - 30) / 2.5) : 0;
+      dia.scale.set(1, 1 + over * 0.65, 1 + over * 0.65); dia.position.x = CAN.x - 0.034 - over * 0.006; spr.scale.x = 1 - over * 0.35;
+      for (const f of flames) { const k = 1 + 0.18 * Math.sin(t * 14 + f.ph) + 0.1 * Math.sin(t * 23 + f.ph * 2); f.g.scale.set(1, k * (0.4 + 0.6 * S.flame), 1); f.o.material.opacity = S.flame * 0.55; f.inr.material.opacity = S.flame * 0.8; }
+      st.seat = ph === 0 ? 1 : 0;
+      st.gas = (ph >= 2 && ph <= 4) || (ph === 5 && S.eject < 0.2) ? 1 : 0;
+      st.air = (ph === 3 || ph === 4) ? 1 : 0;
+      st.spark = S.spark;
+      st.heat = ph === 5 && S.eject < 0.4 ? 1 : 0;
+      st.pop = ph === 5 && S.eject > 0.1 ? 1 : 0;
+      fadeLb6(lb, ph); hud.draw(p);
     } };
 }

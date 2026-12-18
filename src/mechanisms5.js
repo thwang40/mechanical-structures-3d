@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, EL_T, EL_STEPS, elevatorState, makeElevatorHud, ES_T, ES_STEPS, makeEscalatorHud, IC_T, IC_STEPS, inductionState, makeInductionHud, OV_T, OV_STEPS, ovenState, makeOvenHud } from "./medviz.js";
+import { stepIdx, EL_T, EL_STEPS, elevatorState, makeElevatorHud, ES_T, ES_STEPS, makeEscalatorHud, IC_T, IC_STEPS, inductionState, makeInductionHud, OV_T, OV_STEPS, ovenState, makeOvenHud, EM_T, EM_STEPS, espressoState, makeEspressoHud } from "./medviz.js";
 function mkLabel5(parent, text, color, x, y, z, w = 0.34) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -474,17 +474,42 @@ export function buildEspressoMachine() {
   K.flow({ pts: [...P3, ...P4.slice(1)], c0: 0xff7a2a, n: 8, speed: 0.15, size: 0.016, active: () => st.hot + st.puck });
   for (const x of [-0.025, 0.0, 0.025]) K.flow({ pts: [[x, 0.4, 0.2], [x, 0.355, 0.2]], c0: 0xff9a3a, c1: 0x8a4a1c, n: 3, speed: 0.06, size: 0.014, active: () => st.puck });
   K.flow({ pts: PV, c0: 0xcfd8e6, n: 6, speed: 0.2, size: 0.016, active: () => st.vent });
-  return { K, closeup: "group", steps: [[0, 3], [3, 6], [6, 8.5], [8.5, 12]],
+  const hud = makeEspressoHud();
+  const lb = [
+    mkLabel5(K.root, "1 · 9 bar PUMP", "#38bdf8", 0.12, 0.28, -0.18, 0.28),
+    mkLabel5(K.root, "2 · 93°C BOILER", "#ff7a2a", -0.07, 0.56, -0.12, 0.28),
+    mkLabel5(K.root, "3 · 3-WAY VALVE", "#3ae07a", 0.08, 0.68, 0.08, 0.28),
+    mkLabel5(K.root, "4 · COFFEE PUCK", "#f59e0b", 0.0, 0.52, 0.26, 0.28),
+    mkLabel5(K.root, "5 · GOLDEN CREMA", "#d97706", 0.0, 0.26, 0.28, 0.30),
+    mkLabel5(K.root, "6 · VENT & SAFE", "#38bdf8", 0.15, 0.36, 0.18, 0.28),
+  ];
+  const CAMS = [
+    [[0.04, 0.24, -0.12], 1.15, [0.95, 0.38, 1.35]],
+    [[-0.04, 0.34, -0.1], 1.05, [-0.65, 0.35, 1.5]],
+    [[0.04, 0.48, 0.08], 0.95, [0.65, 0.35, 1.5]],
+    [[0.0, 0.38, 0.17], 0.90, [0.45, 0.25, 1.65]],
+    [[0.0, 0.18, 0.17], 0.92, [0.45, 0.22, 1.65]],
+    [[0.08, 0.30, 0.10], 1.08, [0.85, 0.35, 1.45]],
+  ];
+  return { K, closeup: "group", steps: EM_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { body: [0, 0.5, -0.4], tank: [0, 0.12, -0.45], pump: [0.32, -0.15, -0.1], boiler: [-0.35, 0, -0.1], valve: [0.3, 0.2, 0.15], group: [0, 0.18, 0.25], portafilter: [0, -0.02, 0.42], cup: [0, -0.16, 0.32], wand: [0.38, 0, 0.2] },
     animate(t) {
-      const tc = t % 12;
-      const pumping = tc < 11 ? 1 : 0; pumpG.position.x = 0.1 + (pumping ? Math.sin(t * 90) * 0.0015 : 0);
-      const bar = tc < 11 ? 9 * S01(tc / 2.5) : 9 * (1 - S01((tc - 11) / 0.6)); needle.rotation.z = lerp(2.4, -2.4, bar / 12);
-      wl.scale.y = lerp(0.32, 0.27, S01(tc / 11)); wl.position.set(0, 0.13 + wl.scale.y / 2, -0.36);
-      setEm(coilM, [1, 0.3, 0.05], tc >= 3 ? 0.4 + 0.25 * Math.sin(t * 5) : 0.0);
-      const fill = S01((tc - 8.6) / 2.6); coffee.scale.y = Math.max(0.001, fill * 0.05); crema.position.y = 0.066 + fill * 0.05 + 0.003; crema.visible = fill > 0.02;
-      const pour = tc > 8.5 && tc < 11.2 ? 1 : 0;
-      for (const { m, s } of streams) { m.visible = pour > 0; setBar(m, V(s * 0.016, 0.327, 0.17), V(s * 0.012, 0.07 + fill * 0.05, 0.17)); }
-      st.cold = tc < 3 ? 1 : 0; st.hot = tc >= 3 && tc < 6 ? 1 : 0; st.puck = tc >= 6 && tc < 8.5 ? 1 : 0; st.pour = pour; st.vent = tc >= 11 ? 1 : 0;
+      const p = ((t % EM_T) + EM_T) % EM_T, ph = stepIdx(EM_STEPS, p);
+      const S = espressoState(p);
+      pumpG.position.x = 0.1 + (S.pumping ? Math.sin(t * 90) * 0.0018 : 0);
+      needle.rotation.z = lerp(2.4, -2.4, S.bar / 12);
+      wl.scale.y = lerp(0.32, 0.26, S01(p / 30)); wl.position.set(0, 0.13 + wl.scale.y / 2, -0.36);
+      setEm(coilM, [1, 0.3, 0.05], ph >= 1 && ph <= 4 ? 0.5 + 0.25 * Math.sin(t * 5) : 0.05);
+      coffee.scale.y = Math.max(0.001, S.fill * 0.05);
+      crema.position.y = 0.066 + S.fill * 0.05 + 0.003; crema.visible = S.fill > 0.02;
+      const pour = ph === 3 || ph === 4 ? 1 : 0;
+      for (const { m, s } of streams) { m.visible = pour > 0; setBar(m, V(s * 0.016, 0.327, 0.17), V(s * 0.012, 0.07 + S.fill * 0.05, 0.17)); }
+      st.cold = ph === 0 ? 1 : 0;
+      st.hot = ph === 1 || ph === 2 ? 1 : 0;
+      st.puck = ph === 3 || ph === 4 ? 1 : 0;
+      st.pour = pour;
+      st.vent = S.vent;
+      fadeLb5(lb, ph); hud.draw(p);
     } };
 }

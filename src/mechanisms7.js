@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { Kit, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, AC_T, AC_STEPS, acState, makeAcHud } from "./medviz.js";
+function mkLabel7(parent, text, color, x, y, z, w = 0.28) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb7 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
@@ -87,16 +96,40 @@ export function buildAirConditioner() {
   K.flow({ pts: [[OC.x - 0.2, 0.36, OC.z + 0.07], [OC.x - 0.2, 0.28, OC.z + 0.07], ...L1], c0: 0xffa040, c1: 0x38d8ff, n: 12, speed: 0.15, size: 0.016, active: () => st.exp });
   K.flow({ pts: [[IC.x + 0.25, IC.y + 0.03, IC.z + 0.06], [IC.x, IC.y + 0.03, IC.z + 0.06], [IC.x - 0.25, IC.y + 0.05, IC.z + 0.04], [IC.x - 0.2, IC.y + 0.08, IC.z - 0.04], [IC.x + 0.25, IC.y + 0.07, IC.z - 0.05], [-0.18, 0.48, -0.08], ...L2.slice().reverse().slice(1), [OC.x - 0.15, 0.2, OC.z - 0.03]], c0: 0x38d8ff, c1: 0x8a7aff, n: 18, speed: 0.15, size: 0.016, active: () => st.cold });
   for (const x of [-0.2, 0, 0.2]) { K.flow({ pts: [[IC.x + x, IC.y + 0.22, IC.z - 0.01], [IC.x + x, IC.y + 0.12, IC.z - 0.01]], c0: 0xffa060, n: 3, speed: 0.12, size: 0.02, active: () => st.cold }); K.flow({ pts: [[IC.x + x, IC.y - 0.08, IC.z + 0.06], [IC.x + x, IC.y - 0.2, IC.z + 0.2], [IC.x + x, IC.y - 0.32, IC.z + 0.3]], c0: 0x38d8ff, n: 4, speed: 0.2, size: 0.024, active: () => st.cold }); }
-  const lb = { hot: label(K.root, "80°C GAS", "#ff6a3a", V(OC.x - 0.1, 0.52, OC.z), 0.18), cold: label(K.root, "5°C", "#38d8ff", V(IC.x, IC.y + 0.24, 0.1), 0.12), out: label(K.root, "HEAT OUT", "#ff6a3a", V(OC.x + 0.05, OC.y + 0.25, 0.3), 0.18) };
-  return { K, closeup: "compressor", steps: [[0, 3], [3, 6], [6, 8.5], [8.5, 12]],
+  const hud = makeAcHud();
+  const lb = [
+    mkLabel7(K.root, "1 · 80°C COMPRESS", "#ef4444", OC.x - 0.14, 0.54, OC.z, 0.30),
+    mkLabel7(K.root, "2 · HEAT OUT", "#f59e0b", OC.x + 0.06, 0.54, OC.z + 0.18, 0.28),
+    mkLabel7(K.root, "3 · 5°C EXPAND", "#38bdf8", 0.02, 0.42, 0.10, 0.28),
+    mkLabel7(K.root, "4 · ABSORB HEAT", "#38d8ff", IC.x, IC.y + 0.24, 0.08, 0.30),
+    mkLabel7(K.root, "5 · COOL & DRY", "#38d8ff", IC.x, IC.y - 0.26, 0.24, 0.28),
+    mkLabel7(K.root, "6 · RETURN LOOP", "#60a5fa", 0.0, 0.24, 0.08, 0.28),
+  ];
+  const CAMS = [
+    [[0.30, 0.24, 0], 1.15, [0.45, 0.35, 1.55]],
+    [[0.40, 0.26, 0], 1.18, [0.55, 0.35, 1.50]],
+    [[0.0, 0.36, 0], 1.35, [0.20, 0.32, 1.65]],
+    [[-0.42, 0.56, 0], 1.15, [-0.30, 0.25, 1.55]],
+    [[-0.42, 0.48, 0.08], 1.18, [-0.20, 0.22, 1.55]],
+    [[0.0, 0.38, 0], 1.50, [0.25, 0.35, 1.65]],
+  ];
+  return { K, closeup: "compressor", steps: AC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { indoor: [0, 0.25, -0.2], evaporator: [0, 0.12, 0.15], blower: [0, -0.1, 0.2], louver: [0, -0.18, 0.28], lines: [0, -0.1, 0.25], outdoor: [0, 0, -0.35], compressor: [-0.12, -0.08, 0.25], condenser: [0, 0, -0.3], fan: [0.1, 0, 0.35], valve: [-0.2, 0.15, 0.2] },
     animate(t) {
-      const tc = t % 12;
-      cf.rotation.x = -t * 12; fan.rotation.z = -t * 9; flap.rotation.x = 0.55 + 0.3 * Math.sin(t * 0.9);
-      cpG.position.x = OC.x - 0.15 + Math.sin(t * 70) * 0.0008; cpMotor.material.opacity = 0.35 + 0.2 * Math.sin(t * 10);
-      st.hot = tc < 3 ? 1 : 0; st.cond = tc >= 3 && tc < 6 ? 1 : 0; st.exp = tc >= 6 && tc < 8.5 ? 1 : 0; st.cold = tc >= 8.5 ? 1 : 0;
-      setEm(evM, [0.2, 0.6, 1], st.cold ? 0.25 : 0); setEm(cdM, [1, 0.3, 0.1], st.cond ? 0.3 : 0);
-      fade(lb.hot, st.hot); fade(lb.out, st.cond); fade(lb.cold, st.cold);
+      const p = ((t % AC_T) + AC_T) % AC_T, ph = stepIdx(AC_STEPS, p);
+      cf.rotation.x = -t * (ph === 3 || ph === 4 ? 15 : 9);
+      fan.rotation.z = -t * (ph === 1 ? 13 : 8);
+      flap.rotation.x = 0.55 + 0.3 * Math.sin(t * 0.9);
+      cpG.position.x = OC.x - 0.15 + Math.sin(t * 70) * (ph === 0 ? 0.0016 : 0.0007);
+      cpMotor.material.opacity = ph === 0 ? 0.55 + 0.3 * Math.sin(t * 14) : 0.25 + 0.15 * Math.sin(t * 8);
+      st.hot = ph === 0 ? 1 : 0;
+      st.cond = ph === 1 ? 1 : 0;
+      st.exp = ph === 2 ? 1 : 0;
+      st.cold = ph === 3 || ph === 4 || ph === 5 ? 1 : 0;
+      setEm(evM, [0.2, 0.6, 1], ph === 3 || ph === 4 ? 0.35 : 0.06);
+      setEm(cdM, [1, 0.3, 0.1], ph === 1 ? 0.38 : 0.05);
+      fadeLb7(lb, ph); hud.draw(p);
     } };
 }
 

@@ -6148,5 +6148,155 @@
   "file": "hysteresis-ex2.mp3",
   "text": "Thermostat hysteresis keeps your air conditioner compressor from turning on and off every few seconds.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "emulsify-word.mp3",
+  "text": "emulsify",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "emulsify-ex1.mp3",
+  "text": "Nine bars of hot water emulsify coffee oils and tiny gas bubbles into velvety golden crema.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "emulsify-ex2.mp3",
+  "text": "Whisking olive oil slowly into vinegar helps emulsify a smooth salad dressing.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tamped-word.mp3",
+  "text": "tamped",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tamped-ex1.mp3",
+  "text": "Hot water at 9 bar forces evenly through a tightly tamped fine coffee puck.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tamped-ex2.mp3",
+  "text": "Workers tamped the gravel base flat before laying the garden tiles.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "residual-word.mp3",
+  "text": "residual",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "residual-ex1.mp3",
+  "text": "The three-way valve vents residual puck pressure into the drip tray when brewing stops.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "residual-ex2.mp3",
+  "text": "Check that no residual static charge remains before opening the circuit board.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dissolved-word.mp3",
+  "text": "dissolved",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dissolved-ex1.mp3",
+  "text": "High-pressure 93 °C water extracts aromatic oils and dissolved solids in under thirty seconds.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dissolved-ex2.mp3",
+  "text": "Warm water holds more dissolved sugar than cold water.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "negotiate-word.mp3",
+  "text": "negotiate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "negotiate-ex1.mp3",
+  "text": "Plugging in a phone triggers a USB-PD handshake to negotiate 5 V, 9 V, or 12 V fast charging.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "negotiate-ex2.mp3",
+  "text": "The two teams met to negotiate a realistic delivery schedule.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "nominal-word.mp3",
+  "text": "nominal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nominal-ex1.mp3",
+  "text": "A lithium-ion cell sits around 3.7 V nominal and reaches 4.2 V when fully charged.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nominal-ex2.mp3",
+  "text": "The motor draws slightly more than its nominal current during startup.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "reservoir-word.mp3",
+  "text": "reservoir",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reservoir-ex1.mp3",
+  "text": "A power bank acts like a smart electric reservoir that steps power down to store it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reservoir-ex2.mp3",
+  "text": "Remember to refill the coffee maker’s water reservoir before brewing.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "metering-word.mp3",
+  "text": "metering",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "metering-ex1.mp3",
+  "text": "Turning the stove knob opens a brass metering valve that sends steady gas into the Venturi tube.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "metering-ex2.mp3",
+  "text": "A fine metering needle lets technicians adjust fuel flow drop by drop.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "eject-word.mp3",
+  "text": "eject",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "eject-ex1.mp3",
+  "text": "If the butane canister overheats, the spring safety shutoff automatically ejects it to cut gas.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "eject-ex2.mp3",
+  "text": "Press the side button to eject the memory card cleanly from the camera.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dehumidified-word.mp3",
+  "text": "dehumidified",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dehumidified-ex1.mp3",
+  "text": "The indoor blower sweeps chilled, dehumidified air across the room while water drains outside.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dehumidified-ex2.mp3",
+  "text": "Museums keep dehumidified air in storage vaults to protect old paintings.",
+  "voice": "en-US-GuyNeural"
  }
 ]
