@@ -3454,6 +3454,227 @@ function paintCgr(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintCgr.cols = [0.42, 0.28, 0.30];
 export const makeCoffeeGrinderHud = () => makeHud("coffeeGrinder", "grinder-hud", "☕", "Hide / show diagram", paintCgr);
 
+// ======================= Wing Corkscrew (v31) =======================
+export const WCK_T = 36, WCK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function corkscrewState(tc) {
+  const ph = stepIdx(WCK_STEPS, tc);
+  const back = tc >= 34.8 ? sm((tc - 34.8) / 1.1) : 0;
+  const depth = ph === 0 ? 0.08 * sm(tc / 5) : ph === 1 ? lerp(0.08, 0.55, sm((tc - 6) / 5.5)) : ph === 2 ? lerp(0.55, 1.0, sm((tc - 12) / 5.5)) : (1 - back);
+  const lift = ph < 3 ? 0 : ph === 3 ? lerp(0, 0.45, sm((tc - 18) / 5.5)) : ph === 4 ? lerp(0.45, 0.92, sm((tc - 24) / 5.5)) : lerp(0.92, 1.0, sm((tc - 30) / 3.5)) * (1 - back);
+  const wingDeg = lerp(-70, 58, c01(depth - lift));
+  const forceN = ph < 3 ? 0 : ph === 3 ? 85 : ph === 4 ? 140 : 25;
+  return { ph, depth, lift, wingDeg, forceN };
+}
+const WCKL = {
+  en: { a: "Cork extraction & wings", b: "Rack & pinion leverage", c: "Stage", seat: "COLLAR SEAT", bite: "WORM BITE", rise: "WINGS RISE", press: "LEVER PRESS", pull: "CORK LIFT", pop: "CLEAN POP!" },
+  "zh-TW": { a: "軟木塞位移與雙翼角度", b: "齒條齒輪省力倍率", c: "開瓶階段", seat: "罩框對準", bite: "螺鑽咬入", rise: "雙翼升起", press: "下壓雙翼", pull: "垂直拔塞", pop: "啵！拔出" },
+  id: { a: "Tarikan gabus & sayap", b: "Tuas rak & pinion", c: "Tahap", seat: "DUDUKKAN", bite: "ULIR MASUK", rise: "SAYAP NAIK", press: "TEKAN SAYAP", pull: "TARIK GABUS", pop: "POP! TERBUKA" },
+  ja: { a: "コルク移動と両翼角度", b: "ラック＆ピニオン倍率", c: "抜栓段階", seat: "枠を固定", bite: "螺旋ねじ込", rise: "両翼が上昇", press: "両翼を圧下", pull: "垂直引き抜", pop: "ポン！抜栓" },
+  fr: { a: "Extraction & ailes", b: "Levier crémaillère", c: "Étape", seat: "COLLIER POSÉ", bite: "VRILLE ENTRE", rise: "AILES MONTENT", press: "APPUI AILES", pull: "EXTRACTION", pop: "POP ! OUVERT" },
+};
+function paintWck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = WCKL[lg] || WCKL.en, S = corkscrewState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 1 || st === 2 || st === 4, T.a, fs);
+  frame(1, st === 0 || st === 3, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = corkscrewState(u * WCK_T), x = x0 + u * w, y = lerp(y1, y0, c01(s2.depth - s2.lift));
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    g.strokeStyle = "#3ae07a"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = corkscrewState(u * WCK_T), x = x0 + u * w, y = lerp(y1, y0, s2.lift);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / WCK_T) * w, cy = lerp(y1, y0, st >= 3 ? S.lift : c01(S.depth - S.lift));
+    g.fillStyle = st >= 3 ? "#3ae07a" : "#38bdf8"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(`Lift ${Math.round(S.lift * 48)} mm · Wing ${Math.round(S.wingDeg)}°`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", st >= 3 ? "#3ae07a" : "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st >= 3 ? "#fb923c" : "#38bdf8";
+    fit(st >= 3 ? `4.5× · ${S.forceN} N` : "4.5× Lever", cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * (st >= 3 ? S.lift : S.depth)), small ? 9 : 11);
+    fit("Dual rack & pinion", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 5 ? "#3ae07a" : st >= 3 ? "#fb923c" : "#38bdf8";
+    const lbls = [T.seat, T.bite, T.rise, T.press, T.pull, T.pop];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.pop, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintWck.cols = [0.42, 0.28, 0.30];
+export const makeCorkscrewHud = () => makeHud("wingCorkscrew", "corkscrew-hud", "🍷", "Hide / show diagram", paintWck);
+
+// ======================= Tankless Gas Water Heater (v31) =======================
+export const GWH_T = 36, GWH_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function waterHeaterState(tc) {
+  const ph = stepIdx(GWH_STEPS, tc);
+  const off = tc >= 34.8 ? sm((tc - 34.8) / 1.1) : 0;
+  const flow = ph === 0 ? sm(tc / 4.5) : (1 - off);
+  const gasOpen = ph < 1 ? 0 : ph === 1 ? sm((tc - 6) / 3.5) : (1 - off);
+  const flame = ph < 2 ? 0 : ph === 2 ? sm((tc - 12) / 3.0) : (1 - off);
+  const temp = ph < 3 ? lerp(18, 24, flame) : ph === 3 ? lerp(24, 42, sm((tc - 18) / 5.5)) : ph === 4 ? lerp(42, 45, sm((tc - 24) / 4)) : lerp(45, 22, off);
+  return { ph, flow, gasOpen, flame, temp };
+}
+const GWHL = {
+  en: { a: "Outlet water temp (°C)", b: "Water→Gas interlock", c: "Safety & exhaust", tap: "TAP OPEN", link: "GAS OPEN", spark: "SPARK IGNITE", coil: "COPPER FIN", hot: "45°C STEADY", safe: "≤85°C GUARD" },
+  "zh-TW": { a: "出水溫度變化 (°C)", b: "水壓連動瓦斯閥", c: "安全與排煙", tap: "開啟熱水", link: "水控開氣", spark: "點火燃燒", coil: "銅管換熱", hot: "恆溫 45°C", safe: "85°C 保護" },
+  id: { a: "Suhu air keluar (°C)", b: "Interlock air→gas", c: "Keamanan & asap", tap: "KRAN BUKA", link: "GAS BUKA", spark: "PEMANTIK API", coil: "PIPA TEMBAGA", hot: "45°C STABIL", safe: "BATAS 85°C" },
+  ja: { a: "出湯温度の推移 (°C)", b: "水圧連動ガス弁", c: "安全・排気", tap: "給水開始", link: "ガス弁開", spark: "スパーク点火", coil: "銅フィン熱交", hot: "45°C 安定", safe: "85°C 安全" },
+  fr: { a: "Température eau (°C)", b: "Couplage eau→gaz", c: "Sécurité & conduit", tap: "EAU OUVERTE", link: "GAZ OUVERT", spark: "ALLUMAGE", coil: "SERPENTIN CU", hot: "45°C STABLE", safe: "SÉCURITÉ 85°C" },
+};
+function paintGwh(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = GWHL[lg] || GWHL.en, S = waterHeaterState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 3 || st === 4, T.a, fs);
+  frame(1, st === 0 || st === 1 || st === 2, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#ef4444"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = waterHeaterState(u * GWH_T), x = x0 + u * w, y = lerp(y1, y0, c01((s2.temp - 15) / 35));
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / GWH_T) * w, cy = lerp(y1, y0, c01((S.temp - 15) / 35));
+    g.fillStyle = "#ef4444"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(`${S.temp.toFixed(1)} °C · ${(S.flow * 12).toFixed(1)} L/min`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#ef4444");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.flame > 0.3 ? "#fb923c" : S.gasOpen > 0.3 ? "#f59e0b" : "#38bdf8";
+    fit(S.flame > 0.3 ? "BURNER ON" : S.gasOpen > 0.3 ? "VALVE OPEN" : "WATER FLOW", cx, small ? 36 : 43, w, small ? 11.5 : 13, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * Math.max(S.flow * 0.4, S.gasOpen)), small ? 9 : 11);
+    fit("No water → Gas shut", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 5 ? "#3ae07a" : st >= 2 ? "#ef4444" : "#38bdf8";
+    const lbls = [T.tap, T.link, T.spark, T.coil, T.hot, T.safe];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.safe, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintGwh.cols = [0.42, 0.28, 0.30];
+export const makeWaterHeaterHud = () => makeHud("gasWaterHeater", "waterheater-hud", "🔥", "Hide / show diagram", paintGwh);
+
+// ======================= Sink P-Trap (v31) =======================
+export const PTR_T = 36, PTR_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function pTrapState(tc) {
+  const ph = stepIdx(PTR_STEPS, tc);
+  const flushing = ph === 2 || ph === 3;
+  const sealMm = ph === 2 ? 50 + 4 * Math.sin(tc * 7) : ph === 3 ? 52 + 3 * Math.sin(tc * 6) : 50;
+  const gasBlocked = true;
+  return { ph, flushing, sealMm, gasBlocked };
+}
+const PTRL = {
+  en: { a: "Hydrostatic seal (mm)", b: "Sewer gas barrier", c: "Trap stage", hold: "50mm SEAL", gas: "GAS BLOCKED", drain: "BASIN DRAIN", scour: "SELF-SCOUR", refill: "WEIR REFILL", clean: "SLIP-NUT ACCESS" },
+  "zh-TW": { a: "靜水封高度 (mm)", b: "沼氣阻隔狀態", c: "存水彎階段", hold: "50mm 水封", gas: "阻擋臭氣", drain: "水流沖刷", scour: "帶走沉渣", refill: "溢流復位", clean: "活接清潔" },
+  id: { a: "Segel air hidrostatik", b: "Penghalang gas got", c: "Tahap P-trap", hold: "SEGEL 50mm", gas: "GAS TERBLOK", drain: "AIR MENGALIR", scour: "BILAS KOTOR", refill: "ISI ULANG", clean: "MUR BUKA" },
+  ja: { a: "静水封深さ (mm)", b: "下水ガス遮断", c: "トラップ段階", hold: "50mm 封水", gas: "臭気遮断", drain: "排水流入", scour: "自掃作用", refill: "堰で復位", clean: "分解清掃" },
+  fr: { a: "Garde d’eau (mm)", b: "Barrière gaz d’égout", c: "Phase siphon", hold: "GARDE 50mm", gas: "GAZ BLOQUÉ", drain: "ÉCOULEMENT", scour: "AUTO-CURAGE", refill: "NIVEAU REFAIT", clean: "DÉMONTAGE" },
+};
+function paintPtr(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PTRL[lg] || PTRL.en, S = pTrapState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 4, T.a, fs);
+  frame(1, st === 1 || st === 2 || st === 3, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    // Min code line 50mm
+    const yCode = lerp(y1, y0, 0.72);
+    g.strokeStyle = "#3ae07a88"; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x0, yCode); g.lineTo(x0 + w, yCode); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = pTrapState(u * PTR_T), x = x0 + u * w, y = lerp(y1, y0, c01(s2.sealMm / 70));
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / PTR_T) * w, cy = lerp(y1, y0, c01(S.sealMm / 70));
+    g.fillStyle = "#38bdf8"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(`${S.sealMm.toFixed(0)} mm seal · 100% air-tight`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 1 ? "#f59e0b" : "#3ae07a";
+    fit(st === 1 ? "0% GAS PASS" : "SEAL INTACT", cx, small ? 36 : 43, w, small ? 11.5 : 13, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    fit("H₂S / CH₄ blocked", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 1 ? "#f59e0b" : st === 2 || st === 3 ? "#38bdf8" : "#3ae07a";
+    const lbls = [T.hold, T.gas, T.drain, T.scour, T.refill, T.clean];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.hold, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintPtr.cols = [0.42, 0.28, 0.30];
+export const makePTrapHud = () => makeHud("pTrap", "ptrap-hud", "🚰", "Hide / show diagram", paintPtr);
+
+// ======================= Robot Vacuum (v31) =======================
+export const RVAC_T = 36, RVAC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function robotVacuumState(tc) {
+  const ph = stepIdx(RVAC_STEPS, tc);
+  const scanPct = ph === 0 ? lerp(15, 98, sm(tc / 5.5)) : 100;
+  const pa = ph < 2 ? 400 : ph === 2 ? 1200 : ph === 3 ? 2800 : ph === 4 ? 5000 : 4200;
+  const binPct = ph < 3 ? 12 : lerp(12, 85, sm((tc - 18) / 16));
+  return { ph, scanPct, pa, binPct };
+}
+const RVACL = {
+  en: { a: "Suction (Pa) & LiDAR", b: "Dustbin & HEPA", c: "Autonomy stage", map: "360° LiDAR", drive: "DIFF DRIVE", edge: "SIDE SWEEP", roll: "MAIN BRUSH", suck: "5000 Pa HEPA", safe: "CLIFF GUARD" },
+  "zh-TW": { a: "吸力 (Pa) 與雷達建圖", b: "集塵盒與濾網", c: "自動清掃階段", map: "360° 雷達掃圖", drive: "差速避障", edge: "邊刷掃角", roll: "主滾刷揚塵", suck: "5000 Pa 吸塵", safe: "防墜偵測" },
+  id: { a: "Hisapan (Pa) & LiDAR", b: "Wadah debu & HEPA", c: "Tahap otonom", map: "PETA LiDAR", drive: "RODA DIFERENSIAL", edge: "SIKAT SAMPING", roll: "SIKAT UTAMA", suck: "HISAP HEPA", safe: "SENSOR TEBING" },
+  ja: { a: "吸引力 (Pa)・LiDAR", b: "ダストボックス", c: "自律清掃段階", map: "360° LiDAR", drive: "差動走行", edge: "サイドブラシ", roll: "メインブラシ", suck: "HEPA 吸引", safe: "落下防止IR" },
+  fr: { a: "Aspiration (Pa) & LiDAR", b: "Bac & filtre HEPA", c: "Phase autonome", map: "CARTE LiDAR", drive: "ROUES DIFF.", edge: "BROSSE BORD", roll: "BROSSE CENTR.", suck: "5000 Pa HEPA", safe: "ANTI-CHUTE" },
+};
+function paintRvac(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = RVACL[lg] || RVACL.en, S = robotVacuumState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 4, T.a, fs);
+  frame(1, st === 2 || st === 3, T.b, fs);
+  frame(2, st === 1 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = robotVacuumState(u * RVAC_T), x = x0 + u * w, y = lerp(y1, y0, s2.pa / 5500);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / RVAC_T) * w, cy = lerp(y1, y0, S.pa / 5500);
+    g.fillStyle = "#38bdf8"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(`${S.pa} Pa · Map ${Math.round(S.scanPct)}%`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = "#f59e0b";
+    fit(`Bin ${Math.round(S.binPct)}%`, cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * (S.binPct / 100)), small ? 9 : 11);
+    fit("HEPA 99.9% trap", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 0 ? "#ef4444" : st === 4 ? "#38bdf8" : st === 5 ? "#fb923c" : "#3ae07a";
+    const lbls = [T.map, T.drive, T.edge, T.roll, T.suck, T.safe];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.map, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintRvac.cols = [0.42, 0.28, 0.30];
+export const makeRobotVacuumHud = () => makeHud("robotVacuum", "robovac-hud", "🤖", "Hide / show diagram", paintRvac);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -3509,4 +3730,8 @@ export const HUD_REGISTRY = {
   rangeHood: makeRangeHoodHud,
   blender: makeBlenderHud,
   coffeeGrinder: makeCoffeeGrinderHud,
+  wingCorkscrew: makeCorkscrewHud,
+  gasWaterHeater: makeWaterHeaterHud,
+  pTrap: makePTrapHud,
+  robotVacuum: makeRobotVacuumHud,
 };

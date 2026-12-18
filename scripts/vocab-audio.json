@@ -7198,5 +7198,155 @@
   "file": "volatile-ex2.mp3",
   "text": "Perfume makers store volatile essential oils in tightly sealed dark glass bottles.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "collar-word.mp3",
+  "text": "collar",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "collar-ex1.mp3",
+  "text": "The wing corkscrew's steel bell collar seats squarely on the bottle rim so the worm enters straight down the center.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "collar-ex2.mp3",
+  "text": "Tighten the brass locking collar around the drill bit before starting the lathe.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "differential-word.mp3",
+  "text": "differential",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "differential-ex1.mp3",
+  "text": "Cold water flowing through the heater creates a pressure differential that pushes the gas valve open automatically.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "differential-ex2.mp3",
+  "text": "Two independent differential drive wheels allow the robot vacuum to spin 360 degrees in place.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hydrostatic-word.mp3",
+  "text": "hydrostatic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hydrostatic-ex1.mp3",
+  "text": "The sink P-trap holds 50 mm of standing water to create an airtight hydrostatic seal against sewer odors.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hydrostatic-ex2.mp3",
+  "text": "Submarine hulls are tested under immense hydrostatic pressure deep beneath the ocean surface.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "weir-word.mp3",
+  "text": "weir",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "weir-ex1.mp3",
+  "text": "After the faucet shuts off, excess water spills over the P-trap's outlet weir while the remaining 50 mm stays behind.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "weir-ex2.mp3",
+  "text": "Engineers built a stone weir across the river to keep the upstream water deep enough for boats.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "odorous-word.mp3",
+  "text": "odorous",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "odorous-ex1.mp3",
+  "text": "Odorous sewer gases such as hydrogen sulfide slam into the submerged P-trap water seal and cannot enter the bathroom.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "odorous-ex2.mp3",
+  "text": "The lab stores odorous organic solvents inside a sealed fume hood with continuous exhaust.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "submerge-word.mp3",
+  "text": "submerge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "submerge-ex1.mp3",
+  "text": "Because the lower curve dips below the outlet, standing water stays submerged across the whole pipe width.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "submerge-ex2.mp3",
+  "text": "During heavy monsoon floods, rising river water can submerge low coastal roads within hours.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "autonomous-word.mp3",
+  "text": "autonomous",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "autonomous-ex1.mp3",
+  "text": "Using its rooftop LiDAR map, the autonomous robot vacuum cleans every room in neat rows and docks itself to recharge.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "autonomous-ex2.mp3",
+  "text": "Autonomous delivery drones rely on GPS and optical sensors to avoid trees and power lines.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "triangulation-word.mp3",
+  "text": "triangulation",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "triangulation-ex1.mp3",
+  "text": "The spinning 360-degree LiDAR turret uses optical triangulation to measure wall distances hundreds of times per second.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "triangulation-ex2.mp3",
+  "text": "Search teams used radio triangulation from three hilltop towers to locate the lost hiker's beacon.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "agitate-word.mp3",
+  "text": "agitate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "agitate-ex1.mp3",
+  "text": "A counter-rotating V-shaped main roller brush agitates fine grit and pet hair out of deep carpet fibers.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "agitate-ex2.mp3",
+  "text": "Washing machines agitate clothes gently in soapy water to lift oil stains without tearing fabric.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "perimeter-word.mp3",
+  "text": "perimeter",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "perimeter-ex1.mp3",
+  "text": "As the robot vacuum cruises along the room perimeter, its spinning side brush flicks dust out from the baseboards.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "perimeter-ex2.mp3",
+  "text": "Security cameras monitor the entire factory perimeter day and night.",
+  "voice": "en-US-GuyNeural"
  }
 ]

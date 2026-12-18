@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, RVAC_T, RVAC_STEPS, robotVacuumState, makeRobotVacuumHud } from "./medviz.js";
+function mkLabel12(parent, text, color, x, y, z, w = 0.28) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb12 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
@@ -76,16 +85,45 @@ export function buildRobotVacuum() {
   K.flow({ pts: [[0, 0.03, 0.04], [0, 0.045, -0.02], [0, 0.05, -0.08], [0, 0.055, -0.13], [0, 0.11, -0.16]], c0: 0x8a6a40, c1: 0x6ac0ff, n: 8, speed: 0.12, size: 0.012, active: () => st.suck });
   K.flow({ pts: [[-0.2, 0.01, 0.3], [-0.16, 0.01, 0.2]], c0: 0x8a6a40, n: 2, speed: 0.05, size: 0.01, active: () => st.sweep });
   K.flow({ pts: [[0.05, 0.08, 0.22], [0.05, 0.08, 0.32]], c0: 0x3ac46a, n: 3, speed: 0.08, size: 0.02, active: () => st.drive });
-  const lb = { l: label(K.root, "LiDAR 360°", "#ff4a4a", V(0.12, 0.19, 0.05), 0.11), c: label(K.root, "CLIFF IR", "#ff6a3a", V(0.2, 0.05, 0.16), 0.09), h: label(K.root, "HEPA", "#3a8aff", V(-0.17, 0.12, -0.12), 0.08) };
-  return { K, closeup: "lidar", closeDir: [0.6, 0.7, 1.4], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeRobotVacuumHud();
+  const lb = [
+    mkLabel12(K.root, "1 · 360° LiDAR SLAM", "#ef4444", 0.14, 0.19, 0.06, 0.26),
+    mkLabel12(K.root, "2 · DIFF DRIVE + BUMPER", "#3ae07a", 0.14, 0.11, 0.16, 0.28),
+    mkLabel12(K.root, "3 · EDGE SIDE BRUSH", "#fb923c", -0.17, 0.07, 0.16, 0.26),
+    mkLabel12(K.root, "4 · V-ROLLER AGITATOR", "#f59e0b", 0.0, 0.09, 0.14, 0.28),
+    mkLabel12(K.root, "5 · 5000 Pa + HEPA", "#38bdf8", -0.14, 0.14, -0.12, 0.26),
+    mkLabel12(K.root, "6 · IR CLIFF GUARD", "#fb923c", 0.18, 0.06, 0.15, 0.26),
+  ];
+  const CAMS = [
+    [[0.0, 0.10, 0.0], 0.86, [0.8, 0.75, 1.3]],
+    [[0.0, 0.06, 0.06], 0.78, [0.9, 0.65, 1.3]],
+    [[-0.08, 0.04, 0.08], 0.74, [-0.9, 0.65, 1.3]],
+    [[0.0, 0.04, 0.04], 0.74, [0.8, 0.6, 1.3]],
+    [[0.0, 0.06, -0.06], 0.78, [-0.9, 0.7, -1.2]],
+    [[0.06, 0.05, 0.08], 0.78, [0.9, 0.55, 1.3]],
+  ];
+  return { K, closeup: "lidar", closeDir: [0.6, 0.7, 1.4], steps: RVAC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { shell: [0, 0.22, 0], bumper: [0, 0.05, 0.18], lidar: [0, 0.32, 0], wheels: [0, -0.04, 0], sideBrush: [-0.1, -0.06, 0.1], mainBrush: [0, -0.08, 0.12], dustbin: [0, 0.12, -0.14], blower: [0, 0.08, -0.25], cliffSensors: [0, -0.12, 0.05] },
-    animate(t) { const tc = t % 12;
-      st.map = tc < 3 ? 1 : 0; st.drive = tc >= 3 && tc < 6 ? 1 : 0; st.sweep = tc >= 6 && tc < 9 ? 1 : 0; st.suck = tc >= 9 ? 1 : 0;
-      head.rotation.y = t * 5; beams.forEach((b) => (b.material.opacity = st.map ? 0.75 : 0.15)); ring.material.opacity = st.map * 0.35 * (0.5 + 0.5 * Math.sin(t * 5));
-      const run = tc >= 3 ? 1 : 0.3; ang += 0.06 * run; wheels.forEach((w) => (w.rotation.x = ang * 2));
-      sG.rotation.y = t * 6 * (tc >= 5 ? 1 : 0.2); mG.rotation.x = -t * 12 * (tc >= 5 ? 1 : 0.1); fG.rotation.y = t * (tc >= 8 ? 30 : 2);
-      bG.position.z = st.drive ? -0.008 * Math.max(0, Math.sin((tc - 3) * 2.1)) : 0; irs.forEach((g) => (g.material.opacity = st.drive ? 0.8 : 0.1)); dirt.scale.y = 0.3 + 0.7 * S01((tc - 9) / 3);
-      fade(lb.l, st.map); fade(lb.c, st.drive); fade(lb.h, st.suck);
+    animate(t) {
+      const p = ((t % RVAC_T) + RVAC_T) % RVAC_T, ph = stepIdx(RVAC_STEPS, p);
+      const S = robotVacuumState(p);
+      st.map = ph === 0 ? 1 : 0.25;
+      st.drive = ph === 1 || ph === 5 ? 1 : 0.2;
+      st.sweep = ph === 2 || ph === 3 ? 1 : 0;
+      st.suck = ph === 4 ? 1 : ph === 3 ? 0.45 : 0;
+      head.rotation.y = t * 5.2;
+      beams.forEach((b) => (b.material.opacity = ph === 0 ? 0.85 : 0.18));
+      ring.material.opacity = (ph === 0 ? 0.42 : 0.08) * (0.5 + 0.5 * Math.sin(t * 5));
+      const run = ph >= 1 ? 1 : 0.3; ang += 0.06 * run;
+      wheels.forEach((w) => (w.rotation.x = ang * 2));
+      sG.rotation.y = t * (ph === 2 || ph === 3 ? 7 : 1.5);
+      mG.rotation.x = -t * (ph === 3 || ph === 4 ? 14 : 2);
+      fG.rotation.y = t * (ph === 4 ? 32 : ph === 3 ? 16 : 3);
+      bG.position.z = ph === 1 ? -0.009 * Math.max(0, Math.sin(t * 3.2)) : 0;
+      irs.forEach((g) => (g.material.opacity = ph === 5 ? 0.9 : ph === 1 ? 0.35 : 0.1));
+      dirt.scale.y = 0.25 + 0.85 * (S.binPct / 100);
+      fadeLb12(lb, ph); hud.draw(p);
     } };
 }
 

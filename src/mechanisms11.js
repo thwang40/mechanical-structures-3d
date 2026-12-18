@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, RHD_T, RHD_STEPS, rangeHoodState, makeRangeHoodHud, BLD_T, BLD_STEPS, blenderState, makeBlenderHud, CGR_T, CGR_STEPS, coffeeGrinderState, makeCoffeeGrinderHud } from "./medviz.js";
+import { stepIdx, RHD_T, RHD_STEPS, rangeHoodState, makeRangeHoodHud, BLD_T, BLD_STEPS, blenderState, makeBlenderHud, CGR_T, CGR_STEPS, coffeeGrinderState, makeCoffeeGrinderHud, WCK_T, WCK_STEPS, corkscrewState, makeCorkscrewHud, GWH_T, GWH_STEPS, waterHeaterState, makeWaterHeaterHud, PTR_T, PTR_STEPS, pTrapState, makePTrapHud } from "./medviz.js";
 function mkLabel11(parent, text, color, x, y, z, w = 0.28) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -271,16 +271,40 @@ export function buildWingCorkscrew() {
   K.flow({ pts: [[0.03, 0.46, 0.03], [0.03, 0.36, 0.03]], c0: 0x3a8aff, n: 3, speed: 0.06, size: 0.016, active: () => st.screw });
   for (const s of [-1, 1]) K.flow({ pts: [[s * 0.15, 0.78, 0.03], [s * 0.15, 0.66, 0.03]], c0: 0xff4a3a, n: 3, speed: 0.08, size: 0.02, active: () => st.push });
   K.flow({ pts: [[0.06, 0.38, 0.03], [0.06, 0.5, 0.03]], c0: 0x3ac46a, n: 3, speed: 0.08, size: 0.02, active: () => st.pull + st.push * 0.5 });
-  const lb = { r: label(K.root, "RACK + PINION", "#3a8aff", V(-0.17, 0.48, 0.05), 0.18), pop: label(K.root, "POP!", "#3ac46a", V(0.12, 0.44, 0.05), 0.09) };
-  return { K, closeup: "wings", closeDir: [0.3, 0.3, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeCorkscrewHud();
+  const lb = [
+    mkLabel11(K.root, "1 · COLLAR ON RIM", "#38bdf8", 0.16, 0.40, 0.08, 0.26),
+    mkLabel11(K.root, "2 · HELICAL WORM BITE", "#fb923c", -0.17, 0.43, 0.08, 0.28),
+    mkLabel11(K.root, "3 · RACK LIFTS WINGS", "#a78bfa", 0.18, 0.62, 0.08, 0.28),
+    mkLabel11(K.root, "4 · DUAL LEVER PRESS", "#ef4444", -0.18, 0.66, 0.08, 0.28),
+    mkLabel11(K.root, "5 · STRAIGHT CORK LIFT", "#f59e0b", 0.16, 0.48, 0.08, 0.28),
+    mkLabel11(K.root, "6 · CLEAN POP!", "#3ae07a", 0.15, 0.46, 0.08, 0.22),
+  ];
+  const CAMS = [
+    [[0.0, 0.42, 0.0], 0.95, [0.4, 0.25, 1.6]],
+    [[0.0, 0.46, 0.0], 0.92, [0.4, 0.3, 1.6]],
+    [[0.0, 0.56, 0.0], 1.05, [0.35, 0.3, 1.6]],
+    [[0.0, 0.56, 0.0], 1.05, [0.35, 0.3, 1.6]],
+    [[0.0, 0.48, 0.0], 0.96, [0.4, 0.25, 1.6]],
+    [[0.0, 0.46, 0.0], 0.96, [0.4, 0.3, 1.6]],
+  ];
+  return { K, closeup: "wings", closeDir: [0.3, 0.3, 1.6], steps: WCK_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { bottle: [0, -0.2, 0], cork: [0.15, -0.02, 0.12], frame: [0, 0, -0.16], rack: [-0.12, 0.08, 0.1], worm: [0.12, -0.08, 0.12], handle: [0, 0.12, 0.05], wings: [0, 0.04, 0.16] },
-    animate(t) { const tc = t % 12;
-      st.place = tc < 3 ? 1 : 0; st.screw = tc >= 3 && tc < 6 ? 1 : 0; st.push = tc >= 6 && tc < 9 ? 1 : 0; st.pull = tc >= 9 ? 1 : 0;
-      const back = tc >= 11.2 ? S01((tc - 11.2) / 0.8) : 0;
-      d = S01((tc - 0.8) / 5.2) * (1 - back); L = S01((tc - 6.3) / 4.2) * (1 - back);
-      rG.position.y = 0.49 - 0.062 * d + 0.095 * L; sp.rotation.y = -d * TAU * 4; cG.position.y = 0.095 * L;
-      const a = d - L; const th = lerp(-1.25, 0.95, clamp(a, 0, 1)); wings.forEach(([g, s]) => (g.rotation.z = s * th));
-      fade(lb.r, st.screw || st.push); fade(lb.pop, tc >= 9.5 && tc < 11);
+    animate(t) {
+      const p = ((t % WCK_T) + WCK_T) % WCK_T, ph = stepIdx(WCK_STEPS, p);
+      const S = corkscrewState(p);
+      st.place = ph === 0 ? 1 : 0;
+      st.screw = ph === 1 || ph === 2 ? 1 : 0;
+      st.push = ph === 3 || ph === 4 ? 1 : 0;
+      st.pull = ph === 4 || ph === 5 ? 1 : 0;
+      d = S.depth; L = S.lift;
+      rG.position.y = 0.49 - 0.062 * d + 0.095 * L;
+      sp.rotation.y = -d * TAU * 4;
+      cG.position.y = 0.095 * L;
+      const th = lerp(-1.25, 0.95, clamp(d - L, 0, 1));
+      wings.forEach(([g, s]) => (g.rotation.z = s * th));
+      fadeLb11(lb, ph); hud.draw(p);
     } };
 }
 
@@ -312,15 +336,41 @@ export function buildGasWaterHeater() {
   K.flow({ pts: sPts, c0: 0x3a8aff, n: 26, speed: 0.22, size: 0.012, active: () => (st.water + st.ign + st.heat + st.hot), colorAt: (u, c) => { const k = clamp((u - 0.12) / 0.55, 0, 1) * hk; c.setRGB(lerp(0.23, 1, k), lerp(0.54, 0.3, k), lerp(1, 0.2, k)); } });
   K.flow({ pts: [[-0.11, -0.02, 0], [-0.11, 0.12, 0], [-0.1, 0.19, 0], [0, 0.205, 0.03]], c0: 0xffd23a, n: 6, speed: 0.12, size: 0.012, active: () => st.ign + st.heat + st.hot });
   for (const x of [-0.1, 0, 0.1]) K.flow({ pts: [[x, 0.3, 0.06], [x * 0.6, 0.46, 0.06], [0, 0.6, 0.02], [0, 0.78, 0]], c0: 0xff8a3a, c1: 0x9aa4b0, n: 5, speed: 0.16, size: 0.014, active: () => st.heat + st.hot });
-  const lb = { wg: label(K.root, "WATER → GAS", "#3a8aff", V(0.02, 0.1, 0.12), 0.16), sp: label(K.root, "SPARK", "#9fe8ff", V(-0.2, 0.3, 0.1), 0.1), h: label(K.root, "45°C", "#ff4a3a", V(0.1, 0.02, 0.06), 0.09), sf: label(K.root, "≤ 85°C", "#f0a030", V(0.2, 0.5, 0.08), 0.1) };
-  return { K, closeup: "waterValve", closeDir: [0.8, 0.35, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeWaterHeaterHud();
+  const lb = [
+    mkLabel11(K.root, "1 · COLD TAP FLOW", "#38bdf8", 0.16, 0.10, 0.10, 0.26),
+    mkLabel11(K.root, "2 · WATER → GAS LINK", "#f59e0b", 0.0, 0.15, 0.12, 0.28),
+    mkLabel11(K.root, "3 · SPARK & BURNER", "#9fe8ff", -0.18, 0.28, 0.10, 0.28),
+    mkLabel11(K.root, "4 · COPPER FIN COIL", "#fb923c", 0.0, 0.39, 0.12, 0.28),
+    mkLabel11(K.root, "5 · STEADY 45°C OUT", "#ef4444", 0.08, 0.06, 0.08, 0.26),
+    mkLabel11(K.root, "6 · ≤85°C SAFETY & FLUE", "#3ae07a", 0.18, 0.52, 0.10, 0.30),
+  ];
+  const CAMS = [
+    [[0.08, 0.14, 0.0], 0.85, [0.7, 0.25, 1.5]],
+    [[0.0, 0.16, 0.0], 0.82, [0.6, 0.25, 1.5]],
+    [[-0.06, 0.24, 0.0], 0.85, [0.6, 0.25, 1.5]],
+    [[0.0, 0.37, 0.0], 0.88, [0.65, 0.3, 1.5]],
+    [[0.0, 0.26, 0.0], 1.10, [0.65, 0.25, 1.5]],
+    [[0.06, 0.50, 0.0], 0.96, [0.7, 0.3, 1.5]],
+  ];
+  return { K, closeup: "waterValve", closeDir: [0.8, 0.35, 1.6], steps: GWH_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { casing: [0, 0, 0.3], waterValve: [0.15, -0.1, 0.12], gasValve: [-0.15, -0.1, 0.12], igniter: [-0.18, 0, 0.18], burner: [0, -0.05, 0.14], heatExchanger: [0, 0.08, 0.14], exhaust: [0, 0.2, 0], sensor: [0.16, 0.15, 0.18] },
-    animate(t) { const tc = t % 12;
-      st.water = tc < 3 ? 1 : 0; st.ign = tc >= 3 && tc < 6 ? 1 : 0; st.heat = tc >= 6 && tc < 9 ? 1 : 0; st.hot = tc >= 9 ? 1 : 0;
-      const end = tc >= 11.3 ? S01((tc - 11.3) / 0.7) : 0; const push = S01((tc - 0.8) / 1.5) * (1 - end); dia.position.x = 0.1 - 0.012 * push; pop.position.x = -0.07 - 0.012 * push;
-      const fk = S01((tc - 4.2) / 0.8) * (1 - end); setFlames(fl, t, fk); spark.material.opacity = tc >= 3.5 && tc < 4.8 ? (Math.sin(t * 40) > 0.3 ? 0.9 : 0) : 0;
-      hk = S01((tc - 5) / 3) * (1 - end); setEm(cuM, [1, 0.3, 0.1], hk * 0.35); setEm(K.mat("sensor", "orange", "d"), [1, 0.4, 0.1], st.hot ? 0.6 : 0);
-      fade(lb.wg, st.water); fade(lb.sp, st.ign); fade(lb.h, st.hot); fade(lb.sf, st.hot || st.heat);
+    animate(t) {
+      const p = ((t % GWH_T) + GWH_T) % GWH_T, ph = stepIdx(GWH_STEPS, p);
+      const S = waterHeaterState(p);
+      st.water = ph === 0 || ph === 1 ? 1 : 0.3;
+      st.ign = ph === 2 ? 1 : 0;
+      st.heat = ph === 3 || ph === 4 ? 1 : 0;
+      st.hot = ph >= 4 ? 1 : 0;
+      dia.position.x = 0.1 - 0.012 * S.gasOpen;
+      pop.position.x = -0.07 - 0.012 * S.gasOpen;
+      setFlames(fl, t, S.flame);
+      spark.material.opacity = ph === 2 && p < 15.5 ? (Math.sin(t * 42) > 0.2 ? 0.95 : 0) : 0;
+      hk = clamp((S.temp - 18) / 27, 0, 1);
+      setEm(cuM, [1, 0.3, 0.1], hk * 0.38);
+      setEm(K.mat("sensor", "orange", "d"), [1, 0.4, 0.1], ph === 5 ? 0.75 : 0.15);
+      fadeLb11(lb, ph); hud.draw(p);
     } };
 }
 
@@ -349,13 +399,35 @@ export function buildPTrap() {
   const st = { hold: 0, gas: 0, flush: 0, refill: 0 };
   K.flow({ pts: [[0.3, 0.235, 0.0], [0.1, 0.235, 0], [X0 + 0.13, 0.23, 0], [X0 + 0.1, 0.205, 0]], c0: 0xb8c840, c1: 0xf0a030, n: 6, speed: 0.08, size: 0.016, active: () => st.gas });
   K.flow({ pts: [[X0, 0.55, 0], [X0, 0.3, 0], [X0, 0.15, 0], [X0 + 0.05, 0.09, 0], [X0 + 0.1, 0.15, 0], [X0 + 0.12, 0.225, 0], [0.32, 0.23, 0]], c0: 0x6ac0ff, c1: 0x2a6ad0, n: 14, speed: 0.3, size: 0.014, active: () => st.flush });
-  const lb = { ws: label(K.root, "WATER SEAL", "#2a8aff", V(X0 + 0.05, 0.03, 0.06), 0.17), x: label(K.root, "✕ GAS", "#f0a030", V(X0 + 0.16, 0.3, 0.04), 0.11), ok: label(K.root, "50 mm", "#3ac46a", V(X0 - 0.09, 0.15, 0.04), 0.1) };
-  return { K, closeup: "waterSeal", closeDir: [0.3, 0.2, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makePTrapHud();
+  const lb = [
+    mkLabel11(K.root, "1 · 50 mm WATER SEAL", "#38bdf8", X0 + 0.05, 0.04, 0.08, 0.28),
+    mkLabel11(K.root, "2 · SEWER GAS BLOCKED", "#f59e0b", X0 + 0.18, 0.30, 0.08, 0.30),
+    mkLabel11(K.root, "3 · BASIN DRAIN FLOW", "#60a5fa", X0 - 0.04, 0.42, 0.08, 0.28),
+    mkLabel11(K.root, "4 · SELF-SCOURING BEND", "#38bdf8", X0 + 0.05, 0.05, 0.08, 0.30),
+    mkLabel11(K.root, "5 · WEIR REFILLS SEAL", "#3ae07a", X0 + 0.12, 0.25, 0.08, 0.28),
+    mkLabel11(K.root, "6 · SLIP-NUT CLEANOUT", "#a78bfa", X0 + 0.15, 0.16, 0.08, 0.28),
+  ];
+  const CAMS = [
+    [[X0 + 0.06, 0.18, 0.0], 0.85, [0.3, 0.2, 1.6]],
+    [[X0 + 0.12, 0.22, 0.0], 0.90, [0.35, 0.2, 1.6]],
+    [[X0 + 0.04, 0.36, 0.0], 1.02, [0.3, 0.25, 1.6]],
+    [[X0 + 0.06, 0.16, 0.0], 0.82, [0.3, 0.15, 1.6]],
+    [[X0 + 0.08, 0.20, 0.0], 0.86, [0.3, 0.2, 1.6]],
+    [[X0 + 0.08, 0.22, 0.0], 0.90, [0.4, 0.25, 1.6]],
+  ];
+  return { K, closeup: "waterSeal", closeDir: [0.3, 0.2, 1.6], steps: PTR_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { basin: [0, 0.2, 0], strainer: [0, 0.12, 0.1], tailpiece: [-0.06, 0.05, 0.12], nuts: [0, 0, 0.18], trap: [0, -0.1, 0.04], waterSeal: [0, -0.1, 0.2], wallPipe: [0.12, 0, 0.06] },
-    animate(t) { const tc = t % 12;
-      st.hold = tc < 3 ? 1 : 0; st.gas = tc >= 3 && tc < 6 ? 1 : 0; st.flush = tc >= 6 && tc < 9 ? 1 : 0; st.refill = tc >= 9 ? 1 : 0;
-      const wob = st.flush ? 0.006 * Math.sin(t * 9) : st.refill ? 0.004 * Math.sin(t * 6) * (1 - S01((tc - 9) / 2.5)) : 0;
-      surf[0].position.y = 0.19 - wob; surf[1].position.y = 0.19 + wob; setEm(wM, [0.1, 0.4, 1], st.flush ? 0.3 : 0.12);
-      fade(lb.ws, st.hold || st.gas || st.refill); fade(lb.x, st.gas); fade(lb.ok, st.hold || st.refill);
+    animate(t) {
+      const p = ((t % PTR_T) + PTR_T) % PTR_T, ph = stepIdx(PTR_STEPS, p);
+      st.hold = ph === 0 || ph === 5 ? 1 : 0;
+      st.gas = ph === 1 ? 1 : 0;
+      st.flush = ph === 2 || ph === 3 ? 1 : 0;
+      st.refill = ph === 4 ? 1 : 0;
+      const wob = st.flush ? 0.006 * Math.sin(t * 9) : st.refill ? 0.004 * Math.sin(t * 6) * (1 - S01((p - 24) / 4)) : 0;
+      surf[0].position.y = 0.19 - wob; surf[1].position.y = 0.19 + wob;
+      setEm(wM, [0.1, 0.4, 1], st.flush ? 0.34 : 0.14);
+      fadeLb11(lb, ph); hud.draw(p);
     } };
 }
