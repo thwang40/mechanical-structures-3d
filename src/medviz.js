@@ -4245,7 +4245,7 @@ function paintDrw(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
     const col = S.damping ? "#3ae07a" : S.hooked ? "#f59e0b" : "#38bdf8";
     fit(S.damping ? "SOFT-CLOSE" : S.hooked ? "HOOKED" : "FREE ROLL", cx, small ? 36 : 43, w, small ? 11 : 13, true, "center", col);
     g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
-    const pct = S.damping ? clamp((0.14 - S.ext) / 0.14, 0.1, 1) : S.ext;
+    const pct = S.damping ? Math.max(0.1, Math.min(1, (0.14 - S.ext) / 0.14)) : S.ext;
     g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * pct), small ? 9 : 11);
     fit("Last 40 mm oil cushion", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
   }
@@ -4275,7 +4275,7 @@ export function seatbeltRetractorState(tc) {
     : ph === 5 ? lerp(0.85, 0.0, sm((tc - 30.2) / 2.4))
     : 0.05;
   const locked = decelG >= 0.45;
-  const tilt = clamp((decelG - 0.1) / 0.75, 0, 1);
+  const tilt = Math.max(0, Math.min(1, (decelG - 0.1) / 0.75));
   return { ph, pay, decelG, locked, tilt };
 }
 const SBTL = {
