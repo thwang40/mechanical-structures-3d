@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, AC_T, AC_STEPS, acState, makeAcHud, RF_T, RF_STEPS, fridgeState, makeFridgeHud, TF_T, TF_STEPS, thermosState, makeThermosHud, EK_T, EK_STEPS, kettleState, makeKettleHud, GS_T, GS_STEPS, gasStoveState, makeGasStoveHud } from "./medviz.js";
+import { stepIdx, AC_T, AC_STEPS, acState, makeAcHud, RF_T, RF_STEPS, fridgeState, makeFridgeHud, TF_T, TF_STEPS, thermosState, makeThermosHud, EK_T, EK_STEPS, kettleState, makeKettleHud, GS_T, GS_STEPS, gasStoveState, makeGasStoveHud, DH_T, DH_STEPS, dehumidifierState, makeDehumidifierHud } from "./medviz.js";
 function mkLabel7(parent, text, color, x, y, z, w = 0.28) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -520,17 +520,40 @@ export function buildDehumidifier() {
   K.flow({ pts: [[-0.05, 0.12, -0.07], [-0.1, 0.22, -0.05], [-0.13, 0.35, -0.025], [0.13, 0.35, -0.025]], c0: 0xff4a2a, n: 6, speed: 0.12, size: 0.016, active: () => st.warm });
   K.flow({ pts: [[0.09, 0.15, -0.08], [0.15, 0.25, -0.075], [-0.13, 0.42, -0.075]], c0: 0x38d8ff, n: 6, speed: 0.12, size: 0.016, active: () => st.cond });
   K.flow({ pts: [[0.12, 0.23, 0.03], [0.12, 0.205, 0.03]], c0: 0xff4a2a, n: 2, speed: 0.06, size: 0.016, active: () => st.full });
-  const lb = { hum: label(K.root, "80% RH", "#b06aff", V(0, 0.55, -0.32), 0.14), dry: label(K.root, "45% RH", "#ffb070", V(0, 0.92, 0), 0.14), full: label(K.root, "TANK FULL", "#ff6a4a", V(0.0, 0.3, 0.25), 0.18) };
-  return { K, closeup: "evaporator", closeDir: [1.2, 0.6, -2.2], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeDehumidifierHud();
+  const lb = [
+    mkLabel7(K.root, "1 · 80% RH IN", "#a855f7", 0, 0.54, -0.26, 0.28),
+    mkLabel7(K.root, "2 · COLD COIL 7°C", "#38bdf8", 0, 0.56, -0.10, 0.30),
+    mkLabel7(K.root, "3 · DEW CONDENSE", "#60a5fa", 0, 0.44, -0.06, 0.30),
+    mkLabel7(K.root, "4 · DRIP TO TANK", "#3b82f6", 0, 0.24, 0.14, 0.28),
+    mkLabel7(K.root, "5 · WARM 45% RH", "#fb923c", 0, 0.78, 0.0, 0.30),
+    mkLabel7(K.root, "6 · FLOAT SHUTOFF", "#ef4444", 0.14, 0.28, 0.18, 0.30),
+  ];
+  const CAMS = [
+    [[0, 0.42, -0.10], 1.15, [0.85, 0.45, -1.45]],
+    [[0, 0.40, -0.06], 1.05, [1.10, 0.40, -1.30]],
+    [[0, 0.36, -0.05], 1.00, [1.15, 0.35, 1.15]],
+    [[0, 0.18, 0.06], 1.02, [0.85, 0.35, 1.35]],
+    [[0, 0.50, 0.0], 1.18, [0.95, 0.55, 1.35]],
+    [[0.08, 0.20, 0.08], 0.95, [0.90, 0.32, 1.25]],
+  ];
+  return { K, closeup: "evaporator", closeDir: [1.2, 0.6, -2.2], steps: DH_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { chassis: [0, 0.1, 0.45], filter: [0, 0, -0.35], evaporator: [0, 0.05, -0.2], condenser: [0, 0.05, -0.05], fan: [0, 0.3, 0], compressor: [-0.25, -0.05, -0.15], tank: [0, -0.1, 0.3], float: [0.25, 0, 0.3] },
     animate(t) {
-      const tc = t % 12, run = tc < 11.2;
-      wheel.rotation.y = run ? -t * 12 : 0; cpG.position.x = -0.07 + (run ? Math.sin(t * 70) * 0.0007 : 0);
-      const lvl = lerp(0.18, 0.95, S01(tc / 11)); water.scale.y = 0.16 * lvl; water.position.set(0, 0.022 + water.scale.y / 2, 0.075);
-      arm.rotation.x = -lerp(0.35, -0.15, lvl) * 1; lever.position.y = 0.196 + (tc > 10.8 ? 0.006 : 0);
-      for (const d of drops) { const u = (t * 0.35 + d.userData.ph) % 1; d.position.set(d.userData.x, 0.52 - u * 0.27, -0.06); d.material.opacity = tc >= 3 && run ? 0.85 * Math.sin(u * Math.PI) : 0; }
-      st.inn = tc < 3 ? 1 : 0; st.cond = tc >= 3 && tc < 6 ? 1 : 0; st.warm = tc >= 6 && tc < 9 ? 1 : 0; st.full = tc >= 10.6 && tc < 11.8 ? 1 : 0;
-      setEm(evM, [0.3, 0.6, 1], tc >= 3 && run ? 0.2 : 0); setEm(cdM, [1, 0.4, 0.1], tc >= 6 && run ? 0.25 : 0);
-      fade(lb.hum, st.inn); fade(lb.dry, st.warm); fade(lb.full, tc > 10.6 && tc < 11.9);
+      const p = ((t % DH_T) + DH_T) % DH_T, ph = stepIdx(DH_STEPS, p);
+      const S = dehumidifierState(p);
+      wheel.rotation.y = S.run ? -t * 12 : 0;
+      cpG.position.x = -0.07 + (S.run ? Math.sin(t * 70) * 0.0007 : 0);
+      water.scale.y = 0.16 * S.tank; water.position.set(0, 0.022 + water.scale.y / 2, 0.075);
+      arm.rotation.x = -lerp(0.35, -0.15, S.tank); lever.position.y = 0.196 + (S.full ? 0.006 : 0);
+      for (const d of drops) { const u = (t * 0.45 + d.userData.ph) % 1; d.position.set(d.userData.x, 0.52 - u * 0.27, -0.06); d.material.opacity = S.drip ? 0.9 * Math.sin(u * Math.PI) : 0; }
+      st.inn = S.run && (ph <= 1 || ph === 4) ? 1 : 0;
+      st.cond = S.cond;
+      st.warm = S.warm;
+      st.full = S.full;
+      setEm(evM, [0.3, 0.6, 1], S.cond ? 0.25 : 0);
+      setEm(cdM, [1, 0.4, 0.1], S.warm ? 0.3 : 0);
+      fadeLb7(lb, ph); hud.draw(p);
     } };
 }

@@ -2315,6 +2315,229 @@ function paintGs(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintGs.cols = [0.42, 0.28, 0.30];
 export const makeGasStoveHud = () => makeHud("gasStove", "gasstove-hud", "🔥", "Hide / show diagram", paintGs);
 
+
+// ======================= Dehumidifier (v26) =======================
+export const DH_T = 36, DH_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const DHL = {
+  en: { a: "Air path (80% → 45% RH)", b: "Water tank & dew point", c: "Float auto-shutoff", hum: "80% RH", cold: "7°C coil", dry: "45% RH", run: "RUNNING", full: "TANK FULL → OFF!" },
+  "zh-TW": { a: "氣流路徑（80% → 45% RH）", b: "水箱水位與露點凝結", c: "浮球滿水自動停機", hum: "80% 潮濕", cold: "7°C 冰管", dry: "45% 乾暖", run: "除濕運轉中", full: "滿水→自動停機！" },
+  id: { a: "Alur udara (80% → 45% RH)", b: "Tangki air & titik embun", c: "Pelampung mati otomatis", hum: "80% RH", cold: "Koils 7°C", dry: "45% RH", run: "BEROPERASI", full: "PENUH → MATI!" },
+  ja: { a: "気流パス（80% → 45% RH）", b: "タンク水位・露点結露", c: "満水フロート自動停止", hum: "80% 湿気", cold: "7°C 冷却", dry: "45% 乾燥", run: "除湿運転中", full: "満水→自動停止！" },
+  fr: { a: "Trajet d’air (80% → 45% HR)", b: "Réservoir & point de rosée", c: "Flotteur arrêt auto", hum: "80% HR", cold: "7 °C froid", dry: "45% HR", run: "EN MARCHE", full: "PLEIN → ARRÊT !" },
+};
+export function dehumidifierState(tc) {
+  const st = stepIdx(DH_STEPS, tc);
+  const full = tc >= 31.8 ? 1 : 0;
+  const run = full ? 0 : 1;
+  const rh = st === 0 ? 80 : st === 1 ? Math.round(lerp(80, 66, sm((tc - 6) / 6))) : st === 2 ? Math.round(lerp(66, 52, sm((tc - 12) / 6))) : st === 3 ? Math.round(lerp(52, 48, sm((tc - 18) / 6))) : 45;
+  const tank = st === 0 ? 0.16 : st === 1 ? 0.20 : st === 2 ? lerp(0.20, 0.44, sm((tc - 12) / 6)) : st === 3 ? lerp(0.44, 0.72, sm((tc - 18) / 6)) : st === 4 ? lerp(0.72, 0.88, sm((tc - 24) / 6)) : lerp(0.88, 1.0, sm((tc - 30) / 2.2));
+  const cond = (st >= 1 && st <= 4) || (st === 5 && !full) ? 1 : 0;
+  const drip = (st === 2 || st === 3 || (st === 4 && tc < 29)) ? 1 : 0;
+  const warm = (st === 4 || (st === 5 && !full)) ? 1 : 0;
+  return { st, run, full, rh, tank, cond, drip, warm };
+}
+function paintDh(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DHL[lg] || DHL.en, S = dehumidifierState(tc), st = S.st, fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 1 || st === 4, T.a, fs);
+  frame(1, st === 2 || st === 3, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, yMid = small ? 44 : 52;
+    const boxes = [
+      [x0, w * 0.26, "#a855f7", T.hum, st === 0],
+      [x0 + w * 0.36, w * 0.26, "#38bdf8", T.cold, st === 1 || st === 2],
+      [x0 + w * 0.72, w * 0.28, "#fb923c", T.dry, st === 4],
+    ];
+    g.strokeStyle = C.grid; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(x0 + w * 0.26, yMid); g.lineTo(x0 + w * 0.36, yMid); g.moveTo(x0 + w * 0.62, yMid); g.lineTo(x0 + w * 0.72, yMid); g.stroke();
+    for (const [bx, bw, col, lbl, on] of boxes) {
+      g.fillStyle = col + (on ? "38" : "18"); g.strokeStyle = on ? col : C.grid; g.lineWidth = on ? 1.6 : 1;
+      g.beginPath(); g.roundRect(bx, yMid - (small ? 13 : 16), bw, small ? 26 : 32, 6); g.fill(); g.stroke();
+      fit(lbl, bx + bw / 2, yMid + 3, bw - 4, fs2 - 0.8, true, "center", on ? col : C.ink);
+    }
+    fit(`RH ${S.rh}% · 7°C dew pt`, x0 + w / 2, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const pct = Math.round(S.tank * 100);
+    fit(`${pct}%`, cx, small ? 36 : 44, w, small ? 15 : 19, true, "center", S.full ? "#ef4444" : "#38bdf8");
+    const bx = x0, by = small ? 48 : 56, bh = small ? 10 : 12;
+    g.fillStyle = C.grid; g.fillRect(bx, by, w, bh);
+    g.fillStyle = S.full ? "#ef4444" : "#38bdf8"; g.fillRect(bx, by, w * c01(S.tank), bh);
+    fit(S.drip ? "💧 Condensing" : "Tank level", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.full ? "#ef4444" : "#3ae07a";
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(S.full ? T.full : T.run, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintDh.cols = [0.44, 0.27, 0.29];
+export const makeDehumidifierHud = () => makeHud("dehumidifier", "dehumidifier-hud", "💧", "Hide / show diagram", paintDh);
+
+// ======================= Microwave Oven (v26) =======================
+export const MW_T = 36, MW_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const MWL = {
+  en: { a: "2.45 GHz wave & H₂O flip", b: "Food heat", c: "Mesh & turntable", hv: "4000 V DC", wave: "2.45 GHz", shield: "MESH BLOCKS 12 cm", turn: "TURNTABLE EVEN ✓" },
+  "zh-TW": { a: "2.45 GHz 微波與水分子翻轉", b: "食物內部溫度", c: "金屬網屏蔽與轉盤", hv: "4000 V 高壓", wave: "2.45 GHz", shield: "金屬網完全屏蔽", turn: "旋轉盤均勻受熱 ✓" },
+  id: { a: "Gelombang 2,45 GHz & H₂O", b: "Suhu makanan", c: "Jaring & piring putar", hv: "4000 V DC", wave: "2,45 GHz", shield: "JARING MENAHAN", turn: "PUTAR MERATA ✓" },
+  ja: { a: "2.45 GHz 波と水分子回転", b: "食品内部温度", c: "金属網・回転皿", hv: "4000 V 高圧", wave: "2.45 GHz", shield: "金属網で完全遮蔽", turn: "回転皿で均一加熱 ✓" },
+  fr: { a: "Onde 2,45 GHz & dipôles H₂O", b: "Temp. aliment", c: "Grille & plateau", hv: "4000 V CC", wave: "2,45 GHz", shield: "GRILLE FARADAY OK", turn: "PLATEAU UNIFORME ✓" },
+};
+export function microwaveState(tc) {
+  const st = stepIdx(MW_STEPS, tc);
+  const hv = st === 0 ? sm(tc / 3) : 1;
+  const wave = st >= 1 ? sm((tc - 6) / 2) : 0;
+  const guide = st >= 2 ? 1 : 0;
+  const shield = st === 3 ? 1 : 0;
+  const flip = st >= 4 ? 1 : st >= 2 ? 0.35 : 0;
+  const temp = st < 2 ? 22 : st === 2 ? lerp(22, 34, sm((tc - 12) / 6)) : st === 3 ? lerp(34, 48, sm((tc - 18) / 6)) : st === 4 ? lerp(48, 76, sm((tc - 24) / 6)) : lerp(76, 88, sm((tc - 30) / 5));
+  return { st, hv, wave, guide, shield, flip, temp: Math.round(temp) };
+}
+function paintMw(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = MWL[lg] || MWL.en, S = microwaveState(tc), st = S.st, fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 1 || st === 2 || st === 4, T.a, fs);
+  frame(1, st === 4, T.b, fs);
+  frame(2, st === 3 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, yMid = small ? 44 : 52;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, yMid); g.lineTo(x0 + w, yMid); g.stroke();
+    g.strokeStyle = st === 0 ? "#fbbf24" : "#f472b6"; g.lineWidth = 2; g.beginPath();
+    const amp = (small ? 11 : 14) * Math.max(0.25, S.wave);
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, x = x0 + u * w, y = yMid - Math.sin(u * TAU * 3 - tc * 6) * amp;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    for (let k = 0; k < 3; k++) {
+      const dx = x0 + w * (0.22 + k * 0.28), ang = Math.sin(tc * (S.flip > 0.5 ? 14 : 3) + k) * (S.flip > 0.5 ? 1.3 : 0.3);
+      g.save(); g.translate(dx, yMid); g.rotate(ang);
+      g.fillStyle = "#ef4444"; g.beginPath(); g.arc(0, 0, small ? 3.5 : 4.2, 0, TAU); g.fill();
+      g.fillStyle = "#e2e8f0"; g.beginPath(); g.arc(-4.5, -3.5, 2.2, 0, TAU); g.arc(4.5, -3.5, 2.2, 0, TAU); g.fill();
+      g.restore();
+    }
+    fit(st === 0 ? T.hv : `${T.wave} · λ=12.2 cm`, x0 + w / 2, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.temp > 65 ? "#f97316" : S.temp > 40 ? "#fbbf24" : "#38bdf8";
+    fit(`${S.temp}°C`, cx, small ? 36 : 44, w, small ? 15 : 19, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 48 : 56, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 48 : 56, w * c01((S.temp - 20) / 70), small ? 9 : 11);
+    fit("H₂O friction", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 3 ? "#f472b6" : "#3ae07a";
+    const lbl = st === 3 ? T.shield : T.turn;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintMw.cols = [0.44, 0.25, 0.31];
+export const makeMicrowaveHud = () => makeHud("microwaveOven", "microwave-hud", "📡", "Hide / show diagram", paintMw);
+
+// ======================= Front-Load Washing Machine (v26) =======================
+export const WM_T = 36, WM_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const WML = {
+  en: { a: "Drum RPM profile", b: "Centrifugal G-force", c: "Counterweight & dampers", tumble: "45 rpm tumble", spin: "1200 rpm SPIN", bal: "BALANCED ✓", damp: "DAMPING VIBRATION" },
+  "zh-TW": { a: "滾筒轉速曲線 (rpm)", b: "離心力倍數 (G)", c: "水泥配重與避震器", tumble: "45 rpm 拍打翻滾", spin: "1200 rpm 高速脫水", bal: "機身平穩 ✓", damp: "避震器吸震中！" },
+  id: { a: "Profil RPM drum", b: "Gaya sentrifugal (G)", c: "Pemberat & peredam", tumble: "45 rpm putar", spin: "1200 rpm PERAS", bal: "SEIMBANG ✓", damp: "MEREDAM GETAR" },
+  ja: { a: "ドラム回転数 (rpm)", b: "遠心力 (G)", c: "おもり・ダンパー", tumble: "45 rpm たたき洗い", spin: "1200 rpm 高速脱水", bal: "バランス安定 ✓", damp: "ダンパー制振中！" },
+  fr: { a: "Profil vitesse tambour", b: "Force centrifuge (G)", c: "Contrepoids & amortisseurs", tumble: "45 tr/min brassage", spin: "1200 tr/min ESSORAGE", bal: "ÉQUILIBRÉ ✓", damp: "AMORTISSEMENT ACTIF" },
+};
+export function washerState(tc) {
+  const st = stepIdx(WM_STEPS, tc);
+  let rpm = 0, water = 0, gForce = 0;
+  if (st === 0) { rpm = 12; water = sm(tc / 5); gForce = 0; }
+  else if (st === 1) { rpm = 45; water = 1; gForce = 0.6; }
+  else if (st === 2) { rpm = 45; water = 1; gForce = 0.6; }
+  else if (st === 3) { rpm = 15; water = 1 - sm((tc - 18) / 5); gForce = 0.1; }
+  else if (st === 4) { rpm = 45; water = tc < 27 ? sm((tc - 24) / 2.2) * 0.85 : 0.85 * (1 - sm((tc - 27.5) / 2.5)); gForce = 0.6; }
+  else { rpm = Math.round(lerp(60, 1200, sm((tc - 30) / 3.8))); water = 0; gForce = Math.round((rpm / 1200) * (rpm / 1200) * 400); }
+  return { st, rpm, water, gForce };
+}
+function paintWm(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = WML[lg] || WML.en, S = washerState(tc), st = S.st, fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 1 || st === 2 || st === 5, T.a, fs);
+  frame(1, st === 5, T.b, fs);
+  frame(2, st === 5 || st === 3, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 24 : 28, y1 = H - (small ? 18 : 22), h = y1 - y0;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const s = washerState(i), x = x0 + (i / 36) * w, y = y1 - Math.min(1, s.rpm / 1200) * h;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / WM_T) * w, cy = y1 - Math.min(1, S.rpm / 1200) * h;
+    g.fillStyle = st === 5 ? "#f97316" : "#38bdf8"; g.beginPath(); g.arc(cx, cy, 4, 0, TAU); g.fill();
+    fit(st === 5 ? T.spin : `${S.rpm} rpm · ${T.tumble}`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", st === 5 ? "#f97316" : C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.gForce > 100 ? "#f97316" : "#38bdf8";
+    fit(`${S.gForce} G`, cx, small ? 36 : 44, w, small ? 15 : 19, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 48 : 56, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 48 : 56, w * c01(S.gForce / 400), small ? 9 : 11);
+    fit("Water flung out", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 5 ? "#f59e0b" : "#3ae07a";
+    const lbl = st === 5 ? T.damp : T.bal;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintWm.cols = [0.43, 0.25, 0.32];
+export const makeWasherHud = () => makeHud("washingMachine", "washer-hud", "🧺", "Hide / show diagram", paintWm);
+
+// ======================= Dishwasher (v26) =======================
+export const DW_T = 36, DW_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const DWL = {
+  en: { a: "Sump loop (10 L vs 40 L)", b: "Spray-arm jet", c: "Cycle & filter", fill: "FILL + 65°C", wash: "RECIRCULATING", dry: "HOT RINSE & DRY ✓" },
+  "zh-TW": { a: "底部循環省水（10L vs 手洗40L）", b: "灑水臂水壓與自轉", c: "濾網過濾與階段", fill: "進水加熱 65°C", wash: "高壓濾淨循環中", dry: "熱水洗淨＋餘熱烘乾 ✓" },
+  id: { a: "Sirkulasi hemat (10L vs 40L)", b: "Tekanan semprot", c: "Filter & tahap", fill: "ISI + 65°C", wash: "SIRKULASI FILTER", dry: "BILAS & KERING ✓" },
+  ja: { a: "循環節水（10L vs 手洗い40L）", b: "ノズル水圧・自走", c: "フィルター・工程", fill: "給水・65°C加熱", wash: "ろ過循環洗浄中", dry: "高温すすぎ＋乾燥 ✓" },
+  fr: { a: "Recirculation (10 L vs 40 L)", b: "Pression bras", c: "Filtre & phase", fill: "REMPLIR + 65°C", wash: "RECIRCULATION", dry: "RINÇAGE & SÉCHAGE ✓" },
+};
+export function dishwasherState(tc) {
+  const st = stepIdx(DW_STEPS, tc);
+  const temp = st === 0 ? Math.round(lerp(22, 65, sm(tc / 5.5))) : st < 5 ? 65 : Math.round(lerp(65, 72, sm((tc - 30) / 3)));
+  const jet = (st >= 1 && st <= 4) ? 1 : 0;
+  const bar = jet ? (st === 1 ? lerp(0.5, 2.2, sm((tc - 6) / 3)) : 2.2) : 0;
+  const filter = st === 4 ? 1 : 0;
+  const dry = st === 5 ? 1 : 0;
+  return { st, temp, jet, bar: Number(bar.toFixed(1)), filter, dry };
+}
+function paintDw(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DWL[lg] || DWL.en, S = dishwasherState(tc), st = S.st, fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 4, T.a, fs);
+  frame(1, st === 1 || st === 2 || st === 3, T.b, fs);
+  frame(2, st === 4 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y1 = small ? 30 : 36, y2 = small ? 48 : 56, bh = small ? 9 : 11;
+    g.fillStyle = "#38bdf8"; g.fillRect(x0, y1, w * 0.25, bh);
+    fit("10 L", x0 + w * 0.27, y1 + bh - 1, w * 0.7, fs2 - 0.5, true, "left", "#38bdf8");
+    g.fillStyle = C.grid; g.fillRect(x0, y2, w, bh);
+    g.fillStyle = "#94a3b8"; g.fillRect(x0, y2, w * 0.85, bh);
+    fit("40 L hand", x0 + w * 0.87, y2 + bh - 1, w * 0.25, fs2 - 1, false, "left", C.mute);
+    fit(`Sump ${S.temp}°C · 3–4 L/fill`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", S.temp >= 60 ? "#fb923c" : C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.jet ? "#38bdf8" : "#64748b";
+    fit(`${S.bar.toFixed(1)} bar`, cx, small ? 36 : 44, w, small ? 15 : 19, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 48 : 56, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 48 : 56, w * c01(S.bar / 2.5), small ? 9 : 11);
+    fit(S.jet ? "Newton 3rd spin ↺" : "Pump idle", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.dry ? "#3ae07a" : S.jet ? "#38bdf8" : "#fb923c";
+    const lbl = S.dry ? T.dry : S.jet ? T.wash : T.fill;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintDw.cols = [0.43, 0.25, 0.32];
+export const makeDishwasherHud = () => makeHud("dishwasher", "dishwasher-hud", "🍽️", "Hide / show diagram", paintDw);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -2350,4 +2573,8 @@ export const HUD_REGISTRY = {
   thermosFlask: makeThermosHud,
   electricKettle: makeKettleHud,
   gasStove: makeGasStoveHud,
+  dehumidifier: makeDehumidifierHud,
+  microwaveOven: makeMicrowaveHud,
+  washingMachine: makeWasherHud,
+  dishwasher: makeDishwasherHud,
 };

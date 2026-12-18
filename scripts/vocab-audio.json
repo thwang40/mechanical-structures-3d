@@ -6448,5 +6448,155 @@
   "file": "premixed-ex2.mp3",
   "text": "The contractor ordered premixed concrete to save time on the small patio.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "muggy-word.mp3",
+  "text": "muggy",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "muggy-ex1.mp3",
+  "text": "A dehumidifier pulls muggy room air across a cold coil to wring out moisture.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "muggy-ex2.mp3",
+  "text": "Taipei afternoons in July can feel terribly muggy right before a thunderstorm.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "condensate-word.mp3",
+  "text": "condensate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "condensate-ex1.mp3",
+  "text": "Gravity funnels clear condensate from the evaporator fins into the removable bucket.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "condensate-ex2.mp3",
+  "text": "Check that the AC condensate drain line isn’t kinked or clogged.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "wring-word.mp3",
+  "text": "wring",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wring-ex1.mp3",
+  "text": "The cold coil wrings moisture into a bucket before the warm coil reheats the dry air.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wring-ex2.mp3",
+  "text": "Wring out the wet sponge before wiping down the stainless counter.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dielectric-word.mp3",
+  "text": "dielectric",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dielectric-ex1.mp3",
+  "text": "Microwave ovens rely on dielectric heating as polar water molecules flip billions of times a second.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dielectric-ex2.mp3",
+  "text": "High-voltage capacitors use a thin ceramic or film dielectric layer between metal plates.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "splatter-word.mp3",
+  "text": "splatter",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "splatter-ex1.mp3",
+  "text": "A thin mica cover shields the microwave waveguide from food splatter and steam.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "splatter-ex2.mp3",
+  "text": "Cover the bowl with a vented lid to prevent tomato sauce from splattering.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "suds-word.mp3",
+  "text": "suds",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "suds-ex1.mp3",
+  "text": "Lifter paddles drop wet clothes back into soapy suds for gentle scrubbing without tangling.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "suds-ex2.mp3",
+  "text": "Too much detergent leaves excess suds that slow down the final rinse.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "grime-word.mp3",
+  "text": "grime",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grime-ex1.mp3",
+  "text": "Fresh rinse tumbles flush loosened grime and leftover soap out of fabric fibers.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grime-ex2.mp3",
+  "text": "Hot 65-degree jets melt away baked-on kitchen grime far faster than cold water.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "murky-word.mp3",
+  "text": "murky",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "murky-ex1.mp3",
+  "text": "The drain pump evacuates murky wash water through a lint trap before the rinse cycle begins.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "murky-ex2.mp3",
+  "text": "After heavy rain, the mountain stream turned murky with mud and leaves.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "recirculate-word.mp3",
+  "text": "recirculate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "recirculate-ex1.mp3",
+  "text": "A dishwasher filters and recirculates just 3 to 4 litres of hot water dozens of times.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "recirculate-ex2.mp3",
+  "text": "Switch the car’s cabin air to recirculate when driving through a dusty tunnel.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "zeolite-word.mp3",
+  "text": "zeolite",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "zeolite-ex1.mp3",
+  "text": "Some dishwashers blow damp air through zeolite pellets that absorb water vapor and release warm dry air.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "zeolite-ex2.mp3",
+  "text": "Zeolite crystals are also used in water softeners to trap calcium ions.",
+  "voice": "en-US-GuyNeural"
  }
 ]

@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { Kit, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, MW_T, MW_STEPS, microwaveState, makeMicrowaveHud, WM_T, WM_STEPS, washerState, makeWasherHud, DW_T, DW_STEPS, dishwasherState, makeDishwasherHud } from "./medviz.js";
+function mkLabel8(parent, text, color, x, y, z, w = 0.28) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb8 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
@@ -109,16 +118,40 @@ export function buildMicrowaveOven() {
     K.flow({ pts: wavePts(a, b, 0.01, 8, "z"), c0: 0xff4ad8, c1: 0xffb0ec, n: 8, speed: 0.22, size: 0.013, active: () => Math.max(st.wave, st.heat * 0.6, st.block * 0.6) });
   for (const x of [-0.05, 0.0, 0.05]) K.flow({ pts: [[CX + x, 0.16, x], [CX + x * 1.4, 0.24, x], [CX + x, 0.32, x]], c0: 0xffffff, c1: 0xcfd8e6, n: 3, speed: 0.06, size: 0.014, active: () => st.heat + st.block });
   for (const y of [-0.06, 0, 0.06]) K.flow({ pts: [[CX + 0.0, CY + y, 0.12], [CX + 0.0, CY + y, D / 2 + 0.005]], c0: 0xff4ad8, n: 2, speed: 0.08, size: 0.015, active: () => st.block });
-  const lb = { ghz: label(K.root, "2.45 GHz", "#ff4ad8", V(CX + 0.1, 0.4, 0.05), 0.2), hv: label(K.root, "4000 V", "#ffd23a", V(TX + 0.05, 0.18, 0.15), 0.16), h2o: label(K.root, "H₂O ↻", "#ff6a6a", V(CX - 0.12, 0.17, 0.12), 0.15), blk: label(K.root, "MESH ✕", "#ff4ad8", V(CX, CY + 0.12, D / 2 + 0.06), 0.18) };
-  return { K, closeup: "magnetron", closeDir: [1.4, 0.8, 2.2], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeMicrowaveHud();
+  const lb = [
+    mkLabel8(K.root, "1 · 4000 V DC", "#fbbf24", TX + 0.04, 0.20, 0.16, 0.28),
+    mkLabel8(K.root, "2 · MAGNETRON", "#f472b6", TX - 0.02, 0.36, 0.05, 0.30),
+    mkLabel8(K.root, "3 · WAVEGUIDE", "#e879f9", CX + 0.22, 0.36, 0.02, 0.28),
+    mkLabel8(K.root, "4 · DOOR MESH", "#f472b6", CX, CY + 0.14, D / 2 + 0.08, 0.28),
+    mkLabel8(K.root, "5 · H₂O FRICTION", "#f97316", CX - 0.04, 0.26, 0.10, 0.30),
+    mkLabel8(K.root, "6 · TURNTABLE", "#3ae07a", CX, 0.16, 0.16, 0.28),
+  ];
+  const CAMS = [
+    [[0.22, 0.14, 0.02], 1.15, [1.10, 0.50, 1.30]],
+    [[0.20, 0.26, -0.02], 1.05, [1.05, 0.55, 1.25]],
+    [[0.08, 0.26, -0.02], 1.10, [0.75, 0.55, 1.35]],
+    [[-0.08, 0.24, 0.18], 1.18, [0.50, 0.40, 1.55]],
+    [[-0.10, 0.18, 0.02], 1.00, [0.55, 0.65, 1.25]],
+    [[-0.10, 0.16, 0.02], 1.08, [0.60, 0.55, 1.35]],
+  ];
+  return { K, closeup: "magnetron", closeDir: [1.4, 0.8, 2.2], steps: MW_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { casing: [0, 0.4, 0], door: [-0.1, 0, 0.35], cavity: [0, 0, 0], transformer: [0.3, -0.05, 0.05], magnetron: [0.32, 0.18, 0], waveguide: [0.18, 0.12, 0], turntable: [0, -0.12, 0.2], fan: [0.3, 0.05, -0.25] },
-    animate(t) { const tc = t % 12;
-      st.hv = tc < 3 ? 1 : 0; st.wave = tc >= 3 && tc < 6 ? 1 : 0; st.heat = tc >= 6 && tc < 9 ? 1 : 0; st.block = tc >= 9 ? 1 : 0;
-      plate.rotation.y = t * 0.6; fan.rotation.z = t * 18;
-      const on = tc > 0.8 ? 1 : 0; mGlow.material.opacity = on * (0.25 + 0.2 * Math.sin(t * 20));
-      const heatK = clamp((tc - 6) / 5, 0, 1); fM.color.setRGB(0.91, lerp(0.63, 0.42, heatK), lerp(0.31, 0.2, heatK));
-      mols.forEach((g, i) => { const k = st.heat ? 1 : st.block ? 0.5 : 0.05; g.rotation.y = Math.sin(t * 30 + i) * 1.2 * k; g.rotation.z = Math.cos(t * 26 + i * 2) * 0.8 * k; });
-      fade(lb.ghz, st.wave || st.heat); fade(lb.hv, st.hv); fade(lb.h2o, st.heat); fade(lb.blk, st.block);
+    animate(t) {
+      const p = ((t % MW_T) + MW_T) % MW_T, ph = stepIdx(MW_STEPS, p);
+      const S = microwaveState(p);
+      st.hv = ph === 0 ? 1 : 0.3;
+      st.wave = ph >= 1 ? 1 : 0;
+      st.heat = ph >= 4 ? 1 : 0;
+      st.block = ph === 3 ? 1 : 0;
+      plate.rotation.y = t * (ph === 5 ? 1.1 : 0.55);
+      fan.rotation.z = t * 18;
+      mGlow.material.opacity = S.wave * (0.28 + 0.22 * Math.sin(t * 20));
+      const heatK = clamp((S.temp - 22) / 66, 0, 1);
+      fM.color.setRGB(0.91, lerp(0.63, 0.38, heatK), lerp(0.31, 0.16, heatK));
+      mols.forEach((g, i) => { const k = S.flip; g.rotation.y = Math.sin(t * 32 + i) * 1.3 * k; g.rotation.z = Math.cos(t * 28 + i * 2) * 0.9 * k; });
+      fadeLb8(lb, ph); hud.draw(p);
     } };
 }
 
@@ -185,20 +218,48 @@ export function buildWashingMachine() {
   K.flow({ pts: spiralPts(0.12, 0.01, 0.01, 1, 30).map(([x, , z]) => [x, CY + z, 0.08]), c0: 0x7ad0ff, n: 10, speed: 0.2, size: 0.02, active: () => st.wash });
   K.flow({ pts: [[0, CY - RT, 0.05], [0.06, 0.16, 0.12], [0.15, 0.1, 0.18], [0.22, 0.08, 0.18], [0.27, 0.15, 0.05], [0.27, 0.6, -0.15], [0.25, 0.75, -0.29]], c0: 0x6a8aa8, n: 12, speed: 0.25, size: 0.02, active: () => st.drain + st.spin * 0.7 });
   for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; K.flow({ pts: [[Math.cos(a) * (R - 0.04), CY + Math.sin(a) * (R - 0.04), 0.06], [Math.cos(a) * (RT - 0.005), CY + Math.sin(a) * (RT - 0.005), 0.06]], c0: 0x4ac8ff, n: 2, speed: 0.1, size: 0.016, active: () => st.spin }); }
-  const lb = { rpm: label(K.root, "1400 rpm", "#ff9a3a", V(0, CY + 0.32, 0.32), 0.2), tumble: label(K.root, "50 rpm ↻", "#4ac8ff", V(0, CY + 0.32, 0.32), 0.2), fill: label(K.root, "H₂O IN", "#4ac8ff", V(0.2, 0.92, -0.2), 0.16) };
+  const hud = makeWasherHud();
+  const lb = [
+    mkLabel8(K.root, "1 · FILL + SOAP", "#38bdf8", 0.0, 0.88, 0.08, 0.30),
+    mkLabel8(K.root, "2 · 45 RPM MOTOR", "#60a5fa", 0.0, CY + 0.32, -0.18, 0.30),
+    mkLabel8(K.root, "3 · LIFT & DROP", "#38bdf8", 0.0, CY + 0.28, 0.26, 0.30),
+    mkLabel8(K.root, "4 · DRAIN PUMP", "#94a3b8", 0.20, 0.24, 0.22, 0.28),
+    mkLabel8(K.root, "5 · FRESH RINSE", "#38bdf8", -0.04, 0.78, 0.20, 0.28),
+    mkLabel8(K.root, "6 · 1200 RPM SPIN", "#f97316", 0.0, CY + 0.32, 0.26, 0.32),
+  ];
+  const CAMS = [
+    [[0.0, 0.68, 0.02], 1.30, [0.95, 0.55, 1.45]],
+    [[0.0, 0.46, -0.10], 1.35, [1.35, 0.45, -1.25]],
+    [[0.0, 0.46, 0.08], 1.25, [0.65, 0.40, 1.55]],
+    [[0.14, 0.20, 0.14], 1.15, [1.10, 0.35, 1.35]],
+    [[-0.04, 0.56, 0.06], 1.30, [0.85, 0.45, 1.45]],
+    [[0.0, 0.46, 0.05], 1.35, [1.15, 0.42, 1.45]],
+  ];
   let ang = 0, pt = 0;
-  return { K, closeup: "suspension", closeDir: [1.6, 0.4, 2.2], steps: [[0, 3], [3, 6], [6, 8.5], [8.5, 12]],
+  return { K, closeup: "suspension", closeDir: [1.6, 0.4, 2.2], steps: WM_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { cabinet: [0, 0.6, -0.1], door: [0, 0, 0.45], tub: [0, 0, 0.05], drum: [0, 0, 0.28], suspension: [-0.4, 0, 0], counterweight: [0, 0.25, 0.25], motor: [0, 0, -0.35], inlet: [0, 0.3, 0], drain: [0.35, -0.05, 0.2] },
-    animate(t) { const tc = t % 12; const dt = Math.max(0, Math.min(0.1, t - pt)); pt = t;
-      st.fill = tc < 3 ? 1 : 0; st.wash = tc >= 3 && tc < 6 ? 1 : 0; st.drain = tc >= 6 && tc < 8.5 ? 1 : 0; st.spin = tc >= 8.5 ? 1 : 0;
-      const lvl = tc < 3 ? S01(tc / 2.6) : tc < 6 ? 1 : tc < 8.5 ? 1 - S01((tc - 6) / 2.2) : 0;
-      water.scale.y = Math.max(0.01, lvl * 0.55); water.visible = lvl > 0.01;
-      const w = st.wash ? (Math.sin(tc * 1.4) > 0 ? 3 : -3) : st.spin ? lerp(2, 60, S01((tc - 8.5) / 1.5)) : st.drain ? 1 : 0.3;
+    animate(t) {
+      const p = ((t % WM_T) + WM_T) % WM_T, ph = stepIdx(WM_STEPS, p);
+      const dt = Math.max(0, Math.min(0.1, t - pt)); pt = t;
+      const S = washerState(p);
+      st.fill = ph === 0 || (ph === 4 && p < 27) ? 1 : 0;
+      st.wash = ph === 1 || ph === 2 || ph === 4 ? 1 : 0;
+      st.drain = ph === 3 || (ph === 4 && p >= 27.5) ? 1 : 0;
+      st.spin = ph === 5 ? 1 : 0;
+      water.scale.y = Math.max(0.01, S.water * 0.55); water.visible = S.water > 0.01;
+      const w = ph === 5 ? lerp(2, 62, S01((p - 30) / 3.8)) : (ph === 1 || ph === 2 || ph === 4) ? (Math.sin(p * 1.4) > 0 ? 3.2 : -3.2) : 0.6;
       ang += w * dt; drum.rotation.z = ang; rotor.rotation.z = ang; imp.rotation.z = t * (st.drain || st.spin ? 30 : 0);
-      clothes.forEach((c, i) => { const a = i * 1.05 + (st.spin ? ang : ang * 0.4); const r = st.spin ? R - 0.05 : R - 0.07 - 0.05 * Math.abs(Math.sin(t * 2 + i)); c.position.set(Math.cos(a - drum.rotation.z) * r, Math.sin(a - drum.rotation.z) * r - (st.spin ? 0 : 0.03), -0.08 + (i % 3) * 0.08); c.rotation.set(t + i, i, 0); });
-      const vib = st.spin ? Math.sin(t * 40) * 0.006 * (1 - 0.5 * S01((tc - 10) / 1.5)) : 0; tubG.position.set(vib, vib * 0.6, 0);
+      clothes.forEach((c, i) => {
+        const a = i * 1.05 + (st.spin ? ang : ang * 0.42);
+        const r = st.spin ? R - 0.05 : R - 0.07 - 0.05 * Math.abs(Math.sin(t * 2.2 + i));
+        c.position.set(Math.cos(a - drum.rotation.z) * r, Math.sin(a - drum.rotation.z) * r - (st.spin ? 0 : 0.03), -0.08 + (i % 3) * 0.08);
+        c.rotation.set(t + i, i, 0);
+      });
+      const vib = st.spin ? Math.sin(t * 42) * 0.006 * (1 - 0.45 * S01((p - 32.5) / 2.5)) : 0;
+      tubG.position.set(vib, vib * 0.6, 0);
       springs.forEach((s) => (s.scale.y = 1 + vib * 4)); dampers.forEach((r) => (r.position.y = 0.17 + vib * 2));
-      fade(lb.rpm, st.spin); fade(lb.tumble, st.wash); fade(lb.fill, st.fill);
+      fadeLb8(lb, ph); hud.draw(p);
     } };
 }
 
@@ -249,16 +310,41 @@ export function buildDishwasher() {
   K.flow({ pts: [[-0.12, 0.08, -0.08], [-0.1, 0.25, -0.24], [0, 0.42, -0.25], [0, 0.44, -0.05], [0, 0.46, 0]], c0: 0x4a9aff, n: 9, speed: 0.3, size: 0.018, active: () => st.spray });
   for (const a of [0, Math.PI / 2, Math.PI, 1.5 * Math.PI]) K.flow({ pts: [[Math.cos(a) * 0.12, 0.12, Math.sin(a) * 0.12], [Math.cos(a) * 0.2, 0.14, Math.sin(a) * 0.2]], c0: 0xff7a3a, n: 2, speed: 0.06, size: 0.016, active: () => st.heat });
   K.flow({ pts: [[0.13, 0.05, -0.06], [0.24, 0.06, -0.2], [0.26, 0.3, -0.28], [0.24, 0.5, -0.32]], c0: 0x6a8aa8, n: 6, speed: 0.2, size: 0.016, active: () => st.det * 0.7 });
-  const lb = { t: label(K.root, "65°C", "#ff6a3a", V(0.25, 0.18, 0.2), 0.14), jet: label(K.root, "JET ↺", "#4ac8ff", V(0, 0.68, 0.2), 0.16), det: label(K.root, "DETERGENT", "#4a7ad8", V(0, 0.5, 0.42), 0.2) };
-  return { K, closeup: "sprayArms", closeDir: [1.2, 1.4, 2.2], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeDishwasherHud();
+  const lb = [
+    mkLabel8(K.root, "1 · 3–4 L + 65°C", "#fb923c", 0.12, 0.20, 0.18, 0.30),
+    mkLabel8(K.root, "2 · PUMP BOOST", "#38bdf8", -0.14, 0.22, 0.10, 0.28),
+    mkLabel8(K.root, "3 · JET SPIN ↺", "#38bdf8", 0.0, 0.56, 0.18, 0.28),
+    mkLabel8(K.root, "4 · BLAST GREASE", "#60a5fa", 0.0, 0.44, 0.22, 0.30),
+    mkLabel8(K.root, "5 · SUMP FILTER", "#94a3b8", 0.0, 0.18, 0.20, 0.28),
+    mkLabel8(K.root, "6 · RINSE & DRY", "#3ae07a", 0.0, 0.62, 0.18, 0.30),
+  ];
+  const CAMS = [
+    [[0.06, 0.16, 0.08], 1.18, [0.95, 0.45, 1.40]],
+    [[-0.08, 0.22, 0.0], 1.22, [1.15, 0.45, 1.30]],
+    [[0.0, 0.38, 0.02], 1.26, [0.85, 0.65, 1.45]],
+    [[0.0, 0.42, 0.04], 1.28, [0.70, 0.55, 1.50]],
+    [[0.0, 0.14, 0.06], 1.12, [0.90, 0.40, 1.35]],
+    [[0.0, 0.44, 0.04], 1.30, [0.85, 0.55, 1.50]],
+  ];
+  return { K, closeup: "sprayArms", closeDir: [1.2, 1.4, 2.2], steps: DW_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { cabinet: [0, 0.5, -0.1], door: [0, 0, 0.4], dispenser: [0, 0.1, 0.55], racks: [0, 0.1, 0.25], sprayArms: [-0.35, 0, 0.15], filter: [0, -0.1, 0.25], heater: [0, -0.05, 0.1], pump: [-0.3, -0.1, 0], drain: [0.3, -0.1, 0] },
-    animate(t) { const tc = t % 12;
-      st.fill = tc < 3 ? 1 : 0; st.heat = tc >= 3 && tc < 6 ? 1 : 0; st.spray = tc >= 5.5 && tc < 11 ? 1 : 0; st.det = tc >= 9 ? 1 : 0;
-      hGlow.material.opacity = st.heat ? 0.5 + 0.15 * Math.sin(t * 6) : 0; setEm(hM, [1, 0.35, 0.1], st.heat ? 1.2 : 0);
-      arms[0].rotation.y = st.spray ? t * 4 : arms[0].rotation.y; arms[1].rotation.y = st.spray ? -t * 5 : arms[1].rotation.y; pimp.rotation.y = t * 20;
-      flapG.rotation.x = -S01((tc - 9.1) / 0.4) * 1.4 * (tc < 11.6 ? 1 : 0);
+    animate(t) {
+      const p = ((t % DW_T) + DW_T) % DW_T, ph = stepIdx(DW_STEPS, p);
+      const S = dishwasherState(p);
+      st.fill = ph === 0 ? 1 : 0;
+      st.heat = ph === 0 || ph === 5 ? 1 : 0;
+      st.spray = S.jet;
+      st.det = ph === 3 || ph === 5 ? 1 : 0;
+      hGlow.material.opacity = st.heat ? 0.55 + 0.15 * Math.sin(t * 6) : 0;
+      setEm(hM, [1, 0.35, 0.1], st.heat ? 1.2 : 0);
+      arms[0].rotation.y = S.jet ? t * 4.5 : arms[0].rotation.y;
+      arms[1].rotation.y = S.jet ? -t * 5.2 : arms[1].rotation.y;
+      pimp.rotation.y = t * (S.jet ? 22 : 4);
+      flapG.rotation.x = ph >= 3 ? -1.35 : 0;
       door.rotation.x = 0;
-      fade(lb.t, st.heat); fade(lb.jet, st.spray && tc < 9); fade(lb.det, st.det);
+      fadeLb8(lb, ph); hud.draw(p);
     } };
 }
 
