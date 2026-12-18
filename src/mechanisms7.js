@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, AC_T, AC_STEPS, acState, makeAcHud } from "./medviz.js";
+import { stepIdx, AC_T, AC_STEPS, acState, makeAcHud, RF_T, RF_STEPS, fridgeState, makeFridgeHud, TF_T, TF_STEPS, thermosState, makeThermosHud, EK_T, EK_STEPS, kettleState, makeKettleHud, GS_T, GS_STEPS, gasStoveState, makeGasStoveHud } from "./medviz.js";
 function mkLabel7(parent, text, color, x, y, z, w = 0.28) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -188,16 +188,38 @@ export function buildRefrigerator() {
   K.flow({ pts: [[0, 1.4, -0.18], [0, 1.42, 0.1], [0, 1.3, 0.22], [0, 1.1, 0.2], [0, 1.08, -0.1]], c0: 0x38d8ff, n: 8, speed: 0.18, size: 0.022, active: () => st.ev + st.fresh });
   K.flow({ pts: [[0, 1.0, -0.22], [0, 0.6, -0.22], [0.05, 0.55, -0.12], [0.1, 0.5, 0.1], [0.1, 0.3, 0.18]], c0: 0x38d8ff, n: 8, speed: 0.15, size: 0.022, active: () => st.fresh });
   K.flow({ pts: [[-0.12, 0.3, 0.18], [-0.14, 0.6, 0.1], [-0.12, 0.92, -0.05], [-0.06, 1.0, -0.2]], c0: 0xff9a3a, n: 7, speed: 0.12, size: 0.02, active: () => st.fresh });
-  const lb = { fz: label(K.root, "-18°C", "#38d8ff", V(0.0, 1.32, 0.25), 0.13), fr: label(K.root, "4°C", "#38d8ff", V(0.0, 0.72, 0.25), 0.11), hot: label(K.root, "HEAT OUT", "#ff6a3a", V(0.0, 1.0, -0.45), 0.18) };
-  return { K, closeup: "evaporator", closeDir: [0.9, 0.4, 2.2], steps: [[0, 3], [3, 5.5], [5.5, 8.5], [8.5, 12]],
+  const hud = makeFridgeHud();
+  const lb = [
+    mkLabel7(K.root, "1 · COMPRESSOR", "#ef4444", 0.16, 0.26, -0.22, 0.32),
+    mkLabel7(K.root, "2 · HEAT OUT", "#f59e0b", 0.0, 0.95, -0.42, 0.30),
+    mkLabel7(K.root, "3 · -20°C EXPAND", "#38bdf8", 0.28, 0.72, -0.28, 0.32),
+    mkLabel7(K.root, "4 · -18°C FREEZER", "#38d8ff", 0.0, 1.38, 0.22, 0.32),
+    mkLabel7(K.root, "5 · +4°C FRIDGE", "#3ae07a", 0.0, 0.74, 0.26, 0.30),
+    mkLabel7(K.root, "6 · SEALED COLD", "#3ae07a", 0.0, 1.05, 0.34, 0.30),
+  ];
+  const CAMS = [
+    [[0.10, 0.35, -0.1], 1.75, [0.95, 0.30, -1.35]],
+    [[0.0, 0.85, -0.2], 1.85, [0.85, 0.30, -1.45]],
+    [[0.15, 0.75, -0.15], 1.70, [1.25, 0.32, -0.95]],
+    [[0.0, 1.22, 0.0], 1.65, [0.55, 0.25, 1.65]],
+    [[0.0, 0.72, 0.0], 1.80, [0.55, 0.25, 1.65]],
+    [[0.0, 0.80, 0.0], 1.95, [0.65, 0.30, 1.60]],
+  ];
+  return { K, closeup: "evaporator", closeDir: [0.9, 0.4, 2.2], steps: RF_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { cabinet: [0, 0, -0.55], gasket: [0, 0, 0.35], evaporator: [0, 0.15, 0.25], shelves: [0, 0, 0.45], duct: [0, 0, 0.2], compressor: [0.2, -0.1, -0.35], condenser: [0, 0, -0.45], capillary: [0.3, 0.1, -0.2] },
     animate(t) {
-      const tc = t % 12;
-      fanG.rotation.z = -t * (tc >= 5.5 ? 14 : 4); cpG.position.x = 0.14 + Math.sin(t * 70) * 0.0007;
-      damper.rotation.x = tc >= 8.5 ? lerp(0, 1.2, S01((tc - 8.5) / 0.6)) : 0;
-      st.hot = tc < 3 ? 1 : 0; st.cap = tc >= 3 && tc < 5.5 ? 1 : 0; st.ev = tc >= 5.5 && tc < 8.5 ? 1 : 0; st.fresh = tc >= 8.5 ? 1 : 0;
-      setEm(evM, [0.4, 0.75, 1], tc >= 5.5 ? 0.2 : 0);
-      fade(lb.hot, st.hot); fade(lb.fz, st.ev); fade(lb.fr, st.fresh);
+      const p = ((t % RF_T) + RF_T) % RF_T, ph = stepIdx(RF_STEPS, p);
+      const S = fridgeState(p);
+      fanG.rotation.z = -t * (ph === 3 || ph === 4 ? 15 : (S.compOn ? 6 : 0));
+      cpG.position.x = 0.14 + (S.compOn ? Math.sin(t * 70) * 0.001 : 0);
+      damper.rotation.x = S.damper ? lerp(0, 1.2, S01((p - 24) / 2.2)) : 0;
+      st.hot = ph === 0 || ph === 1 ? 1 : 0;
+      st.cap = ph === 2 ? 1 : 0;
+      st.ev = ph === 3 ? 1 : 0;
+      st.fresh = ph === 4 ? 1 : 0;
+      setEm(evM, [0.4, 0.75, 1], ph >= 3 ? 0.28 : 0.05);
+      fadeLb7(lb, ph); hud.draw(p);
     } };
 }
 
@@ -235,17 +257,41 @@ export function buildThermosFlask() {
   K.flow({ pts: [[0.03, 0.62, 0.0], [0.03, HB - 0.09, 0.0], [0.06, 0.66, 0.0]], c0: 0xff9a3a, n: 4, speed: 0.08, size: 0.016, active: () => st.seal });
   K.flow({ pts: [[0.0, 0.58, 0.0], [0.04, HB, -0.02], [0.08, HB + 0.05, -0.04], [RO + 0.02, HB + 0.055, -0.04], [RO + 0.08, HB - 0.05, -0.04]], c0: 0xd06a2a, n: 7, speed: 0.15, size: 0.018, active: () => st.pour });
   const xs = []; for (const y of [0.2, 0.35, 0.5]) for (const s of [-1, 1]) xs.push(label(K.root, "✕", "#ff4a4a", V(s > 0 ? 0 : -(RI + 0.014), y, s > 0 ? RI + 0.014 : 0), 0.06));
-  const lb = { vac: label(K.root, "VACUUM", "#b48cff", V(-0.2, 0.42, 0.12), 0.18), hot: label(K.root, "95°C", "#ff6a3a", V(0, 0.3, 0.2), 0.12), out: label(K.root, "25°C", "#38a8ff", V(0.22, 0.3, 0.12), 0.12), ir: label(K.root, "IR ↩", "#ff9a3a", V(0.2, 0.55, 0.0), 0.12) };
-  return { K, closeup: "vacuum", closeDir: [1.6, 0.5, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeThermosHud();
+  const lb = [
+    mkLabel7(K.root, "1 · DOUBLE WALL", "#b48cff", -0.22, 0.48, 0.12, 0.28),
+    mkLabel7(K.root, "2 · VACUUM GAP", "#38bdf8", -0.22, 0.36, 0.14, 0.28),
+    mkLabel7(K.root, "3 · IR MIRROR ↩", "#f59e0b", 0.22, 0.46, 0.10, 0.28),
+    mkLabel7(K.root, "4 · NARROW NECK", "#38d8ff", 0.18, 0.68, 0.10, 0.28),
+    mkLabel7(K.root, "5 · AIRTIGHT SEAL", "#3ae07a", 0.20, 0.78, 0.10, 0.28),
+    mkLabel7(K.root, "6 · 12h+ HOT/COLD", "#ff7a2a", 0.0, 0.34, 0.22, 0.30),
+  ];
+  const CAMS = [
+    [[0, 0.42, 0], 1.25, [0.95, 0.35, 1.45]],
+    [[0, 0.38, 0], 1.15, [0.85, 0.30, 1.50]],
+    [[0, 0.42, 0], 1.15, [1.05, 0.32, 1.35]],
+    [[0, 0.64, 0], 1.05, [0.75, 0.35, 1.45]],
+    [[0, 0.70, 0], 1.08, [0.85, 0.38, 1.40]],
+    [[0, 0.46, 0], 1.32, [0.95, 0.35, 1.45]],
+  ];
+  return { K, closeup: "vacuum", closeDir: [1.6, 0.5, 1.6], steps: TF_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { outer: [0.3, 0, -0.2], liner: [0, 0, 0], coating: [-0.18, 0, 0.1], vacuum: [-0.32, 0, 0.18], seal: [0, 0.3, 0.1], stopper: [0, 0.45, 0], cap: [0, 0.7, 0] },
     animate(t) {
-      const tc = t % 12;
-      capG.position.y = tc < 0.8 ? 0 : lerp(0, 0.22, S01((tc - 0.8) / 0.8)); capG.position.x = tc < 0.8 ? 0 : lerp(0, 0.32, S01((tc - 1.2) / 0.8)); if (tc > 11.4) { capG.position.y = lerp(0.22, 0, S01((tc - 11.4) / 0.5)); capG.position.x = lerp(0.32, 0, S01((tc - 11.4) / 0.5)); }
-      const press = tc > 9 && tc < 11.3 ? S01((tc - 9) / 0.3) : 0; btn.position.y = -press * 0.012; plug.position.y = HB - 0.075 - press * 0.015; spr.scale.y = 1 - press * 0.3;
-      liq.scale.y = 1 - (tc > 9.4 ? S01((tc - 9.4) / 1.8) * 0.12 : 0);
-      st.vac = tc < 3 ? 1 : 0; st.ir = tc >= 3 && tc < 6 ? 1 : 0; st.seal = tc >= 6 && tc < 9 ? 1 : 0; st.pour = tc > 9.4 && tc < 11.2 ? 1 : 0;
-      vM.opacity = 0.18 + (st.vac ? 0.14 + 0.06 * Math.sin(t * 4) : 0); setEm(coM, [1, 0.45, 0.2], st.ir ? 0.3 + 0.15 * Math.sin(t * 5) : 0);
-      xs.forEach((x) => fade(x, st.vac)); fade(lb.vac, st.vac); fade(lb.hot, tc < 9); fade(lb.out, tc < 9); fade(lb.ir, st.ir);
+      const p = ((t % TF_T) + TF_T) % TF_T, ph = stepIdx(TF_STEPS, p);
+      capG.position.y = ph === 4 ? lerp(0.18, 0, S01((p - 24) / 2.5)) : (ph === 5 ? lerp(0, 0.22, S01((p - 30) / 1.8)) : 0.18);
+      capG.position.x = ph === 4 ? lerp(0.28, 0, S01((p - 24) / 2.5)) : (ph === 5 ? lerp(0, 0.30, S01((p - 30) / 1.8)) : 0.28);
+      const press = ph === 5 && p > 32 ? S01((p - 32) / 1.2) : 0;
+      btn.position.y = -press * 0.012; plug.position.y = HB - 0.075 - press * 0.015; spr.scale.y = 1 - press * 0.3;
+      liq.scale.y = 1 - press * 0.12;
+      st.vac = ph === 0 || ph === 1 ? 1 : 0;
+      st.ir = ph === 2 ? 1 : 0;
+      st.seal = ph === 3 || ph === 4 ? 1 : 0;
+      st.pour = ph === 5 && p > 32.5 ? 1 : 0;
+      vM.opacity = 0.18 + (st.vac ? 0.16 + 0.06 * Math.sin(t * 4) : 0);
+      setEm(coM, [1, 0.45, 0.2], st.ir ? 0.35 + 0.15 * Math.sin(t * 5) : 0.04);
+      xs.forEach((x) => fade(x, ph === 1));
+      fadeLb7(lb, ph); hud.draw(p);
     } };
 }
 
@@ -292,18 +338,41 @@ export function buildElectricKettle() {
   for (const s of [-1, 1]) K.flow({ pts: [[0, Y0 + 0.07, 0], [0, Y0 + 0.22, 0], [s * 0.08, Y0 + 0.23, 0.02], [s * 0.1, Y0 + 0.1, 0.02], [s * 0.03, Y0 + 0.075, 0]], c0: 0xff7a3a, c1: 0x5aa8ff, n: 9, speed: 0.1, size: 0.016, active: () => st.heat });
   K.flow({ pts: [[0, Y0 + 0.26, 0], [-0.06, Y0 + 0.33, 0], ...SP.slice(1)], c0: 0xeef4ff, c1: 0xc8d2e0, n: 8, speed: 0.18, size: 0.016, active: () => st.steam });
   K.flow({ pts: [[-0.185, Y0 + 0.04, 0.02], [-0.185, Y0 + 0.1, 0.02]], c0: 0x4dff9a, n: 3, speed: 0.1, size: 0.016, active: () => st.snap });
-  const lb = { t: label(K.root, "100°C", "#ff6a3a", V(0.0, Y0 + 0.42, 0.1), 0.13), snap: label(K.root, "CLICK!", "#4dff9a", V(-0.27, Y0 + 0.14, 0.05), 0.14) };
-  return { K, closeup: "bimetal", closeDir: [-1.2, 0.5, 2.6], steps: [[0, 2.5], [2.5, 7], [7, 9.5], [9.5, 12]],
+  const hud = makeKettleHud();
+  const lb = [
+    mkLabel7(K.root, "1 · 360° BASE", "#ffb030", 0.18, 0.10, 0.12, 0.26),
+    mkLabel7(K.root, "2 · 1500W RING", "#ff6a3a", 0.0, Y0 + 0.16, 0.16, 0.28),
+    mkLabel7(K.root, "3 · 100°C BOIL", "#ef4444", 0.0, Y0 + 0.36, 0.14, 0.26),
+    mkLabel7(K.root, "4 · STEAM TUBE", "#38bdf8", -0.22, Y0 + 0.32, 0.10, 0.28),
+    mkLabel7(K.root, "5 · BIMETAL DISC", "#f59e0b", -0.24, Y0 + 0.10, 0.12, 0.28),
+    mkLabel7(K.root, "6 · CLICK! OFF", "#3ae07a", -0.24, Y0 + 0.16, 0.12, 0.28),
+  ];
+  const CAMS = [
+    [[0.04, 0.16, 0], 1.05, [0.65, 0.35, 1.45]],
+    [[0.0, 0.24, 0], 1.02, [0.45, 0.32, 1.50]],
+    [[0.0, 0.28, 0], 1.02, [0.35, 0.35, 1.55]],
+    [[-0.12, 0.28, 0], 1.00, [-0.55, 0.32, 1.45]],
+    [[-0.14, 0.16, 0], 0.96, [-0.65, 0.28, 1.45]],
+    [[-0.12, 0.22, 0], 1.06, [-0.55, 0.32, 1.50]],
+  ];
+  return { K, closeup: "bimetal", closeDir: [-1.2, 0.5, 2.6], steps: EK_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { body: [0, 0.18, 0], element: [0, 0.06, 0.25], base: [0, -0.2, 0], steam: [-0.2, 0.15, 0.15], bimetal: [-0.2, -0.06, 0.2], lid: [0, 0.42, 0], switch: [-0.25, 0.05, 0.1] },
     animate(t) {
-      const tc = t % 12, on = tc > 0.4 && tc < 9.9;
-      rk.rotation.z = on ? -0.35 : 0.2; lampM.emissiveIntensity = on ? 2.5 : 0.05;
-      const g = on ? S01((tc - 0.6) / 2.5) : Math.max(0, 1 - S01((tc - 9.9) / 1.2)); setEm(elM, [1, 0.25 + 0.3 * g, 0.05], g * 2.4);
-      const boil = tc > 2.5 && tc < 10.3 ? S01((tc - 2.5) / 3) : 0;
+      const p = ((t % EK_T) + EK_T) % EK_T, ph = stepIdx(EK_STEPS, p);
+      const S = kettleState(p);
+      rk.rotation.z = S.on ? -0.35 : 0.22;
+      lampM.emissiveIntensity = S.on ? 2.5 : 0.05;
+      const g = S.on ? S01(p / 6) : Math.max(0, 1 - S01((p - 30) / 3.5));
+      setEm(elM, [1, 0.25 + 0.3 * g, 0.05], g * 2.4);
+      const boil = ph >= 2 && ph <= 4 ? (ph === 2 ? S01((p - 12) / 4) : 1) : (ph === 5 ? 1 - S01((p - 30) / 3) : 0);
       for (const b of bubbles) { const u = (t * (0.3 + boil * 0.6) + b.userData.ph) % 1; b.position.set(Math.cos(b.userData.a) * b.userData.r, Y0 + 0.07 + u * 0.17, Math.sin(b.userData.a) * b.userData.r); b.material.opacity = boil * 0.7 * Math.sin(u * Math.PI); }
-      const snap = tc > 9.6 && tc < 11.8 ? 1 : 0; disc.scale.y = snap ? -1 : 1; rod.position.y = Y0 + 0.07 + (snap ? 0.012 : 0);
-      st.pow = tc > 0.4 && tc < 2.5 ? 1 : 0; st.heat = tc >= 2.5 && tc < 7.2 ? 1 : 0; st.steam = tc >= 7 && tc < 9.7 ? 1 : 0; st.snap = tc >= 9.6 && tc < 10.6 ? 1 : 0;
-      fade(lb.t, tc > 6.5 && tc < 10); fade(lb.snap, tc > 9.6 && tc < 11);
+      disc.scale.y = S.snap ? -1 : 1; rod.position.y = Y0 + 0.07 + (S.snap ? 0.012 : 0);
+      st.pow = ph === 0 ? 1 : 0;
+      st.heat = ph === 1 || ph === 2 ? 1 : 0;
+      st.steam = S.steam;
+      st.snap = S.snap && ph >= 4 ? 1 : 0;
+      fadeLb7(lb, ph); hud.draw(p);
     } };
 }
 
@@ -365,21 +434,43 @@ export function buildGasStove() {
   K.flow({ pts: [[0.16, 0.04, -0.1], [0.05, 0.06, -0.08], [BC.x - 0.03, 0.1, -0.045], [BC.x - 0.03, BC.y + 0.04, -0.045]], c0: 0xd8f0ff, n: 6, speed: 0.4, size: 0.014, active: () => st.spark });
   K.flow({ pts: [[tcPos.x, tcPos.y - 0.03, tcPos.z], [tcPos.x + 0.03, 0.07, 0.06], [0.18, 0.06, 0.1], [0.24, 0.06, 0.105]], c0: 0x4dff9a, n: 5, speed: 0.1, size: 0.014, active: () => st.tc });
   K.flow({ pts: [[0.24, 0.1, 0.125], [0.24, 0.07, 0.125]], c0: 0xff4a2a, n: 3, speed: 0.08, size: 0.02, active: () => st.cut });
-  const lb = { spark: label(K.root, "⚡ PULSE", "#d8f0ff", V(BC.x - 0.1, 0.32, -0.05), 0.15), tc: label(K.root, "THERMOCOUPLE ON", "#4dff9a", V(0.18, 0.3, 0.12), 0.24), cut: label(K.root, "GAS CUT", "#ff6a4a", V(0.24, 0.24, 0.2), 0.16) };
-  return { K, closeup: "safety", closeDir: [1.4, 0.9, 2.0], steps: [[0, 2.5], [2.5, 5], [5, 8.5], [8.5, 12]],
+  const hud = makeGasStoveHud();
+  const lb = [
+    mkLabel7(K.root, "1 · NEEDLE VALVE", "#f59e0b", 0.22, 0.22, 0.20, 0.28),
+    mkLabel7(K.root, "2 · ORIFICE JET", "#ffb030", 0.14, 0.22, 0.08, 0.28),
+    mkLabel7(K.root, "3 · VENTURI AIR", "#38bdf8", 0.04, 0.22, 0.04, 0.28),
+    mkLabel7(K.root, "4 · BURNER MIX", "#60a5fa", BC.x, 0.30, 0.02, 0.28),
+    mkLabel7(K.root, "5 · BLUE FLAME", "#3b82f6", BC.x, 0.34, 0.04, 0.28),
+    mkLabel7(K.root, "6 · THERMOCOUPLE", "#ef4444", 0.20, 0.28, 0.14, 0.30),
+  ];
+  const CAMS = [
+    [[0.16, 0.10, 0.14], 1.05, [0.55, 0.55, 1.35]],
+    [[0.10, 0.10, 0.06], 1.02, [0.45, 0.55, 1.35]],
+    [[0.02, 0.10, 0.02], 1.02, [0.35, 0.60, 1.35]],
+    [[-0.04, 0.14, 0.0], 1.05, [0.25, 0.55, 1.40]],
+    [[-0.04, 0.16, 0.0], 1.08, [0.25, 0.50, 1.45]],
+    [[0.14, 0.14, 0.10], 1.08, [0.55, 0.52, 1.35]],
+  ];
+  return { K, closeup: "safety", closeDir: [1.4, 0.9, 2.0], steps: GS_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { top: [0, -0.3, 0], manifold: [0.3, -0.1, 0.15], knob: [0.12, 0, 0.3], safety: [0.15, 0.15, 0.25], igniter: [0.2, -0.05, -0.3], venturi: [0, -0.15, 0.15], burner: [0, 0.18, 0], grate: [0, 0.32, 0], pot: [0, 0.55, 0] },
     animate(t) {
-      const tc = t % 12;
-      const kang = tc < 0.4 ? 0 : tc < 2 ? lerp(0, 1.6, S01((tc - 0.4) / 1.6)) : tc < 10.4 ? 1.6 : lerp(1.6, 0, S01((tc - 10.4) / 0.8)); knob.rotation.z = -kang; knob.position.z = 0.245 - (tc > 0.3 && tc < 4.8 ? 0.008 : 0);
+      const p = ((t % GS_T) + GS_T) % GS_T, ph = stepIdx(GS_STEPS, p);
+      const S = gasStoveState(p);
+      const kang = S.cut ? 0 : lerp(0, 1.6, S.gas);
+      knob.rotation.z = -kang; knob.position.z = 0.245 - (ph === 0 || ph === 4 ? 0.008 : 0);
       needle.position.z = 0.16 - kang * 0.005; damper.rotation.x = t * 0.3;
-      const sparkOn = tc > 2.4 && tc < 4.6 && (t * 6) % 1 < 0.3; spark.material.opacity = sparkOn ? 0.95 : 0;
-      const boil = tc > 8.5 && tc < 10.2 ? S01((tc - 8.5) / 0.5) : 0;
-      const fk = tc > 3.0 && tc < 9.6 ? S01((tc - 3.0) / 0.4) : tc >= 9.6 && tc < 9.9 ? 1 - S01((tc - 9.6) / 0.3) : 0;
-      setFlames(flO, t, fk); setFlames(flI, t, fk);
-      const tcHeat = tc > 3.2 && tc < 10 ? S01((tc - 3.2) / 1.5) * (tc > 9.7 ? 1 - S01((tc - 9.7) / 0.6) : 1) : 0; tipM.emissiveIntensity = tcHeat * 1.6;
+      const sparkOn = S.spark && (t * 6) % 1 < 0.35; spark.material.opacity = sparkOn ? 0.95 : 0;
+      const boil = ph === 5 && p < 33 ? S01((p - 30) / 1.5) : 0;
+      setFlames(flO, t, S.flame); setFlames(flI, t, S.flame);
+      tipM.emissiveIntensity = (S.mv / 28) * 1.6;
       for (const d of drops) { const u = ((t * 0.9 + d.userData.a) % 1); const a = d.userData.a; d.position.set(BC.x + Math.cos(a) * (0.138 + u * 0.01), BY + 0.19 - u * 0.15, Math.sin(a) * (0.138 + u * 0.01)); d.material.opacity = boil * 0.8; }
-      st.gas = tc > 0.6 && tc < 10.0 ? 1 : 0; st.air = tc > 0.8 && tc < 10 ? 1 : 0; st.spark = sparkOn ? 1 : 0; st.tc = tc >= 5 && tc < 9.8 ? 1 : 0; st.cut = tc >= 10 && tc < 11.4 ? 1 : 0;
-      fade(lb.spark, tc > 2.4 && tc < 5); fade(lb.tc, tc > 5 && tc < 8.5); fade(lb.cut, tc > 10 && tc < 11.6);
+      st.gas = S.gas > 0.1 ? 1 : 0;
+      st.air = S.air > 0.1 ? 1 : 0;
+      st.spark = sparkOn ? 1 : 0;
+      st.tc = S.mv > 8 ? 1 : 0;
+      st.cut = S.cut;
+      fadeLb7(lb, ph); hud.draw(p);
     } };
 }
 

@@ -6298,5 +6298,155 @@
   "file": "dehumidified-ex2.mp3",
   "text": "Museums keep dehumidified air in storage vaults to protect old paintings.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "abruptly-word.mp3",
+  "text": "abruptly",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "abruptly-ex1.mp3",
+  "text": "Exiting the refrigerator’s thin capillary tube drops refrigerant pressure abruptly to −20 °C.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "abruptly-ex2.mp3",
+  "text": "The mountain road ended abruptly at a rocky overlook.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "airtight-word.mp3",
+  "text": "airtight",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "airtight-ex1.mp3",
+  "text": "A silicone O-ring seals the thermos mouth airtight against escaping steam and leaks.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "airtight-ex2.mp3",
+  "text": "Store roasted coffee beans in an airtight jar away from sunlight.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "frosty-word.mp3",
+  "text": "frosty",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "frosty-ex1.mp3",
+  "text": "Three heat-blocking barriers keep iced water frosty inside a vacuum flask for over twelve hours.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "frosty-ex2.mp3",
+  "text": "He poured himself a frosty glass of lemonade after mowing the lawn.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "piping-word.mp3",
+  "text": "piping",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "piping-ex1.mp3",
+  "text": "A good vacuum flask keeps morning coffee piping hot well into the afternoon.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "piping-ex2.mp3",
+  "text": "The waiter set down a bowl of piping hot beef noodle soup.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cordless-word.mp3",
+  "text": "cordless",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cordless-ex1.mp3",
+  "text": "A 360-degree cordless power base lets you lift the electric kettle and pour freely.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cordless-ex2.mp3",
+  "text": "A cordless hand vacuum makes cleaning car seats much faster.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "audible-word.mp3",
+  "text": "audible",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "audible-ex1.mp3",
+  "text": "The kettle’s bimetallic disc snaps inside-out with an audible click to trip the switch off.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "audible-ex2.mp3",
+  "text": "An audible chime reminds you when the oven finishes preheating.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "chimney-word.mp3",
+  "text": "chimney",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chimney-ex1.mp3",
+  "text": "An electric kettle uses a hidden handle chimney to route boiling steam down to the switch.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chimney-ex2.mp3",
+  "text": "White woodsmoke curled steadily out of the cabin’s stone chimney.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dry-boil-word.mp3",
+  "text": "dry-boil",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dry-boil-ex1.mp3",
+  "text": "A separate dry-boil cut-out under the heating ring guards an empty kettle from burning out.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dry-boil-ex2.mp3",
+  "text": "Modern electric kettles always include dry-boil protection for kitchen safety.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pinhole-word.mp3",
+  "text": "pinhole",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pinhole-ex1.mp3",
+  "text": "Pressurized gas shoots through a pinhole brass orifice to pull primary air into the mixing tube.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pinhole-ex2.mp3",
+  "text": "Sunlight streamed through a tiny pinhole in the blackout curtain.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "premixed-word.mp3",
+  "text": "premixed",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "premixed-ex1.mp3",
+  "text": "Premixed gas and primary air exit the stove’s ring ports to burn as a crisp blue flame.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "premixed-ex2.mp3",
+  "text": "The contractor ordered premixed concrete to save time on the small patio.",
+  "voice": "en-US-GuyNeural"
  }
 ]

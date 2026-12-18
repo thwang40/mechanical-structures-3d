@@ -2086,6 +2086,235 @@ function paintAc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintAc.cols = [0.44, 0.28, 0.28];
 export const makeAcHud = () => makeHud("airConditioner", "ac-hud", "❄️", "Hide / show diagram", paintAc);
 
+
+// ---- 29. Refrigerator (dual-zone −18 °C / +4 °C & 4-stage cooling loop) ----
+export const RF_T = 36, RF_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const RFL = {
+  en: { a: "Dual-zone temp (−18°C / +4°C)", b: "4-stage cooling loop", c: "Damper & door seal", fz: "Freezer", fr: "Fridge", cmp: "Compress", cnd: "Condense", cap: "Capillary", evp: "Evaporate", open: "DAMPER OPEN", seal: "GASKET SEALED ✓", run: "Comp ON", idle: "Target ✓ OFF" },
+  "zh-TW": { a: "雙溫區（冷凍 -18°C / 冷藏 4°C）", b: "四段製冷循環", c: "風門與門條密封", fz: "冷凍室", fr: "冷藏室", cmp: "壓縮", cnd: "散熱液化", cap: "毛細管降壓", evp: "蒸發吸熱", open: "風門導冷中", seal: "磁吸門條鎖冷 ✓", run: "壓縮機運轉", idle: "達溫停機省電 ✓" },
+  id: { a: "Suhu 2-zona (−18°C / +4°C)", b: "Siklus pendingin 4-tahap", c: "Damper & segel pintu", fz: "Freezer", fr: "Kulkas", cmp: "Kompresi", cnd: "Kondensasi", cap: "Kapiler", evp: "Evaporasi", open: "DAMPER BUKA", seal: "SEGEL RAPAT ✓", run: "Komp ON", idle: "Target ✓ OFF" },
+  ja: { a: "2温度帯（冷凍 -18°C / 冷蔵 4°C）", b: "4段階冷却サイクル", c: "ダンパーと密閉", fz: "冷凍室", fr: "冷蔵室", cmp: "圧縮", cnd: "凝縮放熱", cap: "毛細管減圧", evp: "蒸発吸熱", open: "ダンパー開", seal: "磁石パッキン ✓", run: "圧縮機 ON", idle: "設定温度 OFF ✓" },
+  fr: { a: "Double zone (−18 °C / +4 °C)", b: "Cycle 4 étapes", c: "Volet & joint porte", fz: "Congél.", fr: "Frigo", cmp: "Comp.", cnd: "Cond.", cap: "Capill.", evp: "Évap.", open: "VOLET OUVERT", seal: "JOINT ÉTANCHE ✓", run: "Comp. ON", idle: "Cible ✓ OFF" },
+};
+export function fridgeState(tc) {
+  const st = stepIdx(RF_STEPS, tc);
+  const fzT = st < 3 ? -12 - st * 1.5 : st === 3 ? -18 : -18;
+  const frT = st < 4 ? 7.5 - st * 0.4 : st === 4 ? 4.0 : 4.0;
+  const compOn = st < 5 ? 1 : 0;
+  const damper = st === 4 ? 1 : 0;
+  return { st, fzT: Math.round(fzT), frT: +frT.toFixed(1), compOn, damper };
+}
+function paintRf(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = RFL[lg] || RFL.en, st = stepIdx(RF_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 3 || st === 4 || st === 5, T.a, fs); frame(1, st <= 3, T.b, fs); frame(2, st === 4 || st === 5, T.c, fs);
+  const S = fridgeState(tc);
+  // A: Dual-zone temperature bars
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16;
+    const bar = (y, lbl, valTxt, frac, col) => {
+      fit(lbl, x0, y - 3, w * 0.55, fs2 - 0.6, false, "left", C.mute);
+      fit(valTxt, x0 + w, y - 3, w * 0.45, fs2, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 7 : 9);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(frac), small ? 7 : 9);
+    };
+    bar(small ? 36 : 44, T.fz, S.fzT + " °C", (0 - S.fzT) / 22, "#38bdf8");
+    bar(small ? 64 : 76, T.fr, "+" + S.frT.toFixed(0) + " °C", (12 - S.frT) / 10, "#3ae07a");
+  }
+  // B: 4-stage cooling pill
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const labels = [T.cmp, T.cnd, T.cap, T.evp, T.evp, T.idle];
+    const colors = ["#ef4444", "#f59e0b", "#38bdf8", "#38d8ff", "#38d8ff", "#3ae07a"];
+    const col = colors[st];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 22 : 26, 6); g.fill(); g.stroke();
+    fit(labels[st], cx, small ? 43 : 51, w - 6, fs2 - 0.6, true, "center", col);
+    fit(S.compOn ? T.run : T.idle, cx, H - (small ? 7 : 9), w, fs2 - 0.8, true, "center", S.compOn ? "#f59e0b" : "#3ae07a");
+  }
+  // C: Damper & gasket seal
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.damper ? "#38d8ff" : "#3ae07a";
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 22 : 26, 6); g.fill(); g.stroke();
+    fit(S.damper ? T.open : T.seal, cx, small ? 43 : 51, w - 6, fs2 - 0.8, true, "center", col);
+    fit("PU Foam", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+}
+paintRf.cols = [0.42, 0.30, 0.28];
+export const makeFridgeHud = () => makeHud("refrigerator", "fridge-hud", "🧊", "Hide / show diagram", paintRf);
+
+// ---- 30. Vacuum thermos flask (3 heat-transfer barriers & 12h retention) ----
+export const TF_T = 36, TF_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const TFL = {
+  en: { a: "3 heat-blocking barriers", b: "12h retention (95→72°C)", c: "Lid seal", cond: "Conduction", conv: "Convection", rad: "Radiation", mug: "Mug 25°C", seal: "AIRTIGHT ✓", hrs: "12h+ HOT/COLD" },
+  "zh-TW": { a: "三層防熱阻隔率", b: "12 小時保溫曲線", c: "瓶口密封", cond: "傳導阻隔", conv: "對流阻隔", rad: "輻射反射", mug: "普通杯 25°C", seal: "矽膠氣密 ✓", hrs: "12 小時保溫保冰" },
+  id: { a: "3 penghalang panas", b: "Retensi 12j (95→72°C)", c: "Segel tutup", cond: "Konduksi", conv: "Konveksi", rad: "Radiasi", mug: "Gelas 25°C", seal: "KEDAP ✓", hrs: "12j+ PANAS/DINGIN" },
+  ja: { a: "3つの断熱バリア", b: "12時間保温 (95→72°C)", c: "栓の密閉", cond: "伝導遮断", conv: "対流遮断", rad: "放射反射", mug: "マグ 25°C", seal: "密閉 OK ✓", hrs: "12時間キープ" },
+  fr: { a: "3 barrières thermiques", b: "Maintien 12h (95→72°C)", c: "Bouchon", cond: "Conduction", conv: "Convection", rad: "Rayonnement", mug: "Tasse 25°C", seal: "ÉTANCHE ✓", hrs: "12h+ CHAUD/FROID" },
+};
+export function thermosState(tc) {
+  const st = stepIdx(TF_STEPS, tc);
+  const u = c01(tc / TF_T);
+  const flaskT = Math.round(95 - 23 * u);
+  const mugT = Math.round(95 - 70 * Math.pow(u, 0.55));
+  return { st, u, flaskT, mugT };
+}
+function paintTf(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TFL[lg] || TFL.en, st = stepIdx(TF_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 2 || st === 5, T.a, fs); frame(1, st === 5 || st === 1 || st === 2, T.b, fs); frame(2, st === 3 || st === 4, T.c, fs);
+  const S = thermosState(tc);
+  // A: 3 barrier bars
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14;
+    const bar = (y, lbl, pct, col) => {
+      fit(lbl, x0, y - 2, w * 0.72, fs2 - 1, false, "left", C.mute);
+      fit(pct + "%", x0 + w, y - 2, w * 0.28, fs2 - 1, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 5 : 6);
+      g.fillStyle = col; g.fillRect(x0, y, w * (pct / 100), small ? 5 : 6);
+    };
+    bar(small ? 30 : 35, T.cond, 99, "#b48cff");
+    bar(small ? 50 : 58, T.conv, 99, "#38bdf8");
+    bar(small ? 70 : 81, T.rad, 95, "#f59e0b");
+  }
+  // B: 12-hour retention curve (Thermos vs regular mug)
+  { const [a, b] = cols[1], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (v) => bot - ((v - 20) / 80) * ch;
+    // Mug dashed curve
+    g.strokeStyle = C.mute; g.lineWidth = 1.4; g.setLineDash([3, 3]); g.beginPath();
+    for (let i = 0; i <= 36; i++) { const u = i / 36, px = x0 + u * w, py = yOf(95 - 70 * Math.pow(u, 0.55)); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke(); g.setLineDash([]);
+    // Thermos solid curve
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) { const u = i / 36, px = x0 + u * w, py = yOf(95 - 23 * u); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + S.u * w, yOf(S.flaskT), 3.2, 0, TAU); g.fill();
+    fit(S.flaskT + "°C vs " + T.mug, (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2 - 0.8, true, "center", "#f59e0b");
+  }
+  // C: Airtight lid seal
+  { const [a, b] = cols[2], x0 = a + 6, w = b - a - 12, cx = (a + b) / 2;
+    g.fillStyle = "#3ae07a26"; g.strokeStyle = "#3ae07a"; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 22 : 26, 6); g.fill(); g.stroke();
+    fit(T.seal, cx, small ? 43 : 51, w - 4, fs2 - 1, true, "center", "#3ae07a");
+    fit(T.hrs, cx, H - (small ? 7 : 9), w, fs2 - 1.2, false, "center", C.mute);
+  }
+}
+paintTf.cols = [0.42, 0.36, 0.22];
+export const makeThermosHud = () => makeHud("thermosFlask", "thermos-hud", "🫖", "Hide / show diagram", paintTf);
+
+// ---- 31. Electric kettle (1500W boil, steam chimney & snap-disc shutoff) ----
+export const EK_T = 36, EK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const EKL = {
+  en: { a: "Water temp (25→100 °C)", b: "Handle steam tube", c: "Bimetallic snap disc", boil: "100 °C BOIL!", steam: "STEAM DOWN ↓", wait: "Heating…", snap: "CLICK! AUTO-OFF ✓", armed: "Dry-boil guard ✓" },
+  "zh-TW": { a: "水溫曲線（25→100 °C）", b: "把手蒸氣導管", c: "雙金屬彈片斷電", boil: "100 °C 滾沸！", steam: "熱蒸氣直衝底部 ↓", wait: "1500W 加熱中", snap: "啪！自動跳停 ✓", armed: "防乾燒保護 ✓" },
+  id: { a: "Suhu air (25→100 °C)", b: "Pipa uap gagang", c: "Cakram bimetal", boil: "100 °C MENDIDIH!", steam: "UAP TURUN ↓", wait: "Memanaskan…", snap: "KLIK! MATI OTOMATIS ✓", armed: "Anti kering ✓" },
+  ja: { a: "水温曲線 (25→100 °C)", b: "取っ手蒸気パイプ", c: "バイメタル反転板", boil: "100 °C 沸騰！", steam: "蒸気が底部へ ↓", wait: "1500W 加熱中", snap: "パチン！自動停止 ✓", armed: "空焚き防止 ✓" },
+  fr: { a: "Temp. eau (25→100 °C)", b: "Conduit vapeur", c: "Disque bilame", boil: "100 °C ÉBULLITION !", steam: "VAPEUR ↓", wait: "Chauffe 1500 W", snap: "CLIC ! COUPURE ✓", armed: "Sécurité sec ✓" },
+};
+export function kettleState(tc) {
+  const st = stepIdx(EK_STEPS, tc);
+  let tempC = 25, on = 1, steam = 0, snap = 0;
+  if (tc < 6) { tempC = 25 + 15 * sm(tc / 5.2); }
+  else if (tc < 12) { tempC = 40 + 35 * sm((tc - 6) / 5.2); }
+  else if (tc < 18) { tempC = 75 + 25 * sm((tc - 12) / 4.8); }
+  else if (tc < 24) { tempC = 100; steam = 1; }
+  else if (tc < 30) { tempC = 100; steam = 1; snap = tc > 27.5 ? 1 : 0; on = snap ? 0 : 1; }
+  else { tempC = 100 - 4 * sm((tc - 30) / 5.2); on = 0; snap = 1; }
+  return { st, tempC: Math.round(tempC), on, steam, snap };
+}
+function paintEk(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = EKL[lg] || EKL.en, st = stepIdx(EK_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 2, T.a, fs); frame(1, st === 3 || st === 4, T.b, fs); frame(2, st === 4 || st === 5, T.c, fs);
+  const S = kettleState(tc);
+  // A: Water temperature curve 25 -> 100 C
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (v) => bot - ((v - 20) / 88) * ch;
+    g.strokeStyle = "#ef4444"; g.lineWidth = 1; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(x0, yOf(100)); g.lineTo(x1, yOf(100)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = S.tempC >= 98 ? "#ef4444" : "#f59e0b"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = yOf(kettleState(u * EK_T).tempC); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / EK_T) * w, yOf(S.tempC), 3.4, 0, TAU); g.fill();
+    fit(S.tempC + " °C · " + (S.on ? "1500 W" : "0 W"), (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", S.on ? "#ef4444" : "#3ae07a");
+  }
+  // B: Steam chimney status
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.steam ? "#38bdf8" : C.mute;
+    g.fillStyle = S.steam ? "#38bdf826" : C.grid; g.strokeStyle = col; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 22 : 26, 6); g.fill(); g.stroke();
+    fit(S.steam ? T.steam : T.wait, cx, small ? 43 : 51, w - 6, fs2 - 0.8, true, "center", col);
+    fit(S.tempC >= 99 ? T.boil : "Convection", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  // C: Bimetallic snap disc
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.snap ? "#3ae07a" : "#f59e0b";
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 22 : 26, 6); g.fill(); g.stroke();
+    fit(S.snap ? T.snap : "1500 W ON", cx, small ? 43 : 51, w - 6, fs2 - 0.8, true, "center", col);
+    fit(T.armed, cx, H - (small ? 7 : 9), w, fs2 - 0.8, true, "center", "#3ae07a");
+  }
+}
+paintEk.cols = [0.44, 0.28, 0.28];
+export const makeKettleHud = () => makeHud("electricKettle", "kettle-hud", "♨️", "Hide / show diagram", paintEk);
+
+// ---- 32. Home gas stove (Venturi blue flame & thermocouple flame-failure safety) ----
+export const GS_T = 36, GS_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const GSL = {
+  en: { a: "Venturi gas + air mix", b: "Thermocouple (mV)", c: "Safety electromagnet", gas: "Gas jet", air: "Primary air", blue: "BLUE ~1900°C ✓", hold: "VALVE HELD OPEN", cut: "FLAME OUT → GAS CUT!", stby: "Ready" },
+  "zh-TW": { a: "文氏管瓦斯＋一次空氣", b: "熱電偶感溫發電", c: "安全電磁閥狀態", gas: "瓦斯噴流", air: "一次空氣", blue: "純淨藍焰 ~1900°C ✓", hold: "電磁閥吸合供氣", cut: "熄火自動切斷瓦斯！", stby: "待機" },
+  id: { a: "Campuran gas + udara", b: "Termokopel (mV)", c: "Elektromagnet pengaman", gas: "Semburan gas", air: "Udara primer", blue: "API BIRU ~1900°C ✓", hold: "KATUP TERBUKA", cut: "API PADAM → GAS PUTUS!", stby: "Siap" },
+  ja: { a: "ベンチュリー混合比", b: "熱電対起電力 (mV)", c: "安全電磁弁", gas: "ガス噴流", air: "一次空気", blue: "完全燃焼 青火 ✓", hold: "電磁弁 保持開", cut: "立消え→ガス遮断！", stby: "待機" },
+  fr: { a: "Mélange Venturi gaz + air", b: "Thermocouple (mV)", c: "Électrovanne sécurité", gas: "Jet gaz", air: "Air primaire", blue: "FLAMME BLEUE ✓", hold: "VANNE MAINTENUE", cut: "EXTINCTION → COUPURE !", stby: "Prêt" },
+};
+export function gasStoveState(tc) {
+  const st = stepIdx(GS_STEPS, tc);
+  let gas = 0, air = 0, spark = 0, flame = 0, mv = 0, cut = 0;
+  if (tc < 6) { gas = 0.55 * sm(tc / 4.5); }
+  else if (tc < 12) { gas = 0.55 + 0.45 * sm((tc - 6) / 4.5); air = 0.3 * sm((tc - 8) / 3.5); }
+  else if (tc < 18) { gas = 1; air = 0.3 + 0.7 * sm((tc - 12) / 4.5); }
+  else if (tc < 24) { gas = 1; air = 1; spark = tc > 21.5 ? 1 : 0; }
+  else if (tc < 30) { gas = 1; air = 1; spark = tc < 25.2 ? 1 : 0; flame = sm((tc - 24.2) / 1.4); mv = 28 * sm((tc - 25) / 3.5); }
+  else {
+    const out = sm((tc - 31.8) / 0.8);
+    flame = tc < 31.8 ? 1 : 1 - out;
+    mv = 28 * (1 - sm((tc - 31.8) / 2.2));
+    cut = tc > 33.4 ? 1 : 0;
+    gas = cut ? 0 : 1; air = cut ? 0 : 1;
+  }
+  return { st, gas, air, spark, flame, mv: Math.round(mv), cut };
+}
+function paintGs(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = GSL[lg] || GSL.en, st = stepIdx(GS_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st === 4 || st === 5, T.b, fs); frame(2, st === 5, T.c, fs);
+  const S = gasStoveState(tc);
+  // A: Gas jet & primary air bars
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14;
+    const bar = (y, lbl, frac, col) => {
+      fit(lbl, x0, y - 3, w * 0.72, fs2 - 0.8, false, "left", C.mute);
+      fit(Math.round(frac * 100) + "%", x0 + w, y - 3, w * 0.28, fs2 - 0.8, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(frac), small ? 6 : 8);
+    };
+    bar(small ? 34 : 41, T.gas, S.gas, "#f59e0b");
+    bar(small ? 58 : 69, T.air, S.air, "#38bdf8");
+    if (S.flame > 0.3) fit(T.blue, x0 + w / 2, H - (small ? 5 : 7), w, fs2 - 0.8, true, "center", "#3b82f6");
+  }
+  // B: Thermocouple mV bar
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.mv > 10 ? "#3ae07a" : "#ef4444";
+    fit(S.mv + " mV", cx, small ? 42 : 50, w, fs + 1, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 52 : 62, w, small ? 7 : 9);
+    g.fillStyle = col; g.fillRect(x0, small ? 52 : 62, w * c01(S.mv / 30), small ? 7 : 9);
+    fit("Flame sensor", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  // C: Safety electromagnet pill
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.cut ? "#ef4444" : S.mv > 10 ? "#3ae07a" : "#64748b";
+    const lbl = S.cut ? T.cut : S.mv > 10 ? T.hold : T.stby;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintGs.cols = [0.42, 0.28, 0.30];
+export const makeGasStoveHud = () => makeHud("gasStove", "gasstove-hud", "🔥", "Hide / show diagram", paintGs);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -2117,4 +2346,8 @@ export const HUD_REGISTRY = {
   powerBank: makePowerBankHud,
   butaneStove: makeButaneHud,
   airConditioner: makeAcHud,
+  refrigerator: makeFridgeHud,
+  thermosFlask: makeThermosHud,
+  electricKettle: makeKettleHud,
+  gasStove: makeGasStoveHud,
 };
