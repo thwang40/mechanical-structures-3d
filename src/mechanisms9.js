@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { Kit, thread, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, BD_T, BD_STEPS, bidetState, makeBidetHud } from "./medviz.js";
+function mkLabel9(parent, text, color, x, y, z, w = 0.28) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb9 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
@@ -87,17 +96,43 @@ export function buildBidetSeat() {
   const jet = new THREE.Group(); K.root.add(jet);
   K.flow({ parent: jet, pts: [[0, 0, 0], [0, 0.06, 0.06], [0, 0.1, 0.13]], c0: 0xffb08a, c1: 0xdff4ff, n: 6, speed: 0.4, size: 0.014, active: () => st.spray });
   for (const x of [-0.03, 0, 0.03]) K.flow({ pts: [[0.14 + x, SY - 0.01, -0.14], [0.08 + x, SY - 0.04, -0.02], [0.02 + x, SY - 0.02, 0.06]], c0: 0xff9a3a, c1: 0xffd23a, n: 4, speed: 0.15, size: 0.014, active: () => st.dry });
-  const lb = { t: label(K.root, "38°C", "#ff6a3a", V(0.12, SY + 0.15, -0.26), 0.13), cold: label(K.root, "18°C", "#38a8ff", V(0.33, 0.3, -0.3), 0.12), bub: label(K.root, "AIR + H₂O", "#9fd6ff", V(-0.12, SY + 0.14, -0.24), 0.18), dry: label(K.root, "WARM AIR", "#ff9a3a", V(0.2, SY + 0.1, 0.0), 0.18) };
-  return { K, closeup: "nozzle", closeDir: [1.6, 1.0, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeBidetHud();
+  const lb = [
+    mkLabel9(K.root, "1 · SEAT SENSOR", "#3ae07a", 0.0, SY + 0.12, 0.16, 0.28),
+    mkLabel9(K.root, "2 · 38°C HEATER", "#f97316", 0.14, SY + 0.18, -0.22, 0.28),
+    mkLabel9(K.root, "3 · NOZZLE EXTEND", "#38bdf8", 0.0, SY + 0.12, 0.02, 0.30),
+    mkLabel9(K.root, "4 · AIR+H₂O JET", "#38bdf8", -0.04, SY + 0.16, 0.06, 0.28),
+    mkLabel9(K.root, "5 · SELF-RINSE", "#60a5fa", 0.0, SY + 0.14, -0.06, 0.28),
+    mkLabel9(K.root, "6 · WARM AIR DRY", "#fb923c", 0.18, SY + 0.12, 0.04, 0.30),
+  ];
+  const CAMS = [
+    [[0.0, SY, 0.08], 1.15, [0.95, 0.70, 1.35]],
+    [[0.12, SY + 0.04, -0.20], 1.05, [1.05, 0.65, 1.20]],
+    [[0.0, SY, -0.02], 0.98, [1.15, 0.55, 1.25]],
+    [[0.0, SY + 0.02, 0.02], 0.96, [1.10, 0.55, 1.28]],
+    [[0.0, SY, -0.08], 1.00, [1.15, 0.55, 1.20]],
+    [[0.10, SY, 0.02], 1.10, [1.05, 0.65, 1.30]],
+  ];
+  return { K, closeup: "nozzle", closeDir: [1.6, 1.0, 1.6], steps: BD_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { seat: [0, -0.2, 0.15], housing: [0, 0.25, -0.1], panel: [0.25, 0.1, 0], heater: [0.15, 0.16, -0.15], pump: [-0.15, 0.16, -0.15], nozzle: [0, 0.05, 0.12], dryer: [0.25, -0.05, 0.05], seatWire: [0, -0.08, 0.15] },
-    animate(t) { const tc = t % 12;
-      st.heat = tc < 3 ? 1 : 0; st.mix = tc >= 3 && tc < 6 ? 1 : 0; st.spray = tc >= 6.6 && tc < 9 ? 1 : 0; st.dry = tc >= 9.6 ? 1 : 0;
-      const hk = tc < 9 ? S01(tc / 0.8) : 1 - S01((tc - 9) / 1); hGlow.material.opacity = hk * (0.35 + 0.1 * Math.sin(t * 6)); setEm(wM, [1, 0.4, 0.1], 0.25 + 0.15 * Math.sin(t * 2));
-      pR.rotation.y = tc >= 3 && tc < 9 ? t * 30 : 0; df.rotation.z = st.dry ? t * 30 : 0;
-      const ext = tc < 6 ? 0 : tc < 6.6 ? S01((tc - 6) / 0.6) : tc < 9 ? 1 : 1 - S01((tc - 9) / 0.6);
-      const osc = st.spray ? Math.sin(t * 3) * 0.012 : 0; slide.position.z = ext * 0.13 + osc; pin.rotation.x = -(ext * 0.13 + osc) / 0.02;
-      jet.position.set(-0.01, NY + 0.01, -0.08 + ext * 0.13 + osc);
-      fade(lb.t, tc < 9); fade(lb.cold, st.heat); fade(lb.bub, st.mix); fade(lb.dry, st.dry);
+    animate(t) {
+      const p = ((t % BD_T) + BD_T) % BD_T, ph = stepIdx(BD_STEPS, p);
+      const S = bidetState(p);
+      st.heat = ph >= 1 && ph <= 4 ? 1 : 0;
+      st.mix = ph === 3 || ph === 4 ? 1 : 0;
+      st.spray = S.spray;
+      st.dry = S.dry;
+      const hk = (S.temp - 18) / 20;
+      hGlow.material.opacity = hk * (0.35 + 0.1 * Math.sin(t * 6));
+      setEm(wM, [1, 0.4, 0.1], 0.25 + 0.15 * Math.sin(t * 2));
+      pR.rotation.y = (ph >= 2 && ph <= 4) ? t * 30 : 0;
+      df.rotation.z = S.dry ? t * 30 : 0;
+      const osc = S.spray ? Math.sin(t * 3.2) * 0.012 : 0;
+      slide.position.z = S.ext * 0.13 + osc;
+      pin.rotation.x = -(S.ext * 0.13 + osc) / 0.02;
+      jet.position.set(-0.01, NY + 0.01, -0.08 + S.ext * 0.13 + osc);
+      fadeLb9(lb, ph); hud.draw(p);
     } };
 }
 

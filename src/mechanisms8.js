@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, MW_T, MW_STEPS, microwaveState, makeMicrowaveHud, WM_T, WM_STEPS, washerState, makeWasherHud, DW_T, DW_STEPS, dishwasherState, makeDishwasherHud } from "./medviz.js";
+import { stepIdx, MW_T, MW_STEPS, microwaveState, makeMicrowaveHud, WM_T, WM_STEPS, washerState, makeWasherHud, DW_T, DW_STEPS, dishwasherState, makeDishwasherHud, AF_T, AF_STEPS, airFryerState, makeAirFryerHud, PC_T, PC_STEPS, pressureState, makePressureHud, RO_T, RO_STEPS, roState, makeRoHud } from "./medviz.js";
 function mkLabel8(parent, text, color, x, y, z, w = 0.28) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -388,15 +388,40 @@ export function buildAirFryer() {
   for (let k = 0; k < 3; k++) { const ph = (k / 3) * TAU + 0.5; const pts = []; for (let i = 0; i <= 24; i++) { const tt = i / 24, a = ph - tt * 1.2 * TAU, r = lerp(0.1, 0.03, tt); pts.push([Math.cos(a) * r, lerp(0.08, 0.32, tt), Math.sin(a) * r]); }
     K.flow({ pts, c0: 0xff5a2a, c1: 0xffb03a, n: 8, speed: 0.25, size: 0.016, active: () => st.vortex }); }
   K.flow({ pts: [[0, 0.4, -0.12], [0, 0.37, -0.19], [0, 0.37, -0.28]], c0: 0xcfd8e6, n: 3, speed: 0.08, size: 0.016, active: () => st.exh });
-  const lb = { t: label(K.root, "200°C", "#ff6a3a", V(0.22, 0.4, 0.12), 0.14), v: label(K.root, "CYCLONE", "#ffb03a", V(-0.26, 0.2, 0.1), 0.18) };
-  return { K, closeup: "reflector", closeDir: [1.2, 1.6, 2.2], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeAirFryerHud();
+  const lb = [
+    mkLabel8(K.root, "1 · 200°C COIL", "#ef4444", 0.0, HY + 0.02, 0.16, 0.26),
+    mkLabel8(K.root, "2 · TURBO FAN", "#f97316", 0.0, HY + 0.12, 0.10, 0.26),
+    mkLabel8(K.root, "3 · MESH BASKET", "#fbbf24", 0.0, 0.22, 0.22, 0.28),
+    mkLabel8(K.root, "4 · STAR VORTEX", "#f97316", 0.0, 0.12, 0.20, 0.28),
+    mkLabel8(K.root, "5 · MAILLARD", "#f59e0b", 0.0, 0.20, 0.18, 0.26),
+    mkLabel8(K.root, "6 · DRIP & VENT", "#3ae07a", 0.0, 0.36, -0.22, 0.28),
+  ];
+  const CAMS = [
+    [[0, 0.35, 0.0], 0.92, [0.85, 0.45, 1.35]],
+    [[0, 0.38, 0.0], 0.92, [0.95, 0.55, 1.25]],
+    [[0, 0.18, 0.04], 0.88, [0.85, 0.40, 1.35]],
+    [[0, 0.10, 0.0], 0.88, [0.95, 0.35, 1.30]],
+    [[0, 0.16, 0.02], 0.86, [0.70, 0.50, 1.35]],
+    [[0, 0.26, -0.06], 0.96, [-0.95, 0.45, -1.30]],
+  ];
+  return { K, closeup: "reflector", closeDir: [1.2, 1.6, 2.2], steps: AF_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { housing: [0, 0.45, -0.1], fan: [0, 0.32, 0], heater: [0, 0.2, 0], basket: [0, 0, 0.32], food: [0, 0.12, 0.32], reflector: [0, -0.12, 0], vent: [0, 0.2, -0.3] },
-    animate(t) { const tc = t % 12;
-      st.heat = tc < 3 ? 1 : 0; st.fan = tc >= 3 && tc < 6 ? 1 : 0; st.vortex = tc >= 6 ? 1 : 0; st.exh = tc >= 9 ? 1 : 0;
-      const hk = tc < 0.4 ? S01(tc / 0.4) : 1; hGlow.material.opacity = hk * (0.45 + 0.15 * Math.sin(t * 5)); setEm(hM, [1, 0.3, 0.08], hk * 1.4);
-      fan.rotation.y = tc > 3 || tc < 0 ? t * 40 : t * 6;
-      const ck = S01((tc - 6) / 5); foodM.color.setRGB(lerp(0.96, 0.85, ck), lerp(0.88, 0.55, ck), lerp(0.55, 0.15, ck));
-      fade(lb.t, tc < 6); fade(lb.v, st.vortex);
+    animate(t) {
+      const p = ((t % AF_T) + AF_T) % AF_T, ph = stepIdx(AF_STEPS, p);
+      const S = airFryerState(p);
+      st.heat = ph === 0 ? 1 : 0.4;
+      st.fan = S.fan;
+      st.vortex = S.vortex;
+      st.exh = S.exhaust;
+      const hk = S.temp / 200;
+      hGlow.material.opacity = hk * (0.45 + 0.15 * Math.sin(t * 5));
+      setEm(hM, [1, 0.3, 0.08], hk * 1.4);
+      fan.rotation.y = t * (S.fan > 0.5 ? 40 : 8);
+      const ck = S.crisp / 100;
+      foodM.color.setRGB(lerp(0.96, 0.82, ck), lerp(0.88, 0.52, ck), lerp(0.55, 0.14, ck));
+      fadeLb8(lb, ph); hud.draw(p);
     } };
 }
 
@@ -437,16 +462,39 @@ export function buildPressureCooker() {
   for (const x of [-0.06, 0.04]) K.flow({ pts: [[x, 0.15, 0.08], [x + 0.01, 0.2, 0.07], [x, LY - 0.01, 0.06]], c0: 0xffffff, c1: 0xcfd8e6, n: 3, speed: 0.06, size: 0.014, active: () => st.heat + st.cook });
   K.flow({ pts: [[VX, LY + 0.1, VZ], [VX + 0.02, LY + 0.2, VZ + 0.02], [VX + 0.05, LY + 0.32, VZ + 0.05]], c0: 0xffffff, c1: 0xdfe6ee, n: 8, speed: 0.3, size: 0.02, active: () => st.vent });
   K.flow({ pts: [[0.09, LY - 0.01, -0.02], [0.09, LY + 0.04, -0.02]], c0: 0xff6a3a, n: 2, speed: 0.05, size: 0.014, active: () => st.lock });
-  const lb = { p: label(K.root, "2 atm", "#ff6a3a", V(0.3, LY + 0.1, 0.1), 0.14), t: label(K.root, "120°C", "#ff6a3a", V(0.3, 0.12, 0.15), 0.14), lock: label(K.root, "LOCK", "#ff3a3a", V(0.16, LY + 0.14, -0.02), 0.12), hiss: label(K.root, "PSST!", "#9fd6ff", V(0.1, LY + 0.3, 0.12), 0.13) };
-  return { K, closeup: "regulator", closeDir: [1.2, 1.2, 2.2], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makePressureHud();
+  const lb = [
+    mkLabel8(K.root, "1 · LUGS & GASKET", "#38bdf8", 0.0, LY + 0.12, 0.18, 0.30),
+    mkLabel8(K.root, "2 · STEAM TRAPPED", "#fb923c", 0.0, 0.18, 0.20, 0.30),
+    mkLabel8(K.root, "3 · 2 BAR PRESSURE", "#ef4444", 0.16, LY + 0.14, 0.14, 0.30),
+    mkLabel8(K.root, "4 · 120°C BOIL 3×", "#f97316", 0.0, 0.16, 0.20, 0.30),
+    mkLabel8(K.root, "5 · REGULATOR HISS", "#38bdf8", 0.0, LY + 0.28, 0.10, 0.32),
+    mkLabel8(K.root, "6 · SAFETY PIN", "#ef4444", 0.14, LY + 0.20, 0.04, 0.28),
+  ];
+  const CAMS = [
+    [[0.0, LY, 0.04], 0.96, [0.95, 0.55, 1.35]],
+    [[0.0, 0.14, 0.0], 0.98, [0.85, 0.40, 1.40]],
+    [[0.0, 0.22, 0.0], 1.00, [0.90, 0.48, 1.38]],
+    [[0.0, 0.15, 0.0], 0.95, [0.80, 0.42, 1.38]],
+    [[0.0, LY + 0.10, 0.0], 0.88, [0.85, 0.50, 1.30]],
+    [[0.08, LY + 0.08, 0.0], 0.88, [1.05, 0.55, 1.20]],
+  ];
+  return { K, closeup: "regulator", closeDir: [1.2, 1.2, 2.2], steps: PC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { pot: [0, 0, 0], food: [0.0, 0.05, 0.25], lid: [0, 0.3, 0], gasket: [0, 0.18, 0.05], regulator: [0, 0.48, 0.05], float: [0.12, 0.42, 0], plug: [-0.14, 0.42, 0] },
-    animate(t) { const tc = t % 12;
-      st.heat = tc < 3 ? 1 : 0; st.lock = tc >= 3 && tc < 6 ? 1 : 0; st.cook = tc >= 6 && tc < 9 ? 1 : 0; st.vent = tc >= 9 ? 1 : 0;
-      setFlames(fl, t, 1);
-      const up = tc < 3 ? 0 : tc < 11.4 ? S01((tc - 3) / 0.6) : 1 - S01((tc - 11.4) / 0.5); flt.position.y = LY + 0.04 + up * 0.03;
-      jig.rotation.x = st.vent ? Math.sin(t * 22) * 0.18 : 0; jig.position.y = LY + 0.1 + (st.vent ? Math.abs(Math.sin(t * 22)) * 0.006 : 0);
-      bubbles.forEach((b) => { const ph = (t * 0.35 + b.userData.s) % 1; b.position.set(Math.cos(b.userData.a) * b.userData.r, 0.02 + ph * 0.12, Math.sin(b.userData.a) * b.userData.r); b.material.opacity = (tc > 1.5 ? 0.7 : 0) * (1 - ph); });
-      fade(lb.p, tc >= 5 && tc < 12); fade(lb.t, st.cook); fade(lb.lock, st.lock); fade(lb.hiss, st.vent);
+    animate(t) {
+      const p = ((t % PC_T) + PC_T) % PC_T, ph = stepIdx(PC_STEPS, p);
+      const S = pressureState(p);
+      st.heat = ph >= 1 && ph <= 4 ? 1 : 0;
+      st.lock = S.pin;
+      st.cook = ph === 2 || ph === 3 ? 1 : 0;
+      st.vent = S.hiss;
+      setFlames(fl, t, ph === 5 ? 0.1 : 1);
+      flt.position.y = LY + 0.04 + S.pin * 0.03;
+      jig.rotation.x = S.hiss ? Math.sin(t * 22) * 0.18 : 0;
+      jig.position.y = LY + 0.1 + (S.hiss ? Math.abs(Math.sin(t * 22)) * 0.006 : 0);
+      bubbles.forEach((b) => { const u = (t * 0.38 + b.userData.s) % 1; b.position.set(Math.cos(b.userData.a) * b.userData.r, 0.02 + u * 0.12, Math.sin(b.userData.a) * b.userData.r); b.material.opacity = (ph >= 1 && ph <= 4 ? 0.72 : 0.15) * (1 - u); });
+      fadeLb8(lb, ph); hud.draw(p);
     } };
 }
 
@@ -508,14 +556,36 @@ export function buildRoPurifier() {
   K.flow({ pts: [[MX + ML / 2 + 0.02, MY - 0.03, 0], [0.38, 0.5, -0.1], [-0.4, 0.75, -0.15], [-0.45, 0.85, -0.16]], c0: 0xffa040, n: 10, speed: 0.2, size: 0.016, active: () => st.ro + st.tank * 0.4 });
   K.flow({ pts: [[MX + ML / 2 + 0.02, MY, 0], [0.4, 0.6, 0], [TX, 0.43, 0], [TX, 0.32, 0]], c0: 0x2a8aff, n: 6, speed: 0.15, size: 0.016, active: () => st.ro + st.tank * 0.5 });
   K.flow({ pts: [[TX, 0.4, 0.02], [0.4, 0.6, 0.02], [0.32, 0.72, 0.08], [0.22, 0.78, 0.08], [-0.02, 0.78, 0.08], [-0.05, 0.85, 0.05], [0.3, 0.95, 0.02], [0.3, 1.2, 0], [0.3, 1.26, 0.06], [0.3, 1.16, 0.14]], c0: 0x3aa8ff, c1: 0x9fe0ff, n: 14, speed: 0.25, size: 0.017, active: () => st.tank });
-  const lb = { psi: label(K.root, "80 psi", "#3a7aff", V(0.12, 0.22, 0.18), 0.14), pure: label(K.root, "PURE", "#2a8aff", V(0.38, 0.72, 0.1), 0.12), waste: label(K.root, "DRAIN", "#ff9a3a", V(-0.2, 0.8, -0.1), 0.13), ro: label(K.root, "0.0001 µm", "#3a7aff", V(MX, MY + 0.12, 0.05), 0.18) };
-  return { K, closeup: "membrane", closeDir: [0.4, 0.6, 2.4], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeRoHud();
+  const lb = [
+    mkLabel8(K.root, "1 · PP SEDIMENT", "#94a3b8", -0.22, 0.44, 0.12, 0.28),
+    mkLabel8(K.root, "2 · CARBON FILTER", "#60a5fa", -0.06, 0.44, 0.12, 0.30),
+    mkLabel8(K.root, "3 · 5 BAR PUMP", "#3b82f6", 0.08, 0.24, 0.18, 0.28),
+    mkLabel8(K.root, "4 · 0.0001 μm RO", "#38bdf8", MX, MY + 0.14, 0.08, 0.30),
+    mkLabel8(K.root, "5 · PURE H₂O", "#3ae07a", 0.24, 0.66, 0.10, 0.26),
+    mkLabel8(K.root, "6 · BRINE & TANK", "#fb923c", 0.12, 0.50, 0.12, 0.30),
+  ];
+  const CAMS = [
+    [[-0.20, 0.30, 0.0], 1.15, [0.45, 0.35, 1.55]],
+    [[-0.08, 0.30, 0.0], 1.15, [0.40, 0.35, 1.55]],
+    [[0.04, 0.22, 0.04], 1.10, [0.65, 0.35, 1.45]],
+    [[MX, MY, 0.0], 1.05, [0.35, 0.40, 1.50]],
+    [[0.10, 0.52, 0.0], 1.18, [0.45, 0.40, 1.55]],
+    [[0.14, 0.42, 0.0], 1.25, [0.55, 0.40, 1.55]],
+  ];
+  return { K, closeup: "membrane", closeDir: [0.4, 0.6, 2.4], steps: RO_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { prefilters: [-0.25, 0, 0.1], pump: [0, -0.15, 0.2], membrane: [0, 0.2, 0.2], tank: [0.3, -0.05, 0], postfilter: [0, 0.3, 0.15], faucet: [0, 0.35, 0], tubing: [0, 0, -0.1], drain: [-0.1, 0.1, -0.25] },
-    animate(t) { const tc = t % 12;
-      st.pre = tc < 3 ? 1 : 0; st.pump = tc >= 3 && tc < 6 ? 1 : 0; st.ro = tc >= 6 && tc < 9 ? 1 : 0; st.tank = tc >= 9 ? 1 : 0;
-      pR.rotation.x = tc >= 3 && tc < 9 ? t * 25 : 0;
-      const fill = tc < 6 ? 0.4 : tc < 9 ? lerp(0.4, 1, S01((tc - 6) / 3)) : lerp(1, 0.5, S01((tc - 9) / 2.5));
+    animate(t) {
+      const p = ((t % RO_T) + RO_T) % RO_T, ph = stepIdx(RO_STEPS, p);
+      const S = roState(p);
+      st.pre = ph <= 1 ? 1 : 0.4;
+      st.pump = ph >= 2 ? 1 : 0;
+      st.ro = ph >= 3 ? 1 : 0;
+      st.tank = ph >= 4 ? 1 : 0;
+      pR.rotation.x = ph >= 2 ? t * 26 : 0;
+      const fill = ph < 4 ? 0.38 : ph === 4 ? lerp(0.38, 0.95, S01((p - 24) / 5.5)) : lerp(0.95, 0.55, S01((p - 30) / 5));
       tw.scale.set(1, fill * 1.6, 1); bl.scale.set(1, lerp(1.4, 0.3, fill), 1);
-      fade(lb.psi, st.pump); fade(lb.pure, st.ro || st.tank); fade(lb.waste, st.ro); fade(lb.ro, st.ro);
+      fadeLb8(lb, ph); hud.draw(p);
     } };
 }

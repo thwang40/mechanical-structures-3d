@@ -2516,8 +2516,8 @@ function paintDw(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
     g.fillStyle = "#38bdf8"; g.fillRect(x0, y1, w * 0.25, bh);
     fit("10 L", x0 + w * 0.27, y1 + bh - 1, w * 0.7, fs2 - 0.5, true, "left", "#38bdf8");
     g.fillStyle = C.grid; g.fillRect(x0, y2, w, bh);
-    g.fillStyle = "#94a3b8"; g.fillRect(x0, y2, w * 0.85, bh);
-    fit("40 L hand", x0 + w * 0.87, y2 + bh - 1, w * 0.25, fs2 - 1, false, "left", C.mute);
+    g.fillStyle = "#94a3b8"; g.fillRect(x0, y2, w * 0.64, bh);
+    fit("40 L hand", x0 + w * 0.67, y2 + bh - 1, w * 0.31, fs2 - 0.8, false, "left", C.mute);
     fit(`Sump ${S.temp}°C · 3–4 L/fill`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", S.temp >= 60 ? "#fb923c" : C.mute);
   }
   { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
@@ -2537,6 +2537,212 @@ function paintDw(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintDw.cols = [0.43, 0.25, 0.32];
 export const makeDishwasherHud = () => makeHud("dishwasher", "dishwasher-hud", "🍽️", "Hide / show diagram", paintDw);
+
+
+// ======================= Air Fryer (v27) =======================
+export const AF_T = 36, AF_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const AFL = {
+  en: { a: "200°C cyclonic hot-air loop", b: "Maillard crisp", c: "Oil drip & steam", heat: "200°C COIL", loop: "CYCLONE 360°", crisp: "GOLDEN CRISP ✓", drip: "GREASE DRIP + VENT" },
+  "zh-TW": { a: "200°C 高速旋風對流迴路", b: "梅納反應酥脆度", c: "濾油與排氣狀態", heat: "200°C 電熱管", loop: "360° 旋風對流", crisp: "金黃酥脆 ✓", drip: "滴油濾槽＋排濕氣" },
+  id: { a: "Sirkulasi udara panas 200°C", b: "Renyah Maillard", c: "Tetes minyak & uap", heat: "KOIL 200°C", loop: "SIKLON 360°", crisp: "RENYAH EMAS ✓", drip: "MINYAK TURUN + UAP" },
+  ja: { a: "200°C 高速サイクロン対流", b: "メイラード焼き色", c: "油落ち・排気", heat: "200°C ヒーター", loop: "360° 旋風対流", crisp: "こんがりサクサク ✓", drip: "余分な油落ち＋排気" },
+  fr: { a: "Cyclone d’air chaud 200 °C", b: "Croustillant Maillard", c: "Graisse & vapeur", heat: "RÉSIST. 200 °C", loop: "CYCLONE 360°", crisp: "DORÉ CROUSTILLANT ✓", drip: "ÉGOUTTAGE + VAPEUR" },
+};
+export function airFryerState(tc) {
+  const st = stepIdx(AF_STEPS, tc);
+  const temp = st === 0 ? Math.round(lerp(25, 200, sm(tc / 5.2))) : 200;
+  const fan = st >= 1 ? 1 : 0.2;
+  const vortex = st >= 2 ? 1 : 0;
+  const crisp = st < 4 ? Math.round(lerp(0, 35, c01((tc - 12) / 12))) : st === 4 ? Math.round(lerp(35, 92, sm((tc - 24) / 5.5))) : Math.round(lerp(92, 100, sm((tc - 30) / 4)));
+  const exhaust = st === 5 ? 1 : st === 4 ? 0.5 : 0;
+  return { st, temp, fan, vortex, crisp, exhaust };
+}
+function paintAf(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = AFL[lg] || AFL.en, S = airFryerState(tc), st = S.st, fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 3, T.a, fs);
+  frame(1, st === 4, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, cx = (a + b) / 2, cy = small ? 43 : 51, rx = w * 0.36, ry = small ? 14 : 18;
+    g.strokeStyle = S.vortex ? "#fb923c" : "#f59e0b"; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.stroke();
+    for (let k = 0; k < 4; k++) {
+      const ang = tc * (S.vortex ? 4.5 : 1.8) + (k * TAU) / 4;
+      g.fillStyle = k % 2 ? "#f97316" : "#fbbf24";
+      g.beginPath(); g.arc(cx + Math.cos(ang) * rx, cy + Math.sin(ang) * ry, small ? 3 : 3.6, 0, TAU); g.fill();
+    }
+    fit(`${S.temp}°C · ${S.vortex ? T.loop : T.heat}`, cx, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#f97316");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.crisp > 70 ? "#f59e0b" : "#fb923c";
+    fit(`${S.crisp}%`, cx, small ? 36 : 44, w, small ? 15 : 19, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 48 : 56, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 48 : 56, w * c01(S.crisp / 100), small ? 9 : 11);
+    fit("Maillard browning", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 5 ? "#3ae07a" : st === 4 ? "#f59e0b" : "#fb923c";
+    const lbl = st === 5 ? T.drip : st === 4 ? T.crisp : T.loop;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintAf.cols = [0.43, 0.25, 0.32];
+export const makeAirFryerHud = () => makeHud("airFryer", "airfryer-hud", "🍟", "Hide / show diagram", paintAf);
+
+// ======================= Pressure Cooker (v27) =======================
+export const PC_T = 36, PC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const PCL = {
+  en: { a: "Pressure vs boiling point", b: "Boiling temp", c: "Regulator & interlock", seal: "SEALED", hiss: "REGULATOR HISS!", lock: "LID PIN LOCKED ✓" },
+  "zh-TW": { a: "壓力與沸點上升曲線", b: "鍋內沸騰溫度", c: "限壓閥與防開蓋銷", seal: "氣密鎖緊", hiss: "配重閥嘶嘶洩壓！", lock: "安全銷鎖定防開蓋 ✓" },
+  id: { a: "Tekanan vs titik didih", b: "Suhu didih", c: "Katup & pin pengunci", seal: "TERKUNCI", hiss: "KATUP MENDESIS!", lock: "PIN PENGAMAN AKTIF ✓" },
+  ja: { a: "圧力と沸点上昇カーブ", b: "鍋内沸点温度", c: "おもり弁・安全ピン", seal: "密閉ロック", hiss: "おもり弁シュッシュ！", lock: "安全ピン開蓋防止 ✓" },
+  fr: { a: "Pression vs point d’ébullition", b: "Temp. ébullition", c: "Soupape & verrou", seal: "HERMÉTIQUE", hiss: "SOUPAPE SIFFLE !", lock: "VERROU COUVERCLE ✓" },
+};
+export function pressureState(tc) {
+  const st = stepIdx(PC_STEPS, tc);
+  let kpa = 0, boil = 100, hiss = 0, pin = 0;
+  if (st === 0) { kpa = 0; boil = 100; pin = 0; }
+  else if (st === 1) { kpa = Math.round(lerp(0, 25, sm((tc - 6) / 5.5))); boil = Math.round(lerp(100, 106, sm((tc - 6) / 5.5))); pin = tc > 8.5 ? 1 : 0; }
+  else if (st === 2) { kpa = Math.round(lerp(25, 90, sm((tc - 12) / 5.5))); boil = Math.round(lerp(106, 119, sm((tc - 12) / 5.5))); pin = 1; }
+  else if (st === 3) { kpa = 90; boil = 120; pin = 1; }
+  else if (st === 4) { kpa = 90 + Math.round(Math.sin(tc * 8) * 3); boil = 120; hiss = 1; pin = 1; }
+  else { kpa = Math.round(lerp(90, 0, sm((tc - 30) / 4.8))); boil = Math.round(lerp(120, 100, sm((tc - 30) / 4.8))); pin = kpa > 8 ? 1 : 0; }
+  return { st, kpa, boil, hiss, pin };
+}
+function paintPc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PCL[lg] || PCL.en, S = pressureState(tc), st = S.st, fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 1 || st === 2 || st === 3, T.a, fs);
+  frame(1, st === 2 || st === 3, T.b, fs);
+  frame(2, st === 4 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 24 : 28, y1 = H - (small ? 18 : 22), h = y1 - y0;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#f97316"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const s = pressureState(i), x = x0 + (i / 36) * w, y = y1 - c01((s.boil - 100) / 22) * h;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / PC_T) * w, cy = y1 - c01((S.boil - 100) / 22) * h;
+    g.fillStyle = "#ef4444"; g.beginPath(); g.arc(cx, cy, 4, 0, TAU); g.fill();
+    fit(`+${S.kpa} kPa · ${S.boil}°C boil`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#f97316");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.boil >= 115 ? "#ef4444" : "#f59e0b";
+    fit(`${S.boil}°C`, cx, small ? 36 : 44, w, small ? 15 : 19, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 48 : 56, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 48 : 56, w * c01(S.kpa / 95), small ? 9 : 11);
+    fit("3× faster cooking", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.hiss ? "#38bdf8" : S.pin ? "#ef4444" : "#3ae07a";
+    const lbl = S.hiss ? T.hiss : S.pin ? T.lock : T.seal;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintPc.cols = [0.43, 0.25, 0.32];
+export const makePressureHud = () => makeHud("pressureCooker", "pressure-hud", "🍲", "Hide / show diagram", paintPc);
+
+// ======================= RO Water Purifier (v27) =======================
+export const RO_T = 36, RO_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const ROL = {
+  en: { a: "4-stage TDS drop (ppm)", b: "RO pump pressure", c: "Pure vs reject split", pre: "PRE-FILTERING", mem: "0.0001 μm RO ✓", split: "PURE ↑ · BRINE ↓" },
+  "zh-TW": { a: "四道過濾 TDS 驟降 (ppm)", b: "加壓逆滲透壓力", c: "純水與濃縮廢水分流", pre: "前置濾除泥沙氯", mem: "0.0001 μm 逆滲透 ✓", split: "純水入桶 · 廢水排出" },
+  id: { a: "Penurunan TDS 4 tahap", b: "Tekanan pompa RO", c: "Air murni vs limbah", pre: "PRA-FILTRASI", mem: "MEMBRAN 0,0001 μm ✓", split: "MURNI ↑ · LIMBAH ↓" },
+  ja: { a: "4段階ろ過 TDS低下 (ppm)", b: "加圧ポンプ圧力", c: "純水と濃縮排水", pre: "前処理ろ過中", mem: "0.0001 μm RO膜 ✓", split: "純水貯水・排水排出" },
+  fr: { a: "Chute TDS 4 étapes (ppm)", b: "Pression pompe OI", c: "Eau pure vs rejet", pre: "PRÉ-FILTRATION", mem: "MEMBRANE 0,0001 μm ✓", split: "PURE ↑ · SAUMURE ↓" },
+};
+export function roState(tc) {
+  const st = stepIdx(RO_STEPS, tc);
+  const tds = st === 0 ? 250 : st === 1 ? 230 : st === 2 ? 225 : st === 3 ? Math.round(lerp(225, 18, sm((tc - 18) / 5.5))) : 10;
+  const bar = st < 2 ? 1.5 : st === 2 ? lerp(1.5, 5.2, sm((tc - 12) / 4.5)) : 5.2;
+  const pure = st >= 4 ? 1 : 0;
+  return { st, tds, bar: Number(bar.toFixed(1)), pure };
+}
+function paintRo(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ROL[lg] || ROL.en, S = roState(tc), st = S.st, fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 1 || st === 4, T.a, fs);
+  frame(1, st === 2 || st === 3, T.b, fs);
+  frame(2, st === 3 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y1 = small ? 30 : 36, y2 = small ? 48 : 56, bh = small ? 9 : 11;
+    g.fillStyle = "#94a3b8"; g.fillRect(x0, y1, w * 0.62, bh);
+    fit("Tap 250 ppm", x0 + w * 0.65, y1 + bh - 1, w * 0.34, fs2 - 1, false, "left", C.mute);
+    g.fillStyle = C.grid; g.fillRect(x0, y2, w, bh);
+    g.fillStyle = "#38bdf8"; g.fillRect(x0, y2, Math.max(4, w * 0.62 * (S.tds / 250)), bh);
+    fit(`Now ${S.tds} ppm`, x0 + w * 0.65, y2 + bh - 1, w * 0.34, fs2 - 0.8, true, "left", "#38bdf8");
+    fit(">95% salts & metals rejected", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.bar >= 4 ? "#3b82f6" : "#64748b";
+    fit(`${S.bar.toFixed(1)} bar`, cx, small ? 36 : 44, w, small ? 15 : 19, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 48 : 56, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 48 : 56, w * c01(S.bar / 6), small ? 9 : 11);
+    fit("0.0001 μm pores", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 5 ? "#3ae07a" : st >= 3 ? "#38bdf8" : "#94a3b8";
+    const lbl = st === 5 ? T.split : st >= 3 ? T.mem : T.pre;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintRo.cols = [0.43, 0.25, 0.32];
+export const makeRoHud = () => makeHud("roPurifier", "ro-hud", "🚰", "Hide / show diagram", paintRo);
+
+// ======================= Smart Bidet Seat (v27) =======================
+export const BD_T = 36, BD_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const BDL = {
+  en: { a: "Instant ceramic heater", b: "Nozzle & spray", c: "Sensor / self-clean / dry", seat: "SEAT DETECTED ✓", wash: "AERATED SPRAY", clean: "SELF-RINSE ✓", dry: "WARM-AIR DRY ✓" },
+  "zh-TW": { a: "瞬熱陶瓷加熱曲線", b: "噴嘴伸出與氣泡水流", c: "感應／自潔／暖風烘乾", seat: "入座感應啟動 ✓", wash: "溫水氣泡脈衝洗淨", clean: "噴嘴自動沖洗 ✓", dry: "暖風烘乾＋除臭 ✓" },
+  id: { a: "Pemanas keramik instan", b: "Nosel & semprotan", c: "Sensor / bilas / kering", seat: "TERDETEKSI ✓", wash: "SEMBURAN GELEMBUNG", clean: "BILAS OTOMATIS ✓", dry: "ANGIN HANGAT ✓" },
+  ja: { a: "瞬間セラミック加熱", b: "ノズル・気泡水流", c: "着座・自浄・温風乾燥", seat: "着座センサーON ✓", wash: "気泡温水シャワー", clean: "ノズル自動洗浄 ✓", dry: "温風乾燥＋脱臭 ✓" },
+  fr: { a: "Chauffe-eau céramique", b: "Buse & jet aéré", c: "Capteur / rinçage / séchage", seat: "PRÉSENCE OK ✓", wash: "JET AÉRÉ 38 °C", clean: "AUTO-RINÇAGE ✓", dry: "AIR CHAUD + FILTRE ✓" },
+};
+export function bidetState(tc) {
+  const st = stepIdx(BD_STEPS, tc);
+  const temp = st === 0 ? 18 : st === 1 ? Math.round(lerp(18, 38, sm((tc - 6) / 4.2))) : st <= 4 ? 38 : 38;
+  const ext = st === 2 ? sm((tc - 12) / 3.5) : st === 3 ? 1 : st === 4 ? 1 - sm((tc - 24) / 3.0) : 0;
+  const spray = st === 3 ? 1 : 0;
+  const rinse = st === 4 ? 1 : 0;
+  const dry = st === 5 ? 1 : 0;
+  return { st, temp, ext, spray, rinse, dry };
+}
+function paintBd(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = BDL[lg] || BDL.en, S = bidetState(tc), st = S.st, fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 1, T.a, fs);
+  frame(1, st === 2 || st === 3, T.b, fs);
+  frame(2, st === 0 || st === 4 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 24 : 28, y1 = H - (small ? 18 : 22), h = y1 - y0;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#f97316"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const s = bidetState(i), x = x0 + (i / 36) * w, y = y1 - c01((s.temp - 18) / 22) * h;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / BD_T) * w, cy = y1 - c01((S.temp - 18) / 22) * h;
+    g.fillStyle = "#f97316"; g.beginPath(); g.arc(cx, cy, 4, 0, TAU); g.fill();
+    fit(`18°C → ${S.temp}°C instant`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#f97316");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.spray ? "#38bdf8" : "#60a5fa";
+    fit(`${Math.round(S.ext * 100)}%`, cx, small ? 36 : 44, w, small ? 15 : 19, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 48 : 56, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 48 : 56, w * c01(S.ext), small ? 9 : 11);
+    fit(S.spray ? "Aerated pulse" : "Nozzle extend", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.dry ? "#fb923c" : S.rinse ? "#38bdf8" : S.spray ? "#38bdf8" : "#3ae07a";
+    const lbl = S.dry ? T.dry : S.rinse ? T.clean : S.spray ? T.wash : T.seat;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintBd.cols = [0.43, 0.25, 0.32];
+export const makeBidetHud = () => makeHud("bidetSeat", "bidet-hud", "🚽", "Hide / show diagram", paintBd);
 
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
@@ -2577,4 +2783,8 @@ export const HUD_REGISTRY = {
   microwaveOven: makeMicrowaveHud,
   washingMachine: makeWasherHud,
   dishwasher: makeDishwasherHud,
+  airFryer: makeAirFryerHud,
+  pressureCooker: makePressureHud,
+  roPurifier: makeRoHud,
+  bidetSeat: makeBidetHud,
 };
