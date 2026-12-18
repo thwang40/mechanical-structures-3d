@@ -3241,6 +3241,219 @@ function paintSpk(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintSpk.cols = [0.40, 0.30, 0.30];
 export const makeSpeakerHud = () => makeHud("dynamicSpeaker", "speaker-hud", "🔊", "Hide / show diagram", paintSpk);
 
+// ======================= Digital Bathroom Scale (v30) =======================
+export const DSC_T = 36, DSC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function scaleState(tc) {
+  const ph = stepIdx(DSC_STEPS, tc);
+  const load = ph === 0 ? sm(tc / 5.2) : ph < 5 ? 1 : tc < 35.0 ? 1 : 1 - sm((tc - 35.0) / 0.8);
+  const kg = load * 66.6;
+  const flex = ph === 0 ? load * 0.45 : ph === 1 ? lerp(0.45, 1, sm((tc - 6) / 4.5)) : load;
+  const mv = ph < 2 ? flex * 0.35 : ph === 2 ? lerp(0.35, 0.95, sm((tc - 12) / 4.5)) : ph === 3 ? lerp(0.95, 1.33, sm((tc - 18) / 4.5)) : load * 1.33;
+  const disp = ph < 4 ? 0 : ph === 4 ? 66.6 * sm((tc - 24) / 5.0) : kg;
+  const locked = ph === 5 && tc < 35.0;
+  return { ph, load, kg, flex, mv, disp, locked };
+}
+const DSCL = {
+  en: { a: "Load & beam flex (μm)", b: "Wheatstone bridge (mV)", c: "ADC & LCD", step: "STEP ON", flex: "BEAM FLEX", gauge: "STRAIN ΔR", bridge: "BRIDGE mV", adc: "24-BIT ADC", lock: "LOCK 66.6 kg" },
+  "zh-TW": { a: "載重與樑微彎 (μm)", b: "惠斯同電橋輸出 (mV)", c: "ADC 與顯示", step: "站上平台", flex: "鋁樑微彎", gauge: "應變規 ΔR", bridge: "電橋微伏", adc: "24位元轉換", lock: "鎖定 66.6 kg" },
+  id: { a: "Beban & lentur (μm)", b: "Jembatan Wheatstone", c: "ADC & LCD", step: "NAIK", flex: "LENTUR", gauge: "REGANGAN ΔR", bridge: "JEMBATAN mV", adc: "ADC 24-BIT", lock: "KUNCI 66,6 kg" },
+  ja: { a: "荷重とビームたわみ", b: "ブリッジ出力 (mV)", c: "ADC・液晶", step: "乗る", flex: "ビームたわみ", gauge: "ひずみ ΔR", bridge: "ブリッジ mV", adc: "24bit AD変換", lock: "確定 66.6 kg" },
+  fr: { a: "Charge & flexion (μm)", b: "Pont Wheatstone (mV)", c: "ADC & LCD", step: "MONTÉE", flex: "FLEXION", gauge: "JAUGE ΔR", bridge: "PONT mV", adc: "ADC 24-BIT", lock: "FIXÉ 66,6 kg" },
+};
+function paintDsc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DSCL[lg] || DSCL.en, S = scaleState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 1 || st === 2, T.a, fs);
+  frame(1, st === 3 || st === 4, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#fb923c"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, t2 = u * DSC_T, s2 = scaleState(t2), x = x0 + u * w, y = lerp(y1, y0, s2.flex);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / DSC_T) * w, cy = lerp(y1, y0, S.flex);
+    g.fillStyle = "#fb923c"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(`${S.kg.toFixed(1)} kg · ${(S.flex * 80).toFixed(0)} μm`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#fb923c");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st >= 3 ? "#3ae07a" : "#f59e0b";
+    fit(`${S.mv.toFixed(2)} mV`, cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(3, w * c01(S.mv / 1.33)), small ? 9 : 11);
+    fit("ΔR < 0.1% · 4×Cell", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.locked ? "#22c55e" : st >= 3 ? "#38bdf8" : "#f59e0b";
+    const lbls = [T.step, T.flex, T.gauge, T.bridge, T.adc, T.lock];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.lock, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintDsc.cols = [0.42, 0.28, 0.30];
+export const makeScaleHud = () => makeHud("digitalScale", "scale-hud", "⚖️", "Hide / show diagram", paintDsc);
+
+// ======================= Kitchen Range Hood (v30) =======================
+export const RHD_T = 36, RHD_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function rangeHoodState(tc) {
+  const ph = stepIdx(RHD_STEPS, tc);
+  const rpm = ph === 0 ? 180 : ph === 1 ? lerp(180, 900, sm((tc - 6) / 5)) : ph < 5 ? 1400 : lerp(1400, 0, sm((tc - 30) / 4.2));
+  const damper = ph < 2 ? 0 : ph === 2 ? sm((tc - 12) / 3) * 0.5 : ph < 5 ? 1 : 1 - sm((tc - 30) / 3.8);
+  const grease = ph === 0 ? 0.1 : ph === 1 ? lerp(0.1, 0.82, sm((tc - 6) / 5)) : ph < 5 ? 0.88 : 0.88;
+  const flow = (rpm / 1400) * 18.5; // m3/min
+  return { ph, rpm, damper, grease, flow };
+}
+const RHDL = {
+  en: { a: "Blower RPM & suction", b: "Baffle grease trap", c: "Backdraft damper", rise: "PLUME RISE", trap: "GREASE TRAP", suck: "1400 RPM", scroll: "VOLUTE PUSH", open: "DAMPER OPEN", seal: "SEALED SHUT" },
+  "zh-TW": { a: "風輪轉速與負壓吸力", b: "擋油濾網攔截率", c: "逆止風門狀態", rise: "油煙上升", trap: "急轉甩油", suck: "1400 RPM", scroll: "渦殼增壓", open: "風門頂開", seal: "重力閉合" },
+  id: { a: "RPM kipas & isapan", b: "Perangkap minyak", c: "Katup anti-balik", rise: "ASAP NAIK", trap: "SARING MINYAK", suck: "1400 RPM", scroll: "VOLUTE DORONG", open: "KATUP BUKA", seal: "TERTUTUP" },
+  ja: { a: "回転数と負圧吸引", b: "油滴キャッチ率", c: "逆流防止ダンパー", rise: "油煙上昇", trap: "油滴分離", suck: "1400 RPM", scroll: "渦巻昇圧", open: "ダンパー開", seal: "重力閉鎖" },
+  fr: { a: "Vitesse & dépression", b: "Piège à graisse", c: "Clapet anti-retour", rise: "FUMÉE MONTE", trap: "CHICANE GRAS", suck: "1400 tr/min", scroll: "VOLUTE", open: "CLAPET OUVERT", seal: "FERMÉ" },
+};
+function paintRhd(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = RHDL[lg] || RHDL.en, S = rangeHoodState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 2 || st === 3, T.a, fs);
+  frame(1, st === 1, T.b, fs);
+  frame(2, st === 4 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = rangeHoodState(u * RHD_T), x = x0 + u * w, y = lerp(y1, y0, s2.rpm / 1400);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / RHD_T) * w, cy = lerp(y1, y0, S.rpm / 1400);
+    g.fillStyle = "#38bdf8"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(`${Math.round(S.rpm)} rpm · ${S.flow.toFixed(1)} m³/m`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = "#f59e0b";
+    fit(`${Math.round(S.grease * 100)}%`, cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(3, w * S.grease), small ? 9 : 11);
+    fit("Inertia → Drip cup", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 4 ? "#3ae07a" : st === 5 ? "#94a3b8" : st === 1 ? "#f59e0b" : "#38bdf8";
+    const lbls = [T.rise, T.trap, T.suck, T.scroll, T.open, T.seal];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.open, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintRhd.cols = [0.42, 0.28, 0.30];
+export const makeRangeHoodHud = () => makeHud("rangeHood", "hood-hud", "🍳", "Hide / show diagram", paintRhd);
+
+// ======================= Blender (v30) =======================
+export const BLD_T = 36, BLD_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function blenderState(tc) {
+  const ph = stepIdx(BLD_STEPS, tc);
+  const rpm = ph === 0 ? lerp(0, 12000, sm(tc / 5.2)) : ph === 1 ? lerp(12000, 18000, sm((tc - 6) / 4.5)) : ph === 2 ? 20000 : ph < 5 ? 25000 : tc < 34.5 ? 25000 : lerp(25000, 0, sm((tc - 34.5) / 1.4));
+  const vortex = ph < 3 ? 0.15 * (rpm / 25000) : ph === 3 ? lerp(0.25, 0.75, sm((tc - 18) / 5)) : ph === 4 ? 1 : tc < 34.5 ? 0.95 : lerp(0.95, 0, sm((tc - 34.5) / 1.4));
+  const smooth = ph < 3 ? 0.08 : ph === 3 ? lerp(0.08, 0.58, sm((tc - 18) / 5.5)) : ph === 4 ? lerp(0.58, 0.92, sm((tc - 24) / 5.5)) : 0.98;
+  return { ph, rpm, vortex, smooth };
+}
+const BLDL = {
+  en: { a: "Blade RPM & vortex", b: "Emulsion fineness", c: "Blending stage", motor: "MOTOR SPIN", spline: "SPLINE DRIVE", seal: "LIP SEAL", shear: "4-BLADE SHEAR", vortex: "VORTEX LOOP", smooth: "SILKY SMOOTH" },
+  "zh-TW": { a: "刀片轉速與漩渦深度", b: "顆粒粉碎細緻度", c: "攪拌階段", motor: "馬達加速", spline: "花鍵傳動", seal: "軸封防水", shear: "高速剪切", vortex: "漩渦回吸", smooth: "均質乳化" },
+  id: { a: "RPM pisau & pusaran", b: "Kehalusan emulsi", c: "Tahap blender", motor: "MOTOR PUTAR", spline: "KOPLER SPLINE", seal: "SEGEL POROS", shear: "PISAU GESER", vortex: "PUSARAN VORTEX", smooth: "HALUS RATA" },
+  ja: { a: "回転数と渦の深さ", b: "粉砕・乳化の細かさ", c: "撹拌ステージ", motor: "モーター始動", spline: "スプライン伝動", seal: "防水軸シール", shear: "4枚刃せん断", vortex: "中央渦循環", smooth: "滑らか完成" },
+  fr: { a: "Vitesse lames & vortex", b: "Finesse émulsion", c: "Phase mixage", motor: "MOTEUR 25k", spline: "CANNELURES", seal: "JOINT ÉTANCHE", shear: "CISAILLEMENT", vortex: "VORTEX CENTRAL", smooth: "VELOUTÉ" },
+};
+function paintBld(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = BLDL[lg] || BLDL.en, S = blenderState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 1 || st === 4, T.a, fs);
+  frame(1, st === 2 || st === 3, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#fb923c"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = blenderState(u * BLD_T), x = x0 + u * w, y = lerp(y1, y0, s2.rpm / 25000);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / BLD_T) * w, cy = lerp(y1, y0, S.rpm / 25000);
+    g.fillStyle = "#fb923c"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(`${Math.round(S.rpm / 100) * 100} rpm`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#fb923c");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = S.smooth > 0.8 ? "#3ae07a" : "#a78bfa";
+    fit(`${Math.round(S.smooth * 100)}%`, cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(3, w * S.smooth), small ? 9 : 11);
+    fit("Tip > 200 km/h", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 5 ? "#3ae07a" : st === 3 ? "#ef4444" : st === 4 ? "#a78bfa" : "#38bdf8";
+    const lbls = [T.motor, T.spline, T.seal, T.shear, T.vortex, T.smooth];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.smooth, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintBld.cols = [0.42, 0.28, 0.30];
+export const makeBlenderHud = () => makeHud("blender", "blender-hud", "🥤", "Hide / show diagram", paintBld);
+
+// ======================= Manual Coffee Grinder (v30) =======================
+export const CGR_T = 36, CGR_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function coffeeGrinderState(tc) {
+  const ph = stepIdx(CGR_STEPS, tc);
+  const gapMm = ph === 0 ? lerp(0.80, 0.40, sm(tc / 5.0)) : 0.40;
+  const clicks = Math.round((gapMm / 0.80) * 36);
+  const spinning = ph >= 1 && tc < 35.0;
+  const fill = ph < 2 ? 0.12 : lerp(0.12, 1.0, sm((tc - 12) / 22));
+  return { ph, gapMm, clicks, spinning, fill };
+}
+const CGRL = {
+  en: { a: "Particle size bell curve", b: "Annular burr gap", c: "Grinding stage", dial: "DIAL 0.4 mm", crank: "CRANK SHAFT", feed: "BEAN FEED", shear: "CONICAL CUT", gap: "GAP CALIBRATE", cup: "UNIFORM CUP" },
+  "zh-TW": { a: "咖啡粉粒徑均勻分佈", b: "錐刀環形間隙", c: "研磨階段", dial: "旋鈕 0.4 mm", crank: "雙軸承手搖", feed: "漏斗進豆", shear: "粗齒切裂", gap: "環隙定徑", cup: "均勻落粉" },
+  id: { a: "Distribusi ukuran bubuk", b: "Celah burr kerucut", c: "Tahap giling", dial: "CELAH 0,4 mm", crank: "ENGKOL POROS", feed: "MASUK BIJI", shear: "POTONG BURR", gap: "KALIBRASI", cup: "BUBUK RATA" },
+  ja: { a: "粒度分布（均一性）", b: "臼の環状ギャップ", c: "挽きステージ", dial: "目盛 0.4 mm", crank: "二軸受ハンドル", feed: "豆の投入", shear: "粗歯カット", gap: "環状篩い", cup: "均一な粉" },
+  fr: { a: "Courbe granulométrie", b: "Écart annulaire meule", c: "Étape mouture", dial: "RÉGLAGE 0,4 mm", crank: "MANIVELLE", feed: "TRÉMIE GRAINS", shear: "CISAILLEMENT", gap: "CALIBRAGE", cup: "MOUTURE UNIE" },
+};
+function paintCgr(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CGRL[lg] || CGRL.en, S = coffeeGrinderState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 3 || st === 4, T.a, fs);
+  frame(1, st === 0 || st === 1 || st === 2, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    const peakU = 0.25 + (S.gapMm / 0.80) * 0.55;
+    const sigma = st >= 4 ? 0.08 : 0.14;
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40, x = x0 + u * w, z = (u - peakU) / sigma, y = lerp(y1, y0, Math.exp(-0.5 * z * z));
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    fit(`Peak ${Math.round(S.gapMm * 1000)} μm · Uniform`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#f59e0b");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = "#38bdf8";
+    fit(`${S.gapMm.toFixed(2)} mm`, cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * (S.gapMm / 0.80)), small ? 9 : 11);
+    fit(`${S.clicks} clicks · Cup ${Math.round(S.fill * 100)}%`, cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 5 ? "#3ae07a" : st === 3 ? "#ef4444" : st === 4 ? "#38bdf8" : "#f59e0b";
+    const lbls = [T.dial, T.crank, T.feed, T.shear, T.gap, T.cup];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.cup, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintCgr.cols = [0.42, 0.28, 0.30];
+export const makeCoffeeGrinderHud = () => makeHud("coffeeGrinder", "grinder-hud", "☕", "Hide / show diagram", paintCgr);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -3292,4 +3505,8 @@ export const HUD_REGISTRY = {
   stapler: makeStaplerHud,
   combinationLock: makeComboLockHud,
   dynamicSpeaker: makeSpeakerHud,
+  digitalScale: makeScaleHud,
+  rangeHood: makeRangeHoodHud,
+  blender: makeBlenderHud,
+  coffeeGrinder: makeCoffeeGrinderHud,
 };

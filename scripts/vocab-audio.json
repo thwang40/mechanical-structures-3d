@@ -7048,5 +7048,155 @@
   "file": "lockstep-ex2.mp3",
   "text": "The robotic arms work in lockstep so every circuit board is soldered in three seconds.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "deflection-word.mp3",
+  "text": "deflection",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "deflection-ex1.mp3",
+  "text": "Every aluminum load-cell beam undergoes a microscopic deflection—thinner than a hair—when you step on the scale.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "deflection-ex2.mp3",
+  "text": "Engineers measure bridge deflection under heavy trucks to confirm the steel girders remain safely elastic.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tare-word.mp3",
+  "text": "tare",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tare-ex1.mp3",
+  "text": "The microcontroller automatically subtracts the glass platform's zero-tare offset before showing 66.6 kg.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tare-ex2.mp3",
+  "text": "Always tare the kitchen scale after placing a mixing bowl on top so you weigh only the flour.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "millivolt-word.mp3",
+  "text": "millivolt",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "millivolt-ex1.mp3",
+  "text": "The Wheatstone bridge turns tiny resistance shifts into a clean 1.33 millivolt signal for the amplifier.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "millivolt-ex2.mp3",
+  "text": "Heart monitors detect electrical impulses of just a few millivolts across the skin.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "digitize-word.mp3",
+  "text": "digitize",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "digitize-ex1.mp3",
+  "text": "A high-resolution 24-bit ADC digitizes the amplified bridge voltage into crisp binary counts.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "digitize-ex2.mp3",
+  "text": "Modern scanners digitize old film photographs so they can be archived without fading.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "volute-word.mp3",
+  "text": "volute",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "volute-ex1.mp3",
+  "text": "Air flung off the squirrel-cage blades is gathered by the widening spiral volute scroll and pushed up the chimney.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "volute-ex2.mp3",
+  "text": "The smooth curved volute of a water pump slows high-speed swirling water into steady pipe pressure.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pulverize-word.mp3",
+  "text": "pulverize",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pulverize-ex1.mp3",
+  "text": "Four multi-angle steel blades travel over 200 km/h at the tips to pulverize ice cubes and tough fruit fibers.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pulverize-ex2.mp3",
+  "text": "Industrial mills pulverize limestone into fine powder before feeding it into cement kilns.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "elastomer-word.mp3",
+  "text": "elastomer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "elastomer-ex1.mp3",
+  "text": "A tight elastomer lip seal hugs the spinning blender shaft so juice never leaks down into the electric motor.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "elastomer-ex2.mp3",
+  "text": "Car door weatherstripping uses a durable silicone elastomer that stays flexible in freezing winters.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "annular-word.mp3",
+  "text": "annular",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "annular-ex1.mp3",
+  "text": "Only coffee particles smaller than the calibrated 0.4 mm annular gap between the conical burrs can drop into the cup.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "annular-ex2.mp3",
+  "text": "An annular solar eclipse occurs when the moon leaves a bright ring of sunlight around its edge.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "concentric-word.mp3",
+  "text": "concentric",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "concentric-ex1.mp3",
+  "text": "Two bronze bearings keep the grinder's central shaft strictly concentric so the inner burr never wobbles.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "concentric-ex2.mp3",
+  "text": "Target archery boards are painted with bright concentric rings around the central bullseye.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "volatile-word.mp3",
+  "text": "volatile",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "volatile-ex1.mp3",
+  "text": "Grinding beans right before brewing preserves the delicate volatile aromatics that give fresh coffee its sweet fragrance.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "volatile-ex2.mp3",
+  "text": "Perfume makers store volatile essential oils in tightly sealed dark glass bottles.",
+  "voice": "en-US-GuyNeural"
  }
 ]

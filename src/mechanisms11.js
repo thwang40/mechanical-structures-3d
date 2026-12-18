@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, RHD_T, RHD_STEPS, rangeHoodState, makeRangeHoodHud, BLD_T, BLD_STEPS, blenderState, makeBlenderHud, CGR_T, CGR_STEPS, coffeeGrinderState, makeCoffeeGrinderHud } from "./medviz.js";
+function mkLabel11(parent, text, color, x, y, z, w = 0.28) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb11 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
@@ -72,16 +81,38 @@ export function buildRangeHood() {
   const st = { rise: 0, suck: 0, trap: 0, out: 0 }; let spin = 0, sp = 0;
   for (const [x, z] of [[-0.06, -0.04], [0.05, 0.03], [0, 0.07], [-0.03, 0.05], [0.07, -0.05]]) K.flow({ pts: [[x * 0.6, 0.05, z * 0.6], [x, 0.16, z], [x * 1.4, 0.25, z * 1.4]], c0: 0xd0a070, c1: 0xb0b6c0, n: 4, speed: 0.08, size: 0.02, active: () => st.rise + st.suck + st.trap });
   K.flow({ pts: [[0.08, 0.28, 0], [0.02, 0.31, 0.02], [WX, WY, 0.03], [WX + 0.1, WY + 0.03, 0], [WX + 0.105, WY + 0.17, 0], [0, 0.66, 0], [0, 0.95, 0]], c0: 0xb0b6c0, c1: 0x8a96a8, n: 12, speed: 0.25, size: 0.02, active: () => st.suck + st.trap + st.out });
-  const lb = { g: label(K.root, "GREASE", "#f0a030", V(0.29, 0.25, 0.2), 0.11), rpm: label(K.root, "1400 rpm", "#3a8aff", V(-0.2, 0.42, -0.1), 0.13), op: label(K.root, "OPEN", "#3ac46a", V(0.12, 0.8, 0), 0.08) };
-  return { K, closeup: "blower", closeDir: [0.6, 0.2, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeRangeHoodHud();
+  const lb = [
+    mkLabel11(K.root, "1 · HOT PLUME RISE", "#fb923c", 0.0, 0.16, 0.16, 0.28),
+    mkLabel11(K.root, "2 · BAFFLE GREASE TRAP", "#f59e0b", 0.26, 0.25, 0.22, 0.30),
+    mkLabel11(K.root, "3 · 1400 RPM SUCTION", "#38bdf8", -0.22, 0.40, 0.08, 0.28),
+    mkLabel11(K.root, "4 · VOLUTE SCROLL", "#a78bfa", 0.18, 0.46, 0.08, 0.26),
+    mkLabel11(K.root, "5 · DAMPER OPEN", "#3ae07a", 0.14, 0.80, 0.08, 0.24),
+    mkLabel11(K.root, "6 · BACKDRAFT SEAL", "#94a3b8", 0.14, 0.78, 0.08, 0.26),
+  ];
+  const CAMS = [
+    [[0.0, 0.22, 0.0], 1.18, [0.9, 0.3, 1.5]],
+    [[0.06, 0.25, 0.10], 0.96, [0.9, 0.2, 1.5]],
+    [[-0.04, 0.38, 0.0], 0.96, [0.7, 0.25, 1.6]],
+    [[0.0, 0.44, 0.0], 1.02, [0.8, 0.25, 1.6]],
+    [[0.0, 0.72, 0.0], 0.94, [0.8, 0.3, 1.5]],
+    [[0.0, 0.72, 0.0], 0.98, [0.9, 0.35, 1.5]],
+  ];
+  return { K, closeup: "blower", closeDir: [0.6, 0.2, 1.6], steps: RHD_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { hood: [0, 0.2, -0.25], filter: [0, -0.12, 0], dripCup: [0.15, -0.15, 0.15], blower: [0, 0, 0.3], scroll: [0, 0, 0.15], motor: [0, 0, -0.22], duct: [0, 0.22, 0], damper: [0, 0.12, 0.15] },
-    animate(t) { const tc = t % 12;
-      st.rise = tc < 3 ? 1 : 0; st.suck = tc >= 3 && tc < 6 ? 1 : 0; st.trap = tc >= 6 && tc < 9 ? 1 : 0; st.out = tc >= 9 ? 1 : 0;
-      const on = tc < 3 ? 0 : tc < 4 ? S01(tc - 3) : 1; sp += (on - sp) * 0.06; spin += sp * 0.35; wh.rotation.z = spin;
-      flap.rotation.x = -S01((tc - 4) / 2) * 1.2 * (tc < 11.5 ? 1 : 1 - S01((tc - 11.5) * 2));
-      drops.forEach((d, i) => { const ph = ((t * 0.6 + i / 3) % 1); d.position.set(0.17, 0.262 - ph * 0.03, 0.2); d.visible = tc >= 6 && tc < 9; });
-      oil.scale.y = 1 + 0.6 * S01((tc - 6) / 3);
-      fade(lb.g, st.trap); fade(lb.rpm, st.suck); fade(lb.op, st.out);
+    animate(t) {
+      const p = ((t % RHD_T) + RHD_T) % RHD_T, ph = stepIdx(RHD_STEPS, p);
+      const S = rangeHoodState(p);
+      st.rise = ph <= 2 ? 1 : ph < 5 ? 0.4 : 0;
+      st.suck = ph >= 2 && ph <= 4 ? 1 : ph === 1 ? 0.5 : 0;
+      st.trap = ph === 1 ? 1 : ph >= 2 && ph <= 4 ? 0.4 : 0;
+      st.out = ph === 3 || ph === 4 ? 1 : 0;
+      sp = S.rpm / 1400; spin += sp * 0.38; wh.rotation.z = spin;
+      flap.rotation.x = -S.damper * 1.25;
+      drops.forEach((d, i) => { const dp = ((t * 0.6 + i / 3) % 1); d.position.set(0.17, 0.262 - dp * 0.03, 0.2); d.visible = ph === 1 || ph === 2; });
+      oil.scale.y = 0.8 + 0.85 * S.grease;
+      fadeLb11(lb, ph); hud.draw(p);
     } };
 }
 
@@ -112,15 +143,37 @@ export function buildBlender() {
   K.flow({ pts: [[0, 0.47, 0], [0, 0.38, 0], [0, 0.28, 0]], c0: 0xffd06a, c1: 0xff6a3a, n: 5, speed: 0.15, size: 0.016, active: () => st.circ });
   for (const s of [-1, 1]) K.flow({ pts: [[s * 0.15, 0.02, 0.05], [s * 0.06, 0.03, 0.02], [0, 0.06, 0], [0, 0.12, 0.05]], c0: 0x6ac0ff, n: 4, speed: 0.12, size: 0.012, active: () => st.pow });
   K.flow({ pts: [[0.05, 0.16, 0.06], [0.03, 0.2, 0.06], [0.0, 0.215, 0.06]], c0: 0xff4a3a, n: 3, speed: 0.08, size: 0.012, active: () => st.tq });
-  const lb = { r: label(K.root, "25000 rpm", "#ff6a3a", V(0.2, 0.12, 0.1), 0.15), sp: label(K.root, "SPLINE", "#3a8aff", V(-0.17, 0.2, 0.06), 0.11), vx: label(K.root, "VORTEX", "#f0a030", V(0.2, 0.42, 0.05), 0.11) };
-  return { K, closeup: "coupler", closeDir: [1.2, 0.5, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeBlenderHud();
+  const lb = [
+    mkLabel11(K.root, "1 · 25,000 RPM MOTOR", "#fb923c", 0.20, 0.11, 0.12, 0.28),
+    mkLabel11(K.root, "2 · SPLINE COUPLER", "#38bdf8", -0.18, 0.20, 0.08, 0.28),
+    mkLabel11(K.root, "3 · WATERPROOF SEAL", "#f59e0b", 0.18, 0.23, 0.08, 0.28),
+    mkLabel11(K.root, "4 · 4-BLADE SHEAR", "#ef4444", -0.18, 0.28, 0.10, 0.26),
+    mkLabel11(K.root, "5 · CENTRAL VORTEX", "#a78bfa", 0.20, 0.42, 0.08, 0.26),
+    mkLabel11(K.root, "6 · VENTED LID SEAL", "#3ae07a", 0.18, 0.64, 0.08, 0.26),
+  ];
+  const CAMS = [
+    [[0.0, 0.11, 0.0], 0.92, [1.2, 0.4, 1.5]],
+    [[0.0, 0.20, 0.0], 0.78, [1.2, 0.45, 1.5]],
+    [[0.0, 0.22, 0.0], 0.74, [1.2, 0.5, 1.5]],
+    [[0.0, 0.26, 0.0], 0.80, [1.1, 0.55, 1.5]],
+    [[0.0, 0.38, 0.0], 1.02, [1.1, 0.45, 1.5]],
+    [[0.0, 0.44, 0.0], 1.15, [1.1, 0.4, 1.5]],
+  ];
+  return { K, closeup: "coupler", closeDir: [1.2, 0.5, 1.6], steps: BLD_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { base: [0, -0.15, 0], motor: [0, -0.05, 0.28], fan: [0, -0.15, 0.2], coupler: [0.22, 0.02, 0], seal: [0.22, 0.12, 0], blades: [0, 0.15, 0.22], jar: [0, 0.25, 0], lid: [0, 0.45, 0] },
-    animate(t) { const tc = t % 12;
-      st.pow = tc < 3 ? 1 : 0; st.tq = tc >= 3 && tc < 6 ? 1 : 0; st.cut = tc >= 6 && tc < 9 ? 1 : 0; st.circ = tc >= 9 ? 1 : 0;
-      const on = tc < 0.5 ? 0 : tc < 11.5 ? 1 : 0; sp += (on - sp) * 0.04; w += sp * 0.9;
+    animate(t) {
+      const p = ((t % BLD_T) + BLD_T) % BLD_T, ph = stepIdx(BLD_STEPS, p);
+      const S = blenderState(p);
+      st.pow = ph === 0 ? 1 : 0.35;
+      st.tq = ph === 1 || ph === 2 ? 1 : 0.2;
+      st.cut = ph === 3 || ph === 4 ? 1 : 0;
+      st.circ = ph === 4 || ph === 5 ? 1 : 0;
+      sp = S.rpm / 25000; w += sp * 0.9;
       fan.rotation.y = w; cG.rotation.y = w; cH.rotation.y = w; bG.rotation.y = w;
-      const vx = S01((tc - 6) / 2) * (tc < 11.5 ? 1 : 1 - S01((tc - 11.5) * 2)); liq.scale.set(1, 1, 1); liq.geometry.userData; liq.position.y = 0; liq.scale.y = 1 + 0.05 * vx; liq.rotation.y = -w * 0.05;
-      fade(lb.r, st.pow); fade(lb.sp, st.tq); fade(lb.vx, st.cut || st.circ);
+      liq.position.y = 0; liq.scale.set(1, 1 + 0.06 * S.vortex, 1); liq.rotation.y = -w * 0.05;
+      fadeLb11(lb, ph); hud.draw(p);
     } };
 }
 
@@ -153,14 +206,41 @@ export function buildCoffeeGrinder() {
   K.flow({ pts: [[0.2, 0.5, 0.06], [0.1, 0.52, 0.14], [-0.06, 0.5, 0.15]], c0: 0xff6a3a, n: 4, speed: 0.12, size: 0.016, active: () => st.turn });
   for (const a of [0.2, 2.2, 4.2]) K.flow({ pts: [[Math.cos(a) * 0.05, 0.38, Math.sin(a) * 0.05], [Math.cos(a) * 0.035, 0.31, Math.sin(a) * 0.035], [Math.cos(a) * 0.03, 0.27, Math.sin(a) * 0.03]], c0: 0x8a5a2a, n: 3, speed: 0.06, size: 0.012, active: () => st.feed + st.crush * 0.5 });
   for (const a of [0.5, 1.8, 3.1, 4.4, 5.6]) K.flow({ pts: [[Math.cos(a) * 0.05, 0.185, Math.sin(a) * 0.05], [Math.cos(a) * 0.05, 0.12, Math.sin(a) * 0.05], [Math.cos(a) * 0.04, 0.04, Math.sin(a) * 0.04]], c0: 0x6a4a2a, c1: 0x3a2412, n: 6, speed: 0.1, size: 0.007, active: () => st.crush + st.adj });
-  const lb = { g: label(K.root, "GAP 0.4 mm", "#f0a030", V(0.15, 0.2, 0.08), 0.15), c: label(K.root, "↻", "#ff6a3a", V(0.17, 0.54, 0.05), 0.07) };
-  return { K, closeup: "innerBurr", closeDir: [1.0, 0.35, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeCoffeeGrinderHud();
+  const lb = [
+    mkLabel11(K.root, "1 · CLICK DIAL 0.4mm", "#f59e0b", 0.15, 0.16, 0.08, 0.26),
+    mkLabel11(K.root, "2 · DUAL-BEARING SHAFT", "#fb923c", 0.17, 0.46, 0.08, 0.28),
+    mkLabel11(K.root, "3 · HOPPER BEAN FEED", "#d97706", -0.15, 0.36, 0.08, 0.28),
+    mkLabel11(K.root, "4 · CONICAL SHEAR", "#ef4444", 0.16, 0.25, 0.08, 0.26),
+    mkLabel11(K.root, "5 · ANNULAR GAP", "#38bdf8", -0.15, 0.20, 0.08, 0.24),
+    mkLabel11(K.root, "6 · UNIFORM GROUNDS", "#3ae07a", 0.15, 0.07, 0.08, 0.26),
+  ];
+  const CAMS = [
+    [[0.0, 0.16, 0.0], 0.78, [1.0, 0.3, 1.5]],
+    [[0.04, 0.40, 0.0], 0.96, [1.0, 0.35, 1.5]],
+    [[0.0, 0.34, 0.0], 0.86, [1.0, 0.4, 1.5]],
+    [[0.0, 0.23, 0.0], 0.72, [1.0, 0.35, 1.6]],
+    [[0.0, 0.20, 0.0], 0.70, [1.0, 0.3, 1.6]],
+    [[0.0, 0.10, 0.0], 0.84, [1.0, 0.3, 1.5]],
+  ];
+  return { K, closeup: "innerBurr", closeDir: [1.0, 0.35, 1.6], steps: CGR_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { body: [0, 0, -0.25], crank: [0, 0.2, 0], shaft: [0, 0.1, 0.16], hopper: [0, 0.12, 0.25], innerBurr: [0.16, 0, 0.16], outerBurr: [-0.16, 0, 0.16], dial: [0, -0.08, 0.2], spring: [0.12, -0.04, 0.22], cup: [0, -0.16, 0] },
-    animate(t) { const tc = t % 12;
-      st.turn = tc < 3 ? 1 : 0; st.feed = tc >= 3 && tc < 6 ? 1 : 0; st.crush = tc >= 6 && tc < 9 ? 1 : 0; st.adj = tc >= 9 ? 1 : 0;
-      const on = tc < 11.5 ? 1 : 0; spd += (on - spd) * 0.05; ang -= spd * 0.06; crG.rotation.y = ang; shG.rotation.y = ang; ibG.rotation.y = ang;
-      dG.rotation.y = tc >= 9 ? -S01((tc - 9) / 2) * 0.8 : -0.8 * (1 - S01(tc / 2)); pile.scale.set(1, 0.6 + 0.4 * S01(tc / 11), 1);
-      fade(lb.g, st.adj); fade(lb.c, st.turn);
+    animate(t) {
+      const p = ((t % CGR_T) + CGR_T) % CGR_T, ph = stepIdx(CGR_STEPS, p);
+      const S = coffeeGrinderState(p);
+      st.turn = ph === 1 || ph === 2 ? 1 : ph >= 3 && ph < 5 ? 0.5 : 0;
+      st.feed = ph === 2 || ph === 3 ? 1 : 0;
+      st.crush = ph === 3 || ph === 4 ? 1 : 0;
+      st.adj = ph === 0 || ph === 4 || ph === 5 ? 1 : 0;
+      const on = S.spinning ? 1 : 0; spd += (on - spd) * 0.06; ang -= spd * 0.065;
+      crG.rotation.y = ang; shG.rotation.y = ang; ibG.rotation.y = ang;
+      const gapFrac = (S.gapMm - 0.40) / 0.40; // 1 -> 0
+      dG.rotation.y = -gapFrac * 1.4;
+      ibG.position.y = -gapFrac * 0.008;
+      spr.scale.y = 0.03 + gapFrac * 0.008;
+      pile.scale.set(1, 0.45 + 0.65 * S.fill, 1);
+      fadeLb11(lb, ph); hud.draw(p);
     } };
 }
 

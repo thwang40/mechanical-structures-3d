@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, LP_T, LP_STEPS, lotionState, makeLotionHud, STP_T, STP_STEPS, staplerState, makeStaplerHud, CMB_T, CMB_STEPS, comboLockState, makeComboLockHud, SPK_T, SPK_STEPS, speakerState, makeSpeakerHud } from "./medviz.js";
+import { stepIdx, LP_T, LP_STEPS, lotionState, makeLotionHud, STP_T, STP_STEPS, staplerState, makeStaplerHud, CMB_T, CMB_STEPS, comboLockState, makeComboLockHud, SPK_T, SPK_STEPS, speakerState, makeSpeakerHud, DSC_T, DSC_STEPS, scaleState, makeScaleHud } from "./medviz.js";
 function mkLabel10(parent, text, color, x, y, z, w = 0.28) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -359,16 +359,39 @@ export function buildDigitalScale() {
   for (const [x, z] of [[-0.12, -0.08], [0.12, -0.08], [0, 0.02], [-0.08, 0.1], [0.08, 0.1]]) K.flow({ pts: [[x, PY + 0.2, z], [x, PY + 0.03, z]], c0: 0xff6a3a, n: 3, speed: 0.12, size: 0.02, active: () => st.load + st.flex * 0.6 });
   [[-C, -C], [C, -C], [-C, C], [C, C]].forEach(([x, z]) => K.flow({ pts: [[x * 0.85, 0.045, z * 0.85], [x * 0.5, 0.045, z * 0.5], [x * 0.15, 0.045, z * 0.15]], c0: 0x3ac46a, c1: 0x9fe8ff, n: 4, speed: 0.15, size: 0.01, active: () => st.signal }));
   K.flow({ pts: [[0, 0.045, 0.04], [0, 0.05, 0.12], [0, PY - 0.01, 0.2]], c0: 0x9fe8ff, n: 3, speed: 0.12, size: 0.01, active: () => st.read + st.signal * 0.5 });
-  const lb = { sg: label(K.root, "Δ R", "#f0a030", V(C + 0.06, 0.12, -C), 0.09), adc: label(K.root, "ADC", "#3ac46a", V(0.0, 0.14, -0.06), 0.09), kg: label(K.root, "66.6 kg", "#2a8aff", V(0.0, PY + 0.12, 0.25), 0.16) };
+  const hud = makeScaleHud();
+  const lb = [
+    mkLabel10(K.root, "1 · 4-CORNER LOAD", "#fb923c", 0.0, PY + 0.15, 0.0, 0.28),
+    mkLabel10(K.root, "2 · BEAM FLEX 0.08mm", "#f59e0b", C + 0.04, 0.12, -C, 0.30),
+    mkLabel10(K.root, "3 · STRAIN ΔR <0.1%", "#e879f9", C + 0.04, 0.12, C, 0.28),
+    mkLabel10(K.root, "4 · WHEATSTONE BRIDGE", "#3ae07a", -0.14, 0.13, 0.0, 0.30),
+    mkLabel10(K.root, "5 · 24-BIT ADC", "#38bdf8", 0.0, 0.14, -0.06, 0.24),
+    mkLabel10(K.root, "6 · LOCK 66.6 kg", "#22c55e", 0.0, PY + 0.13, 0.24, 0.26),
+  ];
+  const CAMS = [
+    [[0.0, 0.06, 0.0], 1.12, [1.2, 0.95, 1.4]],
+    [[C * 0.65, 0.04, -C * 0.65], 0.85, [1.4, 0.8, 1.3]],
+    [[C * 0.65, 0.04, C * 0.65], 0.82, [1.3, 0.85, 1.3]],
+    [[0.0, 0.04, 0.0], 0.92, [1.1, 1.05, 1.3]],
+    [[0.0, 0.04, 0.0], 0.86, [0.9, 1.1, 1.3]],
+    [[0.0, 0.06, 0.14], 0.96, [0.5, 0.95, 1.5]],
+  ];
   let shown = -1;
-  return { K, closeup: "loadCells", closeDir: [1.4, 0.9, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  return { K, closeup: "loadCells", closeDir: [1.4, 0.9, 1.6], steps: DSC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { platform: [0, 0.28, 0], lcd: [0, 0.38, 0.1], feet: [0, -0.1, 0], loadCells: [0, 0.0, 0], gauges: [0, 0.08, 0], wiring: [0, 0.12, 0], pcb: [0, 0.18, -0.05] },
-    animate(t) { const tc = t % 12;
-      st.load = tc < 3 ? 1 : 0; st.flex = tc >= 3 && tc < 6 ? 1 : 0; st.signal = tc >= 6 && tc < 9 ? 1 : 0; st.read = tc >= 9 ? 1 : 0;
-      const ld = tc < 0.5 ? 0 : tc < 3.5 ? S01((tc - 0.5) / 3) : tc < 11.4 ? 1 : 1 - S01((tc - 11.4) / 0.5);
-      plat.position.y = -ld * 0.004; cells.forEach((c) => (c.rotation.z = -ld * 0.03));
-      gMs.forEach((m) => setEm(m, [1, 0.6, 0.1], ld * (tc >= 3 ? 0.8 + 0.3 * Math.sin(t * 6) : 0.3)));
-      w = tc < 3 ? 0 : tc < 9.5 ? 66.6 * S01((tc - 3) / 6.5) : tc < 11.4 ? 66.6 : 66.6 * (1 - S01((tc - 11.4) / 0.5)); const v = Math.round(w * 10) / 10; if (v !== shown) { shown = v; draw(v); }
-      fade(lb.sg, st.flex); fade(lb.adc, st.signal); fade(lb.kg, st.read);
+    animate(t) {
+      const p = ((t % DSC_T) + DSC_T) % DSC_T, ph = stepIdx(DSC_STEPS, p);
+      const S = scaleState(p);
+      st.load = ph === 0 || ph === 1 ? 1 : 0.2;
+      st.flex = ph === 1 || ph === 2 ? 1 : 0.2;
+      st.signal = ph === 3 || ph === 4 ? 1 : 0;
+      st.read = ph === 4 || ph === 5 ? 1 : 0;
+      plat.position.y = -S.load * 0.005;
+      cells.forEach((c) => (c.rotation.z = -S.flex * 0.036));
+      gMs.forEach((m) => setEm(m, [1, 0.6, 0.1], S.flex * (ph === 2 || ph === 3 ? 0.85 + 0.3 * Math.sin(t * 7) : 0.28)));
+      const v = Math.round(S.disp * 10) / 10;
+      if (v !== shown) { shown = v; draw(v); }
+      fadeLb10(lb, ph); hud.draw(p);
     } };
 }
