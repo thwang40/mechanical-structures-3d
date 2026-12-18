@@ -6075,33 +6075,33 @@
   "voice": "en-US-GuyNeural"
  },
  {
-  "file": "oscillating-word.mp3",
-  "text": "oscillating",
+  "file": "hoistway-word.mp3",
+  "text": "hoistway",
   "voice": "en-US-AriaNeural"
  },
  {
-  "file": "oscillating-ex1.mp3",
-  "text": "An induction coil generates a rapidly oscillating magnetic field right through the ceramic glass.",
+  "file": "hoistway-ex1.mp3",
+  "text": "At the top of the hoistway, steel traction cables wrap around the grooved drive sheave.",
   "voice": "en-US-AriaNeural"
  },
  {
-  "file": "oscillating-ex2.mp3",
-  "text": "An oscillating fan sweeps cool air gently across the entire room.",
+  "file": "hoistway-ex2.mp3",
+  "text": "Fireproof walls line the entire hoistway from the basement to the roof.",
   "voice": "en-US-GuyNeural"
  },
  {
-  "file": "swirling-word.mp3",
-  "text": "swirling",
+  "file": "riser-word.mp3",
+  "text": "riser",
   "voice": "en-US-AriaNeural"
  },
  {
-  "file": "swirling-ex1.mp3",
-  "text": "The magnetic field induces swirling eddy currents directly inside the iron pan base.",
+  "file": "riser-ex1.mp3",
+  "text": "Along the escalator incline, offset tracks open a crisp vertical riser between flat treads.",
   "voice": "en-US-AriaNeural"
  },
  {
-  "file": "swirling-ex2.mp3",
-  "text": "Watch the swirling steam rise from the freshly brewed coffee.",
+  "file": "riser-ex2.mp3",
+  "text": "Every stair riser in a public building must be the same height to prevent tripping.",
   "voice": "en-US-GuyNeural"
  },
  {
