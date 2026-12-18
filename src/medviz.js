@@ -1317,6 +1317,276 @@ function paintDc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintDc.cols = [0.40, 0.34, 0.26];
 export const makeDoorCloserHud = () => makeHud("doorcloser", "doorcloser-hud", "🚪", "Hide / show diagram", paintDc);
 
+
+// ---- 17. Retractable tape measure ----
+export const TM_T = 36, TM_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const TML = {
+  en: { a: "Extension & spring torque", b: "Floating hook (±1 mm)", c: "Thumb lock & blade", ext: "Out", trq: "Torque", inM: "INSIDE BUTT (-1 mm)", outM: "OUTSIDE HOOK (+1 mm)", zero: "True 0.0 mm ✓", lkd: "LOCKED", fre: "FREE", stiff: "U-curve stiff" },
+  "zh-TW": { a: "拉出長度與發條扭力", b: "活動掛鉤 ±1 mm 補償", c: "拇指煞車與挺直度", ext: "拉出", trq: "扭力", inM: "頂住內側（縮 1 mm）", outM: "鉤住外側（伸 1 mm）", zero: "零點精準 0.0 mm ✓", lkd: "已鎖定", fre: "釋放中", stiff: "微彎 U 型挺直" },
+  id: { a: "Panjang & torsi pegas", b: "Kait geser (±1 mm)", c: "Kunci & kekakuan", ext: "Keluar", trq: "Torsi", inM: "UKUR DALAM (-1 mm)", outM: "UKUR LUAR (+1 mm)", zero: "Nol akurat 0.0 mm ✓", lkd: "TERKUNCI", fre: "BEBAS", stiff: "Kurva-U kaku" },
+  ja: { a: "引き出し長とゼンマイ力", b: "移動フック ±1 mm 補正", c: "ロックと直進性", ext: "長さ", trq: "トルク", inM: "押し当て（-1 mm）", outM: "引っ掛け（+1 mm）", zero: "0.0 mm 誤差なし ✓", lkd: "ロック中", fre: "解除", stiff: "U字断面で自立" },
+  fr: { a: "Sortie & couple ressort", b: "Crochet mobile (±1 mm)", c: "Blocage & rigidité", ext: "Sortie", trq: "Couple", inM: "BUTÉE INT. (-1 mm)", outM: "ACCROCHE EXT. (+1 mm)", zero: "Zéro exact 0,0 mm ✓", lkd: "VERROUILLÉ", fre: "LIBRE", stiff: "Profil en U rigide" },
+};
+export function tapeState(tc) {
+  let ext = 0.03, lock = 0, hookShift = 0; // ext in 0.03..0.42 (0.15m..2.50m)
+  if (tc < 6) { ext = lerp(0.03, 0.42, sm(tc / 5.4)); }
+  else if (tc < 12) { ext = 0.42; }
+  else if (tc < 18) { ext = 0.42; lock = sm((tc - 12) / 2.2); }
+  else if (tc < 24) { ext = 0.42; lock = 1; hookShift = Math.sin(((tc - 18) / 6) * TAU); } // -1..+1
+  else if (tc < 30) { ext = 0.42; lock = 1 - sm((tc - 24) / 2.4); }
+  else { ext = lerp(0.42, 0.03, sm((tc - 30) / 5.2)); lock = 0; }
+  const meters = 0.15 + ((ext - 0.03) / 0.39) * 2.35;
+  const torque = 0.10 + ((ext - 0.03) / 0.39) * 0.78;
+  return { ext, lock, hookShift, meters, torque };
+}
+function paintTm(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TML[lg] || TML.en, st = stepIdx(TM_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 5, T.a, fs); frame(1, st === 3, T.b, fs); frame(2, st === 1 || st === 2 || st === 4, T.c, fs);
+  const S = tapeState(tc);
+  // A: extension & spring torque curve
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (m) => bot - c01(m / 2.7) * ch;
+    g.strokeStyle = "#f5c518"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = yOf(tapeState(u * TM_T).meters); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.setLineDash([3, 2]); g.strokeStyle = "#f97316"; g.lineWidth = 1.4; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = bot - c01(tapeState(u * TM_T).torque) * ch * 0.85; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke(); g.setLineDash([]);
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / TM_T) * w, yOf(S.meters), 3.4, 0, TAU); g.fill();
+    fit(S.meters.toFixed(2) + " m · " + S.torque.toFixed(2) + " N·m", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", "#f5c518");
+  }
+  // B: floating end-hook ±1 mm compensation
+  { const [a, b] = cols[1], x0 = a + 8, x1 = b - 8, w = x1 - x0, cy = H * 0.50;
+    const dx = S.hookShift * (small ? 5 : 7);
+    // yellow blade
+    g.fillStyle = "#f5c518"; g.fillRect(x0 + 4, cy - 6, w * 0.58, 12);
+    // rivet slot
+    g.fillStyle = C.dark ? "#1e293b" : "#475569"; g.fillRect(x0 + w * 0.42, cy - 2.5, 14, 5);
+    // L-hook moving horizontally by dx
+    const hx = x0 + w * 0.58 + dx;
+    g.fillStyle = "#94a3b8"; g.fillRect(hx - 14, cy - 7.5, 18, 3.5); g.fillRect(hx + 2, cy - 7.5, 4, 20);
+    // brass rivet
+    g.fillStyle = "#d97706"; g.beginPath(); g.arc(x0 + w * 0.49, cy, 2.8, 0, TAU); g.fill();
+    const modeTxt = st === 3 ? (S.hookShift >= 0 ? T.outM : T.inM) : T.zero;
+    fit(modeTxt, (x0 + x1) / 2, H - (small ? 6 : 8), w, fs2 - 0.8, true, "center", st === 3 ? "#38bdf8" : "#3ae07a");
+  }
+  // C: thumb lock pill + U-curve badge
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const isLkd = S.lock > 0.5;
+    g.fillStyle = isLkd ? "rgba(239,68,68,.18)" : "rgba(58,224,122,.16)";
+    g.strokeStyle = isLkd ? "#ef4444" : "#3ae07a"; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 20 : 24, 6); g.fill(); g.stroke();
+    fit(isLkd ? T.lkd : T.fre, cx, small ? 42 : 50, w - 6, fs2, true, "center", isLkd ? "#ef4444" : "#3ae07a");
+    // U-curve cross section icon
+    g.strokeStyle = "#f5c518"; g.lineWidth = 2.4; g.beginPath();
+    g.moveTo(cx - 14, small ? 64 : 74); g.quadraticCurveTo(cx, small ? 76 : 88, cx + 14, small ? 64 : 74); g.stroke();
+    fit(T.stiff, cx, H - (small ? 5 : 7), w, fs2 - 1, false, "center", C.mute);
+  }
+}
+paintTm.cols = [0.42, 0.30, 0.28];
+export const makeTapeHud = () => makeHud("tape", "tape-hud", "📏", "Hide / show diagram", paintTm);
+
+// ---- 18. Folding umbrella ----
+export const UM_T = 36, UM_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const UML = {
+  en: { a: "Runner & canopy span", b: "4-bar rib linkage", c: "Catch & tension", lkd: "CATCH LOCKED", rel: "RELEASED", ten: "Dome tension" },
+  "zh-TW": { a: "滑環高度與傘面展開角", b: "四連桿傘骨幾何", c: "頂端卡榫與張力", lkd: "卡榫已扣緊", rel: "按鍵釋放收傘", ten: "圓頂張力" },
+  id: { a: "Tinggi runner & bentang", b: "Tautan 4-batang rusuk", c: "Kait & tegangan", lkd: "KAIT TERKUNCI", rel: "DILEPAS", ten: "Tegangan kubah" },
+  ja: { a: "ロクロ高さと展開角度", b: "4節リンク親骨機構", c: "ストッパーと張力", lkd: "ロック完了", rel: "解除・収納中", ten: "ドーム張力" },
+  fr: { a: "Coulant & ouverture", b: "Biellette 4 barres", c: "Loquet & tension", lkd: "VERROUILLÉ", rel: "RELÂCHÉ", ten: "Tension dôme" },
+};
+export function umbrellaState(tc) {
+  let k = 0, caught = false, btnPress = 0;
+  if (tc < 6) { k = 0.45 * sm(tc / 5.4); }
+  else if (tc < 12) { k = 0.45 + 0.51 * sm((tc - 6) / 5.4); }
+  else if (tc < 18) { k = 0.96 + 0.04 * sm((tc - 12) / 3.0); caught = tc > 14; }
+  else if (tc < 24) { k = 1.0; caught = true; }
+  else if (tc < 30) { btnPress = tc < 26.5 ? sm((tc - 24) / 1.0) : 1 - sm((tc - 26.5) / 1.5); caught = false; k = 1.0 - 0.45 * sm((tc - 25.2) / 4.4); }
+  else { k = 0.55 * (1 - sm((tc - 30) / 5.2)); }
+  const spanDeg = Math.round(k * 78);
+  const tension = caught ? 1.0 : c01(k * 0.85);
+  return { k, caught, btnPress, spanDeg, tension };
+}
+function paintUm(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = UML[lg] || UML.en, st = stepIdx(UM_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 5, T.a, fs); frame(1, st === 1 || st === 3, T.b, fs); frame(2, st === 2 || st === 3 || st === 4, T.c, fs);
+  const S = umbrellaState(tc);
+  // A: span angle curve
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (d) => bot - c01(d / 85) * ch;
+    g.strokeStyle = "#3b82f6"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = yOf(umbrellaState(u * UM_T).spanDeg); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / UM_T) * w, yOf(S.spanDeg), 3.4, 0, TAU); g.fill();
+    fit(S.spanDeg + "° (" + Math.round(S.k * 100) + "%)", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", "#3b82f6");
+  }
+  // B: 4-bar linkage cutaway
+  { const [a, b] = cols[1], cx = (a + b) / 2, topY = small ? 26 : 30, botY = H - (small ? 12 : 14);
+    const L = Math.min((b - a) * 0.42, (botY - topY) * 0.85);
+    const ang = lerp(0.12, 1.32, S.k);
+    // central shaft
+    g.strokeStyle = C.mute; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx, topY); g.lineTo(cx, botY); g.stroke();
+    // runner position along shaft
+    const runY = lerp(botY - 10, topY + L * 0.36, S.k);
+    g.fillStyle = "#f59e0b"; g.fillRect(cx - 5, runY - 4, 10, 8);
+    // left & right ribs + stretchers
+    for (const s of [-1, 1]) {
+      const rx = cx + s * Math.sin(ang) * L, ry = topY + Math.cos(ang) * L;
+      const mx = cx + s * Math.sin(ang) * L * 0.45, my = topY + Math.cos(ang) * L * 0.45;
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, topY); g.quadraticCurveTo(mx, my - 5 * S.k, rx, ry); g.stroke();
+      g.strokeStyle = "#3ae07a"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx + s * 4, runY); g.lineTo(mx, my); g.stroke();
+    }
+  }
+  // C: top catch lock + dome tension
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    g.fillStyle = S.caught ? "rgba(58,224,122,.16)" : "rgba(245,158,11,.16)";
+    g.strokeStyle = S.caught ? "#3ae07a" : "#f59e0b"; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 28 : 34, w, small ? 18 : 22, 5); g.fill(); g.stroke();
+    fit(S.caught ? T.lkd : T.rel, cx, small ? 41 : 49, w - 6, fs2 - 0.8, true, "center", S.caught ? "#3ae07a" : "#f59e0b");
+    fit(T.ten + " " + Math.round(S.tension * 100) + "%", cx, small ? 60 : 70, w, fs2 - 1, false, "center", C.mute);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 66 : 76, w, small ? 6 : 8);
+    g.fillStyle = "#3b82f6"; g.fillRect(x0, small ? 66 : 76, w * S.tension, small ? 6 : 8);
+  }
+}
+paintUm.cols = [0.40, 0.34, 0.26];
+export const makeUmbrellaHud = () => makeHud("umbrella", "umbrella-hud", "☂️", "Hide / show diagram", paintUm);
+
+// ---- 19. Zipper ----
+export const ZP_T = 36, ZP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const ZPL = {
+  en: { a: "Y-channel slider cutaway", b: "Mesh & side-pull lock", c: "Slider action", lock: "Side-pull lock", wedge: "Wedge pry", up: "ZIPPING UP ▲", hold: "LOCKED TIGHT ✓", dn: "UNZIPPING ▼", rdy: "STAGGERED" },
+  "zh-TW": { a: "拉頭 Y 字導軌剖面", b: "咬合鎖力與分齒楔塊", c: "拉頭動作", lock: "抗橫拉鎖力", wedge: "楔塊分齒力", up: "往上拉咬合 ▲", hold: "拉直鎖死 ✓", dn: "往下拉分開 ▼", rdy: "交錯待命" },
+  id: { a: "Potongan saluran-Y slider", b: "Kunci & baji pemisah", c: "Arah slider", lock: "Kunci tarik samping", wedge: "Baji pemisah", up: "MENUTUP ▲", hold: "TERKUNCI RAPAT ✓", dn: "MEMBUKA ▼", rdy: "SELANG-SELING" },
+  ja: { a: "Y字スライダー内部断面", b: "噛み合い固定と開離力", c: "スライダー動作", lock: "横引き耐力", wedge: "くさび分離力", up: "引き上げ噛合 ▲", hold: "完全ロック ✓", dn: "引き下げ分離 ▼", rdy: "互い違い待機" },
+  fr: { a: "Coupe canal en Y", b: "Verrouillage & coin", c: "Action curseur", lock: "Tenue latérale", wedge: "Coin séparateur", up: "FERMETURE ▲", hold: "VERROUILLÉ ✓", dn: "OUVERTURE ▼", rdy: "EN QUINCONCE" },
+};
+export function zipperState(tc) {
+  let ys = 0.03, dir = 0; // dir: +1 zip up, 0 hold, -1 unzip
+  if (tc < 6) { ys = 0.03; dir = 0; }
+  else if (tc < 12) { ys = lerp(0.03, 0.29, sm((tc - 6) / 5.5)); dir = 1; }
+  else if (tc < 18) { ys = lerp(0.29, 0.56, sm((tc - 12) / 5.5)); dir = 1; }
+  else if (tc < 24) { ys = 0.56; dir = 0; }
+  else if (tc < 30) { ys = lerp(0.56, 0.29, sm((tc - 24) / 5.5)); dir = -1; }
+  else { ys = lerp(0.29, 0.03, sm((tc - 30) / 5.5)); dir = -1; }
+  const zippedFrac = c01((ys - 0.03) / 0.53);
+  const lockStr = zippedFrac * (dir === -1 ? 0.65 : 1.0);
+  const wedgeForce = dir === -1 ? 0.92 : dir === 1 ? 0.25 : 0.05;
+  return { ys, dir, zippedFrac, lockStr, wedgeForce };
+}
+function paintZp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ZPL[lg] || ZPL.en, st = stepIdx(ZP_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 1 || st === 2 || st === 4, T.a, fs); frame(1, st === 2 || st === 3 || st === 5, T.b, fs); frame(2, st === 1 || st === 3 || st === 4 || st === 5, T.c, fs);
+  const S = zipperState(tc);
+  // A: Y-channel cutaway
+  { const [a, b] = cols[0], cx = (a + b) / 2, topY = small ? 24 : 28, botY = H - (small ? 10 : 12), ch = botY - topY;
+    // outer Y walls
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(cx - 22, topY); g.lineTo(cx - 9, topY + ch * 0.55); g.lineTo(cx - 9, botY);
+    g.moveTo(cx + 22, topY); g.lineTo(cx + 9, topY + ch * 0.55); g.lineTo(cx + 9, botY); g.stroke();
+    // center diamond wedge
+    g.fillStyle = S.dir === -1 ? "#ef4444" : "#f59e0b";
+    g.beginPath(); g.moveTo(cx, topY + 2); g.lineTo(cx + 7, topY + ch * 0.28); g.lineTo(cx, topY + ch * 0.52); g.lineTo(cx - 7, topY + ch * 0.28); g.closePath(); g.fill();
+    // animated teeth moving through throat
+    const shift = ((tc * (S.dir === 0 ? 0.3 : S.dir * 2.2)) % 1 + 1) % 1;
+    g.fillStyle = "#eab308";
+    for (let i = 0; i < 6; i++) {
+      const u = ((i + shift) / 6);
+      const y = topY + u * ch;
+      const spread = u < 0.55 ? (0.55 - u) * 26 : 0;
+      g.fillRect(cx - 8 - spread, y - 2, 7, 3.5);
+      g.fillRect(cx + 1 + spread, y + 1, 7, 3.5);
+    }
+  }
+  // B: lock strength vs wedge separation bars
+  { const [a, b] = cols[1], x0 = a + 8, w = b - a - 16;
+    const bar = (y, lbl, frac, col) => {
+      fit(lbl, x0, y - 3, w * 0.72, fs2 - 0.8, false, "left", C.mute);
+      fit(Math.round(frac * 100) + "%", x0 + w, y - 3, w * 0.28, fs2 - 0.6, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(frac), small ? 6 : 8);
+    };
+    bar(small ? 36 : 44, T.lock, S.lockStr, "#3ae07a");
+    bar(small ? 64 : 76, T.wedge, S.wedgeForce, "#ef4444");
+  }
+  // C: slider status pill
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const isUp = S.dir > 0, isDn = S.dir < 0, isHold = st === 3;
+    const col = isUp ? "#3ae07a" : isDn ? "#ef4444" : isHold ? "#38bdf8" : "#f59e0b";
+    const lbl = isUp ? T.up : isDn ? T.dn : isHold ? T.hold : T.rdy;
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 34 : 42, w, small ? 22 : 26, 6); g.fill(); g.stroke();
+    fit(lbl, cx, small ? 49 : 59, w - 6, fs2 - 0.5, true, "center", col);
+    fit(Math.round(S.zippedFrac * 100) + "% zipped", cx, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", C.mute);
+  }
+}
+paintZp.cols = [0.38, 0.34, 0.28];
+export const makeZipperHud = () => makeHud("zipper", "zipper-hud", "🤐", "Hide / show diagram", paintZp);
+
+// ---- 20. Nail clipper (compound lever) ----
+export const NC_T = 36, NC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const NCL = {
+  en: { a: "Class-2 lever (L1 / L2 = 6.5×)", b: "Force multiplication", c: "Jaw gap & rebound", thb: "Thumb", jaw: "Jaw shear", cut: "CLEAN CUT ✓", reb: "Spring rebound" },
+  "zh-TW": { a: "省力槓桿（力臂比 6.5 倍）", b: "剪力放大倍率", c: "刃口間隙與回彈", thb: "拇指施力", jaw: "刀口剪力", cut: "俐落剪斷 ✓", reb: "彈簧鋼自動張開" },
+  id: { a: "Tuas kelas-2 (L1/L2 = 6,5×)", b: "Pelipatgandaan gaya", c: "Celah & pantulan", thb: "Jempol", jaw: "Gaya potong", cut: "TERPOTONG ✓", reb: "Baja pegas memantul" },
+  ja: { a: "第2種てこ（腕比 6.5倍）", b: "力の増幅倍率", c: "刃の隙間と復帰", thb: "親指の力", jaw: "刃先の剪断力", cut: "スパッと切断 ✓", reb: "バネ鋼が自動復帰" },
+  fr: { a: "Levier 2e genre (6,5×)", b: "Amplification de force", c: "Écart & rappel", thb: "Pouce", jaw: "Coupe mâchoire", cut: "COUPE NETTE ✓", reb: "Rappel ressort" },
+};
+export function clipperState(tc) {
+  let flip = 1, k = 0; // flip: 0 folded -> 1 flipped 180° ready; k: 0 open -> 1 closed shear
+  if (tc < 6) { flip = sm(tc / 4.6); k = 0; }
+  else if (tc < 12) { k = 0.45 * sm((tc - 6) / 5.2); }
+  else if (tc < 18) { k = 0.45 + 0.35 * sm((tc - 12) / 5.2); }
+  else if (tc < 24) { k = 0.80 + 0.16 * sm((tc - 18) / 5.2); }
+  else if (tc < 30) { k = 0.96 + 0.04 * sm((tc - 24) / 2.6); }
+  else { k = 1.0 - sm((tc - 30) / 4.8); }
+  const thumbN = Math.round(k * 10);
+  const jawN = Math.round(k * 65);
+  const gapMm = +(2.6 * (1 - k)).toFixed(1);
+  return { flip, k, thumbN, jawN, gapMm };
+}
+function paintNc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = NCL[lg] || NCL.en, st = stepIdx(NC_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 1 || st === 2, T.a, fs); frame(1, st === 1 || st === 2 || st === 3, T.b, fs); frame(2, st === 3 || st === 4 || st === 5, T.c, fs);
+  const S = clipperState(tc);
+  // A: Class-2 lever arm diagram
+  { const [a, b] = cols[0], x0 = a + 10, x1 = b - 10, w = x1 - x0, cy = H * 0.56;
+    const pinX = x1 - 12, saddleX = pinX - w * 0.16, thumbX = x0 + 6;
+    const tilt = (1 - S.k) * 14;
+    // fulcrum pin
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(pinX, cy - 12); g.lineTo(pinX, cy + 16); g.stroke();
+    // upper lever arm
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 3; g.beginPath(); g.moveTo(pinX, cy - 10); g.lineTo(thumbX, cy - 10 - tilt); g.stroke();
+    // lower jaw line
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + 8, cy + 12); g.lineTo(pinX + 6, cy + 12); g.stroke();
+    // L1 & L2 markers
+    fit("L1 (42mm)", (thumbX + pinX) / 2, cy - 16 - tilt * 0.4, w * 0.6, fs2 - 1.5, false, "center", "#3ae07a");
+    fit("L2", (saddleX + pinX) / 2, cy + 6, 26, fs2 - 1.5, true, "center", "#ef4444");
+    // thumb arrow & jaw arrow
+    g.fillStyle = "#3ae07a"; g.beginPath(); g.arc(thumbX, cy - 10 - tilt, 3.5, 0, TAU); g.fill();
+    g.fillStyle = "#ef4444"; g.beginPath(); g.arc(saddleX, cy - 4 + S.k * 6, 3.5, 0, TAU); g.fill();
+    fit("6.5× MA", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", "#f59e0b");
+  }
+  // B: Force multiplication bars
+  { const [a, b] = cols[1], x0 = a + 8, w = b - a - 16;
+    const bar = (y, lbl, val, maxV, col) => {
+      fit(lbl, x0, y - 3, w * 0.62, fs2 - 0.8, false, "left", C.mute);
+      fit(val + " N", x0 + w, y - 3, w * 0.38, fs2 - 0.5, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(val / maxV), small ? 6 : 8);
+    };
+    bar(small ? 36 : 44, T.thb, S.thumbN, 70, "#3ae07a");
+    bar(small ? 64 : 76, T.jaw, S.jawN, 70, "#ef4444");
+  }
+  // C: jaw gap & rebound readout
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const isCut = st === 4 && S.k > 0.96;
+    fit(S.gapMm.toFixed(1) + " mm", cx, small ? 44 : 52, w, fs + 1, true, "center", isCut ? "#ef4444" : "#38bdf8");
+    fit(isCut ? T.cut : T.reb, cx, H - (small ? 8 : 10), w, fs2 - 0.8, true, "center", isCut ? "#ef4444" : "#3ae07a");
+  }
+}
+paintNc.cols = [0.42, 0.32, 0.26];
+export const makeNailClipperHud = () => makeHud("nailclipper", "nailclipper-hud", "✂️", "Hide / show diagram", paintNc);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -1336,4 +1606,8 @@ export const HUD_REGISTRY = {
   riceCooker: makeRiceHud,
   compressor: makeCompressorHud,
   doorCloser: makeDoorCloserHud,
+  tapeMeasure: makeTapeHud,
+  foldingUmbrella: makeUmbrellaHud,
+  zipper: makeZipperHud,
+  nailClipper: makeNailClipperHud,
 };

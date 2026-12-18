@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, extrude, helix, spiral, lathe, cyl, box, bar, tube, rbox, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, DC_T, DC_STEPS, doorAngle, makeDoorCloserHud } from "./medviz.js";
+import { stepIdx, DC_T, DC_STEPS, doorAngle, makeDoorCloserHud, TM_T, TM_STEPS, tapeState, makeTapeHud, UM_T, UM_STEPS, umbrellaState, makeUmbrellaHud, ZP_T, ZP_STEPS, zipperState, makeZipperHud, NC_T, NC_STEPS, clipperState, makeNailClipperHud } from "./medviz.js";
 function mkLabel4(parent, text, color, x, y, z, w = 0.32) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -147,20 +147,38 @@ export function buildTapeMeasure() {
   const arc = []; for (let i = 0; i <= 24; i++) { const a = (i / 24) * 4.5; arc.push([Math.cos(a) * 0.075, Math.sin(a) * 0.075, 0.06]); }
   K.flow({ pts: arc, c0: 0xff9a3a, n: 10, speed: 0.12, size: 0.018, active: () => st.pull + st.wind });
   K.flow({ pts: [[0.1, 0.12, 0.03], [0.1, 0.0, 0.03]], c0: 0xff5a3a, n: 4, speed: 0.1, size: 0.022, active: () => st.lock });
-  let rot = 0;
-  return { K, closeup: "spring", steps: [[0, 2.5], [2.4, 4], [4, 5], [5, 8]],
+  const hud = makeTapeHud();
+  const lb = [
+    mkLabel4(K.root, "① Pull out → wind spring", "#f5c518", 0.0, 0.16, 0.10, 0.34),
+    mkLabel4(K.root, "② U-curve stands straight", "#38bdf8", 0.32, -0.02, 0.10, 0.34),
+    mkLabel4(K.root, "③ Thumb lock pinches blade", "#ef4444", 0.10, 0.15, 0.10, 0.34),
+    mkLabel4(K.root, "④ Floating hook ±1 mm zero", "#3ae07a", 0.54, -0.04, 0.10, 0.35),
+    mkLabel4(K.root, "⑤ Release lock → lift wedge", "#f59e0b", 0.10, 0.15, 0.10, 0.35),
+    mkLabel4(K.root, "⑥ Spiral spring reels back", "#38bdf8", 0.0, 0.16, 0.10, 0.34),
+  ];
+  const CAMS = [
+    [[0.08, -0.02, 0], 0.72, [0.2, 0.25, 1.8]],
+    [[0.26, -0.08, 0], 0.68, [0.55, 0.35, 1.7]],
+    [[0.10, 0.0, 0], 0.54, [0.25, 0.3, 1.8]],
+    [[0.46, -0.10, 0], 0.46, [0.4, 0.25, 1.7]],
+    [[0.10, 0.0, 0], 0.56, [0.25, 0.3, 1.8]],
+    [[0.04, -0.02, 0], 0.70, [0.15, 0.25, 1.8]],
+  ];
+  return { K, closeup: "spring", steps: TM_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { case: [0, 0, -0.35], clip: [-0.15, 0, -0.3], arbor: [0, 0, 0.35], spring: [0, 0, 0.25], drum: [0, 0, 0.15], blade: [0.15, -0.12, 0.1], lock: [0.05, 0.22, 0.1] },
     animate(t) {
-      const tc = t % 8;
-      const L = tc < 2.5 ? lerp(0.03, 0.42, sm(tc / 2.5)) : tc < 5 ? 0.42 : tc < 7.5 ? lerp(0.42, 0.03, sm((tc - 5) / 2.5)) : 0.03;
-      const lock = tc > 2.6 && tc < 4.2 ? sm((tc - 2.6) / 0.3) * (1 - sm((tc - 3.9) / 0.3)) : 0;
-      st.pull = tc > 0.1 && tc < 2.4 ? 1 : 0; st.wind = tc > 5.1 && tc < 7.4 ? 1 : 0; st.lock = lock > 0.5 ? 1 : 0;
+      const p = ((t % TM_T) + TM_T) % TM_T, ph = stepIdx(TM_STEPS, p);
+      const S = tapeState(p);
+      const L = S.ext, lock = S.lock;
+      st.pull = p < 5.6 ? 1 : 0; st.wind = p >= 30.2 && p < 35.4 ? 1 : 0; st.lock = lock > 0.5 ? 1 : 0;
       const ang = -(L - 0.03) / 0.075; drum.rotation.z = ang; sp.rotation.z = ang * 0.35;
       spm.scale.set(1 - (L - 0.03) * 0.25, 1 - (L - 0.03) * 0.25, 6);
       bladeG.position.set(0.0, 0, 0); blade.position.set(0.0, 0.015, 0); blade.scale.x = L + 0.1; blade.position.x = 0.04;
       bm.map.repeat.set((L + 0.1) * 2.5, 1);
-      hookG.position.set(0.04 + L + 0.1, -0.118, 0);
+      hookG.position.set(0.04 + L + 0.1 + S.hookShift * 0.012, -0.118, 0);
       btn.position.y = -lock * 0.018;
+      fadeLb4(lb, ph); hud.draw(p);
     } };
 }
 
@@ -205,15 +223,33 @@ export function buildFoldingUmbrella() {
   K.flow({ pts: [[0.04, 0.08, 0.0], [0.04, 0.45, 0.0]], c0: 0xff9a3a, n: 8, speed: 0.4, size: 0.022, active: () => st.spring });
   for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.4; K.flow({ pts: [[Math.cos(a) * 0.2, 0.5, Math.sin(a) * 0.2], [Math.cos(a) * 0.55, 0.47, Math.sin(a) * 0.55]], c0: 0x4dff9a, n: 4, speed: 0.25, size: 0.022, active: () => st.ribs }); }
   const ry = (psi) => { const px = S * Math.sin(psi), py = CY - S * Math.cos(psi), dx = px - 0.026; return py - Math.sqrt(Math.max(1e-6, LS * LS - dx * dx)); };
-  const tmp = V(0, 0, 0);
-  return { K, closeup: "runner", steps: [[0, 1.5], [1.4, 2.1], [2, 2.8], [2.5, 4.5]],
+  const hud = makeUmbrellaHud();
+  const lb = [
+    mkLabel4(K.root, "① Push runner up shaft", "#f59e0b", 0.14, 0.22, 0.12, 0.38),
+    mkLabel4(K.root, "② 4-bar linkage unfolds ribs", "#38bdf8", 0.28, 0.42, 0.12, 0.40),
+    mkLabel4(K.root, "③ Top spring catch locks", "#3ae07a", 0.12, 0.56, 0.12, 0.38),
+    mkLabel4(K.root, "④ Tensioned rigid dome", "#3b82f6", 0.0, 0.72, 0.12, 0.38),
+    mkLabel4(K.root, "⑤ Press button → free catch", "#ef4444", 0.14, -0.04, 0.12, 0.40),
+    mkLabel4(K.root, "⑥ Ribs fold around shaft", "#a855f7", 0.16, 0.32, 0.12, 0.38),
+  ];
+  const CAMS = [
+    [[0.0, 0.22, 0], 1.15, [0.4, 0.3, 1.8]],
+    [[0.0, 0.36, 0], 1.25, [0.5, 0.35, 1.8]],
+    [[0.0, 0.45, 0], 0.85, [0.35, 0.25, 1.8]],
+    [[0.0, 0.42, 0], 1.35, [0.45, 0.55, 1.8]],
+    [[0.0, 0.14, 0], 1.05, [0.35, 0.2, 1.8]],
+    [[0.0, 0.26, 0], 1.18, [0.4, 0.3, 1.8]],
+  ];
+  return { K, closeup: "runner", steps: UM_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { canopy: [0, 0.4, 0], shaft: [0, 0, 0], handle: [0, -0.25, 0], runner: [0.25, -0.05, 0], crown: [0, 0.2, 0.2], ribs: [0, 0.12, -0.35], stretchers: [0, -0.1, 0.35] },
     animate(t) {
-      const tc = t % 9;
-      const k = tc < 2 ? 0 : tc < 2.8 ? 1 - Math.pow(1 - (tc - 2) / 0.8, 3) : tc < 6 ? 1 : tc < 8 ? 1 - sm((tc - 6) / 2) : 0;
+      const p = ((t % UM_T) + UM_T) % UM_T, ph = stepIdx(UM_STEPS, p);
+      const S = umbrellaState(p);
+      const k = S.k;
       const psi = lerp(0.07, 1.32, k); const yR = ry(psi);
-      st.spring = tc > 1.95 && tc < 2.85 ? 1 : 0; st.ribs = tc > 2.2 && tc < 3.6 ? 1 : 0;
-      btn.position.z = 0.028 - (tc > 1.4 && tc < 2.3 ? 0.006 : 0);
+      st.spring = p < 12.2 ? 1 : 0; st.ribs = p >= 5.5 && p < 18.0 ? 1 : 0;
+      btn.position.z = 0.028 - S.btnPress * 0.008;
       run.position.y = yR; spr.position.y = 0.06; spr.scale.y = Math.max(0.02, yR - 0.03 - 0.06);
       for (let i = 0; i < N; i++) {
         ribs[i].rotation.z = psi * 1; // rotates down-pointing rib outward (+x of the rotated frame)
@@ -224,6 +260,7 @@ export function buildFoldingUmbrella() {
       }
       pos[0] = 0; pos[1] = CY + 0.005; pos[2] = 0; cgeo.attributes.position.needsUpdate = true; cgeo.computeVertexNormals(); cgeo.computeBoundingSphere();
       for (let i = 0; i < N; i++) { const o1 = 3 + (i * M + M - 1) * 3, o2 = 3 + (((i + 1) % N) * M + M - 1) * 3; setBar(edges[i], V(pos[o1], pos[o1 + 1], pos[o1 + 2]), V(pos[o2], pos[o2 + 1], pos[o2 + 2])); }
+      fadeLb4(lb, ph); hud.draw(p);
     } };
 }
 
@@ -266,15 +303,35 @@ export function buildZipper() {
   for (const s of [-1, 1]) { K.flow({ pts: [[s * 0.06, 0.06, 0.02], [s * 0.012, 0.0, 0.02]], c0: 0xffd24a, n: 4, speed: 0.08, size: 0.016, parent: sl, active: () => st.up }); K.flow({ pts: [[s * 0.006, 0.02, 0.02], [s * 0.06, 0.07, 0.02]], c0: 0xff7a3a, n: 4, speed: 0.08, size: 0.016, parent: sl, active: () => st.down }); }
   const off = (y, ys) => { const d = y - (ys - 0.012); return d <= 0 ? 0 : d < 0.05 ? 0.024 * sm(d / 0.05) + d * 0.12 : 0.024 + 0.006 + (d - 0.05) * 0.32; };
   const slope = (y, ys) => (off(y + 0.002, ys) - off(y - 0.002, ys)) / 0.004;
-  return { K, closeup: "slider", steps: [[0, 1], [1, 3], [2.5, 4.5], [5, 7.5]],
+  const hud = makeZipperHud();
+  const lb = [
+    mkLabel4(K.root, "① Staggered hooks & hollows", "#eab308", 0.0, 0.24, 0.08, 0.34),
+    mkLabel4(K.root, "② Y-channel guides teeth in", "#3ae07a", 0.0, 0.26, 0.08, 0.34),
+    mkLabel4(K.root, "③ Tilt → hook drops in hollow", "#f59e0b", 0.0, 0.42, 0.08, 0.35),
+    mkLabel4(K.root, "④ Straightened = locked tight", "#38bdf8", 0.0, 0.34, 0.08, 0.35),
+    mkLabel4(K.root, "⑤ Diamond wedge drives down", "#ef4444", 0.0, 0.42, 0.08, 0.35),
+    mkLabel4(K.root, "⑥ Wedge pries teeth apart", "#fb923c", 0.0, 0.22, 0.08, 0.34),
+  ];
+  const CAMS = [
+    [[0.0, 0.26, 0], 0.72, [0.25, 0.15, 1.8]],
+    [[0.0, 0.22, 0], 0.56, [0.2, 0.12, 1.8]],
+    [[0.0, 0.42, 0], 0.50, [0.25, 0.12, 1.8]],
+    [[0.0, 0.34, 0], 0.68, [0.3, 0.18, 1.8]],
+    [[0.0, 0.42, 0], 0.50, [0.25, 0.12, 1.8]],
+    [[0.0, 0.22, 0], 0.64, [0.25, 0.15, 1.8]],
+  ];
+  return { K, closeup: "slider", steps: ZP_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { tapeL: [-0.12, 0, -0.05], tapeR: [0.12, 0, -0.05], teethL: [-0.06, 0, 0.08], teethR: [0.06, 0, 0.08], stopper: [0, -0.1, 0.1], slider: [0, 0, 0.2], pull: [0, 0, 0.3] },
     animate(t) {
-      const tc = t % 8;
-      const ys = tc < 1 ? 0.03 : tc < 4 ? lerp(0.03, 0.56, sm((tc - 1) / 3)) : tc < 5 ? 0.56 : tc < 7.5 ? lerp(0.56, 0.03, sm((tc - 5) / 2.5)) : 0.03;
-      st.up = tc > 1.05 && tc < 3.95 ? 1 : 0; st.down = tc > 5.05 && tc < 7.45 ? 1 : 0;
+      const p = ((t % ZP_T) + ZP_T) % ZP_T, ph = stepIdx(ZP_STEPS, p);
+      const S = zipperState(p);
+      const ys = S.ys;
+      st.up = S.dir > 0 ? 1 : 0; st.down = S.dir < 0 ? 1 : 0;
       sl.position.y = ys; tab.position.y = ys; tabPiv.rotation.x = st.up ? -0.5 : st.down ? 0.5 : 0.15;
       for (const [id, s] of [["teethL", -1], ["teethR", 1]]) teeth[id].forEach((g, k) => { const y = Y0 + k * P + (s > 0 ? P / 2 : 0); const o = off(y, ys); g.position.set(s * (0.0065 + o), y, 0); g.rotation.z = -s * Math.atan(slope(y, ys)) * 0.8; });
-      for (const tp of tapes) { const p = tp.g.attributes.position, b = tp.base; for (let i = 0; i < p.count; i++) { const x0 = b[i * 3], y = b[i * 3 + 1] + (NT * P) / 2 - 0.01; const o = off(y, ys); p.setXYZ(i, tp.s * (0.016 + o + (x0 + TW / 2)), y, -0.001); } p.needsUpdate = true; tp.g.computeBoundingSphere(); }
+      for (const tp of tapes) { const posA = tp.g.attributes.position, b = tp.base; for (let i = 0; i < posA.count; i++) { const x0 = b[i * 3], y = b[i * 3 + 1] + (NT * P) / 2 - 0.01; const o = off(y, ys); posA.setXYZ(i, tp.s * (0.016 + o + (x0 + TW / 2)), y, -0.001); } posA.needsUpdate = true; tp.g.computeBoundingSphere(); }
+      fadeLb4(lb, ph); hud.draw(p);
     } };
 }
 
@@ -304,12 +361,36 @@ export function buildNailClipper() {
   K.flow({ pts: [[-0.29, 0.16, 0.0], [-0.29, 0.1, 0.0]], c0: 0x4dff9a, n: 3, speed: 0.05, size: 0.02, active: () => st.press });
   K.flow({ pts: [[FX, 0.1, 0.03], [FX, 0.03, 0.03]], c0: 0xff4a2a, n: 4, speed: 0.06, size: 0.03, active: () => st.clamp });
   K.flow({ pts: [[FX, -0.06, 0.03], [FX, 0.0, 0.03]], c0: 0xff4a2a, n: 4, speed: 0.06, size: 0.03, active: () => st.clamp });
-  return { K, closeup: "pin", steps: [[0, 1.5], [1.5, 2.5], [2.2, 3.2], [3, 4.5]],
+  const hud = makeNailClipperHud();
+  const lb = [
+    mkLabel4(K.root, "① Flip lever 180° onto pin", "#38bdf8", -0.06, 0.16, 0.08, 0.32),
+    mkLabel4(K.root, "② Light thumb press (10 N)", "#3ae07a", -0.24, 0.18, 0.08, 0.32),
+    mkLabel4(K.root, "③ Class-2 lever: 6.5× force", "#f59e0b", 0.04, 0.14, 0.08, 0.32),
+    mkLabel4(K.root, "④ 65 N closes upper jaw", "#fb923c", 0.10, 0.10, 0.08, 0.30),
+    mkLabel4(K.root, "⑤ Curved jaws shear cleanly", "#ef4444", 0.14, 0.06, 0.08, 0.32),
+    mkLabel4(K.root, "⑥ Spring steel rebounds open", "#a855f7", -0.08, 0.12, 0.08, 0.32),
+  ];
+  const CAMS = [
+    [[-0.08, 0.04, 0], 0.56, [0.25, 0.35, 1.8]],
+    [[-0.14, 0.06, 0], 0.54, [0.2, 0.3, 1.8]],
+    [[0.02, 0.04, 0], 0.44, [0.3, 0.25, 1.8]],
+    [[0.08, 0.02, 0], 0.38, [0.35, 0.22, 1.8]],
+    [[0.11, 0.02, 0], 0.34, [0.45, 0.2, 1.7]],
+    [[-0.06, 0.04, 0], 0.54, [0.25, 0.3, 1.8]],
+  ];
+  return { K, closeup: "pin", steps: NC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { lowerJaw: [0, -0.12, 0], upperJaw: [0, 0.02, 0.12], rivet: [-0.1, 0, 0.15], pin: [0, 0.12, 0.15], lever: [0, 0.25, 0], file: [0, 0.3, -0.1], ring: [-0.15, -0.05, 0] },
     animate(t) {
-      const tc = t % 6;
-      const k = tc < 1.5 ? 0 : tc < 3 ? sm((tc - 1.5) / 1.5) : tc < 4.5 ? 1 : tc < 5.4 ? 1 - sm((tc - 4.5) / 0.9) : 0;
-      st.press = tc > 1.5 && tc < 4.5 ? 1 : 0; st.clamp = tc > 2.6 && tc < 4.5 ? 1 : 0;
-      uj.rotation.z = -0.075 * k; pin.position.y = 0.004 * k; lev.position.y = 0.074 + 0.004 * k - 0.022 * k * 0; lev.rotation.z = lerp(-0.16, -0.01, k);
+      const p = ((t % NC_T) + NC_T) % NC_T, ph = stepIdx(NC_STEPS, p);
+      const S = clipperState(p);
+      const k = S.k;
+      st.press = p >= 6.2 && p < 29.8 ? 1 : 0; st.clamp = p >= 18.0 && p < 29.8 ? 1 : 0;
+      uj.rotation.z = -0.075 * k; pin.position.y = 0.004 * k;
+      lev.position.y = 0.074 + 0.004 * k;
+      // Smooth 180-deg flip in step 1 (flip 0 -> 1), then lever press
+      lev.rotation.y = (1 - S.flip) * Math.PI;
+      lev.rotation.z = lerp(-0.16, -0.01, k);
+      fadeLb4(lb, ph); hud.draw(p);
     } };
 }
