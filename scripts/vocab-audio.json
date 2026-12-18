@@ -5368,5 +5368,185 @@
   "file": "align-ex2.mp3",
   "text": "Let’s align on the delivery schedule before we tell the customer.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "carbide-word.mp3",
+  "text": "carbide",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "carbide-ex1.mp3",
+  "text": "The pen tip houses a microscopic tungsten carbide ball that resists wear.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "carbide-ex2.mp3",
+  "text": "We switched to carbide end mills so the blades stay sharp longer.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "detent-word.mp3",
+  "text": "detent",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "detent-ex1.mp3",
+  "text": "The rotary cam drops into a shallow detent to lock the pen tip out.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "detent-ex2.mp3",
+  "text": "You can feel each crisp detent as you turn the camera mode dial.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rebound-word.mp3",
+  "text": "rebound",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rebound-ex1.mp3",
+  "text": "When you click again, the spring rebounds and pulls the tip inside.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rebound-ex2.mp3",
+  "text": "Orders began to rebound right after the holiday slowdown.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "impulse-word.mp3",
+  "text": "impulse",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "impulse-ex1.mp3",
+  "text": "Each escape tooth gives the pallet fork a tiny impulse to keep the balance wheel swinging.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "impulse-ex2.mp3",
+  "text": "Resist the impulse to change two settings at once while troubleshooting.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "turnstile-word.mp3",
+  "text": "turnstile",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "turnstile-ex1.mp3",
+  "text": "The escapement acts like a turnstile, releasing just one gear tooth per beat.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "turnstile-ex2.mp3",
+  "text": "Tap your card at the subway turnstile and walk straight through.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rhythm-word.mp3",
+  "text": "rhythm",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rhythm-ex1.mp3",
+  "text": "The hairspring keeps the balance wheel swinging at a rock-steady rhythm.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rhythm-ex2.mp3",
+  "text": "Once the assembly line hits its rhythm, output stays predictable.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "particulate-word.mp3",
+  "text": "particulate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "particulate-ex1.mp3",
+  "text": "The HEPA filter traps microscopic particulates that escape the cyclone.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "particulate-ex2.mp3",
+  "text": "Air quality monitors track fine particulate levels indoors.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "airfoil-word.mp3",
+  "text": "airfoil",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "airfoil-ex1.mp3",
+  "text": "Each fan blade has a curved airfoil profile to push air quietly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "airfoil-ex2.mp3",
+  "text": "Engineers tweak the airfoil pitch to move more air with less noise.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "worm-gear-word.mp3",
+  "text": "worm gear",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "worm-gear-ex1.mp3",
+  "text": "A worm gear on the motor shaft drops 1,200 RPM down to a gentle 4 RPM.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "worm-gear-ex2.mp3",
+  "text": "Worm gears are great for hoists because they don’t easily back-drive.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "clutch-word.mp3",
+  "text": "clutch",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clutch-ex1.mp3",
+  "text": "Pulling the clutch knob disconnects the oscillating gears while the blades keep spinning.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clutch-ex2.mp3",
+  "text": "Release the clutch smoothly so the gearbox engages without a jolt.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "crank-word.mp3",
+  "text": "crank",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crank-ex1.mp3",
+  "text": "A small crank pin on the slow nylon gear drives the connecting link.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crank-ex2.mp3",
+  "text": "Turn the hand crank clockwise to lower the awning.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sweep-word.mp3",
+  "text": "sweep",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sweep-ex1.mp3",
+  "text": "The four-bar linkage makes the fan head sweep evenly from left to right.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sweep-ex2.mp3",
+  "text": "The radar beam completes a full sweep every four seconds.",
+  "voice": "en-US-GuyNeural"
  }
 ]

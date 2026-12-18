@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { stepIdx, BLB_T, BLB_STEPS, blbTemp, makeBulbHud, PH_T, PH_STEPS, makePhoneHud, LK_T, LK_STEPS, LK_HS, LK_WRONG, makeLockHud } from "./medviz.js";
+import { stepIdx, BLB_T, BLB_STEPS, blbTemp, makeBulbHud, PH_T, PH_STEPS, makePhoneHud, LK_T, LK_STEPS, LK_HS, LK_WRONG, makeLockHud, PN_T, PN_STEPS, makePenHud, CK_T, CK_STEPS, makeClockHud } from "./medviz.js";
 function mkLabel(parent, text, color, x, y, z, w = 0.24) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -514,18 +514,44 @@ function buildPen() {
   for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; const f = K.add("plunger", box(0.006, 0.12, 0.006), "blue", plG); f.position.set(Math.sin(a) * 0.031, 0.48, Math.cos(a) * 0.031); f.rotation.y = a; }
   K.add("barrel", lathe([[0.012, -0.625], [0.02, -0.6], [0.04, -0.54], [0.056, -0.47], [0.057, -0.455], [0.05, -0.455]], 64), "steel", bg);
   const grip = K.add("barrel", cyl(0.06, 0.16, 64, 0.06, true), "knurl", bg); grip.position.y = -0.36; grip.material.transparent = true; grip.material.opacity = 0.55; grip.material.depthWrite = false;
-  K.flow({ pts: [[0, 0.75, 0], [0, 0.58, 0]], c0: 0x5fb8ff, n: 5, speed: 0.25, size: 0.03, active: (t) => { const p = t % 2; return p < 0.45 ? 1 : 0; } });
-  K.flow({ pts: [[0.09, -0.48, 0], [0.09, -0.34, 0]], c0: 0x4dff9a, n: 5, speed: 0.2, size: 0.025, active: (t) => { const p = t % 2; return p > 0.4 && p < 0.9 ? 1 : 0; } });
-  return { K, closeup: "ratchet", steps: [[0, 0.4], [0.25, 0.85], [0.9, 2.0], [2.0, 3.0]],
+  let pnPh = 0;
+  K.flow({ pts: [[0, 0.75, 0], [0, 0.58, 0]], c0: 0x5fb8ff, n: 5, speed: 0.25, size: 0.03, active: () => (pnPh === 0 || pnPh === 4 ? 1 : 0) });
+  K.flow({ pts: [[0.09, -0.48, 0], [0.09, -0.34, 0]], c0: 0x4dff9a, n: 5, speed: 0.2, size: 0.025, active: () => (pnPh === 2 || pnPh === 5 ? 1 : 0) });
+  const lb = [
+    mkLabel(K.root, "1 PRESS PLUNGER", "#5fb8ff", 0.22, 0.48, 0.08, 0.34),
+    mkLabel(K.root, "2 CAM STEPS PAST RIB", "#ff9820", 0.24, 0.28, 0.08, 0.38),
+    mkLabel(K.root, "3 LOCKED OUT (SHALLOW)", "#3ae07a", 0.25, 0.26, 0.08, 0.40),
+    mkLabel(K.root, "4 CARBIDE BALL WRITES", "#5fb8ff", 0.24, -0.56, 0.08, 0.40),
+    mkLabel(K.root, "5 PRESS AGAIN", "#ff9820", 0.22, 0.48, 0.08, 0.32),
+    mkLabel(K.root, "6 RETRACT (DEEP GROOVE)", "#3ae07a", 0.25, 0.26, 0.08, 0.40),
+  ];
+  const hud = makePenHud();
+  const CAMS = [
+    [[0, 0.32, 0], 0.42, [0.8, 0.2, 1.3]],
+    [[0, 0.26, 0], 0.34, [0.9, 0.15, 1.3]],
+    [[0, 0.24, 0], 0.36, [0.8, 0.15, 1.3]],
+    [[0, -0.50, 0], 0.32, [0.8, 0.2, 1.3]],
+    [[0, 0.28, 0], 0.38, [0.8, 0.15, 1.3]],
+    [[0, 0.15, 0], 0.55, [0.8, 0.15, 1.3]],
+  ];
+  return { K, closeup: "ratchet", steps: PN_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { barrel: [0.25, 0, 0], plunger: [0, 0.35, 0], thrustCam: [0, 0.22, 0], ratchet: [0, 0.1, 0], ribs: [0.15, 0.1, 0], refill: [-0.15, -0.05, 0], spring: [-0.08, -0.15, 0.1] },
     animate(t) {
-    const n = Math.floor(t / 2), pt = t % 2;
-    const press = pt < 0.4 ? 0.08 * sm(pt / 0.4) : pt < 0.9 ? 0.08 * (1 - sm((pt - 0.4) / 0.5)) : 0;
-    const prev = n % 2 === 1 ? 0.06 : 0, next = n % 2 === 0 ? 0.06 : 0, hold = pt < 0.5 ? prev : next;
+    const p = ((t % PN_T) + PN_T) % PN_T, ph = stepIdx(PN_STEPS, p); pnPh = ph;
+    let press = 0, hold = 0, rotSteps = 0;
+    if (ph === 0) { const u = sm((p - 0.5) / 4.5); press = 0.095 * u; hold = 0; rotSteps = 0.15 * u; }
+    else if (ph === 1) { const u = sm((p - 6.4) / 4.5); press = 0.095; hold = 0.06; rotSteps = 0.15 + 0.65 * u; }
+    else if (ph === 2) { const u = sm((p - 12.4) / 4.0); press = 0.095 * (1 - u); hold = 0.06; rotSteps = 0.8 + 0.2 * u; }
+    else if (ph === 3) { press = 0; hold = 0.06; rotSteps = 1.0; }
+    else if (ph === 4) { const u = sm((p - 24.4) / 4.5); press = 0.095 * u; hold = 0.06; rotSteps = 1.0 + 0.8 * u; }
+    else { const u = sm((p - 30.4) / 4.2); press = 0.095 * (1 - u); hold = 0.06 * (1 - u); rotSteps = 1.8 + 0.2 * u; }
     const ro = Math.max(press, hold);
     mover.position.y = -ro; top.position.y = -Math.max(press, hold * 0.5);
-    ratchet.rotation.y = (TAU / 8) * (n + sm((pt - 0.25) / 0.55));
-    const collar = -0.36 - ro; spr.scale.y = collar - 0.005 - (-0.5);
+    ratchet.rotation.y = (TAU / 8) * rotSteps;
+    const collar = -0.36 - ro; spr.scale.y = Math.max(0.02, collar - 0.005 - (-0.5));
+    fadeLb(lb, ph);
+    hud.draw(p);
   } };
 }
 
@@ -585,16 +611,37 @@ function buildClock() {
   K.add("hands", hand(0.5, 0.03), "blued", minute); K.add("hands", hand(0.32, 0.045), "blued", hour); K.add("hands", hand(0.11, 0.008, 0.03), "red", sec);
   K.add("hands", cyl(0.018, 0.02, 24), "blued", minute).rotation.x = Math.PI / 2;
   K.flow({ pts: [[Pb.x, Pb.y, 0.04], [C.x, C.y, 0.04], [P3.x, P3.y, 0.06], [P4.x, P4.y, 0.09], [Pe.x, Pe.y, 0.12], [Pp.x, Pp.y, 0.13], [Pbal.x, Pbal.y, 0.15]], c0: 0xffd27a, c1: 0xff6a3a, n: 28, speed: 0.15, size: 0.022 });
-  return { K, closeup: "escape", steps: [[0, 4], [0, 1], [0.15, 0.45], [0, 6]],
+  const lb = [
+    mkLabel(K.root, "1 MAINSPRING TORQUE", "#ff9820", Pb.x, Pb.y + 0.26, 0.12, 0.40),
+    mkLabel(K.root, "2 ESCAPE WHEEL", "#eab308", Pe.x + 0.14, Pe.y + 0.18, 0.18, 0.36),
+    mkLabel(K.root, "3 BALANCE & HAIRSPRING", "#5fb8ff", Pbal.x, Pbal.y + 0.22, 0.22, 0.42),
+    mkLabel(K.root, "4 UNLOCK: TICK!", "#3ae07a", Pp.x + 0.16, Pp.y + 0.14, 0.2, 0.34),
+    mkLabel(K.root, "5 IMPULSE KICK", "#f59e0b", Pp.x, Pp.y + 0.18, 0.2, 0.34),
+    mkLabel(K.root, "6 LOCK: TOCK · STEP", "#3ae07a", Pe.x, Pe.y + 0.2, 0.2, 0.38),
+  ];
+  const hud = makeClockHud();
+  const CAMS = [
+    [[Pb.x + 0.1, Pb.y + 0.08, 0.05], 0.58, [0.1, 0.1, 1.5]],
+    [[Pe.x, Pe.y, 0.1], 0.42, [0.1, 0.1, 1.5]],
+    [[Pbal.x, Pbal.y, 0.14], 0.38, [0.1, 0.1, 1.5]],
+    [[Pp.x, Pp.y, 0.12], 0.32, [0.1, 0.1, 1.5]],
+    [[Pp.x - 0.05, Pp.y + 0.04, 0.13], 0.32, [0.1, 0.1, 1.5]],
+    [[C.x, C.y + 0.08, 0.12], 0.65, [0.1, 0.1, 1.5]],
+  ];
+  return { K, closeup: "escape", steps: CK_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { case: [0, 0, -0.35], barrel: [-0.2, -0.15, 0.05], train: [0, 0, 0.15], escape: [0.1, 0.1, 0.3], pallet: [0.12, 0.2, 0.4], balance: [-0.1, 0.25, 0.5], hands: [0, 0, 0.65] },
     animate(t) {
-    const T = 1, theta = 1.7 * Math.cos((TAU * t) / T);
-    balG.rotation.z = theta; hair.rotation.z = theta * 0.6; hair.scale.setScalar(1 + 0.04 * Math.sin((TAU * t) / T));
-    const s = (t - T / 4) / (T / 2), n = Math.floor(s), f = s - n, k = sm(f / 0.12), par = ((n % 2) + 2) % 2;
+    const p = ((t % CK_T) + CK_T) % CK_T, ph = stepIdx(CK_STEPS, p);
+    const T = 1.6, theta = 1.7 * Math.cos((TAU * p) / T);
+    balG.rotation.z = theta; hair.rotation.z = theta * 0.6; hair.scale.setScalar(1 + 0.04 * Math.sin((TAU * p) / T));
+    const s = (p - T / 4) / (T / 2), n = Math.floor(s), f = s - n, k = sm(f / 0.14), par = ((n % 2) + 2) % 2;
     const sign = par ? -1 : 1; palG.rotation.z = 0.13 * lerp(-sign, sign, k);
     const E = (n + 1 + k) * (TAU / 30);
-    escG.rotation.z = -E; fourth.rotation.z = E * 0.5; third.rotation.z = -E * 0.2; center.rotation.z = E * 0.0667 * -1 * -1 * -1; barrel.rotation.z = E * 0.0167;
+    escG.rotation.z = -E; fourth.rotation.z = E * 0.5; third.rotation.z = -E * 0.2; barrel.rotation.z = E * 0.0167;
     const mA = -E * 0.0667 * 6; minute.rotation.z = mA; center.rotation.z = mA; hour.rotation.z = mA / 12; sec.rotation.z = -E * 0.5 * 2;
+    fadeLb(lb, ph);
+    hud.draw(p);
   } };
 }
 

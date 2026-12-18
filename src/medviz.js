@@ -552,6 +552,253 @@ function paintLk(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintLk.cols = [0.44, 0.28, 0.28];
 export const makeLockHud = () => makeHud("lk", "lk-hud", "🔐", "Hide / show diagram", paintLk);
 
+
+// ======================= v19 Batch 2: Pen, Clock, Vacuum, Fan =======================
+
+// ---- 5. Retractable ballpoint pen ----
+export const PN_T = 36, PN_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const PNL = {
+  en: { a: "Unrolled cam track", b: "Tip & return spring", c: "Carbide ball tip", out: "LOCKED OUT", inn: "RETRACTED IN", shallow: "shallow notch", deep: "deep groove", write: "Ball rolls ink film" },
+  "zh-TW": { a: "展開鋸齒軌道 Cam track", b: "筆芯位置與彈簧", c: "碳化鎢滾珠筆尖", out: "伸出鎖定 OUT", inn: "縮回收納 IN", shallow: "淺槽（伸出）", deep: "深槽（縮回）", write: "滾珠帶出油墨" },
+  id: { a: "Jalur cam terbuka", b: "Ujung & pegas balik", c: "Bola karbida", out: "TERKUNCI KELUAR", inn: "MASUK KEMBALI", shallow: "takik dangkal", deep: "alur dalam", write: "Bola menggulung tinta" },
+  ja: { a: "展開カム軌道", b: "ペン先と戻しばね", c: "超硬ボール先端", out: "繰り出し固定", inn: "収納状態", shallow: "浅い溝（出）", deep: "深い溝（収）", write: "ボールがインクを運ぶ" },
+  fr: { a: "Piste à came déroulée", b: "Pointe & ressort", c: "Bille en carbure", out: "SORTIE BLOQUÉE", inn: "RENTRÉE", shallow: "cran court", deep: "rainure longue", write: "La bille roule l’encre" },
+};
+function paintPn(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PNL[lg] || PNL.en, st = stepIdx(PN_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 2 || st >= 4, T.a, fs); frame(1, st === 2 || st === 5, T.b, fs); frame(2, st === 3, T.c, fs);
+  // Compute lug position along unrolled track (0 = deep groove 0, 1 = shallow notch 1, 2 = deep groove 2)
+  let lugX = 0, lugY = 0, tipOut = 0; // lugY: 0 = deep top, 0.55 = shallow notch, 1 = pressed bottom
+  if (st === 0) { const u = sm((tc - 0.5) / 4.5); lugX = 0.1 * u; lugY = u; tipOut = u * 0.9; }
+  else if (st === 1) { const u = sm((tc - 6.4) / 4.5); lugX = 0.1 + 0.7 * u; lugY = 1 - 0.1 * u; tipOut = 0.95; }
+  else if (st === 2) { const u = sm((tc - 12.4) / 4.0); lugX = 0.8 + 0.2 * u; lugY = 0.9 - 0.38 * u; tipOut = 1 - 0.18 * u; }
+  else if (st === 3) { lugX = 1.0; lugY = 0.52; tipOut = 0.82; }
+  else if (st === 4) { const u = sm((tc - 24.4) / 4.5); lugX = 1.0 + 0.8 * u; lugY = 0.52 + 0.48 * u; tipOut = 0.82 + 0.15 * u; }
+  else { const u = sm((tc - 30.4) / 4.2); lugX = 1.8 + 0.2 * u; lugY = 1.0 * (1 - u); tipOut = 0.97 * (1 - u); }
+  // A: unrolled alternating deep/shallow track
+  { const [a, b] = cols[0], x0 = a + 10, x1 = b - 10, w = x1 - x0, top = small ? 24 : 30, bot = H - (small ? 22 : 26), h = bot - top;
+    // draw 3 alternating slots: deep (0), shallow (1), deep (2)
+    const sx = (u) => x0 + (u / 2.2) * w + w * 0.05;
+    g.strokeStyle = C.grid; g.lineWidth = 2; g.beginPath();
+    // upper barrel rib teeth profile
+    g.moveTo(x0, top); g.lineTo(sx(0.25), top); g.lineTo(sx(0.25), top + h * 0.65); g.lineTo(sx(0.65), top + h * 0.52);
+    g.lineTo(sx(1.25), top + h * 0.52); g.lineTo(sx(1.25), top + h * 0.65); g.lineTo(sx(1.65), top + h * 0.52);
+    g.lineTo(sx(1.75), top); g.lineTo(x1, top); g.stroke();
+    // labels for shallow & deep
+    fit(T.deep, sx(0.05), top + 10, 48, fs2 - 1, false, "left", C.mute);
+    fit(T.shallow, sx(1.0), top + h * 0.45, 58, fs2 - 1, true, "center", C.hl);
+    // orange cam lug
+    const px = sx(lugX), py = top + 8 + lugY * (h - 14);
+    g.fillStyle = "#f97316"; g.strokeStyle = "#fff"; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(px - 6, py - 5, 12, 10, 3); g.fill(); g.stroke();
+    fit(st === 3 || st === 2 ? T.out : st === 5 ? T.inn : "Click →", (x0 + x1) / 2, H - (small ? 6 : 8), w, fs2, true, "center", st === 2 || st === 3 ? "#3ae07a" : C.ink);
+  }
+  // B: tip extension & spring bar
+  { const [a, b] = cols[1], x0 = a + 10, w = b - a - 20, y = H * 0.52;
+    g.fillStyle = C.grid; g.fillRect(x0, y - 5, w, 10);
+    g.fillStyle = tipOut > 0.5 ? "#3ae07a" : "#3a8aff"; g.fillRect(x0, y - 5, w * c01(tipOut), 10);
+    fit((tipOut * 5.0).toFixed(1) + " mm", (a + b) / 2, y - 10, w, fs, true, "center", tipOut > 0.5 ? "#3ae07a" : C.ink);
+    fit(tipOut > 0.5 ? T.out : T.inn, (a + b) / 2, H - (small ? 6 : 8), w, fs2, true, "center", tipOut > 0.5 ? "#3ae07a" : C.mute);
+  }
+  // C: carbide ball tip writing
+  { const [a, b] = cols[2], cx = (a + b) / 2, cy = H * 0.52, r = small ? 10 : 13;
+    g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
+    // rolling highlight
+    const ang = st === 3 ? tc * 5 : 0;
+    g.strokeStyle = "#1e293b"; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(cx - Math.cos(ang) * r * 0.6, cy - Math.sin(ang) * r * 0.6); g.lineTo(cx + Math.cos(ang) * r * 0.6, cy + Math.sin(ang) * r * 0.6); g.stroke();
+    // paper & ink line when writing
+    g.strokeStyle = C.grid; g.lineWidth = 1.5; g.beginPath(); g.moveTo(a + 8, cy + r + 3); g.lineTo(b - 8, cy + r + 3); g.stroke();
+    if (st === 3) {
+      g.strokeStyle = "#2563eb"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(a + 10, cy + r + 3); g.lineTo(cx, cy + r + 3); g.stroke();
+    }
+    fit(T.write, cx, H - (small ? 6 : 8), b - a - 10, fs2 - 0.5, st === 3, "center", st === 3 ? "#3a8aff" : C.mute);
+  }
+}
+paintPn.cols = [0.46, 0.28, 0.26];
+export const makePenHud = () => makeHud("pen", "pen-hud", "🖊️", "Hide / show diagram", paintPn);
+
+// ---- 6. Clock escapement ----
+export const CK_T = 36, CK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const CKL = {
+  en: { a: "Balance swing & impulse", b: "Escape wheel step", c: "Torque flow", tick: "TICK!", tock: "TOCK!", imp: "impulse kick", beats: "Beats:", flow: "Spring → Train → Escape" },
+  "zh-TW": { a: "擺輪正弦擺動與推力", b: "擒縱輪步進計數", c: "發條動力流向", tick: "滴 TICK!", tock: "答 TOCK!", imp: "瞬間推力", beats: "步進次數：", flow: "發條 → 輪系 → 擒縱輪" },
+  id: { a: "Ayunan & dorongan", b: "Langkah roda eskap", c: "Aliran torsi", tick: "TIK!", tock: "TAK!", imp: "dorongan", beats: "Detak:", flow: "Pegas → Gigi → Eskap" },
+  ja: { a: "てんぷの振動と衝撃", b: "ガンギ車ステップ", c: "トルクの流れ", tick: "チク！", tock: "タク！", imp: "衝撃パルス", beats: "刻み数：", flow: "ぜんまい→輪列→ガンギ" },
+  fr: { a: "Balancier & impulsion", b: "Pas d’échappement", c: "Flux de couple", tick: "TIC !", tock: "TAC !", imp: "impulsion", beats: "Coups :", flow: "Ressort → Rouages → Ancre" },
+};
+function paintCk(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CKL[lg] || CKL.en, st = stepIdx(CK_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 2 || st === 4, T.a, fs); frame(1, st === 3 || st === 5, T.b, fs); frame(2, st <= 1, T.c, fs);
+  const beatT = 1.6; // 1.6 s per full cycle (0.8 s per half-beat)
+  // A: live balance sine wave + impulse spikes
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, cy = H * 0.52, amp = H * 0.23;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, cy); g.lineTo(x1, cy); g.stroke();
+    g.strokeStyle = "#3a8aff"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const u = i / 72, tt = tc - (1 - u) * 3.2;
+      const py = cy - Math.cos((TAU * tt) / beatT) * amp;
+      i ? g.lineTo(x0 + u * w, py) : g.moveTo(x0 + u * w, py);
+    }
+    g.stroke();
+    // impulse spikes near zero crossings
+    for (let k = -4; k <= 0; k++) {
+      const tz = Math.floor(tc / (beatT / 2) + k) * (beatT / 2) + beatT / 4;
+      const u = 1 - (tc - tz) / 3.2;
+      if (u >= 0.03 && u <= 0.98) {
+        const px = x0 + u * w;
+        g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath(); g.moveTo(px, cy - amp * 0.85); g.lineTo(px, cy + amp * 0.85); g.stroke();
+      }
+    }
+    // current dot
+    const curY = cy - Math.cos((TAU * tc) / beatT) * amp;
+    g.fillStyle = "#3ae07a"; g.beginPath(); g.arc(x1, curY, 3.2, 0, TAU); g.fill();
+    const isTick = Math.floor(tc / (beatT / 2)) % 2 === 0;
+    fit(st === 4 ? T.imp : (isTick ? T.tick : T.tock), (x0 + x1) / 2, H - (small ? 6 : 8), w, fs2, true, "center", C.hl);
+  }
+  // B: escape wheel step counter
+  { const [a, b] = cols[1], cx = (a + b) / 2, cy = H * 0.48, r = Math.min((b - a) * 0.25, H * 0.24);
+    const stepN = Math.floor((tc - beatT / 4) / (beatT / 2));
+    const ang = stepN * (TAU / 15);
+    g.strokeStyle = "#eab308"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r * 0.72, 0, TAU); g.stroke();
+    for (let i = 0; i < 15; i++) {
+      const ta = ang + (i / 15) * TAU;
+      g.beginPath(); g.moveTo(cx + Math.cos(ta) * r * 0.72, cy + Math.sin(ta) * r * 0.72);
+      g.lineTo(cx + Math.cos(ta + 0.14) * r, cy + Math.sin(ta + 0.14) * r); g.stroke();
+    }
+    fit(T.beats + " " + Math.max(0, stepN + 1), cx, H - (small ? 6 : 8), b - a - 8, fs2, true, "center", "#3ae07a");
+  }
+  // C: torque flow stages
+  { const [a, b] = cols[2], x0 = a + 8, w = b - a - 16, y = H * 0.50;
+    const prog = st === 0 ? 0.35 : st === 1 ? 0.7 : 1.0;
+    g.fillStyle = C.grid; g.fillRect(x0, y - 5, w, 10);
+    g.fillStyle = "#f59e0b"; g.fillRect(x0, y - 5, w * prog, 10);
+    fit("1.25 Hz", (a + b) / 2, y - 10, w, fs, true, "center", C.ink);
+    fit(T.flow, (a + b) / 2, H - (small ? 6 : 8), w, fs2 - 0.5, st <= 1, "center", st <= 1 ? C.hl : C.mute);
+  }
+}
+paintCk.cols = [0.42, 0.30, 0.28];
+export const makeClockHud = () => makeHud("clk", "clk-hud", "🕰️", "Hide / show diagram", paintCk);
+
+// ---- 7. Cyclone vacuum cleaner ----
+export const VC_T = 36, VC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const VCL = {
+  en: { a: "Cyclone vortex cutaway", b: "Suction & G-force", c: "2-stage filtration", outer: "Outer dusty vortex", inner: "Inner clean core", hepa: "HEPA 99.97%", cyc: "Cyclone ~95%" },
+  "zh-TW": { a: "氣旋錐筒剖面 Cyclone", b: "負壓吸力與離心力", c: "雙階段過濾效率", outer: "外圈灰塵氣旋↓", inner: "內圈乾淨氣流↑", hepa: "HEPA 99.97%", cyc: "氣旋甩塵 ~95%" },
+  id: { a: "Potongan siklon", b: "Hisapan & gaya G", c: "Filtrasi 2 tahap", outer: "Pusaran debu luar", inner: "Inti bersih naik", hepa: "HEPA 99,97%", cyc: "Siklon ~95%" },
+  ja: { a: "サイクロン断面", b: "負圧と遠心力", c: "2 段階フィルター", outer: "外側の粉塵渦↓", inner: "中央の清浄流↑", hepa: "HEPA 99.97%", cyc: "サイクロン ~95%" },
+  fr: { a: "Coupe du cyclone", b: "Dépression & force G", c: "Filtration 2 étapes", outer: "Vortex externe ↓", inner: "Noyau propre ↑", hepa: "HEPA 99,97 %", cyc: "Cyclone ~95 %" },
+};
+function paintVc(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = VCL[lg] || VCL.en, st = stepIdx(VC_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 2 && st <= 4, T.a, fs); frame(1, st <= 3, T.b, fs); frame(2, st >= 4, T.c, fs);
+  const pwr = st === 0 ? sm(tc / 4.5) : 1;
+  // A: cyclone cone cutaway
+  { const [a, b] = cols[0], cx = (a + b) / 2, top = small ? 22 : 26, bot = H - (small ? 20 : 24), w = Math.min(82, (b - a) * 0.56);
+    g.strokeStyle = C.grid; g.lineWidth = 1.5; g.beginPath();
+    g.moveTo(cx - w / 2, top); g.lineTo(cx + w / 2, top); g.lineTo(cx + w * 0.22, bot); g.lineTo(cx - w * 0.22, bot); g.closePath(); g.stroke();
+    // outer downward dusty vortex (blue/brown)
+    if (st >= 2) {
+      g.strokeStyle = "#3a8aff"; g.lineWidth = 1.6; g.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const u = i / 40, rx = (w * 0.44) * (1 - 0.55 * u), py = top + 6 + u * (bot - top - 12);
+        const px = cx + Math.sin(u * TAU * 2.5 - tc * 5) * rx;
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.stroke();
+      // dust dots flung outward
+      g.fillStyle = "#c98a4a";
+      for (let i = 0; i < 8; i++) {
+        const u = ((tc * 0.35 + i / 8) % 1), rx = (w * 0.46) * (1 - 0.52 * u), py = top + 6 + u * (bot - top - 10);
+        g.beginPath(); g.arc(cx + (i % 2 ? 1 : -1) * rx, py, 2.2, 0, TAU); g.fill();
+      }
+    }
+    // inner clean upward core (mint green)
+    if (st >= 4) {
+      g.strokeStyle = "#3ae07a"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(cx, bot - 6); g.lineTo(cx, top + 2); g.stroke();
+      g.fillStyle = "#3ae07a"; g.beginPath(); g.moveTo(cx, top - 1); g.lineTo(cx - 4, top + 6); g.lineTo(cx + 4, top + 6); g.closePath(); g.fill();
+    }
+    fit(st >= 4 ? T.inner : T.outer, cx, H - (small ? 6 : 8), b - a - 10, fs2, true, "center", st >= 4 ? "#3ae07a" : "#3a8aff");
+  }
+  // B: suction & G-force bars
+  { const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, y1 = small ? 36 : 44, y2 = small ? 68 : 80;
+    const bar = (y, lbl, frac, val, col) => {
+      fit(lbl, x0, y - 4, w * 0.65, fs2 - 0.5, false, "left", C.mute);
+      fit(val, x0 + w, y - 4, w * 0.45, fs2, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(frac), small ? 6 : 8);
+    };
+    bar(y1, "ΔP", pwr * 0.85, "-" + Math.round(18 * pwr) + " kPa", "#3a8aff");
+    const gf = st >= 3 ? 0.92 : st === 2 ? 0.55 : 0.1;
+    bar(y2, "G-force", gf, st >= 3 ? "high" : "low", "#f59e0b");
+  }
+  // C: 2-stage separation bars
+  { const [a, b] = cols[2], x0 = a + 8, w = b - a - 16, y1 = small ? 36 : 44, y2 = small ? 68 : 80;
+    const bar = (y, lbl, frac, col) => {
+      fit(lbl, x0, y - 4, w, fs2 - 0.5, true, "left", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(frac), small ? 6 : 8);
+    };
+    bar(y1, T.cyc, st >= 3 ? 0.95 : 0.15, "#f59e0b");
+    bar(y2, T.hepa, st === 5 ? 0.99 : 0.2, "#3ae07a");
+  }
+}
+paintVc.cols = [0.40, 0.30, 0.30];
+export const makeVacuumHud = () => makeHud("vac", "vac-hud", "🧹", "Hide / show diagram", paintVc);
+
+// ---- 8. Oscillating electric fan ----
+export const FN_T = 36, FN_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const FNL = {
+  en: { a: "Worm gear & clutch", b: "Sweep angle (−45° to +45°)", c: "Head sweep", eng: "Clutch DOWN (ON)", dis: "Clutch UP (FIXED)", ratio: "1200 → 4 RPM" },
+  "zh-TW": { a: "蝸桿減速與離合鈕", b: "擺頭角度曲線（-45°~+45°）", c: "俯視擺頭方向", eng: "壓下離合（擺頭 ON）", dis: "拉起離合（定點吹風）", ratio: "1200 → 4 RPM" },
+  id: { a: "Roda cacing & kopling", b: "Sudut ayun (−45° ke +45°)", c: "Arah kepala", eng: "Kopling TEKAN (ON)", dis: "Kopling TARIK (DIAM)", ratio: "1200 → 4 RPM" },
+  ja: { a: "ウォーム減速とクラッチ", b: "首振り角度（-45°〜+45°）", c: "上面スイング", eng: "押込み（首振り ON）", dis: "引上げ（固定運転）", ratio: "1200 → 4 RPM" },
+  fr: { a: "Vis sans fin & embrayage", b: "Angle (−45° à +45°)", c: "Balayage", eng: "Bouton BAS (ON)", dis: "Bouton HAUT (FIXE)", ratio: "1200 → 4 tr/min" },
+};
+function paintFn(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = FNL[lg] || FNL.en, st = stepIdx(FN_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 2 || st === 5, T.a, fs); frame(1, st === 3 || st === 4, T.b, fs); frame(2, st <= 1 || st >= 4, T.c, fs);
+  const oscOn = st >= 3 && st <= 4;
+  const curDeg = oscOn ? Math.round(45 * Math.sin((tc - 18) * 1.15)) : 0;
+  // A: worm gear ratio & clutch pill
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, cx = (a + b) / 2;
+    fit(T.ratio, cx, small ? 34 : 42, w, fs, true, "center", "#3a8aff");
+    fit("300 : 1", cx, small ? 48 : 58, w, fs2, false, "center", C.mute);
+    const pillY = small ? 60 : 72;
+    g.fillStyle = st === 5 ? "rgba(224,90,90,.18)" : "rgba(58,224,122,.16)";
+    g.strokeStyle = st === 5 ? "#e05a5a" : "#3ae07a"; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, pillY, w, small ? 18 : 22, 6); g.fill(); g.stroke();
+    fit(st === 5 ? T.dis : T.eng, cx, pillY + (small ? 12 : 15), w - 6, fs2 - 0.5, true, "center", st === 5 ? "#e05a5a" : "#3ae07a");
+  }
+  // B: 4-bar sweep angle graph
+  { const [a, b] = cols[1], x0 = a + 8, x1 = b - 8, w = x1 - x0, cy = H * 0.54, amp = H * 0.24;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, cy); g.lineTo(x1, cy); g.stroke();
+    fit("+45°", x0 + 2, cy - amp - 2, 28, fs2 - 1, false, "left", C.mute);
+    fit("-45°", x0 + 2, cy + amp + 9, 28, fs2 - 1, false, "left", C.mute);
+    g.strokeStyle = oscOn ? "#3ae07a" : "#94a3b8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const u = i / 60, tt = tc - (1 - u) * 5.5;
+      const onAt = tt >= 18 && tt < 30;
+      const py = cy - (onAt ? Math.sin((tt - 18) * 1.15) * amp : 0);
+      i ? g.lineTo(x0 + u * w, py) : g.moveTo(x0 + u * w, py);
+    }
+    g.stroke();
+    const pyNow = cy - (curDeg / 45) * amp;
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x1, pyNow, 3.2, 0, TAU); g.fill();
+    fit((curDeg >= 0 ? "+" : "") + curDeg + "°", (x0 + x1) / 2, H - (small ? 6 : 8), w, fs2, true, "center", oscOn ? "#3ae07a" : C.mute);
+  }
+  // C: top-down sweep arc
+  { const [a, b] = cols[2], cx = (a + b) / 2, cy = H * 0.64, r = Math.min((b - a) * 0.36, H * 0.34);
+    g.strokeStyle = C.grid; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r, -Math.PI * 0.75, -Math.PI * 0.25); g.stroke();
+    const rad = -Math.PI / 2 + (curDeg * Math.PI) / 180;
+    g.strokeStyle = "#3a8aff"; g.lineWidth = 2.8; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(rad) * r, cy + Math.sin(rad) * r); g.stroke();
+    g.fillStyle = "#3a8aff"; g.beginPath(); g.arc(cx, cy, 4, 0, TAU); g.fill();
+    fit("L ← → R", cx, H - (small ? 6 : 8), b - a - 8, fs2, true, "center", C.ink);
+  }
+}
+paintFn.cols = [0.34, 0.40, 0.26];
+export const makeFanHud = () => makeHud("fan", "fan-hud", "🌀", "Hide / show diagram", paintFn);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -559,4 +806,8 @@ export const HUD_REGISTRY = {
   bulb: makeBulbHud,
   phone: makePhoneHud,
   lock: makeLockHud,
+  pen: makePenHud,
+  clock: makeClockHud,
+  vacuum: makeVacuumHud,
+  fan: makeFanHud,
 };

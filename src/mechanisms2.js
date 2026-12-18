@@ -1,4 +1,13 @@
 import * as THREE from "three";
+import { stepIdx, VC_T, VC_STEPS, makeVacuumHud, FN_T, FN_STEPS, makeFanHud } from "./medviz.js";
+function mkLabel2(parent, text, color, x, y, z, w = 0.34) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb2 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 import { Kit, gear, extrude, helix, lathe, cyl, box, bar, tube, rbox, thread, sm, lerp, clamp, TAU } from "./mechanisms.js";
 
 function perfTex() {
@@ -53,21 +62,43 @@ export function buildVacuum() {
   const eg = K.group("exhaust");
   for (let i = 0; i < 32; i++) { const a = (i / 32) * TAU; const b = K.add("exhaust", box(0.006, 0.05, 0.02), "dark", eg); b.position.set(Math.cos(a) * 0.166, 0.47, Math.sin(a) * 0.166); b.rotation.y = -a; }
   const cap = K.add("exhaust", cyl(0.15, 0.012, 64), "dark", eg); cap.position.y = 0.52;
-  // flows
+  // flows (v19: 6-step 36 s loop)
+  let vcPh = 0;
   const intake = ductPts.slice().concat([[0.14, -0.05, -0.08]]);
-  K.flow({ pts: intake, c0: 0x5fb8ff, c1: 0x8fd0ff, n: 26, speed: 0.6, size: 0.024, active: (t) => clamp((t - 1.2) * 3, 0, 1) });
+  K.flow({ pts: intake, c0: 0x5fb8ff, c1: 0x8fd0ff, n: 26, speed: 0.6, size: 0.024, active: () => (vcPh >= 1 ? 1 : 0) });
   const vp = []; for (let i = 0; i <= 80; i++) { const u = i / 80, a = -u * TAU * 3.2, r = lerp(0.145, 0.06, u); vp.push([Math.cos(a) * r, lerp(-0.04, -0.3, u), Math.sin(a) * r]); }
-  K.flow({ pts: vp, c0: 0x8fd0ff, c1: 0xc9a27a, n: 40, speed: 0.5, size: 0.02, active: (t) => clamp((t - 2) * 3, 0, 1) });
-  K.flow({ pts: [[0, -0.26, 0], [0, -0.05, 0], [0, 0.12, 0], [0, 0.26, 0], [0.1, 0.3, 0.02], [0.13, 0.45, 0.0], [0.24, 0.47, 0], [0.4, 0.5, 0]], c0: 0x7fffc8, c1: 0xc8fff0, n: 22, speed: 0.45, size: 0.022, active: (t) => clamp((t - 3) * 3, 0, 1) });
-  K.flow({ pts: [[0, 0.26, 0], [-0.1, 0.3, -0.02], [-0.13, 0.45, 0], [-0.24, 0.47, 0], [-0.4, 0.5, 0]], c0: 0x7fffc8, c1: 0xc8fff0, n: 12, speed: 0.45, size: 0.022, active: (t) => clamp((t - 3.6) * 3, 0, 1) });
+  K.flow({ pts: vp, c0: 0x8fd0ff, c1: 0xc9a27a, n: 40, speed: 0.5, size: 0.02, active: () => (vcPh >= 2 ? 1 : 0) });
+  K.flow({ pts: [[0, -0.26, 0], [0, -0.05, 0], [0, 0.12, 0], [0, 0.26, 0], [0.1, 0.3, 0.02], [0.13, 0.45, 0.0], [0.24, 0.47, 0], [0.4, 0.5, 0]], c0: 0x7fffc8, c1: 0xc8fff0, n: 22, speed: 0.45, size: 0.022, active: () => (vcPh >= 4 ? 1 : 0) });
+  K.flow({ pts: [[0, 0.26, 0], [-0.1, 0.3, -0.02], [-0.13, 0.45, 0], [-0.24, 0.47, 0], [-0.4, 0.5, 0]], c0: 0x7fffc8, c1: 0xc8fff0, n: 12, speed: 0.45, size: 0.022, active: () => (vcPh === 5 ? 1 : 0) });
+  const lb = [
+    mkLabel2(K.root, "1 FAN CREATES SUCTION", "#5fb8ff", 0.28, 0.34, 0.08, 0.40),
+    mkLabel2(K.root, "2 DUSTY AIR INTAKE", "#5fb8ff", 0.36, -0.04, 0.08, 0.38),
+    mkLabel2(K.root, "3 OUTER VORTEX ↓", "#3a8aff", -0.28, -0.10, 0.08, 0.36),
+    mkLabel2(K.root, "4 DUST FLUNG TO BIN", "#f59e0b", -0.28, -0.28, 0.08, 0.38),
+    mkLabel2(K.root, "5 CLEAN CORE RISES ↑", "#3ae07a", -0.28, 0.02, 0.08, 0.38),
+    mkLabel2(K.root, "6 HEPA → CLEAN AIR", "#3ae07a", 0.28, 0.44, 0.08, 0.38),
+  ];
+  const hud = makeVacuumHud();
+  const CAMS = [
+    [[0, 0.34, 0], 0.42, [0.8, 0.35, 1.3]],
+    [[0.22, -0.05, 0], 0.52, [0.6, 0.25, 1.4]],
+    [[0, -0.12, 0], 0.48, [0.7, 0.25, 1.4]],
+    [[0, -0.24, 0], 0.45, [0.7, 0.2, 1.4]],
+    [[0, 0.02, 0], 0.50, [0.7, 0.25, 1.4]],
+    [[0, 0.26, 0], 0.48, [0.7, 0.35, 1.4]],
+  ];
   let ang = 0, vang = 0; const d = new THREE.Object3D();
-  return { K, closeup: "cyclone", steps: [[0, 1.5], [1.2, 3], [2, 4], [3.5, 6]],
+  return { K, closeup: "cyclone", steps: VC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { housing: [0, 0, -0.45], nozzle: [0.3, -0.1, 0.1], cyclone: [0, -0.05, 0.3], dust: [0, -0.25, 0.3], filter: [0, 0.12, 0.3], impeller: [0, 0.24, 0.3], motor: [0, 0.38, 0.3], exhaust: [0, 0.55, 0.15] },
     animate(t, dt) {
-      const s = spinUp(t); ang += dt * s * 40; imp.rotation.y = ang; rot.rotation.y = ang;
-      const flowOn = clamp((t - 2) * 2, 0, 1); vang += dt * 4 * flowOn;
+      const p = ((t % VC_T) + VC_T) % VC_T, ph = stepIdx(VC_STEPS, p); vcPh = ph;
+      const s = ph === 0 ? sm(p / 3.5) : 1; ang += dt * s * 40; imp.rotation.y = ang; rot.rotation.y = ang;
+      const flowOn = ph >= 2 ? 1 : 0; vang += dt * 4.5 * flowOn;
       for (let i = 0; i < 140; i++) { const u = ((i * 0.618) % 1), a = vang * (1.5 - u) + i * 2.4, r = lerp(0.15, 0.07, u), y = lerp(-0.02, -0.33, (u + vang * 0.05) % 1); d.position.set(Math.cos(a) * r, y, Math.sin(a) * r); d.scale.setScalar(flowOn); d.updateMatrix(); vort.setMatrixAt(i, d.matrix); }
       vort.instanceMatrix.needsUpdate = true;
+      fadeLb2(lb, ph);
+      hud.draw(p);
     } };
 }
 
@@ -198,22 +229,47 @@ export function buildFan() {
   K.add("knob", cyl(0.0055, 0.13, 12), "steel", kp).position.y = 0.08;
   K.add("knob", lathe([[0.001, 0.13], [0.02, 0.13], [0.024, 0.14], [0.024, 0.17], [0.02, 0.18], [0.001, 0.182]], 48), "orange", kp);
   for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU; const rb = K.add("knob", box(0.004, 0.032, 0.004), "orange", kp); rb.position.set(Math.cos(a) * 0.025, 0.155, Math.sin(a) * 0.025); rb.rotation.y = -a; }
-  // ---- airflow
-  for (const [x, y] of [[0.17, 0.07], [-0.17, 0.07], [0.12, -0.14], [-0.12, -0.14], [0, 0.19], [0, -0.03]]) K.flow({ pts: [[x * 0.9, y * 0.9, 0.13], [x, y, 0.45], [x * 1.1, y * 1.1, 0.9]], c0: 0x9fdcff, c1: 0xe8f8ff, n: 9, speed: 0.55, size: 0.026, parent: head, active: (t) => clamp((t - 1.5) * 2, 0, 1) });
+  // ---- airflow (v19: 6-step 36 s loop)
+  let fnPh = 0;
+  for (const [x, y] of [[0.17, 0.07], [-0.17, 0.07], [0.12, -0.14], [-0.12, -0.14], [0, 0.19], [0, -0.03]]) K.flow({ pts: [[x * 0.9, y * 0.9, 0.13], [x, y, 0.45], [x * 1.1, y * 1.1, 0.9]], c0: 0x9fdcff, c1: 0xe8f8ff, n: 9, speed: 0.55, size: 0.026, parent: head, active: () => (fnPh >= 1 ? 1 : 0) });
+  const lb = [
+    mkLabel2(K.root, "1 AC MOTOR SPINS SHAFT", "#ff9820", 0.24, 0.36, -0.08, 0.42),
+    mkLabel2(K.root, "2 ANGLED BLADES PUSH AIR", "#5fb8ff", 0.0, 0.46, 0.28, 0.44),
+    mkLabel2(K.root, "3 WORM GEAR 300:1", "#eab308", 0.24, 0.24, -0.32, 0.38),
+    mkLabel2(K.root, "4 CRANK PIN CIRCLES", "#3ae07a", 0.24, 0.02, -0.32, 0.38),
+    mkLabel2(K.root, "5 LINK SWEEPS HEAD ↔", "#3ae07a", 0.0, 0.48, 0.0, 0.42),
+    mkLabel2(K.root, "6 CLUTCH KNOB UP: FIXED", "#e05a5a", 0.22, 0.36, -0.30, 0.42),
+  ];
+  const hud = makeFanHud();
+  const CAMS = [
+    [[0, 0.2, -0.04], 0.48, [1.5, 0.6, -1.2]],
+    [[0, 0.2, 0.22], 0.65, [0.9, 0.3, 1.4]],
+    [[0.08, 0.18, -0.26], 0.36, [1.6, 0.7, -1.2]],
+    [[0.08, 0.08, -0.26], 0.38, [1.5, 0.4, -1.3]],
+    [[0, 0.18, 0.0], 0.72, [0.6, 0.65, 1.4]],
+    [[0.09, 0.28, -0.27], 0.40, [1.4, 0.7, -1.2]],
+  ];
   const Y = new THREE.Vector3(0, 1, 0), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
-  let ang = 0, wa = 0;
-  return { K, closeup: "stator", closeDir: [2.6, 1.1, -2.4], steps: [[0, 1.5], [1.5, 3.5], [3.5, 5.5], [5.5, 10]],
+  let ang = 0;
+  return { K, closeup: "stator", closeDir: [2.6, 1.1, -2.4], steps: FN_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { guard: [0, 0, 0.35], blades: [0, 0, 0.22], motorHousing: [0, 0.2, -0.14], stator: [0, 0, -0.03], shaft: [0, 0, 0.09], gearbox: [0.16, 0, -0.22], crank: [0.16, -0.13, -0.22], knob: [0.16, 0.2, -0.22], base: [0, -0.22, 0] },
     animate(t, dt) {
-      const s = spinUp(t); ang += dt * s * 28; blades.rotation.z = -ang; spin.rotation.z = -ang; worm.rotation.z = -ang;
+      const p = ((t % FN_T) + FN_T) % FN_T, ph = stepIdx(FN_STEPS, p); fnPh = ph;
+      const s = ph === 0 ? sm(p / 3.5) : 1; ang += dt * s * 28; blades.rotation.z = -ang; spin.rotation.z = -ang; worm.rotation.z = -ang;
       coils.forEach((c) => { const m = c.material; if (!m.userData.hl) { m.emissive.set(0xff6a20); m.emissiveIntensity = 0.18 * s; } });
-      wa += dt * s * 0.55; wheel.rotation.y = wa; crank.rotation.y = wa;
-      head.rotation.y = 0.55 * Math.sin(wa);
+      const clutchUp = ph === 5 ? sm((p - 30.5) / 1.5) : 0;
+      kp.position.y = clutchUp * 0.045;
+      const wa = (ph >= 3 && ph <= 4) ? (p - 18) * 1.15 : (ph === 2 ? (p - 12) * 0.55 : 0);
+      wheel.rotation.y = wa; crank.rotation.y = wa;
+      head.rotation.y = (ph >= 3 && ph <= 4) ? 0.58 * Math.sin(wa) : 0;
       head.updateMatrixWorld(true);
       cpin.getWorldPosition(tmpA); tmpB.copy(anchor); bg.localToWorld(tmpB);
       const a = cg.worldToLocal(tmpA.clone()), b = cg.worldToLocal(tmpB.clone());
       link.position.copy(a).add(b).multiplyScalar(0.5); link.scale.set(1, a.distanceTo(b), 1); link.quaternion.setFromUnitVectors(Y, b.clone().sub(a).normalize());
       eyeA.position.copy(a); eyeB.position.copy(b);
+      fadeLb2(lb, ph);
+      hud.draw(p);
     } };
 }
 
