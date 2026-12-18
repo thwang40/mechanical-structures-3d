@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { stepIdx, VC_T, VC_STEPS, makeVacuumHud, FN_T, FN_STEPS, makeFanHud } from "./medviz.js";
+import { stepIdx, VC_T, VC_STEPS, makeVacuumHud, FN_T, FN_STEPS, makeFanHud, DR_T, DR_STEPS, makeDryerHud } from "./medviz.js";
 function mkLabel2(parent, text, color, x, y, z, w = 0.34) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -362,26 +362,51 @@ export function buildDryer() {
     hotC.copy(cAmber).lerp(cAmber2, clamp((u - 0.6) / 0.4, 0, 1) * 0.7 * (1 - hn)).lerp(cOrange, hn).lerp(cRed, clamp((u - 0.65) / 0.35, 0, 1) * hn * 0.85);
     c.copy(cCold).lerp(hotC, k);
   };
-  for (const [y, z] of [[0.045, 0.03], [-0.045, -0.03], [0.0, 0.055], [0.035, -0.05]]) K.flow({ pts: [[-0.62, y, z], [-0.36, y, z], [-0.25, y * 1.4, z * 1.4], [0.0, y * 0.9, z * 0.9], [0.3, y * 0.6, z * 0.35], [0.42, y * 0.5, z * 0.2], [0.75, y * 0.6, z * 0.3]], c0: 0x38bdf8, n: 20, speed: 0.6, size: 0.022, colorAt: air, active: (t) => clamp((t - 1.2) * 2, 0, 1) });
+  let drAir = 1, drHeatOn = 0;
+  for (const [y, z] of [[0.045, 0.03], [-0.045, -0.03], [0.0, 0.055], [0.035, -0.05]]) K.flow({ pts: [[-0.62, y, z], [-0.36, y, z], [-0.25, y * 1.4, z * 1.4], [0.0, y * 0.9, z * 0.9], [0.3, y * 0.6, z * 0.35], [0.42, y * 0.5, z * 0.2], [0.75, y * 0.6, z * 0.3]], c0: 0x38bdf8, n: 20, speed: 0.6, size: 0.022, colorAt: air, active: () => drAir });
   const lift = (w) => w.map((p) => [p[0], p[1], p[2] + 0.012]);
-  K.flow({ pts: lift(wireC), c0: 0xffe066, n: 8, speed: 0.25, size: 0.017, active: (t) => clamp((t - 0.5) * 3, 0, 1) });
-  K.flow({ pts: lift(wireM), c0: 0xffe066, n: 14, speed: 0.25, size: 0.016, active: (t) => clamp((t - 0.5) * 3, 0, 1) });
-  K.flow({ pts: lift(wireH), c0: 0xffc040, n: 14, speed: 0.25, size: 0.017, colorAt: (u, c) => c.copy(warmE).lerp(hotE, hotness()).lerp(cAmber, 0.25 * (1 - hotness())), active: (t) => (t > 2.5 ? clamp(g * 1.15, 0, 1) * (hotness() > 0.5 ? 1 : 0.72 + 0.28 * Math.sin(t * 7)) : 0) });
+  K.flow({ pts: lift(wireC), c0: 0xffe066, n: 8, speed: 0.25, size: 0.017, active: () => 1 });
+  K.flow({ pts: lift(wireM), c0: 0xffe066, n: 14, speed: 0.25, size: 0.016, active: () => 1 });
+  K.flow({ pts: lift(wireH), c0: 0xffc040, n: 14, speed: 0.25, size: 0.017, colorAt: (u, c) => c.copy(warmE).lerp(hotE, hotness()).lerp(cAmber, 0.25 * (1 - hotness())), active: () => drHeatOn });
   const setMode = (m) => { mode = m; lvlT = m === "cold" ? 0 : m === "warm" ? 0.45 : 1; redT = m === "cold" ? 0.22 : m === "warm" ? 0 : -0.22; };
-  return { K, setMode, closeup: "heater", steps: [[0, 1], [1, 2.5], [2.5, 4], [4, 7], [7.2, 9.2], [10, 13]],
+  const hud = makeDryerHud();
+  const lb = [
+    mkLabel2(K.root, "① Cool air intake", "#38bdf8", -0.38, 0.2, 0.08, 0.34),
+    mkLabel2(K.root, "② Mica barrel flow", "#60a5fa", -0.1, 0.22, 0.08, 0.35),
+    mkLabel2(K.root, "③ Nichrome glows", "#ff6b35", 0.04, 0.22, 0.08, 0.35),
+    mkLabel2(K.root, "④ Air absorbs heat", "#fb923c", 0.14, 0.22, 0.08, 0.35),
+    mkLabel2(K.root, "⑤ Nozzle jet 95°C", "#ef4444", 0.38, 0.2, 0.08, 0.35),
+    mkLabel2(K.root, "⑥ Bimetal cutoff!", "#f59e0b", 0.08, 0.24, 0.12, 0.35),
+  ];
+  const CAMS = [
+    [[-0.28, 0.0, 0], 0.62, [-1.4, 0.6, 1.5]],
+    [[-0.08, 0.0, 0], 0.72, [0.4, 0.5, 1.8]],
+    [[0.04, 0.0, 0], 0.58, [0.7, 0.55, 1.6]],
+    [[0.10, 0.0, 0], 0.68, [0.9, 0.5, 1.7]],
+    [[0.30, 0.0, 0], 0.68, [1.5, 0.5, 1.5]],
+    [[0.06, 0.06, 0.04], 0.56, [0.6, 0.8, 1.5]],
+  ];
+  return { K, setMode, closeup: "heater", steps: DR_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { housing: [0, 0, -0.35], grille: [-0.25, 0, 0], impeller: [-0.17, 0, 0.12], motor: [-0.08, 0, 0.22], heater: [0.05, 0.22, 0.1], thermostat: [0.12, 0.32, 0.18], nozzle: [0.3, 0, 0], switches: [-0.05, -0.08, 0.3] },
     animate(t, dt) {
       const k = dt > 0 ? dt : 1 / 60;
-      const on = sm((t - 0.2) / 0.4); redS += (redT - redS) * Math.min(1, k * 8);
-      sws[0].rotation.x = lerp(0.22, -0.22, on); sws[1].rotation.x = lerp(0.22, redS, on);
-      const s = sm((t - 1) / 1.2); ang += dt * s * 45; imp.rotation.x = ang; rot.rotation.x = ang;
-      const tc = t < 4 ? t : 4 + ((t - 4) % 3); const cut = mode === "hot" && t >= 4 && tc > 6.3 && tc < 6.95;
-      const target = t > 2.5 ? (cut ? 0.15 : 1) * lvlT : 0; g += (target - g) * Math.min(1, k * 4);
+      const p = ((t % DR_T) + DR_T) % DR_T, ph = stepIdx(DR_STEPS, p);
+      redS += (redT - redS) * Math.min(1, k * 8);
+      sws[0].rotation.x = -0.22; sws[1].rotation.x = redS;
+      const fanSpd = ph === 0 ? sm(p / 2.2) : ph === 5 ? 0.35 : 1;
+      ang += dt * fanSpd * 42; imp.rotation.x = ang; rot.rotation.x = ang;
+      drAir = ph === 0 ? sm(p / 2.0) : ph === 5 ? 0.32 : 1;
+      const cut = ph === 5 && p >= 32.6;
+      const heatStep = ph >= 2 && !cut;
+      const target = heatStep ? (ph === 2 ? sm((p - 12) / 3.5) : 1) * lvlT : (cut ? 0.08 * lvlT : 0);
+      g += (target - g) * Math.min(1, k * 4.5);
+      drHeatOn = heatStep ? clamp(g * 1.15, 0, 1) : 0;
       const m = coil.material; if (!m.userData.hl) { m.emissive.copy(warmE).lerp(hotE, hotness()); m.emissiveIntensity = g * 6; }
       glow.intensity = g * 1.6; glow.color.copy(warmE).lerp(hotE, hotness());
-      tsS += ((mode === "hot" ? 1 : 0) - tsS) * Math.min(1, k * 5); bsS += ((mode === "cold" ? 0 : mode === "warm" ? 0.4 : 1) - bsS) * Math.min(1, k * 5);
-      const b0 = sm((Math.min(t, 4) - 2.5) / 1.5) * 0.3 * bsS;
-      const bTrip = t < 4 ? sm((t - 2.5) / 1.5) * 0.3 : 0.3 + 0.7 * sm((tc - 4) / 2.3) - (tc > 6.95 ? 0.7 : 0);
-      strip.rotation.z = -0.15 * clamp(lerp(b0, bTrip, tsS), 0, 1);
+      const bend = cut ? 1 : ph === 5 ? 0.35 + 0.65 * sm((p - 30) / 2.6) : ph >= 2 ? 0.22 * lvlT : 0;
+      strip.rotation.z = -0.18 * clamp(bend, 0, 1);
+      fadeLb2(lb, ph);
+      hud.draw(p);
     } };
 }

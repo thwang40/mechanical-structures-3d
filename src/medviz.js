@@ -799,6 +799,286 @@ function paintFn(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintFn.cols = [0.34, 0.40, 0.26];
 export const makeFanHud = () => makeHud("fan", "fan-hud", "🌀", "Hide / show diagram", paintFn);
 
+
+// ---- 9. Hair dryer ----
+export const DR_T = 36, DR_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const DRL = {
+  en: { a: "Barrel airflow & heat", b: "Air temperature (25→95 °C)", c: "Bimetallic cutoff", cool: "Cool air 25 °C", warm: "Hot jet 95 °C", on: "HEATER ON", cut: "OVERHEAT CUT", lim: "105°C limit" },
+  "zh-TW": { a: "風道氣流與加熱剖面", b: "出風溫度曲線（25→95 °C）", c: "雙金屬溫控開關", cool: "吸入室溫 25 °C", warm: "集中熱風 95 °C", on: "正常加熱", cut: "過熱斷電！", lim: "105°C 上限" },
+  id: { a: "Aliran udara & pemanas", b: "Suhu udara (25→95 °C)", c: "Sakelar bimetal", cool: "Udara 25 °C", warm: "Semburan 95 °C", on: "PEMANAS ON", cut: "PUTUS PANAS!", lim: "Batas 105°C" },
+  ja: { a: "風路と加熱プロファイル", b: "吐出温度（25→95 °C）", c: "バイメタル保護", cool: "吸気 25 °C", warm: "集中熱風 95 °C", on: "加熱中", cut: "過熱遮断！", lim: "上限 105°C" },
+  fr: { a: "Flux d’air & chauffage", b: "Température (25→95 °C)", c: "Bilame sécurité", cool: "Air frais 25 °C", warm: "Jet chaud 95 °C", on: "CHAUFFE ON", cut: "COUPURE !", lim: "Limite 105°C" },
+};
+function paintDr(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DRL[lg] || DRL.en, st = stepIdx(DR_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 4, T.a, fs); frame(1, st >= 2 && st <= 4, T.b, fs); frame(2, st === 5, T.c, fs);
+  const tempAt = (t) => {
+    if (t < 12) return 25;
+    if (t < 18) return 25 + 62 * sm((t - 12) / 5);
+    if (t < 24) return 87 + 8 * sm((t - 18) / 4);
+    if (t < 30) return 95;
+    if (t < 32.8) return 95 + 14 * sm((t - 30) / 2.6);
+    return 109 - 45 * sm((t - 32.8) / 3.0);
+  };
+  const cut = st === 5 && tc >= 32.6;
+  const curT = Math.round(tempAt(tc));
+  // A: barrel profile
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, cy = H * 0.54, bh = small ? 24 : 30;
+    g.strokeStyle = C.grid; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(x0, cy - bh / 2); g.lineTo(x0 + w * 0.76, cy - bh / 2); g.lineTo(x1, cy - bh * 0.3);
+    g.lineTo(x1, cy + bh * 0.3); g.lineTo(x0 + w * 0.76, cy + bh / 2); g.lineTo(x0, cy + bh / 2); g.closePath(); g.stroke();
+    // nichrome coils inside
+    const hotK = st >= 2 && !cut ? (st === 2 ? sm((tc - 12) / 4) : 1) : (cut ? 0.15 : 0);
+    g.strokeStyle = hotK > 0.3 ? `rgba(255, ${Math.round(160 - hotK * 110)}, 40, ${0.45 + 0.55 * hotK})` : C.mute;
+    g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 14; i++) {
+      const px = x0 + w * 0.32 + (i / 14) * w * 0.38, py = cy + (i % 2 ? -bh * 0.28 : bh * 0.28);
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    // airflow streaks
+    const spd = st === 5 ? 0.3 : st >= 4 ? 1.5 : 1;
+    for (let i = 0; i < 6; i++) {
+      const u = ((tc * 0.55 * spd + i / 6) % 1);
+      const px = x0 + 4 + u * (w - 10), py = cy + ((i % 3) - 1) * (bh * 0.22) * (u > 0.75 ? 0.65 : 1);
+      g.fillStyle = u > 0.45 && hotK > 0.2 ? "#ff6b35" : "#38bdf8";
+      g.beginPath(); g.arc(px, py, 2.3, 0, TAU); g.fill();
+    }
+    fit(st >= 3 && !cut ? T.warm : T.cool, (x0 + x1) / 2, H - (small ? 6 : 8), w, fs2, true, "center", st >= 3 && !cut ? "#ff6b35" : "#38bdf8");
+  }
+  // B: temperature curve
+  { const [a, b] = cols[1], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (deg) => bot - c01((deg - 15) / 105) * ch;
+    const yLim = yOf(105);
+    g.setLineDash([3, 3]); g.strokeStyle = "#ef4444"; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, yLim); g.lineTo(x1, yLim); g.stroke(); g.setLineDash([]);
+    fit(T.lim, x1, yLim - 2, w * 0.6, fs2 - 1.5, false, "right", "#ef4444");
+    g.strokeStyle = cut ? "#f59e0b" : curT > 70 ? "#ff6b35" : "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const u = i / 60, tt = u * DR_T, px = x0 + u * w, py = yOf(tempAt(tt));
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    const pxNow = x0 + (tc / DR_T) * w, pyNow = yOf(curT);
+    g.fillStyle = C.hl; g.beginPath(); g.arc(pxNow, pyNow, 3.4, 0, TAU); g.fill();
+    fit(curT + " °C", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", curT > 95 ? "#ef4444" : curT > 60 ? "#ff6b35" : "#38bdf8");
+  }
+  // C: bimetallic switch
+  { const [a, b] = cols[2], x0 = a + 8, w = b - a - 16, cx = (a + b) / 2, cy = H * 0.48;
+    const bend = cut ? 1 : st === 5 ? sm((tc - 30) / 2.6) * 0.5 : st >= 2 ? 0.15 : 0;
+    // fixed contact
+    g.fillStyle = "#f59e0b"; g.beginPath(); g.arc(x0 + w * 0.78, cy + 4, 3.5, 0, TAU); g.fill();
+    // bimetallic strip (brass + steel)
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + 4, cy); g.quadraticCurveTo(cx, cy - bend * 14, x0 + w * 0.78, cy - bend * 16); g.stroke();
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + 4, cy + 3); g.quadraticCurveTo(cx, cy + 3 - bend * 14, x0 + w * 0.78, cy + 3 - bend * 16); g.stroke();
+    const pillY = H - (small ? 22 : 26);
+    g.fillStyle = cut ? "rgba(239,68,68,.18)" : "rgba(58,224,122,.16)";
+    g.strokeStyle = cut ? "#ef4444" : "#3ae07a"; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, pillY, w, small ? 16 : 19, 5); g.fill(); g.stroke();
+    fit(cut ? T.cut : T.on, cx, pillY + (small ? 11 : 13), w - 6, fs2 - 0.8, true, "center", cut ? "#ef4444" : "#3ae07a");
+  }
+}
+paintDr.cols = [0.36, 0.36, 0.28];
+export const makeDryerHud = () => makeHud("dryer", "dryer-hud", "💨", "Hide / show diagram", paintDr);
+
+// ---- 10. Toilet flush tank ----
+export const TT_T = 36, TT_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const TTL = {
+  en: { a: "Tank & float level", b: "Water level %", c: "Valve status", flp: "Flapper", fil: "Fill valve", open: "OPEN", shut: "SEALED", full: "Preset line" },
+  "zh-TW": { a: "水箱水位與浮球", b: "水位百分比曲線", c: "閥門開關狀態", flp: "止水皮", fil: "進水閥", open: "開啟", shut: "關閉密合", full: "設定水位線" },
+  id: { a: "Tangki & pelampung", b: "Level air (%)", c: "Status katup", flp: "Flapper", fil: "Katup isi", open: "BUKA", shut: "TUTUP", full: "Garis penuh" },
+  ja: { a: "タンク水位と浮き球", b: "水位グラフ（%）", c: "弁の開閉状態", flp: "フロート弁", fil: "給水弁", open: "開", shut: "閉止", full: "設定水位" },
+  fr: { a: "Réservoir & flotteur", b: "Niveau d’eau (%)", c: "État des vannes", flp: "Clapet", fil: "Robinet", open: "OUVERT", shut: "FERMÉ", full: "Niveau cible" },
+};
+export function toiletLevel(tc) {
+  if (tc < 6) return 1.0;
+  if (tc < 12) return 1.0 - 0.85 * sm((tc - 6) / 5.5);
+  if (tc < 18) return 0.15;
+  if (tc < 24) return 0.15 + 0.15 * sm((tc - 18) / 5.5);
+  if (tc < 30) return 0.30 + 0.55 * sm((tc - 24) / 5.8);
+  return 0.85 + 0.15 * sm((tc - 30) / 4.2);
+}
+function paintTt(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TTL[lg] || TTL.en, st = stepIdx(TT_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 2 || st === 5, T.a, fs); frame(1, st === 1 || st === 4, T.b, fs); frame(2, st === 0 || st === 2 || st === 3 || st === 5, T.c, fs);
+  const lv = toiletLevel(tc);
+  const flapOpen = tc >= 2.2 && tc < 14.5;
+  const fillOpen = tc >= 18.5 && tc < 34.2;
+  // A: tank cutaway
+  { const [a, b] = cols[0], x0 = a + 10, x1 = b - 10, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    g.strokeStyle = C.grid; g.lineWidth = 1.5; g.strokeRect(x0, top, w, ch);
+    const wy = bot - lv * ch * 0.88;
+    g.fillStyle = "rgba(58,160,255,0.28)"; g.fillRect(x0 + 1, wy, w - 2, bot - wy - 1);
+    g.strokeStyle = "#3aa0ff"; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x0 + 1, wy); g.lineTo(x1 - 1, wy); g.stroke();
+    // flapper at bottom-left
+    const fx = x0 + w * 0.3;
+    g.strokeStyle = "#e05a5a"; g.lineWidth = 3; g.beginPath(); g.moveTo(fx - 10, bot - 2);
+    g.lineTo(fx - 10 + (flapOpen ? 10 : 18), bot - 2 - (flapOpen ? 12 : 0)); g.stroke();
+    // float ball on right
+    const bx = x0 + w * 0.72, by = Math.min(bot - 10, wy + 2);
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x1 - 6, top + 8); g.lineTo(bx, by); g.stroke();
+    g.fillStyle = "#f59e0b"; g.beginPath(); g.arc(bx, by, small ? 5 : 6.5, 0, TAU); g.fill();
+    fit(Math.round(lv * 100) + "%", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", "#3aa0ff");
+  }
+  // B: water level % curve
+  { const [a, b] = cols[1], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (v) => bot - v * ch * 0.9;
+    g.setLineDash([3, 3]); g.strokeStyle = "#3ae07a"; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, yOf(1)); g.lineTo(x1, yOf(1)); g.stroke(); g.setLineDash([]);
+    fit(T.full, x1, yOf(1) - 2, w * 0.65, fs2 - 1.5, false, "right", "#3ae07a");
+    g.strokeStyle = "#3aa0ff"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const u = i / 60, px = x0 + u * w, py = yOf(toiletLevel(u * TT_T));
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / TT_T) * w, yOf(lv), 3.4, 0, TAU); g.fill();
+    fit("15% ↔ 100%", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, false, "center", C.mute);
+  }
+  // C: valve status pills
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const pill = (y, name, isOpen, openCol) => {
+      fit(name, x0, y - 3, w, fs2 - 0.8, false, "left", C.mute);
+      g.fillStyle = isOpen ? "rgba(58,160,255,.16)" : "rgba(58,224,122,.14)";
+      g.strokeStyle = isOpen ? openCol : "#3ae07a"; g.lineWidth = 1.2;
+      g.beginPath(); g.roundRect(x0, y, w, small ? 16 : 19, 5); g.fill(); g.stroke();
+      fit(isOpen ? T.open : T.shut, cx, y + (small ? 11 : 13), w - 6, fs2 - 0.8, true, "center", isOpen ? openCol : "#3ae07a");
+    };
+    pill(small ? 32 : 38, T.flp, flapOpen, "#e05a5a");
+    pill(small ? 62 : 74, T.fil, fillOpen, "#3aa0ff");
+  }
+}
+paintTt.cols = [0.36, 0.36, 0.28];
+export const makeToiletHud = () => makeHud("toilet", "toilet-hud", "🚽", "Hide / show diagram", paintTt);
+
+// ---- 11. Single-handle mixer faucet ----
+export const MF_T = 36, MF_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const MFL = {
+  en: { a: "Ceramic disc overlap", b: "Hot / Cold / Flow %", c: "Mixed outlet", hot: "Hot", cold: "Cold", flow: "Flow", off: "OFF (Sealed)" },
+  "zh-TW": { a: "陶瓷閥片孔洞對位", b: "冷熱比例與出水量", c: "混合出水溫度", hot: "熱水", cold: "冷水", flow: "總流量", off: "完全止水" },
+  id: { a: "Tumpang tindih cakram", b: "Panas / Dingin / Aliran", c: "Suhu campuran", hot: "Panas", cold: "Dingin", flow: "Aliran", off: "MATI (Rapat)" },
+  ja: { a: "セラミック円盤の重なり", b: "湯・水・流量バランス", c: "混合湯温", hot: "お湯", cold: "水", flow: "流量", off: "止水（密閉）" },
+  fr: { a: "Disques céramique", b: "Chaud / Froid / Débit", c: "Temp. de sortie", hot: "Chaud", cold: "Froid", flow: "Débit", off: "FERMÉ" },
+};
+export function faucetState(tc) {
+  let open = 0, mix = 0; // mix: -1 = full hot, 0 = warm 50/50, +1 = full cold
+  if (tc < 12) { open = 0; mix = 0; }
+  else if (tc < 18) { open = sm((tc - 12) / 3.8); mix = 0; }
+  else if (tc < 21) { open = 1; mix = -sm((tc - 18) / 2.2); }
+  else if (tc < 24) { open = 1; mix = -1 + 2 * sm((tc - 21) / 2.5); }
+  else if (tc < 30) { open = 1; mix = 1 - sm((tc - 24) / 2.2); }
+  else { open = 1 - sm((tc - 30) / 3.6); mix = 0; }
+  const hotFrac = open * c01(0.5 - 0.5 * mix), coldFrac = open * c01(0.5 + 0.5 * mix);
+  const tempC = Math.round(18 + 38 * c01(0.5 - 0.5 * mix));
+  return { open, mix, hotFrac, coldFrac, tempC };
+}
+function paintMf(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = MFL[lg] || MFL.en, st = stepIdx(MF_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 1 || st === 2 || st === 4, T.a, fs); frame(1, st === 0 || st === 2 || st === 3, T.b, fs); frame(2, st >= 3, T.c, fs);
+  const S = faucetState(tc);
+  // A: top-down ceramic disc overlap
+  { const [a, b] = cols[0], cx = (a + b) / 2, cy = H * 0.55, r = Math.min((b - a) * 0.34, H * 0.34);
+    // fixed lower disc
+    g.fillStyle = C.dark ? "rgba(226,232,240,.14)" : "rgba(148,163,184,.18)";
+    g.strokeStyle = C.grid; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill(); g.stroke();
+    // hot port (top-left, red), cold port (bottom-left, blue), outlet (right, purple/grey)
+    g.fillStyle = "rgba(239,68,68,.75)"; g.beginPath(); g.ellipse(cx - r * 0.32, cy - r * 0.38, r * 0.22, r * 0.16, 0, 0, TAU); g.fill();
+    g.fillStyle = "rgba(58,160,255,.75)"; g.beginPath(); g.ellipse(cx - r * 0.32, cy + r * 0.38, r * 0.22, r * 0.16, 0, 0, TAU); g.fill();
+    g.fillStyle = C.mute; g.beginPath(); g.ellipse(cx + r * 0.42, cy, r * 0.18, r * 0.30, 0, 0, TAU); g.fill();
+    // moving upper disc kidney slot
+    const sx = cx + (1 - S.open) * r * 0.28 - S.open * r * 0.16;
+    const sy = cy + S.mix * r * 0.26;
+    g.save(); g.translate(sx, sy); g.rotate(S.mix * 0.45);
+    g.strokeStyle = "#f59e0b"; g.fillStyle = "rgba(245,158,11,.22)"; g.lineWidth = 2;
+    g.beginPath(); g.roundRect(-r * 0.45, -r * 0.34, r * 0.9, r * 0.68, r * 0.28); g.fill(); g.stroke();
+    g.restore();
+    fit("H / C", cx - r * 0.72, cy + 3, 28, fs2 - 1, true, "center", C.mute);
+  }
+  // B: Hot / Cold / Total flow bars
+  { const [a, b] = cols[1], x0 = a + 8, w = b - a - 16;
+    const bar = (y, lbl, frac, col) => {
+      fit(lbl, x0, y - 3, w * 0.6, fs2 - 0.8, false, "left", C.mute);
+      fit(Math.round(frac * 100) + "%", x0 + w, y - 3, w * 0.4, fs2 - 0.5, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 5 : 7);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(frac), small ? 5 : 7);
+    };
+    bar(small ? 32 : 38, T.hot, S.hotFrac, "#ef4444");
+    bar(small ? 54 : 64, T.cold, S.coldFrac, "#3aa0ff");
+    bar(small ? 76 : 90, T.flow, S.open, "#3ae07a");
+  }
+  // C: Mixed outlet readout
+  { const [a, b] = cols[2], cx = (a + b) / 2, w = b - a - 12;
+    const col = S.open < 0.05 ? C.mute : S.tempC >= 46 ? "#ef4444" : S.tempC <= 26 ? "#3aa0ff" : "#a855f7";
+    g.fillStyle = col; g.beginPath(); g.arc(cx, H * 0.46, small ? 10 : 13, 0, TAU); g.fill();
+    fit(S.open < 0.05 ? T.off : S.tempC + " °C", cx, H * 0.78, w, fs, true, "center", col);
+  }
+}
+paintMf.cols = [0.38, 0.34, 0.28];
+export const makeFaucetHud = () => makeHud("faucet", "faucet-hud", "🚰", "Hide / show diagram", paintMf);
+
+// ---- 12. Circuit breaker (MCB / NFB) ----
+export const CB_T = 36, CB_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const CBL = {
+  en: { a: "Current vs trip threshold", b: "Dual trip sensors", c: "Arc chute quench", norm: "12 A Normal", ovl: "28 A Overload", shrt: "180 A SHORT!", off: "0 A TRIPPED", thm: "Thermal bimetal", mag: "Magnetic coil", arc: "Arc split & cooled" },
+  "zh-TW": { a: "即時電流與跳脫門檻", b: "雙重跳脫感測", c: "滅弧柵切碎火花", norm: "12 A 正常負載", ovl: "28 A 過載升溫", shrt: "180 A 短路突波！", off: "0 A 已斷電", thm: "雙金屬過載", mag: "電磁鐵瞬斷", arc: "分割冷卻熄滅" },
+  id: { a: "Arus vs batas trip", b: "Sensor trip ganda", c: "Pemadam busur api", norm: "12 A Normal", ovl: "28 A Beban lebih", shrt: "180 A KORSLET!", off: "0 A PUTUS", thm: "Bimetal panas", mag: "Kumparan magnet", arc: "Busur dipotong" },
+  ja: { a: "電流としきい値", b: "二重トリップ機構", c: "消弧板で火花消滅", norm: "12 A 通常", ovl: "28 A 過負荷", shrt: "180 A 短絡！", off: "0 A 遮断完了", thm: "熱動バイメタル", mag: "電磁引き外し", arc: "分割・冷却消弧" },
+  fr: { a: "Courant vs seuil", b: "Double déclenchement", c: "Chambre de coupure", norm: "12 A Normal", ovl: "28 A Surcharge", shrt: "180 A COURT-CIRCUIT", off: "0 A COUPÉ", thm: "Bilame thermique", mag: "Bobine magnétique", arc: "Arc divisé & éteint" },
+};
+function paintCb(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CBL[lg] || CBL.en, st = stepIdx(CB_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st === 1 || st === 2 || st === 3, T.b, fs); frame(2, st >= 4, T.c, fs);
+  const ampAt = (t) => t < 6 ? 12 : t < 18 ? 28 : t < 24 ? 28 + 152 * sm((t - 18) / 2.2) : 0;
+  const curA = ampAt(tc);
+  // A: current curve vs trip threshold
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
+    const yOf = (amps) => bot - c01(Math.log10(Math.max(1, amps + 1)) / 2.35) * ch;
+    const y20 = yOf(20);
+    g.setLineDash([3, 3]); g.strokeStyle = "#f59e0b"; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y20); g.lineTo(x1, y20); g.stroke(); g.setLineDash([]);
+    fit("20A", x1, y20 - 2, 30, fs2 - 1.5, false, "right", "#f59e0b");
+    g.strokeStyle = st === 3 ? "#ef4444" : st >= 1 && st <= 2 ? "#f59e0b" : st >= 4 ? "#94a3b8" : "#3ae07a";
+    g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const u = i / 72, px = x0 + u * w, py = yOf(ampAt(u * CB_T));
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / CB_T) * w, yOf(curA), 3.4, 0, TAU); g.fill();
+    const lbl = st === 0 ? T.norm : st <= 2 ? T.ovl : st === 3 ? T.shrt : T.off;
+    const col = st === 0 ? "#3ae07a" : st <= 2 ? "#f59e0b" : st === 3 ? "#ef4444" : C.mute;
+    fit(lbl, (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2, true, "center", col);
+  }
+  // B: dual trip sensors
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14;
+    const bar = (y, lbl, frac, col) => {
+      fit(lbl, x0, y - 3, w, fs2 - 0.8, false, "left", C.mute);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(frac), small ? 6 : 8);
+    };
+    const thmF = st === 0 ? 0.15 : st === 1 ? 0.3 + 0.4 * sm((tc - 6) / 5.5) : st === 2 ? 0.7 + 0.3 * sm((tc - 12) / 5) : st === 3 ? 0.9 : 0.25;
+    const magF = st === 3 ? sm((tc - 18.5) / 1.5) : st === 4 && tc < 25.5 ? 0.6 : 0.05;
+    bar(small ? 36 : 44, T.thm, thmF, "#f59e0b");
+    bar(small ? 68 : 80, T.mag, magF, "#ef4444");
+  }
+  // C: arc chute plates & spark quench
+  { const [a, b] = cols[2], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 26 : 30, bot = H - (small ? 20 : 24);
+    for (let i = 0; i < 6; i++) {
+      const py = top + (i / 5) * (bot - top);
+      g.strokeStyle = C.grid; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + w * 0.25, py); g.lineTo(x1 - 2, py); g.stroke();
+    }
+    const arcK = st === 4 ? sm((tc - 24.5) / 1.5) : st === 5 ? Math.max(0, 1 - sm((tc - 30) / 3.8)) : 0;
+    if (arcK > 0.04) {
+      g.strokeStyle = `rgba(125,216,255,${arcK})`; g.lineWidth = 2.6;
+      for (let i = 0; i < 5; i++) {
+        const py = top + ((i + 0.5) / 5) * (bot - top);
+        const sx = x0 + 6 + (st === 5 ? sm((tc - 30) / 2.2) * w * 0.45 : 0);
+        g.beginPath(); g.moveTo(sx, py - 3); g.lineTo(sx + 8, py + 3); g.stroke();
+      }
+    }
+    fit(st === 5 && arcK < 0.2 ? "0 V ✓" : T.arc, (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2 - 0.8, true, "center", st === 5 && arcK < 0.2 ? "#3ae07a" : "#7fd8ff");
+  }
+}
+paintCb.cols = [0.42, 0.30, 0.28];
+export const makeBreakerHud = () => makeHud("breaker", "breaker-hud", "⚡", "Hide / show diagram", paintCb);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -810,4 +1090,8 @@ export const HUD_REGISTRY = {
   clock: makeClockHud,
   vacuum: makeVacuumHud,
   fan: makeFanHud,
+  dryer: makeDryerHud,
+  toiletTank: makeToiletHud,
+  mixerFaucet: makeFaucetHud,
+  circuitBreaker: makeBreakerHud,
 };

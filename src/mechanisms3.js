@@ -1,5 +1,14 @@
 import * as THREE from "three";
 import { Kit, extrude, helix, lathe, cyl, box, bar, tube, rbox, glowSprite, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, TT_T, TT_STEPS, toiletLevel, makeToiletHud, MF_T, MF_STEPS, faucetState, makeFaucetHud, CB_T, CB_STEPS, makeBreakerHud } from "./medviz.js";
+function mkLabel3(parent, text, color, x, y, z, w = 0.32) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 42; g.font = "bold 42px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb3 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
 // ---------- shared helpers ----------
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -73,23 +82,43 @@ export function buildToiletTank() {
   K.flow({ pts: [[VX - 0.01, 0.27, 0.035], [VX - 0.05, 0.34, 0.045], [OX + 0.05, 0.37, 0.035], [OX, 0.33, 0.012], [OX, 0.05, 0.01]], c0: 0x7fd8ff, n: 12, speed: 0.25, size: 0.014, active: () => fl.fill });
   K.flow({ pts: [[VX + 0.03, 0.02, 0.05], [VX - 0.05, 0.02, 0.06], [VX - 0.2, 0.02, 0.06]], c0: 0x7fd8ff, n: 8, speed: 0.25, size: 0.018, active: () => fl.fill });
   const fl = { flush: 0, fill: 0 };
-  const level = (tc) => tc < 1.8 ? 0.3 : tc < 4.5 ? lerp(0.3, 0.05, sm((tc - 1.8) / 2.7)) : tc < 5 ? 0.05 : tc < 9 ? lerp(0.05, 0.3, sm((tc - 5) / 4)) : 0.3;
-  return { K, closeup: "flapper", steps: [[0.6, 2.2], [1.8, 4.5], [3, 5.4], [5, 9.6]],
+  const hud = makeToiletHud();
+  const lb = [
+    mkLabel3(K.root, "① Handle lifts flapper", "#f59e0b", -0.14, 0.48, 0.12, 0.34),
+    mkLabel3(K.root, "② Water rushes down", "#3aa0ff", -0.05, 0.16, 0.14, 0.34),
+    mkLabel3(K.root, "③ Flapper seals valve", "#e05a5a", -0.05, 0.12, 0.14, 0.34),
+    mkLabel3(K.root, "④ Float drops → open", "#f59e0b", 0.12, 0.24, 0.14, 0.34),
+    mkLabel3(K.root, "⑤ Tank & bowl refill", "#7fd8ff", 0.05, 0.36, 0.14, 0.34),
+    mkLabel3(K.root, "⑥ Float shuts valve", "#3ae07a", 0.14, 0.36, 0.14, 0.34),
+  ];
+  const CAMS = [
+    [[-0.12, 0.26, 0], 0.72, [-0.5, 0.45, 1.8]],
+    [[-0.05, 0.14, 0], 0.74, [0.2, 0.4, 1.8]],
+    [[-0.05, 0.08, 0], 0.56, [0.4, 0.4, 1.7]],
+    [[0.12, 0.22, 0], 0.66, [0.9, 0.45, 1.6]],
+    [[0.04, 0.24, 0], 0.76, [0.5, 0.5, 1.8]],
+    [[0.14, 0.28, 0], 0.62, [0.9, 0.5, 1.6]],
+  ];
+  return { K, closeup: "flapper", steps: TT_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { tank: [0, 0, -0.45], handle: [-0.22, 0.2, 0.25], chain: [0.05, 0.28, 0.2], flapper: [0, -0.15, 0.25], overflow: [-0.2, -0.05, 0.12], fillValve: [0.25, -0.05, 0.15], float: [0.15, 0.25, 0.22], water: [0, 0.05, 0.4] },
     animate(t) {
-      const tc = t % 10;
-      const press = sm((tc - 1) / 0.5) * (1 - sm((tc - 2.3) / 0.5));
+      const p = ((t % TT_T) + TT_T) % TT_T, ph = stepIdx(TT_STEPS, p);
+      const press = p < 5.5 ? sm((p - 1.2) / 1.2) * (1 - sm((p - 4.2) / 1.1)) : 0;
       hp.rotation.z = press * 0.45;
-      const L = level(tc);
-      const open = tc < 1.2 ? 0 : tc < 1.8 ? sm((tc - 1.2) / 0.6) : tc < 4.4 ? 1 : 1 - sm((tc - 4.4) / 0.5);
+      const lv = toiletLevel(p);
+      const L = lerp(0.05, 0.30, (lv - 0.15) / 0.85);
+      const open = p < 2.0 ? 0 : p < 3.6 ? sm((p - 2.0) / 1.6) : p < 13.0 ? 1 : p < 15.2 ? 1 - sm((p - 13.0) / 2.2) : 0;
       fp.rotation.z = open * 1.15;
       water.scale.y = Math.max(0.005, L - 0.005); water.position.y = L / 2; surf.position.y = L + 0.0005;
       const by = clamp(L - 0.005, 0.12, 0.3); fpv.rotation.z = Math.asin(clamp((0.3 - by) / 0.14, 0, 0.95));
-      fl.flush = tc > 1.7 && tc < 4.6 ? 1 : 0; fl.fill = tc > 2.6 && tc < 9 ? 1 : 0;
-      // chain from lift arm end to flapper eye
+      fl.flush = p >= 5.5 && p < 13.5 ? 1 : 0;
+      fl.fill = p >= 18.5 && p < 34.2 ? 1 : 0;
       hp.updateMatrixWorld(true); fp.updateMatrixWorld(true);
       const a = hp.localToWorld(V(0.19, 0.008, 0)), b = tipEye.getWorldPosition(V(0, 0, 0));
       cg.updateMatrixWorld(true); cg.worldToLocal(a); cg.worldToLocal(b); layChain(links, a, b, 0.36);
+      fadeLb3(lb, ph);
+      hud.draw(p);
     } };
 }
 
@@ -138,15 +167,34 @@ export function buildMixerFaucet() {
   K.flow({ pts: [...hot].reverse().concat([[-0.012, 0.15, 0.016], [-0.012, 0.25, 0.016]]), c0: 0xff4a3a, n: 14, speed: 0.25, size: 0.016, active: () => st.open * clamp(0.5 - st.mix * 0.7, 0.08, 1) });
   K.flow({ pts: [...cold].reverse().concat([[-0.012, 0.15, -0.016], [-0.012, 0.25, -0.016]]), c0: 0x3aa0ff, n: 14, speed: 0.25, size: 0.016, active: () => st.open * clamp(0.5 + st.mix * 0.7, 0.08, 1) });
   K.flow({ pts: [[0.018, 0.27, 0], [0.04, 0.24, 0], ...sp.slice(1), [AX, 0.12, 0], [AX, 0.0, 0]], c0: 0xb06ad8, n: 18, speed: 0.35, size: 0.017, colorAt: (u, c) => c.copy(cC).lerp(cH, clamp(0.5 - st.mix * 0.5, 0, 1)), active: () => st.open });
-  return { K, closeup: "upperDisc", steps: [[0, 1.5], [1.5, 3], [3, 7], [6.5, 8.5]],
+  const hud = makeFaucetHud();
+  const lb = [
+    mkLabel3(K.root, "① Hot & cold inlets", "#f59e0b", -0.02, 0.04, 0.12, 0.32),
+    mkLabel3(K.root, "② Discs seal ports", "#94a3b8", 0.02, 0.32, 0.12, 0.32),
+    mkLabel3(K.root, "③ Lift → more flow", "#3ae07a", -0.05, 0.44, 0.10, 0.32),
+    mkLabel3(K.root, "④ Turn → mix H / C", "#a855f7", -0.04, 0.44, 0.10, 0.32),
+    mkLabel3(K.root, "⑤ Mirror-flat glide", "#38bdf8", 0.04, 0.30, 0.12, 0.32),
+    mkLabel3(K.root, "⑥ Drip-free shutoff", "#3ae07a", -0.02, 0.42, 0.10, 0.32),
+  ];
+  const CAMS = [
+    [[0.0, 0.05, 0], 0.66, [0.9, 0.35, 1.7]],
+    [[0.0, 0.27, 0], 0.48, [0.9, 0.75, 1.5]],
+    [[0.04, 0.30, 0], 0.62, [0.9, 0.65, 1.6]],
+    [[0.04, 0.28, 0], 0.60, [0.8, 0.85, 1.5]],
+    [[0.08, 0.24, 0], 0.64, [1.0, 0.55, 1.6]],
+    [[0.04, 0.28, 0], 0.62, [0.9, 0.6, 1.6]],
+  ];
+  return { K, closeup: "upperDisc", steps: MF_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { body: [0, 0, -0.35], aerator: [0.15, -0.05, 0.1], cartridge: [0, 0.22, 0.05], lowerDisc: [0, 0.12, 0.2], upperDisc: [0, 0.18, 0.24], seals: [0, 0.05, 0.28], handle: [0, 0.32, 0.08], inlets: [0, -0.15, 0.2] },
     animate(t) {
-      const tc = t % 10;
-      const open = sm((tc - 1.5) / 1.3) * (1 - sm((tc - 8.6) / 0.9));
-      const mix = tc < 3 ? 0 : tc < 4.3 ? -sm((tc - 3) / 1.3) : tc < 6 ? lerp(-1, 1, sm((tc - 4.3) / 1.7)) : tc < 7 ? 1 - sm((tc - 6) / 1) : 0;
-      st.open = open; st.mix = mix;
-      ht.rotation.z = -open * 0.32; hy.rotation.y = mix * 0.55;
-      ud.position.x = 0.012 - open * 0.03 * 0.6; ud.rotation.y = mix * 0.5;
+      const p = ((t % MF_T) + MF_T) % MF_T, ph = stepIdx(MF_STEPS, p);
+      const S = faucetState(p);
+      st.open = S.open; st.mix = S.mix;
+      ht.rotation.z = -S.open * 0.32; hy.rotation.y = S.mix * 0.55;
+      ud.position.x = 0.012 - S.open * 0.03 * 0.6; ud.rotation.y = S.mix * 0.5;
+      fadeLb3(lb, ph);
+      hud.draw(p);
     } };
 }
 
@@ -213,27 +261,52 @@ export function buildCircuitBreaker() {
   const curPts = [[0.06, 0.25, 0.04], [0.06, 0.2, 0.04], [0.09, 0.16, 0.04], [0.094, 0.11, 0.04], [0.06, 0.06, 0.04], [0.02, 0.02, 0.04], [-0.03, -0.04, 0.04], [-0.058, -0.06, 0.04], [-0.058, -0.17, 0.04], [-0.02, -0.12, 0.04], [0.04, -0.01, 0.04], [SX, SY + 0.05, 0.04], [SX, SY - 0.05, 0.04], [SX - 0.02, SY - 0.09, 0.04], [0.06, -0.2, 0.04], [0.06, -0.25, 0.04]];
   const cY = new THREE.Color(0xffe066), cR = new THREE.Color(0xff4a2a);
   K.flow({ pts: curPts, c0: 0xffe066, n: 34, speed: 0.22, size: 0.016, colorAt: (u, c) => c.copy(cY).lerp(cR, st.surge), active: () => st.on });
-  return { K, closeup: "contacts", steps: [[0, 3], [3, 4.6], [4.4, 5.3], [4.6, 7.2]],
-    explode: { housing: [0, 0, -0.4], terminals: [0.2, 0, 0.1], contacts: [0.12, 0.12, 0.22], arcChute: [0.25, 0.15, 0.15], bimetal: [-0.12, -0.15, 0.2], solenoid: [0.15, -0.18, 0.22], handle: [-0.25, 0.05, 0.12], linkage: [-0.08, 0.15, 0.25] },
+  const hud = makeBreakerHud();
+  const lb = [
+    mkLabel3(K.root, "① Normal 12 A load", "#3ae07a", 0.04, 0.28, 0.10, 0.32),
+    mkLabel3(K.root, "② Overload heats strip", "#f59e0b", -0.08, -0.14, 0.10, 0.33),
+    mkLabel3(K.root, "③ Bimetal bends bar", "#fb923c", -0.06, -0.04, 0.10, 0.33),
+    mkLabel3(K.root, "④ Short → coil snaps!", "#ef4444", 0.10, -0.08, 0.10, 0.33),
+    mkLabel3(K.root, "⑤ Contacts snap open", "#f59e0b", -0.04, 0.16, 0.10, 0.33),
+    mkLabel3(K.root, "⑥ Arc chute quenches", "#7fd8ff", 0.16, 0.14, 0.10, 0.33),
+  ];
+  const CAMS = [
+    [[0.0, 0.02, 0], 0.68, [0.3, 0.25, 1.8]],
+    [[-0.06, -0.11, 0], 0.54, [-0.3, 0.2, 1.7]],
+    [[-0.05, -0.06, 0], 0.54, [-0.2, 0.2, 1.7]],
+    [[0.07, -0.08, 0], 0.54, [0.4, 0.2, 1.7]],
+    [[-0.02, 0.08, 0], 0.58, [0.1, 0.3, 1.7]],
+    [[0.14, 0.11, 0], 0.52, [0.5, 0.25, 1.7]],
+  ];
+  return { K, closeup: "contacts", steps: CB_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: { housing: [0, 0, -0.35], terminals: [0.12, 0, 0.15], contacts: [0.05, 0.12, 0.2], arcChute: [0.28, 0.1, 0.15], bimetal: [-0.15, -0.12, 0.2], solenoid: [0.15, -0.12, 0.22], handle: [-0.28, 0.05, 0.15], linkage: [-0.1, 0.1, 0.28] },
     animate(t) {
-      const tc = t % 10;
-      const surge = tc < 3 ? 0 : tc < 4.6 ? sm((tc - 3) / 1.2) : 0; st.surge = surge;
-      const tripped = tc >= 4.6 && tc < 8.2; const reset = tc >= 7.4 && tc < 8.2 ? sm((tc - 7.4) / 0.8) : 0;
-      const openK = tc < 4.6 ? 0 : tc < 4.75 ? (tc - 4.6) / 0.15 : tc < 7.9 ? 1 : 1 - sm((tc - 7.9) / 0.3);
+      const p = ((t % CB_T) + CB_T) % CB_T, ph = stepIdx(CB_STEPS, p);
+      const surge = ph === 0 ? 0 : ph === 1 ? 0.45 * sm((p - 6) / 4.5) : ph === 2 ? 0.45 + 0.35 * sm((p - 12) / 4.5) : ph === 3 ? 1.0 : 0;
+      st.surge = surge;
+      const tripped = p >= 24.0 && p < 34.8;
+      const openK = p < 24.0 ? 0 : p < 24.6 ? sm((p - 24.0) / 0.6) : p < 34.8 ? 1 : 1 - sm((p - 34.8) / 1.0);
       arm.rotation.z = openK * 0.42;
-      st.on = tc < 4.62 ? 1 : tc > 8.1 ? sm((tc - 8.1) / 0.2) : 0;
-      strip.rotation.z = -surge * 0.12 * (tc < 4.9 ? 1 : 1 - sm((tc - 4.9) / 1.5));
-      plunger.position.y = SY + (tc > 4.35 && tc < 4.9 ? 0.03 * sm((tc - 4.35) / 0.15) : 0);
-      const tOn = 0.55, tOff = -0.55; tog.rotation.z = tc < 4.6 ? tOn : tc < 4.85 ? lerp(tOn, tOff, sm((tc - 4.6) / 0.25)) : tc < 7.4 ? tOff : lerp(tOff, tOn, reset);
-      latch.rotation.z = tripped && tc < 7.6 ? 0.35 * sm((tc - 4.55) / 0.08) : 0;
-      arc.material.opacity = tc > 4.6 && tc < 5.0 ? (1 - (tc - 4.6) / 0.4) * (0.7 + 0.3 * Math.sin(tc * 80)) : 0;
-      // linkage geometry: toggle crank -> knee -> arm
+      st.on = p < 24.1 ? 1 : p > 35.4 ? sm((p - 35.4) / 0.5) : 0;
+      const bend = ph === 0 ? 0 : ph === 1 ? 0.35 * sm((p - 6) / 5) : ph === 2 ? 0.35 + 0.65 * sm((p - 12) / 4.5) : ph === 3 ? 1.0 : Math.max(0, 1 - sm((p - 24) / 6));
+      strip.rotation.z = -bend * 0.16;
+      const magKick = ph === 3 ? sm((p - 19.0) / 1.2) : ph === 4 && p < 25.5 ? 1 - sm((p - 24.0) / 1.5) : 0;
+      plunger.position.y = SY + 0.032 * magKick;
+      const tOn = 0.55, tOff = -0.55;
+      tog.rotation.z = p < 24.0 ? tOn : p < 24.8 ? lerp(tOn, tOff, sm((p - 24.0) / 0.8)) : p < 34.8 ? tOff : lerp(tOff, tOn, sm((p - 34.8) / 1.0));
+      latch.rotation.z = tripped ? 0.35 * sm((p - 24.0) / 0.35) : 0;
+      const arcVis = p >= 24.2 && p < 34.0 ? (p < 30 ? sm((p - 24.2) / 0.8) : 1 - sm((p - 30) / 3.8)) * (0.65 + 0.35 * Math.sin(p * 42)) : 0;
+      arc.material.opacity = clamp(arcVis, 0, 1);
+      arc.position.x = p >= 30 ? lerp(0.10, 0.155, sm((p - 30) / 3.5)) : 0.10;
       const a = V(-0.17 + Math.cos(tog.rotation.z + Math.PI / 2) * -0.02, 0.03 + Math.sin(tog.rotation.z) * 0.02, 0.025);
       const armTip = V(Math.cos(0.81 + arm.rotation.z) * 0.06, Math.sin(0.81 + arm.rotation.z) * 0.06, 0.025);
       const knee = V(-0.06, lerp(0.06, 0.1, openK), 0.025);
       setLink(link1, a, knee); setLink(link2, knee, armTip);
       const sa = V(0.02, 0.06, 0.02), sb = V(-0.12, 0.17, 0.02); spring.position.copy(sb); spring.scale.set(1, sa.distanceTo(sb) * (1 - openK * 0.15), 1); spring.quaternion.setFromUnitVectors(V(0, 1, 0), sa.clone().sub(sb).normalize());
-      tripBar.position.x = -0.035 + surge * 0.012;
+      tripBar.position.x = -0.035 + Math.max(bend * 0.012, magKick * 0.015);
+      fadeLb3(lb, ph);
+      hud.draw(p);
     } };
 }
 

@@ -5548,5 +5548,155 @@
   "file": "sweep-ex2.mp3",
   "text": "The radar beam completes a full sweep every four seconds.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "insulate-word.mp3",
+  "text": "insulate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "insulate-ex1.mp3",
+  "text": "A heat-proof mica liner insulates the hair dryer’s plastic barrel from the glowing coil.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "insulate-ex2.mp3",
+  "text": "Double-glazed windows insulate the apartment from street noise and winter drafts.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "buoyancy-word.mp3",
+  "text": "buoyancy",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "buoyancy-ex1.mp3",
+  "text": "Rising buoyancy lifts the hollow float ball until the fill valve shuts off.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "buoyancy-ex2.mp3",
+  "text": "Salt water gives swimmers noticeably more buoyancy than fresh water.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "watertight-word.mp3",
+  "text": "watertight",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "watertight-ex1.mp3",
+  "text": "Once the tank empties, the rubber flapper drops back onto its seat to form a watertight seal.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "watertight-ex2.mp3",
+  "text": "Check that the gasket is seated properly so the case stays watertight.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ceramic-word.mp3",
+  "text": "ceramic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ceramic-ex1.mp3",
+  "text": "Two mirror-flat ceramic discs slide smoothly inside the mixer faucet without wearing out.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ceramic-ex2.mp3",
+  "text": "Ceramic brake pads handle high heat better and produce less dust.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "seal-word.mp3",
+  "text": "seal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "seal-ex1.mp3",
+  "text": "Pushing the faucet lever down slides the upper disc over both ports to seal them shut.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "seal-ex2.mp3",
+  "text": "Press the lid down firmly until you hear the rubber seal click.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "surge-word.mp3",
+  "text": "surge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "surge-ex1.mp3",
+  "text": "A short circuit sends a huge electrical surge through the breaker’s solenoid coil.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "surge-ex2.mp3",
+  "text": "A surge protector shields computers from sudden voltage spikes during storms.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "short-circuit-word.mp3",
+  "text": "short circuit",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "short-circuit-ex1.mp3",
+  "text": "During a short circuit, the solenoid’s magnetic plunger snaps the breaker open in milliseconds.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "short-circuit-ex2.mp3",
+  "text": "Frayed insulation on an old power cord can easily cause a short circuit.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "extinguish-word.mp3",
+  "text": "extinguish",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "extinguish-ex1.mp3",
+  "text": "The metal plates of the arc chute split and cool the spark until it is completely extinguished.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "extinguish-ex2.mp3",
+  "text": "Keep a small fire extinguisher near the kitchen stove just in case.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "nudge-word.mp3",
+  "text": "nudge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nudge-ex1.mp3",
+  "text": "As the bimetallic strip bends under overload, its tip nudges the trip bar to cut power.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nudge-ex2.mp3",
+  "text": "Just nudge the lever slightly left to get warmer water.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "siphon-word.mp3",
+  "text": "siphon",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "siphon-ex1.mp3",
+  "text": "The sudden rush of tank water fills the bowl’s bend and triggers a siphon to clear it cleanly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "siphon-ex2.mp3",
+  "text": "You can siphon water out of a fish tank with a simple clear hose.",
+  "voice": "en-US-GuyNeural"
  }
 ]
