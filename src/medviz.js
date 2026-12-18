@@ -1956,10 +1956,10 @@ function paintPb(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
   // C: SoC fuel gauge
   { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
     const col = S.soc > 70 ? "#3ae07a" : "#38bdf8";
-    g.strokeStyle = col; g.lineWidth = 1.4; g.strokeRect(x0, small ? 30 : 36, w - 4, small ? 18 : 22);
-    g.fillStyle = col; g.fillRect(x0 + w - 4, small ? 35 : 42, 4, small ? 8 : 10);
-    g.fillRect(x0 + 2, (small ? 30 : 36) + 2, (w - 8) * (S.soc / 100), (small ? 18 : 22) - 4);
-    fit(S.soc + "%", cx, small ? 43 : 51, w - 8, fs2, true, "center", C.txt);
+    g.strokeStyle = col; g.lineWidth = 1.4; g.strokeRect(x0, small ? 28 : 34, w - 4, small ? 15 : 18);
+    g.fillStyle = col; g.fillRect(x0 + w - 4, small ? 32 : 39, 4, small ? 7 : 8);
+    g.fillRect(x0 + 2, (small ? 28 : 34) + 2, (w - 8) * (S.soc / 100), (small ? 15 : 18) - 4);
+    fit(S.soc + "%", cx, small ? 56 : 67, w - 4, fs2 + 0.5, true, "center", col);
     fit(st <= 2 ? T.chg : T.dis, cx, H - (small ? 7 : 9), w, fs2 - 0.8, true, "center", col);
   }
 }
