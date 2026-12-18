@@ -149,12 +149,12 @@ export function buildTapeMeasure() {
   K.flow({ pts: [[0.1, 0.12, 0.03], [0.1, 0.0, 0.03]], c0: 0xff5a3a, n: 4, speed: 0.1, size: 0.022, active: () => st.lock });
   const hud = makeTapeHud();
   const lb = [
-    mkLabel4(K.root, "① Pull out → wind spring", "#f5c518", 0.0, 0.16, 0.10, 0.34),
-    mkLabel4(K.root, "② U-curve stands straight", "#38bdf8", 0.32, -0.02, 0.10, 0.34),
-    mkLabel4(K.root, "③ Thumb lock pinches blade", "#ef4444", 0.10, 0.15, 0.10, 0.34),
-    mkLabel4(K.root, "④ Floating hook ±1 mm zero", "#3ae07a", 0.54, -0.04, 0.10, 0.35),
-    mkLabel4(K.root, "⑤ Release lock → lift wedge", "#f59e0b", 0.10, 0.15, 0.10, 0.35),
-    mkLabel4(K.root, "⑥ Spiral spring reels back", "#38bdf8", 0.0, 0.16, 0.10, 0.34),
+    mkLabel4(K.root, "① Pull out → wind spring", "#f5c518", 0.0, 0.18, 0.08, 0.22),
+    mkLabel4(K.root, "② U-curve stands straight", "#38bdf8", 0.30, 0.02, 0.08, 0.22),
+    mkLabel4(K.root, "③ Thumb lock pinches blade", "#ef4444", 0.10, 0.17, 0.08, 0.22),
+    mkLabel4(K.root, "④ Floating hook ±1 mm zero", "#3ae07a", 0.50, 0.0, 0.08, 0.22),
+    mkLabel4(K.root, "⑤ Release lock → lift wedge", "#f59e0b", 0.10, 0.17, 0.08, 0.22),
+    mkLabel4(K.root, "⑥ Spiral spring reels back", "#38bdf8", 0.0, 0.18, 0.08, 0.22),
   ];
   const CAMS = [
     [[0.08, -0.02, 0], 0.72, [0.2, 0.25, 1.8]],
