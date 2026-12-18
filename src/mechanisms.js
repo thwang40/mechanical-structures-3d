@@ -1,4 +1,13 @@
 import * as THREE from "three";
+import { stepIdx, BLB_T, BLB_STEPS, blbTemp, makeBulbHud, PH_T, PH_STEPS, makePhoneHud, LK_T, LK_STEPS, LK_HS, LK_WRONG, makeLockHud } from "./medviz.js";
+function mkLabel(parent, text, color, x, y, z, w = 0.24) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
+  g.fillStyle = color; let fs = 44; g.font = "bold 44px system-ui, sans-serif"; while (g.measureText(text).width > 226 && fs > 18) { fs -= 2; g.font = "bold " + fs + "px system-ui, sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false })); s.scale.set(w, w * 0.375, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {}; parent.add(s); return s;
+}
+const fadeLb = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 const TAU = Math.PI * 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const sm = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -207,34 +216,54 @@ function buildBulb() {
   K.add("wires", tube([[bx - 0.02, -0.4, 0.08], [bx + 0.1, -0.5, 0.1], [0.3, -0.5, 0.06], [0.55, -0.2, -0.04], [0.52, 0.12, -0.06]], 0.009), "black", wires);
   for (const s of [-1, 1]) { const b = K.add("switchHousing", cyl(0.016, 0.03, 24), "glass", hs, 0xf4f8ff); b.rotation.x = Math.PI / 2; b.position.set(0, s * 0.19, 0.06); const sc = K.add("switchHousing", cyl(0.012, 0.006, 24), "steel", hs); sc.rotation.x = Math.PI / 2; sc.position.set(0, s * 0.19, 0.083); K.add("switchHousing", box(0.018, 0.003, 0.003), "dark", hs).position.set(0, s * 0.19, 0.087); }
   for (const s of [-1, 1]) { const sl = K.add("terminals", box(0.003, 0.03, 0.006), "dark", term); sl.position.set(0.141, s * 0.1, -0.06); }
-  let glowV = 0, on = () => glowV;
-  K.flow({ pts: [[0.52, 0.12, -0.06], [0.55, -0.2, -0.04], [0.3, -0.5, 0.06], [bx + 0.1, -0.5, 0.1], [bx - 0.02, -0.4, 0.08], [bx - 0.04, -0.2, 0], [bx - 0.06, 0.1, 0], [bx - 0.07, 0.3, 0], [bx, 0.36, 0.012], [bx + 0.07, 0.3, 0], [bx + 0.05, 0.0, 0], [bx + 0.02, -0.47, 0], [bx + 0.15, -0.55, 0.02], [0.2, -0.45, 0], [0.48, -0.25, -0.06], [0.52, -0.08, -0.06]], c0: 0xffe066, c1: 0xffa53a, n: 40, speed: 0.35, size: 0.02, active: () => on() });
-  // over-centre timing (8 s cycle): slow press to dead centre, snap through, hold; then the same back to OFF
-  const A = 0.3, T1 = 0.6, TC1 = 2.8, TC2 = 7.0, SNAP = 0.12;
-  const rockerAt = (p) => p < T1 ? -A : p < TC1 ? lerp(-A, 0, sm((p - T1) / (TC1 - T1)) * 0.6 + ((p - T1) / (TC1 - T1)) * 0.4) : p < TC1 + SNAP ? lerp(0, A, sm((p - TC1) / SNAP)) : p < 4.8 ? A : p < TC2 ? lerp(A, 0, sm((p - 4.8) / (TC2 - 4.8)) * 0.6 + ((p - 4.8) / (TC2 - 4.8)) * 0.4) : p < TC2 + SNAP ? lerp(0, -A, sm((p - TC2) / SNAP)) : -A;
-  const leafAt = (p) => p < TC1 ? PHI_OPEN : p < TC2 ? lerp(PHI_OPEN, PHI_CLOSED, sm((p - TC1) / 0.05)) : lerp(PHI_CLOSED, PHI_OPEN, sm((p - TC2) / 0.05));
-  // distance from the rocker pivot along the plunger axis to the leaf surface
+  let flowOn = 0;
+  K.flow({ pts: [[0.52, 0.12, -0.06], [0.55, -0.2, -0.04], [0.3, -0.5, 0.06], [bx + 0.1, -0.5, 0.1], [bx - 0.02, -0.4, 0.08], [bx - 0.04, -0.2, 0], [bx - 0.06, 0.1, 0], [bx - 0.07, 0.3, 0], [bx, 0.36, 0.012], [bx + 0.07, 0.3, 0], [bx + 0.05, 0.0, 0], [bx + 0.02, -0.47, 0], [bx + 0.15, -0.55, 0.02], [0.2, -0.45, 0], [0.48, -0.25, -0.06], [0.52, -0.08, -0.06]], c0: 0xffe066, c1: 0xffa53a, n: 40, speed: 0.32, size: 0.02, active: () => flowOn });
+  // v18: 6-step 36 s over-center snap timing (preserves v13 spring physics)
+  const A = 0.3, T1 = 0.4, TC1 = 6.25, TC2 = 33.0, SNAP = 0.18;
+  const rockerAt = (p) => p < T1 ? -A : p < TC1 ? lerp(-A, 0, sm((p - T1) / (TC1 - T1)) * 0.6 + ((p - T1) / (TC1 - T1)) * 0.4) : p < TC1 + SNAP ? lerp(0, A, sm((p - TC1) / SNAP)) : p < 30.3 ? A : p < TC2 ? lerp(A, 0, sm((p - 30.3) / (TC2 - 30.3)) * 0.6 + ((p - 30.3) / (TC2 - 30.3)) * 0.4) : p < TC2 + SNAP ? lerp(0, -A, sm((p - TC2) / SNAP)) : -A;
+  const leafAt = (p) => p < TC1 ? PHI_OPEN : p < TC2 ? lerp(PHI_OPEN, PHI_CLOSED, sm((p - TC1) / 0.08)) : lerp(PHI_CLOSED, PHI_OPEN, sm((p - TC2) / 0.08));
   const topZ = (yl) => APEX + LT / 2 - Math.min(Math.abs(yl), ARM) * SLOPE;
   function reach(th, phi) {
     const f = (d) => { const y = d * Math.sin(th), z = 0.05 - d * Math.cos(th) - FZ; const yl = y * Math.cos(phi) + z * Math.sin(phi), zl = -y * Math.sin(phi) + z * Math.cos(phi); return zl - topZ(yl); };
     let lo = 0.05, hi = 0.2; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (f(m) > TIPR) lo = m; else hi = m; } return lo;
   }
+  const lb = [
+    mkLabel(K.root, "1 COMPRESS SPRING", "#ff9820", 0.56, 0.16, 0.16, 0.30),
+    mkLabel(K.root, "2 SNAP CLOSED!", "#3ae07a", 0.56, 0.16, 0.16, 0.30),
+    mkLabel(K.root, "3 CURRENT FLOWS", "#ffe066", 0.08, -0.32, 0.15, 0.34),
+    mkLabel(K.root, "4 2500 °C FILAMENT", "#ff7a10", bx, 0.68, 0.1, 0.36),
+    mkLabel(K.root, "5 WHITE-HOT + ARGON", "#ffe866", bx, 0.68, 0.1, 0.38),
+    mkLabel(K.root, "6 SNAP OFF · QUENCH", "#e05a5a", 0.56, 0.16, 0.16, 0.32),
+  ];
+  const hud = makeBulbHud();
+  const CAMS = [
+    [[0.52, -0.02, 0.02], 0.32, [3.2, 1.1, 2.4]],
+    [[0.52, -0.02, 0.02], 0.30, [3.2, 1.1, 2.4]],
+    [[0.08, -0.15, 0.02], 0.62, [0.4, 0.5, 1.6]],
+    [[bx, 0.24, 0.02], 0.38, [0.6, 0.35, 1.4]],
+    [[bx, 0.22, 0.02], 0.44, [0.5, 0.35, 1.5]],
+    [[0.52, -0.02, 0.02], 0.32, [3.2, 1.1, 2.4]],
+  ];
   let lastL = -1;
-  return { K, closeup: "leaf", closeDir: [4.3, 1.5, 3.4], steps: [[0.6, 2.74], [2.7, 3.4], [3.4, 4.7], [4.8, 7.6]],
+  return { K, closeup: "leaf", closeDir: [4.3, 1.5, 3.4], steps: BLB_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { glass: [-0.15, 0.35, 0], filament: [-0.15, 0.22, 0.12], stem: [-0.15, 0.08, 0.2], base: [-0.15, -0.25, 0], switchHousing: [0.15, 0, 0.35], rocker: [0.15, 0, 0.22], leaf: [0.15, 0, 0.0], terminals: [0.3, 0, -0.15], wires: [0, -0.2, 0] },
-    animate(t, dt) {
-    const p = ((t % 8) + 8) % 8, th = rockerAt(p), phi = leafAt(p);
+    animate(t) {
+    const p = ((t % BLB_T) + BLB_T) % BLB_T, ph = stepIdx(BLB_STEPS, p), th = rockerAt(p), phi = leafAt(p);
     rk.rotation.x = th; leafG.rotation.x = phi;
     const d = reach(th, phi), L = Math.max(0.012, d - TIPR - BAR);
     if (Math.abs(L - lastL) > 0.0002) { springM.geometry.dispose(); springM.geometry = helix(0.0135, L, 7, 0.0024); lastL = L; }
     tip.position.z = -(d - TIPR); tipPin.position.z = -(BAR + L);
-    const comp = 1 - Math.min(1, Math.abs(th) / A); // 1 at dead centre
+    const comp = 1 - Math.min(1, Math.abs(th) / A);
     if (!springMat.userData.hl) { const h = Math.pow(comp, 2.2); springMat.color.copy(sBase).lerp(sHot, h); springMat.emissive.set(0xff7a10); springMat.emissiveIntensity = h * 1.4; }
-    const ds = Math.min(p >= TC1 ? p - TC1 : 9, p >= TC2 ? p - TC2 : 9), sk = ds < 0.2 ? Math.exp(-ds / 0.06) : 0;
-    spark.material.opacity = sk; spark.scale.setScalar(0.05 + 0.11 * sk); sparkL.intensity = sk * 1.5;
-    glowV = p < TC1 ? 0 : p < TC2 ? sm((p - TC1 - 0.01) / 0.05) : 1 - sm((p - TC2) / 0.12);
-    const fm = fil.material; if (!fm.userData.hl) { fm.emissive.set(0xff8a2a); fm.emissiveIntensity = glowV * 7; }
-    light.intensity = glowV * 2.2; glow.material.opacity = glowV * 0.95;
+    const ds = Math.min(p >= TC1 ? p - TC1 : 9, p >= TC2 ? p - TC2 : 9), sk = ds < 0.45 ? Math.exp(-ds / 0.12) : 0;
+    spark.material.opacity = sk; spark.scale.setScalar(0.05 + 0.12 * sk); sparkL.intensity = sk * 1.8;
+    flowOn = p >= TC1 && p < TC2 ? 1 : 0;
+    const temp = blbTemp(p), glowV = Math.max(0, (temp - 300) / 2200);
+    const fm = fil.material; if (!fm.userData.hl) { fm.emissive.set(glowV > 0.7 ? 0xffd060 : 0xff7a20); fm.emissiveIntensity = glowV * 7.5; }
+    light.intensity = glowV * 2.4; glow.material.opacity = glowV * 0.95;
+    fadeLb(lb, ph);
+    hud.draw(p);
   } };
 }
 
@@ -295,30 +324,63 @@ function buildPhone() {
   const dia = K.group("diaphragm", hm);
   for (const s of [-1, 1]) { const d = K.add("diaphragm", cyl(0.048, 0.004, 40), "steel", dia); d.position.set(s * 0.27, -0.025, 0); const c2 = K.add("diaphragm", cyl(0.02, 0.012, 24), s < 0 ? "dark" : "copper", dia); c2.position.set(s * 0.27, -0.01, 0); }
 { const base = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.42, 0.12, 0.05), new THREE.Vector3(-0.5, 0.15, 0.18), new THREE.Vector3(-0.45, 0.32, 0.2), new THREE.Vector3(-0.33, 0.5, 0.0)]); const pts = []; for (let i = 0; i <= 900; i++) { const s = i / 900, P = base.getPointAt(s), T = base.getTangentAt(s); const n1 = new THREE.Vector3().crossVectors(T, new THREE.Vector3(0, 1, 0.3)).normalize(), n2 = new THREE.Vector3().crossVectors(T, n1); const a = s * TAU * 45; pts.push(P.clone().addScaledVector(n1, 0.014 * Math.cos(a)).addScaledVector(n2, 0.014 * Math.sin(a))); } K.add("handset", new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 1800, 0.0032, 6, false), "black", K.group("handset")); }
-  const k = 40, retDur = 1.8;
   const arc = []; for (let i = 0; i <= 24; i++) { const a = -0.3 + (i / 24) * 4.6; arc.push([0.16 * Math.cos(a), 0.16 * Math.sin(a), 0.03]); }
-  K.flow({ pts: arc, c0: 0xffd27a, n: 16, speed: 0.25, parent: dial, active: (t) => { const p = t % 7; return p > 1.6 && p < 3.4 ? 1 : 0; } });
-  K.flow({ pts: [[-0.02, 0.2, -0.1], [-0.15, 0.13, -0.1]], c0: 0xffa040, n: 6, speed: 0.2, active: (t) => { const p = t % 7; return p > 4.2 && p < 6.7 ? 1 : 0; } });
-  K.flow({ pts: [[0.02, 0.2, -0.1], [0.15, 0.13, -0.1]], c0: 0xffa040, n: 6, speed: 0.2, active: (t) => { const p = t % 7; return p > 4.2 && p < 6.7 ? 1 : 0; } });
-  return { K, closeup: "governor", steps: [[0, 0.9], [0.6, 1.6], [1.6, 3.4], [3.4, 4.1], [4.2, 6.7]],
+  let phNow = 0;
+  K.flow({ pts: arc, c0: 0xffd27a, n: 16, speed: 0.25, parent: dial, active: () => (phNow === 2 || phNow === 3 ? 1 : 0) });
+  K.flow({ pts: [[-0.02, 0.2, -0.1], [-0.15, 0.13, -0.1]], c0: 0xffa040, n: 6, speed: 0.2, active: () => (phNow === 4 ? 1 : 0) });
+  K.flow({ pts: [[0.02, 0.2, -0.1], [0.15, 0.13, -0.1]], c0: 0xffa040, n: 6, speed: 0.2, active: () => (phNow === 4 ? 1 : 0) });
+  K.flow({ pts: [[-0.27, topY + 0.18, -0.1], [0, topY + 0.26, -0.1], [0.27, topY + 0.18, -0.1]], c0: 0x3ae07a, n: 10, speed: 0.25, size: 0.018, active: () => (phNow === 5 ? 1 : 0) });
+  const lb = [
+    mkLabel(K.root, "1 LIFT · 48V LOOP", "#3ae07a", 0, topY + 0.34, -0.1, 0.34),
+    mkLabel(K.root, "2 WIND SPRING", "#5fb8ff", 0, 0.45, 0.36, 0.30),
+    mkLabel(K.root, "3 GOVERNOR 10/s", "#ff9820", 0.22, 0.36, 0.26, 0.32),
+    mkLabel(K.root, "4 5 DC PULSES", "#ffe066", -0.18, 0.26, 0.26, 0.30),
+    mkLabel(K.root, "5 BELL RINGING", "#ff8a3a", 0, 0.28, -0.25, 0.30),
+    mkLabel(K.root, "6 VOICE ↔ CURRENT", "#3ae07a", 0, topY + 0.34, -0.1, 0.34),
+  ];
+  const hud = makePhoneHud();
+  const CAMS = [
+    [[0, topY + 0.05, -0.1], 0.55, [0.45, 0.45, 1.3]],
+    [[0, 0.28, 0.22], 0.42, [0.35, 0.45, 1.3]],
+    [[0.12, 0.24, 0.14], 0.36, [0.85, 0.4, 1.1]],
+    [[-0.08, 0.20, 0.16], 0.34, [-0.6, 0.35, 1.2]],
+    [[0, 0.16, -0.16], 0.48, [0.5, 0.65, -1.2]],
+    [[0, topY + 0.1, -0.1], 0.52, [0.35, 0.35, 1.3]],
+  ];
+  return { K, closeup: "governor", steps: PH_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { shell: [0, -0.3, -0.1], handset: [0, 0.35, 0], diaphragm: [0, 0.25, 0.15], wheel: [0, 0.12, 0.35], mainSpring: [0, 0.08, 0.22], governor: [0.25, 0.05, 0.15], pulse: [-0.2, 0.05, 0.15], ringer: [0, 0, -0.3], clapper: [0, 0.15, -0.1], bells: [0, -0.05, 0.1], hook: [0, 0.2, -0.15] },
     animate(t) {
-    const c = Math.floor(t / 7), p = t % 7;
-    const lift = p < 0.6 ? sm(p / 0.6) : p < 3.4 ? 1 : 1 - sm((p - 3.4) / 0.6);
-    hm.position.y = topY + 0.085 + lift * 0.14; hm.rotation.z = lift * 0.15;
-    plungers.forEach((pl) => (pl.position.y = topY + lift * 0.03));
-    const full = TAU * 0.78;
-    const wa = p < 0.6 ? 0 : p < 1.6 ? full * sm((p - 0.6) / 1) : p < 1.6 + retDur ? full * (1 - (p - 1.6) / retDur) : 0;
+    const p = ((t % PH_T) + PH_T) % PH_T, ph = stepIdx(PH_STEPS, p); phNow = ph;
+    // Handset up during steps 1..4 and step 6 (rests briefly during ringing step 5 or stays lifted for call)
+    const lift = p < 1.2 ? sm(p / 1.2) : p < 24.0 ? 1 : p < 24.8 ? 1 - sm((p - 24.0) / 0.8) : p < 30.0 ? 0 : p < 31.0 ? sm((p - 30.0) / 1.0) : p < 35.0 ? 1 : 1 - sm((p - 35.0) / 1.0);
+    hm.position.y = topY + 0.085 + lift * 0.15; hm.rotation.z = lift * 0.14;
+    plungers.forEach((pl) => (pl.position.y = topY + lift * 0.032));
+    // Dial angle: wind in step 2 (6..12), steady governor return in step 3 (12..18), 5-pulse return in step 4 (18..24)
+    const full = TAU * 0.52;
+    let wa = 0, spin = 0;
+    if (p >= 6 && p < 12) wa = full * sm((p - 6.3) / 4.8);
+    else if (p >= 12 && p < 18) { const u = clamp((p - 12.2) / 5.4, 0, 1); wa = full * (1 - u); spin = (p - 12.2) * 18; }
+    else if (p >= 18 && p < 24) { const u = clamp((p - 18.2) / 5.4, 0, 1); wa = full * (1 - u); spin = (p - 18.2) * 18; }
     wheel.rotation.z = -wa; g1.rotation.z = -wa;
-    const ret = clamp(p - 1.6, 0, retDur), gA = c * retDur * k + ret * k;
-    g2.rotation.z = gA * 0.4; g3.rotation.z = -gA * 1.5; fly.rotation.z = 0;
-    camG.rotation.z = gA * 0.06;
-    const open = p > 1.6 && p < 1.6 + retDur ? Math.max(0, Math.cos(camG.rotation.z * 10)) : 0;
-    leafB.position.x = -0.016 + open * 0.006;
-    const ringing = p > 4.2 && p < 6.7 && ((p - 4.2) % 1.25) < 0.9;
+    g2.rotation.z = spin * 0.45; g3.rotation.z = -spin * 1.6; fly.rotation.z = 0;
+    // Cam opens contact leafB 5 crisp times during step 4 (synced with 2D square wave!)
+    let open = 0;
+    if (p >= 18.2 && p < 23.6) {
+      const u = (p - 18.2) / 5.4;
+      camG.rotation.z = u * TAU * 0.5;
+      for (let k = 0; k < 5; k++) { const s = 0.08 + k * 0.17; if (u >= s && u < s + 0.1) open = 1; }
+    } else if (p >= 12.2 && p < 17.6) {
+      camG.rotation.z = ((p - 12.2) / 5.4) * TAU * 0.5;
+      open = Math.max(0, Math.cos(camG.rotation.z * 10)) * 0.6;
+    }
+    leafB.position.x = -0.016 + open * 0.008;
+    const ringing = ph === 4 && ((p - 24) % 1.5) < 1.1;
     const sw = ringing ? Math.sin(TAU * 9 * p) : 0;
     clap.rotation.z = 0.45 * Math.sign(sw) * Math.min(1, Math.abs(sw) * 1.6);
-    bells.forEach((b, i) => (b.rotation.z = ringing ? 0.02 * Math.sin(TAU * 23 * p + i) : 0));
+    bells.forEach((b, i) => (b.rotation.z = ringing ? 0.025 * Math.sin(TAU * 23 * p + i) : 0));
+    fadeLb(lb, ph);
+    hud.draw(p);
   } };
 }
 
@@ -362,27 +424,61 @@ K.add("key", box(0.6, 0.016, 0.006), "dark", keyG).position.set(-0.04, -0.035, z
   const kw = K.add("plug", box(0.02, 0.2, 0.034), "dark", plugG); kw.position.set(L / 2 + 0.035, 0.0, zP);
   xs.forEach((x) => { const ch = cyl(0.027, chTop - R, 24, 0.027, true); const c = K.add("housing", ch, "glass", hg); c.position.set(x, R + (chTop - R) / 2, zP); });
   const rest = -0.035;
-  K.flow({ pts: [[0.9, -0.2, zP], [0.45, -0.2, zP]], c0: 0x5fb8ff, n: 6, speed: 0.25, size: 0.03, active: (t) => { const p = t % 8; return p < 1.6 ? 1 : 0; } });
+  let lkPh = 0;
+  K.flow({ pts: [[0.9, -0.2, zP], [0.45, -0.2, zP]], c0: 0x5fb8ff, n: 6, speed: 0.25, size: 0.03, active: () => (lkPh === 2 ? 1 : 0) });
   const rarc = []; for (let i = 0; i <= 16; i++) { const a = Math.PI / 2 - (i / 16) * Math.PI / 2; rarc.push([L / 2 + 0.08, 0.28 * Math.sin(a), 0.28 * Math.cos(a)]); }
-  K.flow({ pts: rarc, c0: 0xffd27a, n: 8, speed: 0.25, size: 0.03, active: (t) => { const p = t % 8; return p > 2.0 && p < 3.2 ? 1 : 0; } });
-  K.flow({ pts: [[-L / 2 - 0.04, -0.4, 0.3], [-L / 2 - 0.04, -0.4, -0.05]], c0: 0x4dff9a, n: 6, speed: 0.2, size: 0.03, active: (t) => { const p = t % 8; return p > 2.1 && p < 3.3 ? 1 : 0; } });
-  return { K, closeup: "keyPins", steps: [[0, 1.6], [1.6, 2.1], [2.1, 3.1], [2.6, 4.4], [4.4, 7.1]],
+  K.flow({ pts: rarc, c0: 0xffd27a, n: 8, speed: 0.25, size: 0.03, active: () => (lkPh === 4 ? 1 : 0) });
+  K.flow({ pts: [[-L / 2 - 0.04, -0.4, 0.3], [-L / 2 - 0.04, -0.4, -0.05]], c0: 0x4dff9a, n: 6, speed: 0.2, size: 0.03, active: () => (lkPh === 5 ? 1 : 0) });
+  const lb = [
+    mkLabel(K.root, "1 PINS BLOCK PLUG", "#e05a5a", 0, 0.56, zP, 0.38),
+    mkLabel(K.root, "2 WRONG KEY JAMMED", "#e05a5a", 0, 0.56, zP, 0.40),
+    mkLabel(K.root, "3 BITTING LIFTS PINS", "#5fb8ff", 0.22, 0.56, zP, 0.40),
+    mkLabel(K.root, "4 SHEAR LINE ALIGNED ✓", "#3ae07a", 0, 0.56, zP, 0.42),
+    mkLabel(K.root, "5 PLUG & CAM TURN", "#ffe066", 0.1, 0.56, zP, 0.38),
+    mkLabel(K.root, "6 DEADBOLT RETRACTS", "#3ae07a", -0.36, -0.05, 0.16, 0.38),
+  ];
+  const hud = makeLockHud();
+  const CAMS = [
+    [[0, 0.18, zP], 0.52, [0.1, 0.25, 1.5]],
+    [[0.05, 0.18, zP], 0.52, [0.15, 0.25, 1.5]],
+    [[0.15, 0.12, zP], 0.62, [0.35, 0.25, 1.5]],
+    [[0, 0.18, zP], 0.48, [0.05, 0.2, 1.5]],
+    [[0.05, 0.1, zP], 0.58, [0.65, 0.35, 1.4]],
+    [[-0.32, -0.14, 0.05], 0.54, [-0.55, 0.3, 1.4]],
+  ];
+  return { K, closeup: "keyPins", steps: LK_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { housing: [0, 0.35, -0.25], key: [0.45, -0.15, 0.1], plug: [0, -0.25, 0], keyPins: [0, 0.05, 0.25], driverPins: [0, 0.25, 0.25], springs: [0, 0.45, 0.25], shear: [0, 0, 0], cam: [-0.25, -0.1, 0], bolt: [-0.25, -0.25, 0.1] },
     animate(t) {
-    const p = t % 8;
-    const ins = p < 1.6 ? sm(p / 1.6) : p < 5.6 ? 1 : p < 7.1 ? 1 - sm((p - 5.6) / 1.5) : 0;
-    const d = (1 - ins) * 0.75; keyG.position.x = d;
-    const rot = p < 2.1 ? 0 : p < 3.1 ? sm(p - 2.1) : p < 4.4 ? 1 : p < 5.4 ? 1 - sm(p - 4.4) : 0;
-    rotor.rotation.x = -rot * Math.PI / 2;
+    const p = ((t % LK_T) + LK_T) % LK_T, ph = stepIdx(LK_STEPS, p); lkPh = ph;
+    // Step 1 (0-6): no key; Step 2 (6-12): wrong key slides in and jams; Step 3 (12-18): right key inserts; Step 4 (18-24): aligned; Step 5 (24-30): rotates; Step 6 (30-36): bolt retracts & re-locks
+    const insWrong = ph === 1 ? sm((p - 6.4) / 2.2) * (1 - sm((p - 10.8) / 1.0)) : 0;
+    const insRight = ph === 2 ? sm((p - 12.4) / 4.8) : (ph >= 3 && p < 33.8) ? 1 : p >= 33.8 ? 1 - sm((p - 33.8) / 1.8) : 0;
+    const ins = Math.max(insWrong, insRight);
+    const d = (1 - ins) * 0.78; keyG.position.x = d;
+    const rot = ph === 4 ? sm((p - 24.4) / 4.5) : ph === 5 ? (p < 32.8 ? 1 : 1 - sm((p - 32.8) / 1.2)) : 0;
+    const jam = ph === 1 && insWrong > 0.7 ? Math.sin(p * 24) * 0.045 : 0;
+    rotor.rotation.x = -rot * Math.PI / 2 + jam;
     xs.forEach((x, i) => {
-      const e = edgeY(x - d); const bot = e === null ? rest : Math.max(rest, e);
+      let bot;
+      if (ph === 1) {
+        // wrong key lifts pins to mismatched heights (straddling shear line!)
+        const wrongTarget = hs[i] + (LK_WRONG[i] - LK_HS[i]) * 0.11;
+        bot = lerp(rest, wrongTarget, insWrong);
+      } else {
+        const e = edgeY(x - d); bot = e === null ? rest : Math.max(rest, e);
+      }
       keyPins[i].position.y = bot;
       const dBot = rot > 0.001 ? R : bot + (R - hs[i]);
       drivers[i].position.y = dBot;
-      const top = dBot + 0.1; springs[i].position.y = top; springs[i].scale.y = chTop - top;
+      const top = dBot + 0.1; springs[i].position.y = top; springs[i].scale.y = Math.max(0.02, chTop - top);
     });
-    const aligned = ins > 0.995 ? 1 : 0; shear.material.opacity = 0.18 + 0.55 * aligned; shear.material.color.set(aligned ? 0x4dff9a : 0x7fa0b0);
+    const aligned = (ph === 3 || ph === 4 || (ph === 5 && p < 33.8)) ? 1 : 0;
+    shear.material.opacity = aligned ? 0.72 : (ph === 1 ? 0.42 : 0.22);
+    shear.material.color.set(aligned ? 0x4dff9a : (ph === 1 ? 0xe05a5a : 0x7fa0b0));
     bolt.position.z = lerp(0.2, -0.1, rot);
+    fadeLb(lb, ph);
+    hud.draw(p);
   } };
 }
 

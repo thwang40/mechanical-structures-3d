@@ -230,3 +230,333 @@ function paintU(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintU.cols = [0.36, 0.34, 0.3];
 export const makeUltrasoundHud = () => makeHud("us", "us-hud", "📈", "Hide / show diagram", paintU);
+
+// ======================= v18 Batch 1: Glucose, Bulb, Phone, Lock =======================
+
+// ---- 1. Blood glucose meter ----
+export const G_T = 36, G_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export const gDrop = (tc) => (tc < 1.2 ? 0 : tc < 5.8 ? sm((tc - 1.2) / 2.2) : tc < 35 ? 1 : 1 - sm((tc - 35) / 0.8));
+export const gWick = (tc) => (tc < 6.4 ? 0 : tc < 11.5 ? sm((tc - 6.4) / 4.2) : tc < 35 ? 1 : 1 - sm((tc - 35) / 0.8));
+export const gEnz = (tc) => (tc < 12.4 ? 0 : tc < 17.5 ? sm((tc - 12.4) / 3.5) : tc < 35 ? 1 : 1 - sm((tc - 35) / 0.8));
+export const gCur = (tc) => (tc < 18.4 ? 0 : tc < 34.5 ? sm((tc - 18.4) / 3.2) : 1 - sm((tc - 34.5) / 1));
+export const gMcu = (tc) => (tc < 24.3 ? 0 : tc < 29.5 ? sm((tc - 24.3) / 4.8) : 1);
+const GL = {
+  en: { a: "Test strip cutaway", b: "Current (µA) vs time", c: "Meter readout", drop: "Blood drop", cap: "Capillary", enz: "Enzyme", elec: "Electrons e⁻", wait: "Waiting for blood", fast: "Fasting 70–99 ✓", cars: "1 glucose → electrons" },
+  "zh-TW": { a: "試紙剖面 Strip", b: "電流曲線 Current (µA)", c: "血糖讀數 Readout", drop: "血滴", cap: "毛細吸液", enz: "酵素層", elec: "電子 e⁻", wait: "等待血滴進入", fast: "空腹正常 70–99 ✓", cars: "每顆糖 → 放電子" },
+  id: { a: "Potongan strip", b: "Arus (µA) vs waktu", c: "Hasil alat", drop: "Tetes darah", cap: "Kapiler", enz: "Enzim", elec: "Elektron e⁻", wait: "Menunggu darah", fast: "Puasa 70–99 ✓", cars: "1 glukosa → elektron" },
+  ja: { a: "試験紙の断面", b: "電流 (µA) と時間", c: "測定結果", drop: "血液の一滴", cap: "毛細管", enz: "酵素層", elec: "電子 e⁻", wait: "血液を待機中", fast: "空腹時正常 70–99 ✓", cars: "糖 → 電子を放出" },
+  fr: { a: "Coupe de bandelette", b: "Courant (µA) vs temps", c: "Lecture", drop: "Goutte", cap: "Capillaire", enz: "Enzyme", elec: "Électrons e⁻", wait: "En attente de sang", fast: "À jeun 70–99 ✓", cars: "1 glucose → électrons" },
+};
+function paintG(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = GL[lg] || GL.en, st = stepIdx(G_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 2, T.a, fs); frame(1, st === 3 || st === 4, T.b, fs); frame(2, st >= 4, T.c, fs);
+  const dr = gDrop(tc), wk = gWick(tc), ez = gEnz(tc), cu = gCur(tc), mc = gMcu(tc);
+  // A: capillary strip cutaway + enzyme + electrons
+  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, cy = H * 0.56, sh = Math.min(34, H * 0.34);
+    // strip body
+    g.fillStyle = C.dark ? "rgba(210,225,245,.14)" : "rgba(30,50,90,.08)"; g.strokeStyle = C.grid; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0 + 18, cy - sh / 2, w - 20, sh, 4); g.fill(); g.stroke();
+    // blood drop at left tip
+    if (dr > 0.05) { const r = (small ? 7 : 9) * dr; g.fillStyle = "#d8263b"; g.beginPath(); g.arc(x0 + 10, cy, r, 0, TAU); g.fill(); }
+    // wicked blood inside channel
+    const bw = (w - 26) * wk;
+    if (bw > 1) { g.fillStyle = "rgba(216,38,59,.78)"; g.fillRect(x0 + 20, cy - sh * 0.26, bw, sh * 0.52); }
+    // enzyme zone
+    const ex = x0 + 20 + (w - 26) * 0.32, ew = (w - 26) * 0.36;
+    g.fillStyle = ez > 0.05 ? `rgba(245,190,45,${0.25 + 0.45 * ez})` : "rgba(245,190,45,.18)";
+    g.fillRect(ex, cy - sh * 0.44, ew, sh * 0.88);
+    g.strokeStyle = "#e0a020"; g.lineWidth = 1; g.strokeRect(ex, cy - sh * 0.44, ew, sh * 0.88);
+    // gold electrode traces on right
+    g.strokeStyle = cu > 0.1 ? "#ffb03a" : "rgba(200,150,60,.45)"; g.lineWidth = 2;
+    for (const dy of [-sh * 0.22, sh * 0.22]) { g.beginPath(); g.moveTo(ex + ew, cy + dy); g.lineTo(x1 - 3, cy + dy); g.stroke(); }
+    // moving electrons
+    if (ez > 0.2) {
+      g.fillStyle = "#ffcf40";
+      for (let i = 0; i < 6; i++) {
+        const u = ((tc * 0.9 + i / 6) % 1);
+        const px = ex + 4 + u * (x1 - ex - 8), py = cy + (i % 2 ? -sh * 0.22 : sh * 0.22);
+        g.beginPath(); g.arc(px, py, small ? 2.1 : 2.6, 0, TAU); g.fill();
+      }
+    }
+    fit(st === 0 ? T.drop : st === 1 ? T.cap : st === 2 ? T.enz : T.elec, (x0 + x1) / 2, H - (small ? 7 : 10), w, fs2, true, "center", st >= 2 ? C.hl : C.ink);
+    if (st === 2) fit(T.cars, (x0 + x1) / 2, cy - sh / 2 - 4, w, fs2 - 0.5, false, "center", C.mute);
+  }
+  // B: microamp current vs time graph
+  { const [a, b] = cols[1], x0 = a + 10, x1 = b - 8, top = small ? 24 : 30, base = H - (small ? 18 : 22), w = x1 - x0, h = base - top;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, base); g.lineTo(x1, base); g.stroke();
+    fit("µA", x0 + 3, top + 7, 24, fs2 - 0.5, false, "left", C.mute); fit("5 s", x1, base + (small ? 10 : 12), 24, fs2 - 0.5, false, "right", C.mute);
+    if (st < 3) { fit(T.wait, (x0 + x1) / 2, (top + base) / 2 + 3, w, fs2, true, "center", C.mute); }
+    else {
+      const prog = st === 3 ? sm((tc - 18.4) / 5.2) : 1;
+      g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath();
+      const N = 40;
+      for (let i = 0; i <= Math.floor(N * prog); i++) {
+        const u = i / N; // Cottrell-like rapid rise then gentle decay
+        const v = Math.min(1, 1.35 * (1 - Math.exp(-u * 8)) * (0.55 + 0.45 * Math.exp(-u * 1.4)));
+        const px = x0 + u * w, py = base - v * (h - 6);
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.stroke();
+      if (st >= 4) {
+        g.fillStyle = "rgba(245,158,11,.16)"; g.lineTo(x0 + prog * w, base); g.lineTo(x0, base); g.closePath(); g.fill();
+        const ux = x0 + w * 0.72, uy = base - h * 0.56;
+        g.fillStyle = "#3ae07a"; g.beginPath(); g.arc(ux, uy, 3.2, 0, TAU); g.fill();
+        fit("14.2 µA", ux, uy - 6, 60, fs2, true, "center", "#3ae07a");
+      }
+    }
+  }
+  // C: live readout + fasting bar
+  { const [a, b] = cols[2], cx = (a + b) / 2, w = b - a - 12;
+    const val = st < 4 ? "---" : st === 4 ? String(Math.round(40 + 56 * mc)) : "96";
+    fit(val, cx, H * 0.54, w, small ? 24 : 30, true, "center", st === 5 ? "#3ae07a" : C.ink);
+    fit("mg/dL", cx, H * 0.68, w, fs2, true, "center", C.mute);
+    // fasting range bar 70-99
+    const bx = a + 8, bw = b - a - 16, by = H - (small ? 22 : 26);
+    g.fillStyle = C.grid; g.fillRect(bx, by, bw, 5);
+    g.fillStyle = "rgba(58,224,122,.55)"; g.fillRect(bx + bw * 0.2, by, bw * 0.4, 5);
+    if (st >= 4) { const mx = bx + bw * (st === 5 ? 0.52 : 0.2 + 0.32 * mc); g.fillStyle = C.hl; g.fillRect(mx - 1.5, by - 3, 3, 11); }
+    fit(T.fast, cx, H - (small ? 6 : 8), w, fs2 - 0.5, st === 5, "center", st === 5 ? "#3ae07a" : C.mute);
+  }
+}
+paintG.cols = [0.38, 0.34, 0.28];
+export const makeGlucoseHud = () => makeHud("glu", "glu-hud", "🩸", "Hide / show diagram", paintG);
+
+// ---- 2. Light bulb & snap-action switch ----
+export const BLB_T = 36, BLB_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export const blbClosed = (tc) => (tc >= 6.25 && tc < 33.0 ? 1 : 0);
+export const blbTemp = (tc) => {
+  if (tc < 12.2) return 25;
+  if (tc < 18) return 25 + 675 * sm((tc - 12.2) / 5.5);
+  if (tc < 24) return 700 + 1800 * sm((tc - 18) / 5.2);
+  if (tc < 33) return 2500;
+  return 25 + 2475 * (1 - sm((tc - 33) / 2.2));
+};
+const BL = {
+  en: { a: "Snap toggle spring", b: "Circuit loop", c: "Filament & gas", dc: "Dead center!", on: "CLOSED", off: "OPEN", spark: "Arc quenched", cur: "Current", tmp: "Temp", gas: "Argon gas protects W" },
+  "zh-TW": { a: "過死點彈簧開關", b: "電流迴路 Circuit", c: "鎢絲溫度與氣體", dc: "越過死點！", on: "閉合 ON", off: "斷開 OFF", spark: "快斷滅弧", cur: "電流 I", tmp: "鎢絲溫度", gas: "惰性氬氣防燒斷" },
+  id: { a: "Pegas sakelar jepret", b: "Lingkaran arus", c: "Filamen & gas", dc: "Titik mati!", on: "TERTUTUP", off: "TERBUKA", spark: "Busur padam", cur: "Arus", tmp: "Suhu", gas: "Gas argon melindungi" },
+  ja: { a: "スナップばねスイッチ", b: "電気回路", c: "フィラメントとガス", dc: "死点を通過！", on: "閉 ON", off: "開 OFF", spark: "高速遮断", cur: "電流", tmp: "温度", gas: "アルゴンガスで保護" },
+  fr: { a: "Ressort à bascule", b: "Boucle du circuit", c: "Filament et gaz", dc: "Point mort !", on: "FERMÉ", off: "OUVERT", spark: "Arc éteint", cur: "Courant", tmp: "Temp.", gas: "L’argon protège le W" },
+};
+function paintBlb(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = BL[lg] || BL.en, st = stepIdx(BLB_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 0 || st === 1 || st === 5, T.a, fs); frame(1, st === 2 || st === 3, T.b, fs); frame(2, st === 3 || st === 4, T.c, fs);
+  const closed = blbClosed(tc), temp = blbTemp(tc), glowK = Math.max(0, (temp - 500) / 2000);
+  // A: over-center spring toggle cutaway
+  { const [a, b] = cols[0], cx = (a + b) / 2, cy = H * 0.56, w = b - a - 14;
+    // pivot & spring angle
+    let ang = -0.55;
+    if (tc < 6.0) ang = -0.55 + 0.52 * sm(tc / 5.8);
+    else if (tc < 6.4) ang = -0.03 + 0.58 * sm((tc - 6.0) / 0.25);
+    else if (tc < 30.2) ang = 0.55;
+    else if (tc < 33.0) ang = 0.55 - 0.58 * sm((tc - 30.2) / 2.6);
+    else if (tc < 33.4) ang = -0.03 - 0.52 * sm((tc - 33.0) / 0.25);
+    const comp = 1 - Math.min(1, Math.abs(ang) / 0.55);
+    // dead center dashed vertical
+    g.setLineDash([3, 3]); g.strokeStyle = C.grid; g.beginPath(); g.moveTo(cx, cy - 26); g.lineTo(cx, cy + 20); g.stroke(); g.setLineDash([]);
+    // rocker arm + compressed spring
+    const tx = cx + Math.sin(ang) * 24, ty = cy - Math.cos(ang) * 22;
+    g.strokeStyle = comp > 0.6 ? "#ff7a10" : C.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy + 6); g.lineTo(tx, ty); g.stroke();
+    // contact leaf below
+    g.strokeStyle = closed ? "#3ae07a" : "#e05a5a"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(cx - 22, cy + 16); g.lineTo(cx + 22, cy + (closed ? 16 : 6)); g.stroke();
+    g.fillStyle = closed ? "#3ae07a" : C.mute; g.beginPath(); g.arc(cx + 22, cy + 16, 3.5, 0, TAU); g.fill();
+    // brief spark at snap
+    if ((tc >= 6.1 && tc < 6.9) || (tc >= 32.9 && tc < 33.8)) {
+      g.fillStyle = "#ffe866"; g.beginPath(); g.arc(cx + 22, cy + 14, small ? 5 : 6.5, 0, TAU); g.fill();
+    }
+    const lbl = (tc > 5.0 && tc < 6.8) ? T.dc : (tc >= 32.8 && tc < 35.5) ? T.spark : (closed ? T.on : T.off);
+    fit(lbl, cx, H - (small ? 7 : 9), w, fs2, true, "center", closed ? "#3ae07a" : C.hl);
+  }
+  // B: live circuit loop
+  { const [a, b] = cols[1], x0 = a + 12, x1 = b - 12, y0 = small ? 28 : 34, y1 = H - (small ? 18 : 22), cx = (x0 + x1) / 2;
+    g.strokeStyle = closed ? "#ffb347" : C.grid; g.lineWidth = closed ? 2.2 : 1.4;
+    g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    // bulb circle on top wire
+    const br = small ? 10 : 13;
+    if (glowK > 0.05) {
+      g.fillStyle = `rgba(255,220,90,${0.25 + 0.55 * glowK})`; g.beginPath(); g.arc(cx, y0, br + 6 * glowK, 0, TAU); g.fill();
+    }
+    g.fillStyle = C.box; g.strokeStyle = glowK > 0.2 ? "#ffcf40" : C.ink; g.lineWidth = 1.6;
+    g.beginPath(); g.arc(cx, y0, br, 0, TAU); g.fill(); g.stroke();
+    // switch gap on bottom wire
+    g.fillStyle = C.box; g.fillRect(cx - 12, y1 - 4, 24, 8);
+    g.strokeStyle = closed ? "#3ae07a" : "#e05a5a"; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(cx - 12, y1); g.lineTo(cx + 12, closed ? y1 : y1 - 9); g.stroke();
+    // moving current dots
+    if (closed) {
+      g.fillStyle = "#ffe066";
+      const perim = 2 * ((x1 - x0) + (y1 - y0));
+      for (let i = 0; i < 8; i++) {
+        let d = (((tc * 0.45 + i / 8) % 1) * perim), px = x0, py = y0;
+        const w = x1 - x0, h = y1 - y0;
+        if (d < w) { px = x0 + d; py = y0; }
+        else if (d < w + h) { px = x1; py = y0 + (d - w); }
+        else if (d < 2 * w + h) { px = x1 - (d - w - h); py = y1; }
+        else { px = x0; py = y1 - (d - 2 * w - h); }
+        g.beginPath(); g.arc(px, py, 2.4, 0, TAU); g.fill();
+      }
+    }
+    fit(closed ? "0.5 A →" : "0.0 A", cx, (y0 + y1) / 2 + 4, x1 - x0 - 8, fs2, true, "center", closed ? "#ffb347" : C.mute);
+  }
+  // C: filament temp & light gauges
+  { const [a, b] = cols[2], x0 = a + 8, w = b - a - 16, y1 = small ? 34 : 42, y2 = small ? 64 : 78;
+    const bar = (y, label, frac, txt, col) => {
+      fit(label, x0, y - 4, w * 0.65, fs2 - 0.5, false, "left", C.mute);
+      fit(txt, x0 + w, y - 4, w * 0.45, fs2, true, "right", col);
+      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
+      g.fillStyle = col; g.fillRect(x0, y, w * c01(frac), small ? 6 : 8);
+    };
+    bar(y1, T.cur, closed ? 0.85 : 0, closed ? "ON" : "0 A", closed ? "#3ae07a" : C.mute);
+    bar(y2, T.tmp, temp / 2500, Math.round(temp) + " °C", temp > 1200 ? "#ff9820" : C.ink);
+    fit(T.gas, (a + b) / 2, H - (small ? 7 : 10), w, fs2 - 0.5, st === 4, "center", st === 4 ? C.hl : C.mute);
+  }
+}
+paintBlb.cols = [0.34, 0.34, 0.32];
+export const makeBulbHud = () => makeHud("blb", "blb-hud", "💡", "Hide / show diagram", paintBlb);
+
+// ---- 3. Rotary telephone ----
+export const PH_T = 36, PH_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export const phPulses = (tc) => (tc < 18.2 ? 0 : tc < 23.4 ? Math.min(5, Math.floor((tc - 18.2) / 0.95) + 1) : 5);
+const PL = {
+  en: { a: "Hook & governor", b: "DC pulse train (digit 5)", c: "Voice & ring", loop: "48V Loop CLOSED", wind: "Winding spring", gov: "Governor: 10 pps", cnt: "Pulses counted:", ring: "Ringing AC 20 Hz", talk: "Carbon mic ↔ Earpiece" },
+  "zh-TW": { a: "叉簧與調速器", b: "直流脈衝訊號（撥 5）", c: "振鈴與通話聲波", loop: "48V 迴路接通", wind: "拉緊發條中", gov: "調速器勻速 10次/秒", cnt: "交換機計數：", ring: "交流振鈴中 🔔", talk: "炭精麥克風 ↔ 聽筒" },
+  id: { a: "Sakelar & governor", b: "Pulsa DC (angka 5)", c: "Dering & suara", loop: "Loop 48V aktif", wind: "Memutar pegas", gov: "Governor: 10/dtk", cnt: "Pulsa terhitung:", ring: "Berdering 🔔", talk: "Mik karbon ↔ Earphone" },
+  ja: { a: "フックスイッチ・調速機", b: "直流パルス（数字 5）", c: "呼出音と通話", loop: "48V 回線接続", wind: "ぜんまい巻き上げ", gov: "一定速度 10回/秒", cnt: "カウント数：", ring: "ベル鳴動中 🔔", talk: "炭素マイク ↔ 受話器" },
+  fr: { a: "Crochet & régulateur", b: "Impulsions CC (chiffre 5)", c: "Sonnerie & voix", loop: "Boucle 48 V fermée", wind: "Ressort tendu", gov: "Régulateur : 10/s", cnt: "Impulsions :", ring: "Sonnerie 🔔", talk: "Micro charbon ↔ Écouteur" },
+};
+function paintPh(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PL[lg] || PL.en, st = stepIdx(PH_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 2, T.a, fs); frame(1, st === 3 || st === 4, T.b, fs); frame(2, st >= 4, T.c, fs);
+  // A: hook switch + governor speed bar
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, cx = (a + b) / 2;
+    const up = tc >= 0.8 && tc < 35.2;
+    // hook status pill
+    g.fillStyle = up ? "rgba(58,224,122,.18)" : C.grid; g.strokeStyle = up ? "#3ae07a" : C.grid; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 22 : 28, w, small ? 18 : 22, 6); g.fill(); g.stroke();
+    fit(T.loop, cx, small ? 34 : 43, w - 8, fs2, true, "center", up ? "#3ae07a" : C.mute);
+    // governor speed bar
+    const sp = st === 1 ? sm((tc - 6) / 5) * 0.4 : (st === 2 || st === 3) ? 0.82 : 0;
+    const by = small ? 56 : 68;
+    fit(st === 1 ? T.wind : T.gov, x0, by - 4, w, fs2 - 0.5, false, "left", C.mute);
+    g.fillStyle = C.grid; g.fillRect(x0, by, w, small ? 7 : 9);
+    g.fillStyle = st === 2 || st === 3 ? "#3a8aff" : "#f59e0b"; g.fillRect(x0, by, w * sp, small ? 7 : 9);
+    // target steady line
+    g.strokeStyle = "#3ae07a"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0 + w * 0.82, by - 3); g.lineTo(x0 + w * 0.82, by + (small ? 10 : 12)); g.stroke();
+  }
+  // B: DC pulse train square wave (5 crisp breaks)
+  { const [a, b] = cols[1], x0 = a + 8, x1 = b - 8, w = x1 - x0, hi = small ? 32 : 40, lo = H - (small ? 26 : 30);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, lo); g.lineTo(x1, lo); g.stroke();
+    const prog = st < 3 ? 0 : st === 3 ? c01((tc - 18.0) / 5.2) : 1;
+    const N = 120;
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= Math.floor(N * Math.max(0.02, prog)); i++) {
+      const u = i / N;
+      // 5 breaks evenly spaced across u in [0.08 .. 0.92]
+      let down = false;
+      for (let k = 0; k < 5; k++) { const s = 0.08 + k * 0.17; if (u >= s && u < s + 0.1) down = true; }
+      const px = x0 + u * w, py = down ? lo : hi;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    // pulse numbers 1..5
+    const cnt = phPulses(tc);
+    for (let k = 0; k < cnt; k++) {
+      const px = x0 + (0.13 + k * 0.17) * w;
+      fit(String(k + 1), px, hi - 4, 16, fs2, true, "center", C.hl);
+    }
+    fit(T.cnt + " " + cnt, (x0 + x1) / 2, H - (small ? 7 : 9), w, fs2, true, "center", cnt === 5 ? "#3ae07a" : C.ink);
+  }
+  // C: voice wave / ringing
+  { const [a, b] = cols[2], x0 = a + 8, x1 = b - 8, w = x1 - x0, cy = H * 0.54;
+    if (st === 4) {
+      g.strokeStyle = "#ff8a3a"; g.lineWidth = 2; g.beginPath();
+      for (let i = 0; i <= 48; i++) { const u = i / 48, py = cy + Math.sin(u * TAU * 4 + tc * 18) * (small ? 14 : 18); i ? g.lineTo(x0 + u * w, py) : g.moveTo(x0 + u * w, py); }
+      g.stroke();
+      fit(T.ring, (x0 + x1) / 2, H - (small ? 7 : 9), w, fs2, true, "center", "#ff8a3a");
+    } else if (st === 5) {
+      g.strokeStyle = "#3ae07a"; g.lineWidth = 1.8; g.beginPath();
+      for (let i = 0; i <= 60; i++) { const u = i / 60, env = Math.sin(u * Math.PI), py = cy + env * (Math.sin(u * 26 + tc * 12) * 0.65 + Math.sin(u * 54 - tc * 7) * 0.35) * (small ? 16 : 22); i ? g.lineTo(x0 + u * w, py) : g.moveTo(x0 + u * w, py); }
+      g.stroke();
+      fit(T.talk, (x0 + x1) / 2, H - (small ? 7 : 9), w, fs2, true, "center", "#3ae07a");
+    } else {
+      g.strokeStyle = C.grid; g.beginPath(); g.moveTo(x0, cy); g.lineTo(x1, cy); g.stroke();
+      fit("48V DC", (x0 + x1) / 2, cy - 6, w, fs2, false, "center", C.mute);
+    }
+  }
+}
+paintPh.cols = [0.30, 0.40, 0.30];
+export const makePhoneHud = () => makeHud("ph", "ph-hud", "☎️", "Hide / show diagram", paintPh);
+
+// ---- 4. Pin tumbler lock ----
+export const LK_T = 36, LK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export const LK_HS = [0.30, 0.65, 0.15, 0.78, 0.45]; // normalized key-pin heights
+export const LK_WRONG = [0.55, 0.35, 0.48, 0.40, 0.68]; // wrong key heights (misaligned)
+const LL = {
+  en: { a: "5-pin shear line cutaway", b: "Alignment & plug", c: "Deadbolt", shear: "SHEAR LINE", nokey: "Blocked (no key)", wrong: "Wrong key — jammed!", right: "All 5 aligned ✓", locked: "LOCKED", open: "UNLOCKED" },
+  "zh-TW": { a: "五組彈子與剪切線", b: "對齊度與鎖芯轉角", c: "門栓狀態", shear: "剪切線 Shear line", nokey: "上彈子卡住鎖芯", wrong: "錯誤鑰匙—高度不對！", right: "五組接縫全對齊 ✓", locked: "上鎖 LOCKED", open: "已開鎖 UNLOCKED" },
+  id: { a: "5 pin & garis geser", b: "Sejajar & silinder", c: "Gerendel", shear: "GARIS GESER", nokey: "Terkunci (tanpa kunci)", wrong: "Kunci salah — macet!", right: "5 pin sejajar ✓", locked: "TERKUNCI", open: "TERBUKA" },
+  ja: { a: "5本ピンとシアライン", b: "一致数と回転角", c: "デッドボルト", shear: "シアライン", nokey: "鍵なし（ブロック）", wrong: "違う鍵—回らない！", right: "5本すべて一致 ✓", locked: "施錠 LOCKED", open: "解錠 UNLOCKED" },
+  fr: { a: "5 goupilles & césure", b: "Alignement & rotor", c: "Pêne dormant", shear: "LIGNE DE CÉSURE", nokey: "Bloqué (sans clé)", wrong: "Mauvaise clé — coincé !", right: "5/5 alignées ✓", locked: "VERROUILLÉ", open: "DÉVERROUILLÉ" },
+};
+function paintLk(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = LL[lg] || LL.en, st = stepIdx(LK_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st === 3 || st === 4, T.b, fs); frame(2, st >= 4, T.c, fs);
+  // compute each pin's gap Y relative to shear line (0 = aligned, <0 too low, >0 too high)
+  const insRight = st === 2 ? sm((tc - 12.4) / 4.8) : (st >= 3 && tc < 33.8) ? 1 : tc >= 33.8 ? 1 - sm((tc - 33.8) / 1.8) : 0;
+  const insWrong = st === 1 ? sm((tc - 6.4) / 2.2) * (1 - sm((tc - 10.8) / 1.0)) : 0;
+  const rot = st === 4 ? sm((tc - 24.4) / 4.5) : st === 5 ? (tc < 32.8 ? 1 : 1 - sm((tc - 32.8) / 1.2)) : 0;
+  const aligned = (st === 3 || st === 4 || (st === 5 && tc < 33.8));
+  let okCnt = 0;
+  // A: 5-pin cutaway
+  { const [a, b] = cols[0], x0 = a + 10, x1 = b - 10, w = x1 - x0, shearY = H * 0.50;
+    // shear line
+    g.strokeStyle = aligned ? "#3ae07a" : "#e05a5a"; g.lineWidth = aligned ? 2 : 1.4;
+    g.setLineDash(aligned ? [] : [4, 3]); g.beginPath(); g.moveTo(x0 - 4, shearY); g.lineTo(x1 + 4, shearY); g.stroke(); g.setLineDash([]);
+    const pw = Math.min(16, w / 8), step = w / 5;
+    for (let i = 0; i < 5; i++) {
+      const cx = x0 + (i + 0.5) * step;
+      let err = -0.35; // no key: driver sits across shear line
+      if (st === 1) err = -0.35 + (LK_WRONG[i] - LK_HS[i] + 0.35) * insWrong;
+      else if (st >= 2) err = -0.35 * (1 - insRight);
+      const isOk = Math.abs(err) < 0.04; if (isOk) okCnt++;
+      const gapY = shearY - err * (small ? 26 : 34);
+      // driver pin (steel) above gap
+      g.fillStyle = isOk ? "#7dd3fc" : "#94a3b8"; g.fillRect(cx - pw / 2, gapY - (small ? 14 : 18), pw, small ? 13 : 17);
+      // key pin (brass) below gap
+      g.fillStyle = "#eab308"; g.fillRect(cx - pw / 2, gapY + 1, pw, small ? 16 : 20);
+      // status mark
+      fit(isOk ? "✓" : "✕", cx, small ? 24 : 28, 14, fs2, true, "center", isOk ? "#3ae07a" : "#e05a5a");
+    }
+    const msg = st === 0 ? T.nokey : st === 1 ? T.wrong : aligned ? T.right : T.shear;
+    fit(msg, (x0 + x1) / 2, H - (small ? 6 : 8), w, fs2, true, "center", aligned ? "#3ae07a" : st === 1 ? "#e05a5a" : C.ink);
+  }
+  // B: alignment meter + plug rotation dial
+  { const [a, b] = cols[1], cx = (a + b) / 2, cy = H * 0.52, r = Math.min((b - a) * 0.28, H * 0.26);
+    g.strokeStyle = aligned ? "#3ae07a" : C.grid; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();
+    const ang = -Math.PI / 2 + rot * (Math.PI / 2) + (st === 1 && insWrong > 0.7 ? Math.sin(tc * 22) * 0.08 : 0);
+    g.strokeStyle = aligned ? "#3ae07a" : "#f59e0b"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(ang) * (r - 3), cy + Math.sin(ang) * (r - 3)); g.stroke();
+    fit(okCnt + "/5 · " + Math.round(rot * 90) + "°", cx, H - (small ? 6 : 8), b - a - 8, fs2, true, "center", aligned ? "#3ae07a" : C.ink);
+  }
+  // C: deadbolt
+  { const [a, b] = cols[2], x0 = a + 10, w = b - a - 20, cy = H * 0.52, bh = small ? 16 : 20;
+    // door frame socket on right
+    g.strokeStyle = C.grid; g.lineWidth = 1.5; g.strokeRect(x0 + w * 0.58, cy - bh * 0.7, w * 0.4, bh * 1.4);
+    // sliding steel bolt
+    const bx = x0 + (1 - rot) * (w * 0.42);
+    g.fillStyle = rot > 0.7 ? "#3ae07a" : "#94a3b8"; g.beginPath(); g.roundRect(bx, cy - bh / 2, w * 0.5, bh, 3); g.fill();
+    fit(rot > 0.7 ? T.open : T.locked, (a + b) / 2, H - (small ? 6 : 8), w, fs2, true, "center", rot > 0.7 ? "#3ae07a" : C.mute);
+  }
+}
+paintLk.cols = [0.44, 0.28, 0.28];
+export const makeLockHud = () => makeHud("lk", "lk-hud", "🔐", "Hide / show diagram", paintLk);
+
+export const HUD_REGISTRY = {
+  xrayMachine: makeXrayHud,
+  ultrasoundMachine: makeUltrasoundHud,
+  bloodGlucoseMeter: makeGlucoseHud,
+  bulb: makeBulbHud,
+  phone: makePhoneHud,
+  lock: makeLockHud,
+};

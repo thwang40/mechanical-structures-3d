@@ -5188,5 +5188,185 @@
   "file": "sonographer-ex2.mp3",
   "text": "The clinic is hiring a second sonographer because the waiting list is so long.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "lancet-word.mp3",
+  "text": "lancet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lancet-ex1.mp3",
+  "text": "Load a fresh lancet before testing so the prick stays quick and clean.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lancet-ex2.mp3",
+  "text": "Modern lancing devices let you dial the lancet depth for thinner skin.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "wick-word.mp3",
+  "text": "wick",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wick-ex1.mp3",
+  "text": "The narrow channel wicks the blood drop right into the enzyme pad.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wick-ex2.mp3",
+  "text": "Good running shirts wick sweat away from your skin fast.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "reagent-word.mp3",
+  "text": "reagent",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reagent-ex1.mp3",
+  "text": "Keep test strips sealed so humidity doesn’t spoil the dry reagent inside.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reagent-ex2.mp3",
+  "text": "The lab ran out of reagent halfway through the water quality batch.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "toggle-word.mp3",
+  "text": "toggle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "toggle-ex1.mp3",
+  "text": "Flip the rocker to toggle the lamp between on and off in an instant.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "toggle-ex2.mp3",
+  "text": "You can toggle bilingual captions on or off at the bottom of the screen.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dead-center-word.mp3",
+  "text": "dead center",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dead-center-ex1.mp3",
+  "text": "Once the spring crosses dead center, the contact snaps shut on its own.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dead-center-ex2.mp3",
+  "text": "Line the drill bit up dead center on the punch mark before starting.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "inert-word.mp3",
+  "text": "inert",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inert-ex1.mp3",
+  "text": "Inert argon gas inside the bulb keeps the white-hot tungsten from burning.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inert-ex2.mp3",
+  "text": "Welders flood the joint with an inert gas shield to prevent oxidation.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pulse-word.mp3",
+  "text": "pulse",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pulse-ex1.mp3",
+  "text": "Dialing five sends five crisp electrical pulses down the phone line.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pulse-ex2.mp3",
+  "text": "The sensor counts each pulse from the wheel to calculate speed.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "modulate-word.mp3",
+  "text": "modulate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "modulate-ex1.mp3",
+  "text": "Your voice vibrates the carbon grains to modulate the steady line current.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "modulate-ex2.mp3",
+  "text": "Good speakers modulate their tone so listeners stay engaged.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "route-word.mp3",
+  "text": "route",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "route-ex1.mp3",
+  "text": "The exchange counts the pulses and routes your call to the right line.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "route-ex2.mp3",
+  "text": "We routed the cables behind the desk to keep the floor tidy.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bitting-word.mp3",
+  "text": "bitting",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bitting-ex1.mp3",
+  "text": "Each valley in the key’s bitting lifts one pin to its exact height.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bitting-ex2.mp3",
+  "text": "Never post a close-up photo of your house key—someone can copy the bitting.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "straddle-word.mp3",
+  "text": "straddle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "straddle-ex1.mp3",
+  "text": "With the wrong key, at least one pin still straddles the shear line and jams the plug.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "straddle-ex2.mp3",
+  "text": "The new warehouse straddles the border between two industrial parks.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "align-word.mp3",
+  "text": "align",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "align-ex1.mp3",
+  "text": "Only when all five pin gaps align with the shear line can the plug turn.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "align-ex2.mp3",
+  "text": "Let’s align on the delivery schedule before we tell the customer.",
+  "voice": "en-US-GuyNeural"
  }
 ]

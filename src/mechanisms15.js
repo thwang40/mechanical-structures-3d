@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
+import { stepIdx, G_T, G_STEPS, gDrop, gWick, gEnz, gCur, gMcu, makeGlucoseHud } from "./medviz.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
@@ -213,7 +214,7 @@ export function buildBloodPressureMonitor() {
     } };
 }
 
-// =============== Blood glucose meter ===============
+// =============== Blood glucose meter (v18: 6-step 36s loop + 2D diagram) ===============
 export function buildBloodGlucoseMeter() {
   const K = new Kit(); const M = new THREE.Group(); M.position.set(0, 0.21, 0); M.rotation.set(-0.3, 0.5, 0, "YXZ"); K.root.add(M);
   const hs = K.group("housing", M, true); K.add("housing", rbox(0.12, 0.2, 0.032, 0.03), "glass", hs, 0xdfe8f4);
@@ -223,6 +224,7 @@ export function buildBloodGlucoseMeter() {
   K.add("pcb", box(0.016, 0.016, 0.003), "black", pb).position.set(0.022, -0.06, -0.001); K.add("pcb", box(0.024, 0.024, 0.003), "black", pb).position.set(-0.02, -0.06, -0.001);
   for (let i = 0; i < 3; i++) K.add("pcb", box(0.005, 0.003, 0.002), "dark", pb).position.set(-0.03 + i * 0.012, -0.035, -0.001);
   const ampGlow = glow(pb, box(0.02, 0.02, 0.004), 0x3ae07a, 0); ampGlow.position.set(0.022, -0.06, -0.001);
+  const mcuGlow = glow(pb, box(0.028, 0.028, 0.004), 0x5fb8ff, 0); mcuGlow.position.set(-0.02, -0.06, -0.001);
   const bt = K.group("battery", M); K.add("battery", cyl(0.02, 0.0064, 48).rotateX(Math.PI / 2), "steel", bt).position.set(0.022, 0.05, -0.0095); K.add("battery", cyl(0.016, 0.0066, 48).rotateX(Math.PI / 2), "dark", bt).position.set(0.022, 0.05, -0.0095);
   K.add("battery", box(0.006, 0.03, 0.002), "brass", bt).position.set(0.0, 0.05, -0.0063);
   const ct = K.group("contacts", M); for (const x of [-0.009, 0, 0.009]) { K.add("contacts", box(0.0032, 0.022, 0.0015).rotateX(0.25), "brass", ct).position.set(x, -0.083, 0.003); K.add("contacts", new THREE.SphereGeometry(0.0022, 10, 8), "brass", ct).position.set(x, -0.092, 0.0018); }
@@ -230,11 +232,11 @@ export function buildBloodGlucoseMeter() {
   const lc = K.group("lcd", M); K.add("lcd", box(0.1, 0.086, 0.002), "black", lc).position.set(0, 0.035, 0.0158);
   const L2 = lcdPanel(K, "lcd", lc, 0.09, 0.075, (g, w, h, s) => {
     if (s.m === "off") { g.fillStyle = "#4a5a52"; g.fillRect(0, 0, w, h); return; }
-    g.fillStyle = LCD_BG; g.fillRect(0, 0, w, h); g.fillStyle = LCD_INK; g.font = FONT(30); g.textAlign = "left"; g.fillText("07:20", 22, 46); g.textAlign = "right"; g.fillText("12/13", w - 22, 46);
+    g.fillStyle = LCD_BG; g.fillRect(0, 0, w, h); g.fillStyle = LCD_INK; g.font = FONT(30); g.textAlign = "left"; g.fillText("07:20", 22, 46); g.textAlign = "right"; g.fillText("12/18", w - 22, 46);
     g.textAlign = "center";
     if (s.m === "ready") { g.fillStyle = "#b0182a"; dropIcon(g, w / 2, 190, 60); g.fillStyle = LCD_INK; g.font = FONT(34); g.fillText("APPLY BLOOD", w / 2, 330); }
     else if (s.m === "cnt") { g.font = FONT(200); g.fillText(String(s.n), w / 2, 270); g.font = FONT(30); g.fillText("ANALYZING", w / 2, 340); }
-    else { g.font = FONT(200); g.fillText("92", w / 2 - 30, 270); g.font = FONT(40); g.textAlign = "left"; g.fillText("mg/dL", w / 2 + 110, 270); g.textAlign = "center"; g.font = FONT(30); g.fillText("FASTING  ✓", w / 2, 340); }
+    else { g.font = FONT(200); g.fillText("96", w / 2 - 30, 270); g.font = FONT(40); g.textAlign = "left"; g.fillText("mg/dL", w / 2 + 110, 270); g.textAlign = "center"; g.font = FONT(30); g.fillText("FASTING  ✓", w / 2, 340); }
     g.strokeStyle = "rgba(22,36,26,0.25)"; g.lineWidth = 4; g.strokeRect(6, 6, w - 12, h - 12);
   }); L2.mesh.position.set(0, 0.035, 0.0170);
   const sgs = {}; for (const id of ["strip", "enzyme", "electrodes"]) { const g = new THREE.Group(); K.group(id, M).add(g); sgs[id] = g; }
@@ -242,25 +244,51 @@ export function buildBloodGlucoseMeter() {
   K.add("strip", box(0.036, 0.14, 0.0016), "white", S).position.set(0, -0.145, 0);
   const cv = K.mat("strip", "clearPlastic", "c"); cv.color.set(0xe8f4ff); cv.opacity = 0.35; own(K, "strip", new THREE.Mesh(box(0.036, 0.034, 0.0012), cv), S).position.set(0, -0.197, 0.0024);
   K.add("strip", box(0.036, 0.04, 0.0006), "blue", S, "l").position.set(0, -0.118, 0.0011); K.mat("strip", "blue", "l").color.set(0x3a6ad0);
-  const drop = K.add("strip", new THREE.SphereGeometry(0.0075, 24, 16), "ruby", S); drop.position.set(0, -0.217, 0.003);
+  const drop = K.add("strip", new THREE.SphereGeometry(0.0085, 24, 16), "ruby", S); drop.position.set(0, -0.217, 0.003);
   const fill = K.add("strip", box(0.012, 0.03, 0.0009).translate(0, 0.015, 0), "ruby", S); fill.position.set(0, -0.214, 0.0019);
   const eM = K.mat("enzyme", "clearPlastic", "e"); eM.color.set(0xf0d040); eM.opacity = 0.6; own(K, "enzyme", new THREE.Mesh(box(0.02, 0.016, 0.0008), eM), E).position.set(0, -0.2, 0.0014);
-  const eGlow = glow(E, box(0.022, 0.018, 0.003), 0xffe060, 0); eGlow.position.set(0, -0.2, 0.0016);
+  const eGlow = glow(E, box(0.024, 0.02, 0.003), 0xffe060, 0); eGlow.position.set(0, -0.2, 0.0016);
   [[-0.009, "brass"], [0, "dark"], [0.009, "brass"]].forEach(([x, k]) => { K.add("electrodes", box(0.0035, 0.125, 0.0004), k, R).position.set(x, -0.145, 0.001); K.add("electrodes", box(0.007, 0.012, 0.0005), k, R).position.set(x, -0.088, 0.001); });
-  const st = { ins: 0, cap: 0, cur: 0, res: 0 };
-  K.flow({ pts: [[-0.009, -0.2, 0.0035], [-0.009, -0.14, 0.0035], [-0.009, -0.088, 0.0035]], parent: R, c0: 0xffb03a, n: 5, speed: 0.05, size: 0.007, active: () => st.cur });
-  K.flow({ pts: [[0.009, -0.088, 0.0035], [0.009, -0.14, 0.0035], [0.009, -0.2, 0.0035]], parent: R, c0: 0xffb03a, n: 5, speed: 0.05, size: 0.007, active: () => st.cur });
-  K.flow({ pts: [[0.0, -0.075, 0.004], [0.02, -0.065, 0.002]], parent: M, c0: 0x3ae07a, n: 3, speed: 0.04, size: 0.006, active: () => st.cur });
-  const lb = { c: label(M, "CAPILLARY", "#e0405a", V(-0.085, -0.2, 0.02), 0.13), u: label(M, "µA CURRENT", "#f09a20", V(0.09, -0.14, 0.02), 0.14), s: label(M, "STRIP IN", "#3a8aff", V(-0.08, -0.12, 0.02), 0.12) };
-  return { K, closeup: "electrodes", closeDir: [0.4, 0.15, 1.7], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  let curActive = 0;
+  K.flow({ pts: [[-0.009, -0.2, 0.0035], [-0.009, -0.14, 0.0035], [-0.009, -0.088, 0.0035]], parent: R, c0: 0xffb03a, n: 6, speed: 0.06, size: 0.007, active: () => curActive });
+  K.flow({ pts: [[0.009, -0.088, 0.0035], [0.009, -0.14, 0.0035], [0.009, -0.2, 0.0035]], parent: R, c0: 0xffb03a, n: 6, speed: 0.06, size: 0.007, active: () => curActive });
+  K.flow({ pts: [[0.0, -0.075, 0.004], [0.02, -0.065, 0.002], [-0.02, -0.06, 0.002]], parent: M, c0: 0x3ae07a, n: 5, speed: 0.05, size: 0.006, active: () => curActive });
+  const lb = [
+    label(M, "1 BLOOD DROP", "#e0405a", V(-0.085, -0.215, 0.025), 0.13),
+    label(M, "2 CAPILLARY", "#e0405a", V(-0.085, -0.195, 0.025), 0.13),
+    label(M, "3 ENZYME → e⁻", "#f0b020", V(0.085, -0.195, 0.025), 0.14),
+    label(M, "4 µA CURRENT", "#f09a20", V(0.088, -0.13, 0.025), 0.14),
+    label(M, "5 MCU CONVERT", "#5fb8ff", V(-0.085, -0.06, 0.025), 0.14),
+    label(M, "6 96 mg/dL ✓", "#3ae07a", V(0.0, 0.105, 0.025), 0.14),
+  ];
+  const hud = makeGlucoseHud();
+  const CAMS = [
+    [[0, 0.02, 0], 0.11, [0.45, 0.15, 1.0]],
+    [[0, 0.03, 0], 0.11, [0.45, 0.15, 1.0]],
+    [[0, 0.03, 0], 0.11, [0.55, 0.15, 1.0]],
+    [[0, 0.09, 0], 0.13, [0.55, 0.15, 1.0]],
+    [[0, 0.16, 0], 0.13, [0.4, 0.15, 1.0]],
+    [[0, 0.24, 0], 0.12, [0.35, 0.15, 1.0]],
+  ];
+  return { K, closeup: "electrodes", closeDir: [0.4, 0.15, 1.7], steps: G_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { housing: [0, 0, -0.06], lcd: [0, 0.03, 0.06], pcb: [0, 0, -0.03], battery: [0.04, 0.06, -0.09], contacts: [0, -0.01, 0.04], strip: [0, -0.04, 0.02], enzyme: [0, -0.06, 0.05], electrodes: [0, -0.05, 0.035] },
-    animate(t) { const tc = t % 12;
-      st.ins = tc < 3 ? 1 : 0; st.cap = tc >= 3 && tc < 6 ? 1 : 0; st.cur = tc >= 6 && tc < 9 ? 1 : 0; st.res = tc >= 9 ? 1 : 0;
-      const ins = tc < 3 ? S01((tc - 0.3) / 2) : tc > 11.3 ? 1 - S01((tc - 11.3) / 0.7) : 1; const y = -0.07 * (1 - ins); S.position.y = E.position.y = R.position.y = y;
-      const ds = tc < 3.2 || tc > 11.2 ? 0.001 : tc < 4 ? S01((tc - 3.2) / 0.8) : Math.max(0.35, 1 - (tc - 4) / 2 * 0.65); drop.scale.setScalar(ds);
-      fill.scale.y = tc < 3.8 || tc > 11.2 ? 0.001 : clamp((tc - 3.8) / 1.6, 0.001, 1);
-      eGlow.material.opacity = tc >= 5.4 && tc < 9.5 ? 0.25 + 0.2 * Math.sin(t * 8) : 0; ampGlow.material.opacity = st.cur ? 0.3 + 0.2 * Math.sin(t * 12) : 0;
-      if (tc < 1.2) L2.set({ m: "off" }); else if (tc < 5.6) L2.set({ m: "ready" }); else if (tc < 9) L2.set({ m: "cnt", n: Math.max(1, 5 - Math.floor((tc - 5.6) / 0.68)) }); else L2.set({ m: "res" });
-      fade(lb.s, st.ins); fade(lb.c, st.cap); fade(lb.u, st.cur);
+    animate(t) {
+      const tc = ((t % G_T) + G_T) % G_T, ph = stepIdx(G_STEPS, tc);
+      const ins = tc < 1.2 ? S01(tc / 1.1) : tc > 35.2 ? 1 - S01((tc - 35.2) / 0.7) : 1;
+      S.position.y = E.position.y = R.position.y = -0.065 * (1 - ins);
+      const dr = gDrop(tc), wk = gWick(tc), ez = gEnz(tc), cu = gCur(tc);
+      drop.scale.setScalar(Math.max(0.001, dr * (1 - 0.55 * wk)));
+      fill.scale.y = Math.max(0.001, wk);
+      eGlow.material.opacity = ez > 0.05 && tc < 34.5 ? ez * (0.35 + 0.25 * Math.sin(t * 9)) : 0;
+      curActive = ph === 3 || ph === 4 ? cu : 0;
+      ampGlow.material.opacity = ph === 3 || ph === 4 ? 0.35 + 0.25 * Math.sin(t * 12) : 0;
+      mcuGlow.material.opacity = ph === 4 ? 0.4 + 0.25 * Math.sin(t * 10) : 0;
+      if (tc < 0.8) L2.set({ m: "off" });
+      else if (ph < 4) L2.set({ m: "ready" });
+      else if (ph === 4) L2.set({ m: "cnt", n: Math.max(1, 5 - Math.floor((tc - 24) / 1.15)) });
+      else L2.set({ m: "res" });
+      lb.forEach((l, i) => (i === ph ? fade(l, true) : (l.material.opacity = 0)));
+      hud.draw(tc);
     } };
 }
