@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, RVAC_T, RVAC_STEPS, robotVacuumState, makeRobotVacuumHud } from "./medviz.js";
+import { stepIdx, RVAC_T, RVAC_STEPS, robotVacuumState, makeRobotVacuumHud, PUR_T, PUR_STEPS, airPurifierState, makeAirPurifierHud, IRN_T, IRN_STEPS, steamIronState, makeSteamIronHud, TBR_T, TBR_STEPS, electricToothbrushState, makeElectricToothbrushHud, SHV_T, SHV_STEPS, electricShaverState, makeElectricShaverHud } from "./medviz.js";
 function mkLabel12(parent, text, color, x, y, z, w = 0.28) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -147,19 +147,45 @@ export function buildAirPurifier() {
   const mo = K.group("motor"); K.add("motor", cyl(0.03, 0.035, 32), "dark", mo).position.y = 0.385; K.add("motor", cyl(0.031, 0.012, 32), "copper", mo).position.y = 0.385;
   const sn = K.group("sensor"); K.add("sensor", box(0.05, 0.03, 0.02), "black", sn).position.set(0, 0.06, 0.125);
   const las = glow(sn, box(0.03, 0.002, 0.002), 0xff3a3a, 0); las.position.set(0, 0.065, 0.136);
-  const led = glow(sn, new THREE.TorusGeometry(0.1, 0.004, 6, 64).rotateX(Math.PI / 2), 0xff4a3a, 0.6); led.position.y = 0.43;
-  const st = { in: 0, hepa: 0, carb: 0, out: 0 }; let sp = 0, w = 0;
-  for (const a of [0.1, 0.9, 1.7, 2.6, 3.5, 4.4, 5.3]) { const c = Math.cos(a), s = Math.sin(a); K.flow({ pts: [[c * 0.3, 0.12 + (a % 1) * 0.1, s * 0.3], [c * 0.14, 0.15, s * 0.14], [c * 0.1, 0.17, s * 0.1], [c * 0.06, 0.2, s * 0.06], [0, 0.3, 0]], c0: 0x9a8a6a, n: 6, speed: 0.12, size: 0.014, active: () => st.in + st.hepa + st.carb + st.out, colorAt: (u, col) => { const k = clamp((u - 0.35) / 0.4, 0, 1) * (st.hepa + st.carb + st.out > 0 ? 1 : 0.3); col.setRGB(lerp(0.6, 0.25, k), lerp(0.54, 0.65, k), lerp(0.42, 1, k)); } }); }
-  for (const a of [0, 1.6, 3.2, 4.8]) K.flow({ pts: [[0, 0.33, 0], [Math.cos(a) * 0.06, 0.44, Math.sin(a) * 0.06], [Math.cos(a) * 0.1, 0.56, Math.sin(a) * 0.1]], c0: 0x3aa8ff, c1: 0x9fe8ff, n: 4, speed: 0.12, size: 0.016, active: () => st.out + st.carb * 0.5 });
-  const lb = { pm: label(K.root, "PM2.5 35 → 5", "#3aa8ff", V(0.17, 0.08, 0.15), 0.17), h: label(K.root, "HEPA 99.97%", "#f0f0f0", V(0.2, 0.25, 0.1), 0.16), c: label(K.root, "ODOR ✕", "#3ac46a", V(-0.2, 0.15, 0.1), 0.12) };
-  return { K, closeup: "hepa", closeDir: [0.9, 0.3, 1.5], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const led = glow(sn, new THREE.TorusGeometry(0.1, 0.004, 6, 64).rotateX(Math.PI / 2), 0xff4a3a, 0.65); led.position.y = 0.43;
+  const st = { in: 0, hepa: 0, carb: 0, fan: 0, out: 0 }; let w = 0;
+  for (const a of [0.1, 0.9, 1.7, 2.6, 3.5, 4.4, 5.3]) { const c = Math.cos(a), s = Math.sin(a); K.flow({ pts: [[c * 0.3, 0.12 + (a % 1) * 0.1, s * 0.3], [c * 0.14, 0.15, s * 0.14], [c * 0.1, 0.17, s * 0.1], [c * 0.06, 0.2, s * 0.06], [0, 0.3, 0]], c0: 0x9a8a6a, n: 6, speed: 0.12, size: 0.014, active: () => st.in + st.hepa + st.carb + st.fan + st.out, colorAt: (u, col) => { const k = clamp((u - 0.35) / 0.4, 0, 1) * (st.hepa + st.carb + st.fan + st.out > 0 ? 1 : 0.3); col.setRGB(lerp(0.6, 0.25, k), lerp(0.54, 0.65, k), lerp(0.42, 1, k)); } }); }
+  for (const a of [0, 1.6, 3.2, 4.8]) K.flow({ pts: [[0, 0.33, 0], [Math.cos(a) * 0.06, 0.44, Math.sin(a) * 0.06], [Math.cos(a) * 0.1, 0.56, Math.sin(a) * 0.1]], c0: 0x3aa8ff, c1: 0x9fe8ff, n: 4, speed: 0.13, size: 0.016, active: () => st.out + st.fan * 0.7 });
+  const hud = makeAirPurifierHud();
+  const lb = [
+    mkLabel12(K.root, "1 · LASER PM2.5 SCAN", "#ef4444", 0.17, 0.09, 0.15, 0.28),
+    mkLabel12(K.root, "2 · 360° PRE-FILTER", "#fb923c", 0.21, 0.18, 0.12, 0.28),
+    mkLabel12(K.root, "3 · HEPA 99.97% MAZE", "#38bdf8", 0.21, 0.24, 0.10, 0.28),
+    mkLabel12(K.root, "4 · CARBON VOC TRAP", "#a78bfa", -0.21, 0.19, 0.12, 0.28),
+    mkLabel12(K.root, "5 · BLDC CENTRIFUGAL FAN", "#38bdf8", 0.20, 0.37, 0.10, 0.30),
+    mkLabel12(K.root, "6 · CLEAN AIR PM2.5 → 5", "#3ae07a", 0.0, 0.52, 0.10, 0.30),
+  ];
+  const CAMS = [
+    [[0.0, 0.10, 0.08], 0.85, [0.7, 0.35, 1.4]],
+    [[0.0, 0.18, 0.0], 0.92, [0.95, 0.35, 1.3]],
+    [[0.0, 0.19, 0.0], 0.82, [0.95, 0.3, 1.35]],
+    [[0.0, 0.19, 0.0], 0.82, [-0.95, 0.3, 1.35]],
+    [[0.0, 0.35, 0.0], 0.82, [0.85, 0.55, 1.3]],
+    [[0.0, 0.28, 0.0], 1.05, [0.8, 0.45, 1.4]],
+  ];
+  return { K, closeup: "hepa", closeDir: [0.9, 0.3, 1.5], steps: PUR_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { housing: [0, 0, -0.35], grille: [0, 0.05, -0.2], preFilter: [0.3, 0, 0.1], hepa: [0.15, 0, 0.18], carbon: [0, 0, 0.22], fan: [0, 0.2, 0.1], motor: [0, 0.3, 0.1], sensor: [0.15, -0.05, 0.25] },
-    animate(t) { const tc = t % 12;
-      st.in = tc < 3 ? 1 : 0; st.hepa = tc >= 3 && tc < 6 ? 1 : 0; st.carb = tc >= 6 && tc < 9 ? 1 : 0; st.out = tc >= 9 ? 1 : 0;
-      sp += ((tc < 11.6 ? 1 : 0.2) - sp) * 0.05; w += sp * 0.4; fG.rotation.y = w;
-      const clean = S01((tc - 6) / 5); led.material.color.setRGB(lerp(1, 0.23, clean), lerp(0.3, 0.66, clean), lerp(0.23, 1, clean)); las.material.opacity = 0.5 + 0.4 * Math.sin(t * 20);
-      setEm(K.mat("hepa", "white", "h"), [0.5, 0.7, 1], st.hepa * 0.25); setEm(cM, [0.2, 0.8, 0.4], st.carb * 0.25);
-      fade(lb.pm, st.out); fade(lb.h, st.hepa); fade(lb.c, st.carb);
+    animate(t) {
+      const p = ((t % PUR_T) + PUR_T) % PUR_T, ph = stepIdx(PUR_STEPS, p);
+      const S = airPurifierState(p);
+      st.in = ph === 1 ? 1 : ph === 0 ? 0.25 : 0.35;
+      st.hepa = ph === 2 ? 1 : 0;
+      st.carb = ph === 3 ? 1 : 0;
+      st.fan = ph === 4 ? 1 : 0;
+      st.out = ph === 5 ? 1 : 0;
+      w += (S.rpm / 1650) * 0.42; fG.rotation.y = w;
+      led.material.color.setRGB(lerp(0.95, 0.22, S.clean), lerp(0.28, 0.88, S.clean), lerp(0.24, 0.48, S.clean));
+      las.material.opacity = ph === 0 ? 0.75 + 0.25 * Math.sin(t * 24) : 0.3 + 0.2 * Math.sin(t * 14);
+      setEm(K.mat("hepa", "white", "h"), [0.4, 0.75, 1], st.hepa * 0.32);
+      setEm(cM, [0.55, 0.35, 0.95], st.carb * 0.32);
+      setEm(K.mat("motor", "copper", undefined), [1, 0.55, 0.2], st.fan * 0.35);
+      fadeLb12(lb, ph); hud.draw(p);
     } };
 }
 
@@ -186,22 +212,58 @@ export function buildSteamIron() {
   K.add("thermostat", box(0.05, 0.002, 0.008).translate(0.025, 0.001, 0), "copper", strip); K.add("thermostat", box(0.05, 0.002, 0.008).translate(0.025, -0.001, 0), "steel", strip);
   K.add("thermostat", cyl(0.003, 0.004, 10), "steel", th).position.set(-0.058, 0.033, 0.02); K.add("thermostat", box(0.006, 0.02, 0.01), "white", th).position.set(-0.11, 0.025, 0.02);
   const contact = glow(th, new THREE.SphereGeometry(0.004, 10, 8), 0xffe08a, 0); contact.position.set(-0.058, 0.03, 0.02);
-  const st = { heat: 0, drip: 0, steam: 0, ctl: 0 }; let hk = 0;
-  K.flow({ pts: [[-0.01, 0.06, 0.004], [-0.01, 0.035, 0.004], [-0.03, 0.026, 0.004]], c0: 0x3a8aff, n: 3, speed: 0.04, size: 0.008, active: () => st.drip + st.steam });
-  for (const [x, z] of [[-0.06, -0.025], [0.0, 0.025], [0.06, -0.025], [-0.03, 0.025], [0.03, -0.025]]) K.flow({ pts: [[x, 0.045, z], [x, 0.02, z], [x * 1.4, 0.008, z * 3], [x * 2, 0.06, z * 4.5]], c0: 0xffffff, c1: 0xdde8f4, n: 4, speed: 0.08, size: 0.016, active: () => st.steam });
+  const st = { heat: 0, drip: 0, flash: 0, steam: 0, ctl: 0 };
+  K.flow({ pts: [[-0.01, 0.06, 0.004], [-0.01, 0.035, 0.004], [-0.03, 0.026, 0.004]], c0: 0x3a8aff, n: 3, speed: 0.04, size: 0.008, active: () => st.drip + st.flash * 0.8 + st.steam * 0.6 });
+  K.flow({ pts: [[-0.03, 0.075, 0], [0.02, 0.075, 0.02], [-0.01, 0.075, -0.02], [0.04, 0.075, 0.02], [0.06, 0.05, 0.02]], c0: 0xd0e8ff, c1: 0xffffff, n: 7, speed: 0.08, size: 0.014, active: () => st.flash + st.steam });
   for (const x of [-0.1, -0.03, 0.04, 0.1]) K.flow({ pts: [[x, 0.06, 0.06], [x, 0.03, 0.06]], c0: 0xff6a3a, n: 2, speed: 0.04, size: 0.012, active: () => st.heat });
   const puffs = []; for (let i = 0; i < 6; i++) { const p = glow(K.root, new THREE.SphereGeometry(0.02, 12, 8), 0xffffff, 0); puffs.push(p); }
-  const lb = { t: label(K.root, "200°C", "#ff6a3a", V(-0.12, 0.2, 0.08), 0.1), s: label(K.root, "STEAM", "#3aa8ff", V(0.18, 0.13, 0.1), 0.11), b: label(K.root, "BIMETAL", "#f0a030", V(-0.22, 0.1, 0.08), 0.13) };
-  return { K, closeup: "chamber", closeDir: [0.7, 0.7, 1.4], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const hud = makeSteamIronHud();
+  const lb = [
+    mkLabel12(K.root, "1 · DIAL + HEATER COIL", "#fb923c", 0.10, 0.23, 0.08, 0.28),
+    mkLabel12(K.root, "2 · 200°C SOLEPLATE", "#ef4444", -0.02, 0.11, 0.11, 0.28),
+    mkLabel12(K.root, "3 · NEEDLE DRIP VALVE", "#38bdf8", -0.02, 0.23, 0.09, 0.28),
+    mkLabel12(K.root, "4 · FLASH BOILER MAZE", "#6ac0ff", -0.01, 0.13, 0.10, 0.28),
+    mkLabel12(K.root, "5 · STEAM PLUME VENTS", "#38bdf8", 0.13, 0.13, 0.12, 0.28),
+    mkLabel12(K.root, "6 · BIMETAL THERMOSTAT", "#f59e0b", -0.15, 0.14, 0.10, 0.30),
+  ];
+  const CAMS = [
+    [[0.04, 0.12, 0.0], 0.78, [0.85, 0.65, 1.3]],
+    [[0.0, 0.07, 0.0], 0.76, [0.8, 0.5, 1.35]],
+    [[0.0, 0.13, 0.0], 0.72, [0.65, 0.65, 1.35]],
+    [[-0.01, 0.08, 0.0], 0.68, [0.7, 0.65, 1.3]],
+    [[0.04, 0.07, 0.0], 0.80, [0.9, 0.45, 1.35]],
+    [[-0.08, 0.09, 0.02], 0.66, [-0.85, 0.5, 1.3]],
+  ];
+  return { K, closeup: "chamber", closeDir: [0.7, 0.7, 1.4], steps: IRN_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { body: [0, 0.22, 0], soleplate: [0, -0.06, 0], heater: [0, 0.0, 0.14], chamber: [0, 0.05, 0.1], tank: [0.06, 0.3, 0.06], dripValve: [-0.05, 0.3, 0.12], dial: [0.1, 0.28, 0.08], thermostat: [-0.12, 0.1, 0.14] },
-    animate(t) { const tc = t % 12;
-      st.heat = tc < 3 ? 1 : 0; st.drip = tc >= 3 && tc < 6 ? 1 : 0; st.steam = tc >= 6 && tc < 9 ? 1 : 0; st.ctl = tc >= 9 ? 1 : 0;
-      hk = tc < 9 ? S01(tc / 2.5) : 0.4 + 0.3 * Math.sin(t * 3); setEm(hM, [1, 0.35, 0.05], hk * 0.9);
-      const open = tc >= 3 && tc < 9 ? 1 : 0; needle.position.y += (open * 0.01 - needle.position.y) * 0.1; vs.scale.y = 0.03 - needle.position.y * 0.6;
-      dG.rotation.y = -0.8 * S01((tc - 0.5) / 1.5); const bend = st.ctl ? 0.12 * (0.5 + 0.5 * Math.sin(t * 3)) : 0; strip.rotation.z = bend; contact.material.opacity = bend < 0.06 && tc < 9.0 + 3 ? (bend < 0.06 ? 0.9 : 0) : 0;
-      water.scale.y = 0.035 - 0.012 * S01((tc - 3) / 6);
-      puffs.forEach((p, i) => { const ph = (t * 0.35 + i / 6) % 1; const side = i % 2 ? 1 : -1; p.position.set(-0.08 + (i % 3) * 0.08, 0.02 + ph * 0.15, side * (0.11 + ph * 0.04)); p.scale.setScalar(0.6 + ph * 1.5); p.material.opacity = st.steam * (1 - ph) * 0.45; });
-      fade(lb.t, st.heat); fade(lb.s, st.steam); fade(lb.b, st.ctl);
+    animate(t) {
+      const p = ((t % IRN_T) + IRN_T) % IRN_T, ph = stepIdx(IRN_STEPS, p);
+      const S = steamIronState(p);
+      st.heat = ph <= 1 ? 1 : ph === 5 ? 0.4 : 0.2;
+      st.drip = ph === 2 ? 1 : 0;
+      st.flash = ph === 3 ? 1 : 0;
+      st.steam = ph === 4 ? 1 : ph === 3 ? 0.35 : 0;
+      st.ctl = ph === 5 ? 1 : 0;
+      const hk = clamp((S.temp - 35) / 165, 0, 1) * (S.contactClosed ? 1 : 0.35);
+      setEm(hM, [1, 0.35, 0.05], hk * 0.95);
+      setEm(K.mat("soleplate", "steel", "a"), [0.95, 0.3, 0.08], ph === 1 ? 0.22 : 0.06 * hk);
+      const open = ph >= 2 && ph <= 4 ? 1 : 0;
+      needle.position.y += (open * 0.011 - needle.position.y) * 0.14;
+      vs.scale.y = 0.03 - needle.position.y * 0.6;
+      dG.rotation.y = -0.9 * (ph === 0 ? S01(p / 4.5) : 1);
+      const bend = st.ctl ? 0.13 * (0.5 + 0.5 * Math.sin(t * 2.8)) : 0;
+      strip.rotation.z = bend;
+      contact.material.opacity = st.ctl ? (bend < 0.065 ? 0.95 : 0.05) : (ph <= 4 ? 0.45 : 0);
+      water.scale.y = 0.035 * (S.tankPct / 95);
+      puffs.forEach((pf, i) => {
+        const u = (t * 0.4 + i / 6) % 1;
+        const side = i % 2 ? 1 : -1;
+        pf.position.set(-0.08 + (i % 3) * 0.08, 0.02 + u * 0.15, side * (0.11 + u * 0.04));
+        pf.scale.setScalar(0.6 + u * 1.6);
+        pf.material.opacity = st.steam * (1 - u) * 0.5;
+      });
+      fadeLb12(lb, ph); hud.draw(p);
     } };
 }
 
@@ -222,18 +284,52 @@ export function buildElectricToothbrush() {
   const bl = []; for (let j = 0; j < 7; j++) for (let i = 0; i < 3; i++) bl.push([(i - 1) * 0.005, 0.455 + j * 0.0055, 0.016, Math.PI / 2, 0, 0]);
   const brM = K.mat("head", "blue", "br"); brM.color.set(0x3ab0ff); inst(K, "head", cyl(0.0018, 0.018, 6), "blue", hG, bl, "br");
   const waves = []; for (let i = 0; i < 4; i++) { const w = glow(R, new THREE.TorusGeometry(0.03, 0.0015, 6, 48), 0x3aa8ff, 0); w.position.set(0, 0.475, 0.02); waves.push(w); }
-  const st = { chg: 0, drv: 0, osc: 0, sonic: 0 };
+  const st = { chg: 0, drv: 0, mag: 0, osc: 0, sweep: 0, sonic: 0 };
   K.flow({ parent: R, pts: [[0, -0.05, 0.03], [0, -0.01, 0.03], [0, 0.03, 0.03]], c0: 0x6ac0ff, n: 4, speed: 0.06, size: 0.012, active: () => st.chg });
-  K.flow({ parent: R, pts: [[0.016, 0.06, 0.02], [0.02, 0.15, 0.02], [0.014, 0.2, 0.012]], c0: 0xff6a3a, c1: 0x3a8aff, n: 5, speed: 0.08, size: 0.01, active: () => st.drv });
-  const lb = { q: label(K.root, "Qi 5 W", "#6ac0ff", V(-0.3, 0.06, 0.08), 0.1), h: label(K.root, "31,000 /min", "#3aa8ff", V(0.2, 0.36, 0.06), 0.17), n: label(K.root, "N ⇄ S", "#ff4a3a", V(-0.02, 0.29, 0.06), 0.1) };
-  return { K, closeup: "motor", closeDir: [0.4, 0.5, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  K.flow({ parent: R, pts: [[0.016, 0.06, 0.02], [0.02, 0.15, 0.02], [0.014, 0.2, 0.012]], c0: 0xff6a3a, c1: 0x3a8aff, n: 5, speed: 0.08, size: 0.01, active: () => st.drv + st.mag * 0.8 });
+  const hud = makeElectricToothbrushHud();
+  const lb = [
+    mkLabel12(K.root, "1 · QI INDUCTIVE COIL", "#3ae07a", -0.23, 0.08, 0.09, 0.28),
+    mkLabel12(K.root, "2 · 260 Hz DRIVER PCB", "#fb923c", -0.10, 0.14, 0.09, 0.28),
+    mkLabel12(K.root, "3 · N⇄S ELECTROMAGNETS", "#ef4444", -0.01, 0.28, 0.09, 0.29),
+    mkLabel12(K.root, "4 · 31,000/min SHAFT", "#38bdf8", 0.09, 0.30, 0.09, 0.28),
+    mkLabel12(K.root, "5 · BRISTLE SWEEP", "#38bdf8", 0.20, 0.36, 0.09, 0.26),
+    mkLabel12(K.root, "6 · SONIC FLUID JETS", "#3ae07a", 0.21, 0.37, 0.10, 0.28),
+  ];
+  const CAMS = [
+    [[-0.22, 0.16, 0.0], 0.68, [0.35, 0.35, 1.5]],
+    [[-0.10, 0.19, 0.0], 0.68, [0.35, 0.35, 1.5]],
+    [[-0.02, 0.22, 0.0], 0.66, [0.35, 0.4, 1.5]],
+    [[0.08, 0.25, 0.0], 0.72, [0.4, 0.4, 1.5]],
+    [[0.20, 0.28, 0.0], 0.66, [0.45, 0.4, 1.45]],
+    [[0.18, 0.28, 0.0], 0.74, [0.45, 0.45, 1.45]],
+  ];
+  return { K, closeup: "motor", closeDir: [0.4, 0.5, 1.6], steps: TBR_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { handle: [0, 0, -0.2], chargeCoil: [-0.1, -0.06, 0.08], battery: [-0.02, -0.1, 0.08], pcb: [0, 0.1, 0.1], motor: [0.02, 0.1, 0.12], shaft: [0.1, 0.06, 0.1], head: [0.16, 0.1, 0.06] },
-    animate(t) { const tc = t % 12;
-      st.chg = tc < 3 ? 1 : 0; st.drv = tc >= 3 && tc < 6 ? 1 : 0; st.osc = tc >= 6 && tc < 9 ? 1 : 0; st.sonic = tc >= 9 ? 1 : 0;
-      cg.material.opacity = st.chg * (0.4 + 0.4 * Math.sin(t * 8)); const on = tc >= 5 ? 1 : 0; const a = on * 0.14 * Math.sin(t * 47);
-      res.rotation.y = a * 2; sG.rotation.y = a; hG.rotation.y = a; setEm(K.mat("motor", "copper", undefined), [1, 0.5, 0.2], st.drv || st.osc ? 0.35 : 0);
-      waves.forEach((w, i) => { const ph = (t * 0.9 + i / 4) % 1; const s = 1 + ph * 2.2; w.scale.set(s, s, s); w.material.opacity = st.sonic * (1 - ph) * 0.7; });
-      fade(lb.q, st.chg); fade(lb.h, st.sonic); fade(lb.n, st.osc || st.drv);
+    animate(t) {
+      const p = ((t % TBR_T) + TBR_T) % TBR_T, ph = stepIdx(TBR_STEPS, p);
+      const S = electricToothbrushState(p);
+      st.chg = ph === 0 ? 1 : 0;
+      st.drv = ph === 1 ? 1 : 0;
+      st.mag = ph === 2 ? 1 : 0;
+      st.osc = ph === 3 ? 1 : 0;
+      st.sweep = ph === 4 ? 1 : 0;
+      st.sonic = ph === 5 ? 1 : 0;
+      cg.material.opacity = st.chg * (0.45 + 0.45 * Math.sin(t * 8));
+      const a = S.amp * 0.15 * Math.sin(t * 48);
+      res.rotation.y = a * 2.1;
+      sG.rotation.y = a;
+      hG.rotation.y = a;
+      setEm(K.mat("motor", "copper", undefined), [1, 0.5, 0.2], st.drv || st.mag || st.osc ? 0.38 : 0.08 * S.amp);
+      setEm(pbM, [0.2, 0.9, 0.4], st.drv ? 0.3 : 0);
+      waves.forEach((w, i) => {
+        const u = (t * 0.95 + i / 4) % 1;
+        const sc = 1 + u * 2.4;
+        w.scale.set(sc, sc, sc);
+        w.material.opacity = (st.sonic + st.sweep * 0.35) * (1 - u) * 0.75;
+      });
+      fadeLb12(lb, ph); hud.draw(p);
     } };
 }
 
@@ -254,18 +350,45 @@ export function buildElectricShaver() {
   for (const s of [-1, 1]) K.add("foil", box(0.006, 0.03, 0.062), "steel", fo).position.set(s * 0.068, HY - 0.005, 0);
   const hr = K.group("hairs"); const skM = K.mat("hairs", "clearPlastic", "skin"); skM.color.set(0xf0c0a0); skM.opacity = 0.55; own(K, "hairs", new THREE.Mesh(box(0.22, 0.02, 0.12), skM), hr).position.y = HY + 0.06; hr.children[0].renderOrder = 2;
   const hairs = []; for (let i = 0; i < 18; i++) { const h = K.add("hairs", cyl(0.0012, 1, 6).translate(0, -0.5, 0), "black", hr); h.position.set(-0.08 + (i % 9) * 0.02 + (i > 8 ? 0.01 : 0), HY + 0.05, i > 8 ? 0.012 : -0.012); h.rotation.z = 0.2 * Math.sin(i * 2.3); hairs.push(h); }
-  const st = { pow: 0, osc: 0, enter: 0, cut: 0 };
-  K.flow({ pts: [[-0.01, 0.13, 0.02], [0, 0.2, 0.02], [0, 0.235, 0.02]], c0: 0xff6a3a, n: 4, speed: 0.06, size: 0.01, active: () => st.pow + st.osc * 0.5 });
-  K.flow({ pts: [[-0.03, HY + 0.045, 0.04], [0.03, HY + 0.045, 0.04]], c0: 0x3aa8ff, n: 3, speed: 0.05, size: 0.012, active: () => st.cut + st.osc });
-  const lb = { hz: label(K.root, "13,000 /min", "#ff6a3a", V(0.13, 0.23, 0.05), 0.16), f: label(K.root, "FOIL 0.05 mm", "#3aa8ff", V(-0.14, HY + 0.02, 0.06), 0.17), c: label(K.root, "CUT ✓", "#3ac46a", V(0.12, HY + 0.09, 0.06), 0.1) };
-  return { K, closeup: "cutter", closeDir: [0.4, 0.4, 1.6], steps: [[0, 3], [3, 6], [6, 9], [9, 12]],
+  const st = { pow: 0, osc: 0, foil: 0, enter: 0, cut: 0, smooth: 0 };
+  K.flow({ pts: [[-0.01, 0.13, 0.02], [0, 0.2, 0.02], [0, 0.235, 0.02]], c0: 0xff6a3a, n: 4, speed: 0.06, size: 0.01, active: () => st.pow + st.osc * 0.6 });
+  K.flow({ pts: [[-0.03, HY + 0.045, 0.04], [0.03, HY + 0.045, 0.04]], c0: 0x3aa8ff, n: 3, speed: 0.05, size: 0.012, active: () => st.cut + st.osc * 0.5 });
+  const hud = makeElectricShaverHud();
+  const lb = [
+    mkLabel12(K.root, "1 · BATTERY + SMART PCB", "#fb923c", 0.15, 0.15, 0.08, 0.28),
+    mkLabel12(K.root, "2 · 13,000/min LINEAR MOTOR", "#ef4444", 0.16, 0.24, 0.08, 0.30),
+    mkLabel12(K.root, "3 · 0.05 mm FOIL GUARD", "#38bdf8", -0.16, HY + 0.02, 0.08, 0.28),
+    mkLabel12(K.root, "4 · STUBBLE ENTERS SLOTS", "#38bdf8", -0.16, HY + 0.06, 0.08, 0.29),
+    mkLabel12(K.root, "5 · MICRO-SCISSOR CUT", "#3ae07a", 0.16, HY + 0.06, 0.08, 0.28),
+    mkLabel12(K.root, "6 · SMOOTH SKIN SAFE ✓", "#3ae07a", 0.0, HY + 0.11, 0.08, 0.28),
+  ];
+  const CAMS = [
+    [[0.0, 0.14, 0.0], 0.72, [0.45, 0.25, 1.5]],
+    [[0.0, 0.24, 0.0], 0.66, [0.45, 0.3, 1.5]],
+    [[0.0, HY + 0.01, 0.0], 0.62, [-0.5, 0.35, 1.45]],
+    [[0.0, HY + 0.03, 0.0], 0.58, [0.4, 0.35, 1.45]],
+    [[0.0, HY + 0.03, 0.0], 0.58, [0.45, 0.35, 1.45]],
+    [[0.0, 0.24, 0.0], 0.76, [0.45, 0.4, 1.5]],
+  ];
+  return { K, closeup: "cutter", closeDir: [0.4, 0.4, 1.6], steps: SHV_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: { body: [0, -0.05, -0.2], battery: [-0.12, -0.08, 0.06], pcb: [0.12, -0.04, 0.06], motor: [0, 0.0, 0.14], cutter: [0, 0.08, 0.12], foil: [0, 0.16, 0.06], hairs: [0, 0.24, 0] },
-    animate(t) { const tc = t % 12;
-      st.pow = tc < 3 ? 1 : 0; st.osc = tc >= 3 && tc < 6 ? 1 : 0; st.enter = tc >= 6 && tc < 9 ? 1 : 0; st.cut = tc >= 9 ? 1 : 0;
-      const on = tc >= 3 ? 1 : 0; const dx = on * 0.004 * Math.sin(t * 50); arm.position.x = dx; cG.position.x = dx;
-      setEm(K.mat("motor", "copper", undefined), [1, 0.5, 0.2], on ? 0.3 : 0);
-      const L = tc < 9 ? 0.025 + 0.012 * S01((tc - 6) / 2) : 0.037 - 0.024 * S01((tc - 9) / 1.5); hairs.forEach((h) => (h.scale.y = tc > 11.5 ? 0.025 : L));
-      fade(lb.hz, st.osc); fade(lb.f, st.enter); fade(lb.c, st.cut);
+    animate(t) {
+      const p = ((t % SHV_T) + SHV_T) % SHV_T, ph = stepIdx(SHV_STEPS, p);
+      const S = electricShaverState(p);
+      st.pow = ph === 0 ? 1 : 0;
+      st.osc = ph === 1 ? 1 : 0;
+      st.foil = ph === 2 ? 1 : 0;
+      st.enter = ph === 3 ? 1 : 0;
+      st.cut = ph === 4 ? 1 : 0;
+      st.smooth = ph === 5 ? 1 : 0;
+      const dx = S.speed * 0.0045 * Math.sin(t * 52);
+      arm.position.x = dx; cG.position.x = dx;
+      setEm(K.mat("motor", "copper", undefined), [1, 0.5, 0.2], S.speed * 0.38);
+      setEm(K.mat("pcb", "green", "b"), [0.2, 0.9, 0.4], st.pow ? 0.3 : 0);
+      const L = lerp(0.013, 0.037, clamp((S.hairMm - 0.08) / 1.12, 0, 1));
+      hairs.forEach((h) => (h.scale.y = L));
+      fadeLb12(lb, ph); hud.draw(p);
     } };
 }
 

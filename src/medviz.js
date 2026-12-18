@@ -3675,6 +3675,224 @@ function paintRvac(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintRvac.cols = [0.42, 0.28, 0.30];
 export const makeRobotVacuumHud = () => makeHud("robotVacuum", "robovac-hud", "🤖", "Hide / show diagram", paintRvac);
 
+// ======================= HEPA Air Purifier (v32) =======================
+export const PUR_T = 36, PUR_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function airPurifierState(tc) {
+  const ph = stepIdx(PUR_STEPS, tc);
+  const back = tc >= 34.8 ? sm((tc - 34.8) / 1.1) : 0;
+  const clean = ph < 2 ? 0.05 * sm(tc / 12) : ph === 2 ? lerp(0.05, 0.45, sm((tc - 12) / 5.5)) : ph === 3 ? lerp(0.45, 0.72, sm((tc - 18) / 5.5)) : ph === 4 ? lerp(0.72, 0.92, sm((tc - 24) / 5.5)) : lerp(0.92, 1.0, sm((tc - 30) / 3.5)) * (1 - back);
+  const pm25 = Math.round(lerp(42, 5, clean));
+  const rpm = ph === 0 ? 450 : ph === 1 ? 950 : ph === 2 ? 1200 : ph === 3 ? 1350 : ph === 4 ? 1650 : 900;
+  const hepaPct = ph < 2 ? 15 : ph === 2 ? Math.round(lerp(15, 99, sm((tc - 12) / 5.5))) : 99.97;
+  return { ph, clean, pm25, rpm, hepaPct };
+}
+const PURL = {
+  en: { a: "Room PM2.5 decay (µg/m³)", b: "HEPA + Carbon capture", c: "Stage", scan: "LASER SCAN", pre: "PRE-FILTER", hepa: "HEPA 99.97%", carb: "CARBON VOC", fan: "BLDC FAN", clean: "CLEAN AIR" },
+  "zh-TW": { a: "室內 PM2.5 濃度下降 (µg/m³)", b: "HEPA＋活性碳攔截", c: "淨化階段", scan: "雷射偵測", pre: "初濾擋毛髮", hepa: "HEPA 99.97%", carb: "活性碳除臭", fan: "無刷風機", clean: "清新好空氣" },
+  id: { a: "Penurunan PM2.5 (µg/m³)", b: "Tangkap HEPA + Karbon", c: "Tahap", scan: "SCAN LASER", pre: "PRA-FILTER", hepa: "HEPA 99,97%", carb: "KARBON BAU", fan: "KIPAS BLDC", clean: "UDARA BERSIH" },
+  ja: { a: "室内PM2.5濃度の推移 (µg/m³)", b: "HEPA＋活性炭捕集", c: "清浄段階", scan: "レーザー検知", pre: "プレフィルタ", hepa: "HEPA 99.97%", carb: "活性炭脱臭", fan: "BLDCファン", clean: "清浄空気" },
+  fr: { a: "Baisse PM2,5 (µg/m³)", b: "Capture HEPA + Charbon", c: "Étape", scan: "SCAN LASER", pre: "PRÉFILTRE", hepa: "HEPA 99,97%", carb: "CHARBON COV", fan: "TURBINE BLDC", clean: "AIR PURIFIÉ" },
+};
+function paintPur(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PURL[lg] || PURL.en, S = airPurifierState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 5, T.a, fs);
+  frame(1, st === 1 || st === 2 || st === 3, T.b, fs);
+  frame(2, st === 4 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = airPurifierState(u * PUR_T), x = x0 + u * w, y = lerp(y1, y0, s2.pm25 / 48);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / PUR_T) * w, cy = lerp(y1, y0, S.pm25 / 48);
+    const dotCol = S.pm25 > 25 ? "#ef4444" : S.pm25 > 12 ? "#f59e0b" : "#3ae07a";
+    g.fillStyle = dotCol; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit("PM2.5 " + S.pm25 + " µg/m³ · " + S.rpm + " rpm", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", dotCol);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st >= 3 ? "#3ae07a" : "#38bdf8";
+    fit(S.hepaPct + "%", cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * (S.hepaPct / 100)), small ? 9 : 11);
+    fit("0.3 µm + VOC trap", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 0 ? "#ef4444" : st === 5 ? "#3ae07a" : st === 3 ? "#a78bfa" : "#38bdf8";
+    const lbls = [T.scan, T.pre, T.hepa, T.carb, T.fan, T.clean];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.scan, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintPur.cols = [0.42, 0.28, 0.30];
+export const makeAirPurifierHud = () => makeHud("airPurifier", "purifier-hud", "🌬️", "Hide / show diagram", paintPur);
+
+// ======================= Steam Iron (v32) =======================
+export const IRN_T = 36, IRN_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function steamIronState(tc) {
+  const ph = stepIdx(IRN_STEPS, tc);
+  const back = tc >= 34.8 ? sm((tc - 34.8) / 1.1) : 0;
+  const temp = ph === 0 ? lerp(35, 130, sm(tc / 5.5)) : ph === 1 ? lerp(130, 200, sm((tc - 6) / 5.5)) : ph < 5 ? 200 : lerp(200, 192 + 8 * Math.cos((tc - 30) * 2.2), 1 - back);
+  const steamG = ph < 3 ? 0 : ph === 3 ? Math.round(lerp(0, 38, sm((tc - 18) / 5.5))) : ph === 4 ? 45 : Math.round(18 * (1 - back));
+  const tankPct = ph < 2 ? 95 : lerp(95, 62, sm((tc - 12) / 22)) * (1 - back) + 95 * back;
+  const contactClosed = ph < 5 ? 1 : Math.sin((tc - 30) * 2.2) > 0 ? 1 : 0;
+  return { ph, temp, steamG, tankPct, contactClosed };
+}
+const IRNL = {
+  en: { a: "Soleplate temp (°C)", b: "Steam plume & tank", c: "Stage", dial: "DIAL & HEAT", plate: "200°C PLATE", drip: "DRIP VALVE", flash: "FLASH BOIL", plume: "STEAM PLUME", ctrl: "BIMETAL CTL" },
+  "zh-TW": { a: "底板溫度變化 (°C)", b: "蒸氣量與水箱", c: "熨燙階段", dial: "調溫預熱", plate: "200°C 均熱", drip: "針閥滴水", flash: "迷宮汽化", plume: "噴氣除皺", ctrl: "雙金屬控溫" },
+  id: { a: "Suhu tapak (°C)", b: "Semburan uap & tangki", c: "Tahap", dial: "ATUR SUHU", plate: "TAPAK 200°C", drip: "KATUP TETES", flash: "UAP KILAT", plume: "SEMBUR UAP", ctrl: "BIMETAL" },
+  ja: { a: "かけ面温度 (°C)", b: "スチーム量とタンク", c: "動作段階", dial: "温度設定", plate: "200°C到達", drip: "滴下バルブ", flash: "瞬間気化", plume: "スチーム噴射", ctrl: "バイメタル" },
+  fr: { a: "Température semelle (°C)", b: "Vapeur & réservoir", c: "Étape", dial: "PRÉCHAUFFE", plate: "SEMELLE 200°C", drip: "GOUTTE-À-GOUTTE", flash: "VAPORISATION", plume: "JET VAPEUR", ctrl: "BIMÉTAL" },
+};
+function paintIrn(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = IRNL[lg] || IRNL.en, S = steamIronState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 1 || st === 5, T.a, fs);
+  frame(1, st === 2 || st === 3 || st === 4, T.b, fs);
+  frame(2, st === 4 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x0 + w, y1); g.stroke();
+    g.strokeStyle = "#fb923c"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 36, s2 = steamIronState(u * IRN_T), x = x0 + u * w, y = lerp(y1, y0, s2.temp / 225);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    const cx = x0 + (tc / IRN_T) * w, cy = lerp(y1, y0, S.temp / 225);
+    g.fillStyle = "#ef4444"; g.beginPath(); g.arc(cx, cy, small ? 3.2 : 4, 0, TAU); g.fill();
+    fit(Math.round(S.temp) + "°C · " + (S.contactClosed ? "Heater ON" : "Bimetal OFF"), x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", S.contactClosed ? "#fb923c" : "#f59e0b");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = "#38bdf8";
+    fit(S.steamG + " g/min", cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * (S.steamG / 50)), small ? 9 : 11);
+    fit("Tank " + Math.round(S.tankPct) + "% · 1600× exp", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st <= 1 ? "#ef4444" : st === 5 ? "#f59e0b" : "#38bdf8";
+    const lbls = [T.dial, T.plate, T.drip, T.flash, T.plume, T.ctrl];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.dial, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintIrn.cols = [0.42, 0.28, 0.30];
+export const makeSteamIronHud = () => makeHud("steamIron", "iron-hud", "👔", "Hide / show diagram", paintIrn);
+
+// ======================= Sonic Electric Toothbrush (v32) =======================
+export const TBR_T = 36, TBR_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function electricToothbrushState(tc) {
+  const ph = stepIdx(TBR_STEPS, tc);
+  const amp = ph === 0 ? 0 : ph === 1 ? 0.25 * sm((tc - 6) / 5) : ph === 2 ? lerp(0.25, 0.72, sm((tc - 12) / 5)) : ph >= 3 ? 1.0 : 0;
+  const strokes = Math.round(amp * 31000);
+  const freqHz = Math.round(amp * 260);
+  const battPct = ph === 0 ? Math.round(lerp(68, 100, sm(tc / 5.5))) : 100;
+  return { ph, amp, strokes, freqHz, battPct };
+}
+const TBRL = {
+  en: { a: "260 Hz sonic oscillation", b: "Qi charge / stroke rate", c: "Stage", qi: "QI CHARGE", pcb: "260Hz PCB", mag: "N⇄S COILS", res: "31k RESONATE", sweep: "BRISTLE SWEEP", fluid: "SONIC FLUID" },
+  "zh-TW": { a: "260 Hz 聲波共振波形", b: "無線充電／震動頻率", c: "刷牙階段", qi: "無線充電", pcb: "260Hz 驅動", mag: "N⇄S 磁力", res: "3.1萬次共振", sweep: "刷毛掃齒面", fluid: "微氣泡潔牙" },
+  id: { a: "Osilasi sonik 260 Hz", b: "Daya Qi / getaran", c: "Tahap", qi: "CAS QI", pcb: "PCB 260Hz", mag: "KUTUB N⇄S", res: "RESONANSI 31k", sweep: "SAPU BULU", fluid: "GELEMBUNG" },
+  ja: { a: "260 Hz 音波振動波形", b: "無接点充電／振動数", c: "動作段階", qi: "Qi無接点充電", pcb: "260Hz基板", mag: "N⇄S電磁石", res: "3.1万回共振", sweep: "毛先スイープ", fluid: "音波水流" },
+  fr: { a: "Oscillation sonique 260 Hz", b: "Charge Qi / cadence", c: "Étape", qi: "CHARGE QI", pcb: "CARTE 260Hz", mag: "BOBINES N⇄S", res: "RÉSONANCE 31k", sweep: "BROSSAGE", fluid: "FLUIDE SONIQUE" },
+};
+function paintTbr(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TBRL[lg] || TBRL.en, S = electricToothbrushState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 2 || st === 3 || st === 4, T.a, fs);
+  frame(1, st === 0 || st === 1 || st === 5, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22), mid = (y0 + y1) / 2;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, mid); g.lineTo(x0 + w, mid); g.stroke();
+    const col = st === 0 ? "#6ac0ff" : st === 5 ? "#3ae07a" : "#38bdf8";
+    g.strokeStyle = col; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, x = x0 + u * w;
+      const env = Math.max(0.08, S.amp);
+      const y = mid - Math.sin(u * TAU * 4.5 + tc * 5) * env * ((y1 - y0) * 0.42);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    fit(S.freqHz + " Hz · " + S.strokes.toLocaleString() + "/min", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", col);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const isQi = st === 0;
+    const col = isQi ? "#3ae07a" : "#38bdf8";
+    const pct = isQi ? S.battPct : Math.round(S.amp * 100);
+    fit(isQi ? "Qi " + S.battPct + "%" : pct + "% Sonic", cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * (pct / 100)), small ? 9 : 11);
+    fit(isQi ? "Sealed IPX7 5W" : "Micro-bubble flush", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 0 ? "#3ae07a" : st === 1 || st === 2 ? "#fb923c" : "#38bdf8";
+    const lbls = [T.qi, T.pcb, T.mag, T.res, T.sweep, T.fluid];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.qi, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintTbr.cols = [0.42, 0.28, 0.30];
+export const makeElectricToothbrushHud = () => makeHud("electricToothbrush", "toothbrush-hud", "🪥", "Hide / show diagram", paintTbr);
+
+// ======================= Foil Electric Shaver (v32) =======================
+export const SHV_T = 36, SHV_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function electricShaverState(tc) {
+  const ph = stepIdx(SHV_STEPS, tc);
+  const back = tc >= 34.8 ? sm((tc - 34.8) / 1.1) : 0;
+  const speed = ph === 0 ? 0.25 * sm(tc / 5) : ph === 1 ? lerp(0.25, 1.0, sm((tc - 6) / 4.5)) : ph < 5 ? 1.0 : lerp(1.0, 0.3, sm((tc - 30) / 5));
+  const cpm = Math.round(speed * 13000);
+  const hairMm = ph < 3 ? 1.2 : ph === 3 ? lerp(1.2, 1.15, sm((tc - 18) / 5)) : ph === 4 ? lerp(1.15, 0.08, sm((tc - 24) / 5)) : lerp(0.08, 1.2, back);
+  const trimPct = Math.round(c01((1.2 - hairMm) / 1.12) * 100);
+  return { ph, speed, cpm, hairMm, trimPct };
+}
+const SHVL = {
+  en: { a: "Linear cutter stroke (cpm)", b: "Stubble trim & foil guard", c: "Stage", pwr: "BATTERY/PCB", mot: "LINEAR 13k", foil: "0.05mm FOIL", enter: "STUBBLE IN", cut: "SCISSOR CUT", smooth: "SMOOTH SKIN" },
+  "zh-TW": { a: "線性馬達往復波形 (次/分)", b: "鬍渣修剪與刀網護膚", c: "刮鬍階段", pwr: "電池與控制", mot: "1.3萬次往復", foil: "0.05mm 刀網", enter: "鬍渣進孔", cut: "剪刀式切斷", smooth: "滑順不傷膚" },
+  id: { a: "Gerak pisau linear (cpm)", b: "Cukur janggut & pelindung", c: "Tahap", pwr: "BATERAI/PCB", mot: "LINEAR 13k", foil: "FOIL 0,05mm", enter: "RAMBUT MASUK", cut: "POTONG BERSIH", smooth: "KULIT HALUS" },
+  ja: { a: "リニア往復波形 (回/分)", b: "ヒゲ剃り進捗と外刃保護", c: "動作段階", pwr: "電池＆制御", mot: "1.3万回往復", foil: "0.05mm外刃", enter: "ヒゲ導入", cut: "ハサミ切断", smooth: "深剃り完了" },
+  fr: { a: "Course linéaire (cpm)", b: "Coupe & grille protectrice", c: "Étape", pwr: "BATTERIE/PCB", mot: "LINÉAIRE 13k", foil: "GRILLE 0,05mm", enter: "POILS ENTRENT", cut: "CISAILLEMENT", smooth: "PEAU DOUCE" },
+};
+function paintShv(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SHVL[lg] || SHVL.en, S = electricShaverState(tc), st = S.ph;
+  const fs = small ? 8.5 : 10, fs2 = small ? 8 : 9.5;
+  frame(0, st === 0 || st === 1 || st === 4, T.a, fs);
+  frame(1, st === 2 || st === 3 || st === 5, T.b, fs);
+  frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, y0 = small ? 22 : 26, y1 = H - (small ? 18 : 22), mid = (y0 + y1) / 2;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, mid); g.lineTo(x0 + w, mid); g.stroke();
+    g.strokeStyle = "#fb923c"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, x = x0 + u * w;
+      const y = mid - Math.sin(u * TAU * 4 + tc * 6) * Math.max(0.1, S.speed) * ((y1 - y0) * 0.42);
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    fit(S.cpm.toLocaleString() + " /min · Foil 0.05 mm", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, false, "center", "#fb923c");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st >= 4 ? "#3ae07a" : "#38bdf8";
+    fit(S.hairMm.toFixed(2) + " mm", cx, small ? 36 : 43, w, small ? 12 : 14, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * (S.trimPct / 100)), small ? 9 : 11);
+    fit("Trim " + S.trimPct + "% · Skin Safe ✓", cx, H - (small ? 7 : 9), w, fs2 - 0.8, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st <= 1 ? "#fb923c" : st === 2 || st === 3 ? "#38bdf8" : "#3ae07a";
+    const lbls = [T.pwr, T.mot, T.foil, T.enter, T.cut, T.smooth];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.pwr, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintShv.cols = [0.42, 0.28, 0.30];
+export const makeElectricShaverHud = () => makeHud("electricShaver", "shaver-hud", "🪒", "Hide / show diagram", paintShv);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -3734,4 +3952,8 @@ export const HUD_REGISTRY = {
   gasWaterHeater: makeWaterHeaterHud,
   pTrap: makePTrapHud,
   robotVacuum: makeRobotVacuumHud,
+  airPurifier: makeAirPurifierHud,
+  steamIron: makeSteamIronHud,
+  electricToothbrush: makeElectricToothbrushHud,
+  electricShaver: makeElectricShaverHud,
 };

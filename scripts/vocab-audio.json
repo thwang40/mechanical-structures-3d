@@ -7348,5 +7348,155 @@
   "file": "perimeter-ex2.mp3",
   "text": "Security cameras monitor the entire factory perimeter day and night.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "allergen-word.mp3",
+  "text": "allergen",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "allergen-ex1.mp3",
+  "text": "Fine pleated HEPA fibers capture 99.97% of airborne allergens like pollen and dust-mite debris.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "allergen-ex2.mp3",
+  "text": "Running a bedroom air purifier overnight helps allergy sufferers breathe easier.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "interception-word.mp3",
+  "text": "interception",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "interception-ex1.mp3",
+  "text": "Inside a HEPA filter, direct interception snags microscopic particles that brush against the dense glass fibers.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "interception-ex2.mp3",
+  "text": "Early radar interception prevented the stray drone from entering the airport corridor.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "aerosol-word.mp3",
+  "text": "aerosol",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "aerosol-ex1.mp3",
+  "text": "A laser particle sensor measures scattered light to count airborne aerosols like smoke and PM2.5.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "aerosol-ex2.mp3",
+  "text": "Sea spray creates natural salt aerosols that drift miles inland on windy days.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "soleplate-word.mp3",
+  "text": "soleplate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "soleplate-ex1.mp3",
+  "text": "An internal tubular heater warms the aluminum soleplate evenly to 200°C before steam vents open.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "soleplate-ex2.mp3",
+  "text": "Wiping the cooled soleplate with a damp cloth keeps starch buildup from sticking to shirts.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "crease-word.mp3",
+  "text": "crease",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crease-ex1.mp3",
+  "text": "Hot steam relaxes stiff cotton fibers so the gliding soleplate flattens every stubborn crease.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crease-ex2.mp3",
+  "text": "Hanging a wool blazer in a steamy bathroom overnight softens light travel creases.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "plume-word.mp3",
+  "text": "plume",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plume-ex1.mp3",
+  "text": "Pressurized vapor escapes through fourteen soleplate vents as a hot steam plume that penetrates thick linen.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plume-ex2.mp3",
+  "text": "A tall white plume of steam rose from the geothermal vent on the cold morning.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "inductive-word.mp3",
+  "text": "inductive",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inductive-ex1.mp3",
+  "text": "An inductive charging coil lets a waterproof electric toothbrush recharge safely through its sealed plastic base.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inductive-ex2.mp3",
+  "text": "Inductive pads on café tables let customers top up their phones without hunting for cables.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hydrodynamic-word.mp3",
+  "text": "hydrodynamic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hydrodynamic-ex1.mp3",
+  "text": "At 31,000 strokes per minute, sonic bristles generate hydrodynamic fluid currents that flush between teeth.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hydrodynamic-ex2.mp3",
+  "text": "Swimmers wear sleek hydrodynamic caps to trim water drag by a few precious milliseconds.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "plaque-word.mp3",
+  "text": "plaque",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plaque-ex1.mp3",
+  "text": "Rapid sonic sweeping and micro-bubbles loosen sticky dental plaque before it hardens into tartar.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plaque-ex2.mp3",
+  "text": "Brushing for two full minutes twice a day keeps plaque from irritating sensitive gums.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stubble-word.mp3",
+  "text": "stubble",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stubble-ex1.mp3",
+  "text": "The 0.05 mm perforated steel foil lifts flat hairs and guides short stubble into the high-speed inner cutter.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stubble-ex2.mp3",
+  "text": "He trimmed his three-day stubble in two minutes before hopping on the morning video call.",
+  "voice": "en-US-GuyNeural"
  }
 ]
