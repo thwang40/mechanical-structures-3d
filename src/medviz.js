@@ -4757,6 +4757,234 @@ function paintIpadAir(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintIpadAir.cols = [0.46, 0.26, 0.28];
 export const makeIpadAirHud = () => makeHud("ipadAir", "ipadair-hud", "📱", "Hide / show diagram", paintIpadAir);
 
+
+// ── #77 iPhone Pro Max (v38) ──
+export const IPHONEPM_T = 36, IPHONEPM_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function iphoneProMaxState(tc) {
+  const ph = stepIdx(IPHONEPM_STEPS, tc), u = (tc - IPHONEPM_STEPS[ph][0]) / 6;
+  const battPct = ph === 1 ? Math.round(78 + 20 * sm(u)) : ph > 1 ? 98 : 78;
+  const magW = ph === 1 ? 15 * sm(u) : ph > 1 ? 7.5 : 0;
+  const socLoad = ph === 2 ? 0.35 + 0.6 * sm(u) : ph === 4 ? 0.92 : 0.3;
+  const zoomRay = ph === 3 ? sm(u) : ph > 3 ? 1 : 0.15;
+  const tempC = ph === 4 ? 41 - 7 * sm(u) : ph === 2 ? 32 + 9 * sm(u) : 33;
+  const taptic = ph === 5 ? Math.abs(Math.sin(u * TAU * 4)) : 0.08;
+  return { ph, u, battPct, magW, socLoad, zoomRay, tempC, taptic };
+}
+const IPHONEPML = {
+  en: { a: "4-Bounce Tetraprism & Thermal", b: "Stacked PCB & MagSafe", c: "Active Stage", s0: "TI FRAME + L-BATT", s1: "MAGSAFE QI2 COIL", s2: "STACKED A-PRO PCB", s3: "5× TETRAPRISM", s4: "VAPOR THERMAL", s5: "TAPTIC + 120Hz", note: "5× Tetraprism · A-Pro" },
+  "zh-TW": { a: "四重稜鏡光路與散熱振動", b: "雙層主板與 MagSafe", c: "運作階段", s0: "鈦金屬框與L型電池", s1: "MagSafe 磁吸充電", s2: "雙層堆疊主板", s3: "5倍四重稜鏡長焦", s4: "均溫板石墨散熱", s5: "線性馬達與120Hz", note: "5× Tetraprism · A-Pro" },
+  id: { a: "Tetraprism 4-Pantul & Termal", b: "PCB Tumpuk & MagSafe", c: "Tahap Aktif", s0: "RANGKA TI + BATERAI L", s1: "KOIL MAGSAFE QI2", s2: "PCB TUMPUK A-PRO", s3: "5× TETRAPRISM", s4: "SEBARAN PANAS", s5: "TAPTIC + 120Hz", note: "5× Tetraprism · A-Pro" },
+  ja: { a: "4回反射プリズム＆放熱振動", b: "2層基板＆MagSafe", c: "作動段階", s0: "チタン枠＆L型電池", s1: "MagSafe磁気充電", s2: "2層積層A-Pro基板", s3: "5倍テトラプリズム", s4: "放熱シート拡散", s5: "Taptic＆120Hz", note: "5× Tetraprism · A-Pro" },
+  fr: { a: "Tétraprisme 4× & Thermique", b: "Carte empilée & MagSafe", c: "Étape active", s0: "CADRE TI + BATT. L", s1: "BOBINE MAGSAFE QI2", s2: "CARTE A-PRO 2 COUCHES", s3: "TÉTRAPRISME 5×", s4: "CHAMBRE VAPEUR", s5: "TAPTIC + 120 Hz", note: "5× Tetraprism · A-Pro" },
+};
+function paintIphoneProMax(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = IPHONEPML[lg] || IPHONEPML.en, S = iphoneProMaxState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 3 || st === 4 || st === 5, T.a, fs); frame(1, st <= 2 || st === 3, T.b, fs); frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const pw = w * 0.54, phH = y1 - y0;
+    // Tetraprism trapezoid outline
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, pw, phH);
+    const p1 = [x0 + 6, y0 + 5], p2 = [x0 + pw - 8, y0 + 5], p3 = [x0 + pw - 4, y1 - 5], p4 = [x0 + 12, y1 - 5];
+    g.strokeStyle = "#38bdf888"; g.lineWidth = 1.2; g.beginPath();
+    g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.lineTo(p4[0], p4[1]); g.closePath(); g.stroke();
+    // 4-bounce optical ray inside tetraprism
+    const pts = [
+      [x0 + 8, y0 + 2],
+      [x0 + pw * 0.24, y1 - 7],
+      [x0 + pw * 0.44, y0 + 7],
+      [x0 + pw * 0.64, y1 - 7],
+      [x0 + pw * 0.82, y0 + 7],
+      [x0 + pw - 5, y1 - 6],
+    ];
+    const segs = pts.length - 1, prog = Math.max(0.15, S.zoomRay) * segs;
+    g.strokeStyle = st === 3 ? "#f59e0b" : "#38bdf8"; g.lineWidth = st === 3 ? 2.0 : 1.4; g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 0; i < segs; i++) {
+      const k = Math.max(0, Math.min(1, prog - i));
+      if (k <= 0) break;
+      const nx = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k;
+      const ny = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k;
+      g.lineTo(nx, ny);
+    }
+    g.stroke();
+    // Right side: Thermal & Taptic bars
+    const rx = x0 + pw + 7, rw = w - pw - 7, bh = small ? 7 : 8.5, gap = small ? 5 : 6;
+    const lw = small ? 24 : 28;
+    const bars = [
+      ["°C", Math.max(0.1, Math.min(1, (S.tempC - 24) / 22)), "#f97316"],
+      ["Hz", Math.max(0.12, S.taptic), "#a855f7"],
+    ];
+    bars.forEach(([lbl, val, col], i) => {
+      const ry = y0 + 3 + i * (bh + gap);
+      fit(lbl, rx, ry + bh - 0.5, lw, fs2 - 1.2, true, "left", col);
+      g.fillStyle = C.grid; g.fillRect(rx + lw, ry, rw - lw, bh);
+      g.fillStyle = col; g.fillRect(rx + lw, ry, Math.max(3, (rw - lw) * val), bh);
+    });
+    fit(`5× Ray · ${Math.round(S.tempC)}°C`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 1.0, true, "center", st === 3 ? "#f59e0b" : "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 1 ? "#22c55e" : st === 2 ? "#38bdf8" : st === 3 ? "#f59e0b" : "#a855f7";
+    const pct = st === 1 ? S.battPct / 100 : st === 2 ? S.socLoad : st === 3 ? S.zoomRay : 0.88;
+    const valTxt = st === 1 ? `Qi2 ${S.magW.toFixed(0)}W · ${S.battPct}%` : st === 3 ? "5× 120mm Zoom" : "Dual-Layer PCB";
+    fit(valTxt, cx, small ? 35 : 42, w, small ? 10 : 11.5, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 46 : 54, Math.max(4, w * Math.max(0.08, Math.min(1, pct))), small ? 9 : 11);
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 0 ? "#22c55e" : st === 1 ? "#38bdf8" : st === 2 ? "#a855f7" : st === 3 ? "#f59e0b" : st === 4 ? "#f97316" : "#ec4899";
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintIphoneProMax.cols = [0.46, 0.26, 0.28];
+export const makeIphoneProMaxHud = () => makeHud("iphoneProMax", "iphonepromax-hud", "📱", "Hide / show diagram", paintIphoneProMax);
+
+// ── #78 iPhone Duo Foldable (v38) ──
+export const IPHONEDUO_T = 36, IPHONEDUO_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function iphoneDuoState(tc) {
+  const ph = stepIdx(IPHONEDUO_STEPS, tc), u = (tc - IPHONEDUO_STEPS[ph][0]) / 6;
+  let foldDeg = 0;
+  if (ph === 0) foldDeg = 0;
+  else if (ph === 1) foldDeg = 120 * sm(u);
+  else if (ph === 2) foldDeg = 120 + 60 * sm(u);
+  else if (ph === 3 || ph === 4) foldDeg = 180;
+  else foldDeg = u < 0.72 ? 180 : 180 * (1 - sm((u - 0.72) / 0.28));
+  const utgR = 2.2 + 2.8 * (foldDeg / 180); // mm teardrop bend radius
+  const battL = 0.86 + 0.03 * Math.sin(tc * 0.5);
+  const battR = 0.86 - 0.03 * Math.sin(tc * 0.5);
+  const flexFlow = ph === 3 ? sm(u) : ph > 3 ? 0.8 : 0.2;
+  return { ph, u, foldDeg, utgR, battL, battR, flexFlow };
+}
+const IPHONEDUOL = {
+  en: { a: "Fold Angle · UTG Radius & Batt", b: "Hinge & Flex Spine", c: "Active Stage", s0: "COVER DISPLAY 0°", s1: "TWIN-GEAR HINGE", s2: "UTG TEARDROP CURVE", s3: "CROSS-HINGE FPC", s4: "SPLIT BATTERIES", s5: "180° TABLET MODE", note: "Teardrop Hinge · UTG OLED" },
+  "zh-TW": { a: "展開角度・水滴曲率與雙電池", b: "水滴鉸鏈與排線", c: "運作階段", s0: "0° 外螢幕單手看", s1: "雙齒輪同步展開", s2: "UTG 水滴零摺痕", s3: "跨軸軟排線傳輸", s4: "左右雙電池配重", s5: "180° 雙頁大螢幕", note: "Teardrop Hinge · UTG OLED" },
+  id: { a: "Sudut Lipat · Radius UTG & Bat.", b: "Engsel & Kabel Fleks.", c: "Tahap Aktif", s0: "LAYAR LUAR 0°", s1: "ENGSEL GIGI KEMBAR", s2: "KURVA TETES AIR UTG", s3: "KABEL FPC LINTAS", s4: "BATERAI BELAH L/R", s5: "MODE TABLET 180°", note: "Teardrop Hinge · UTG OLED" },
+  ja: { a: "開閉角度・水滴R＆分割電池", b: "水滴ヒンジ＆配線", c: "作動段階", s0: "0° カバー画面", s1: "連動ギア展開", s2: "UTG水滴カーブ", s3: "跨軸FPCケーブル", s4: "左右分割バッテリー", s5: "180° タブレット", note: "Teardrop Hinge · UTG OLED" },
+  fr: { a: "Angle · Rayon UTG & Batteries", b: "Charnière & Nappe", c: "Étape active", s0: "ÉCRAN EXTERNE 0°", s1: "CHARNIÈRE ENGREN.", s2: "GOUTTE D'EAU UTG", s3: "NAPPES FPC AXE", s4: "BATTERIES DIVISÉES", s5: "TABLETTE 180°", note: "Teardrop Hinge · UTG OLED" },
+};
+function paintIphoneDuo(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = IPHONEDUOL[lg] || IPHONEDUOL.en, S = iphoneDuoState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 2 || st === 4, T.a, fs); frame(1, st === 1 || st === 2 || st === 3, T.b, fs); frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    // Left half: live fold angle arc gauge (0° to 180°)
+    const gw = w * 0.44, cx = x0 + gw * 0.5, cy = y1 - 3, R = Math.min(gw * 0.44, (y1 - y0) * 0.85);
+    g.strokeStyle = C.grid; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R, Math.PI, 0); g.stroke();
+    const ang = Math.PI - (S.foldDeg / 180) * Math.PI;
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R, Math.PI, Math.PI + (S.foldDeg / 180) * Math.PI); g.stroke();
+    // Moving arm needle
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath();
+    g.moveTo(cx, cy); g.lineTo(cx + Math.cos(Math.PI + (S.foldDeg / 180) * Math.PI) * (R - 2), cy + Math.sin(Math.PI + (S.foldDeg / 180) * Math.PI) * (R - 2)); g.stroke();
+    fit(`${Math.round(S.foldDeg)}°`, cx, cy - R * 0.22, gw - 4, small ? 9.5 : 11, true, "center", "#38bdf8");
+    // Right half: UTG radius + L/R split battery balance
+    const rx = x0 + gw + 6, rw = w - gw - 6, bh = small ? 6.5 : 8, gap = small ? 3.5 : 4.5, lw = small ? 22 : 25;
+    const bars = [
+      ["UTG", Math.max(0.15, Math.min(1, S.utgR / 5.2)), "#a855f7"],
+      ["L%", S.battL, "#22c55e"],
+      ["R%", S.battR, "#22c55e"],
+    ];
+    bars.forEach(([lbl, val, col], i) => {
+      const ry = y0 + i * (bh + gap);
+      fit(lbl, rx, ry + bh - 0.5, lw, fs2 - 1.2, true, "left", col);
+      g.fillStyle = C.grid; g.fillRect(rx + lw, ry, rw - lw, bh);
+      g.fillStyle = col; g.fillRect(rx + lw, ry, Math.max(3, (rw - lw) * val), bh);
+    });
+    fit(`Fold ${Math.round(S.foldDeg)}° · R${S.utgR.toFixed(1)}mm`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 1.0, true, "center", "#a855f7");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 1 || st === 2 ? "#a855f7" : st === 3 ? "#38bdf8" : "#22c55e";
+    const pct = Math.max(0.08, Math.min(1, st === 3 ? S.flexFlow : S.foldDeg / 180));
+    fit(st === 0 ? "0° Compact" : st === 5 ? "180° Dual-Pane" : `Open ${Math.round(S.foldDeg)}°`, cx, small ? 35 : 42, w, small ? 10 : 12, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 46 : 54, Math.max(4, w * pct), small ? 9 : 11);
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 0 ? "#38bdf8" : st === 1 ? "#f59e0b" : st === 2 ? "#a855f7" : st === 3 ? "#06b6d4" : st === 4 ? "#22c55e" : "#ec4899";
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintIphoneDuo.cols = [0.46, 0.26, 0.28];
+export const makeIphoneDuoHud = () => makeHud("iphoneDuo", "iphoneduo-hud", "📖", "Hide / show diagram", paintIphoneDuo);
+
+// ── #79 AirPods Pro ANC Earbuds (v38) ──
+export const AIRPODS_T = 36, AIRPODS_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function airpodsProState(tc) {
+  const ph = stepIdx(AIRPODS_STEPS, tc), u = (tc - AIRPODS_STEPS[ph][0]) / 6;
+  const lidOpen = ph === 0 ? sm(u) : ph === 5 ? 1 - 0.35 * sm(u) : 0.85;
+  const noiseAmp = ph >= 1 && ph <= 4 ? 0.9 : 0.35;
+  const antiAmp = ph === 2 ? sm(u) * 0.9 : ph === 3 || ph === 4 ? 0.9 : 0.0;
+  const cancelPct = ph === 2 ? Math.round(40 * sm(u)) : ph === 3 ? Math.round(40 + 52 * sm(u)) : ph === 4 ? 95 : ph === 5 ? 88 : 10;
+  const dbDrop = Math.round(cancelPct * 0.42);
+  return { ph, u, lidOpen, noiseAmp, antiAmp, cancelPct, dbDrop };
+}
+const AIRPODSL = {
+  en: { a: "ANC Waves: Noise + Anti = Quiet", b: "ANC Noise Reduction", c: "Active Stage", s0: "HALL LID PAIR", s1: "OUTWARD MIC", s2: "H2 180° INVERT", s3: "WAVE CANCEL", s4: "INWARD EQ FEEDB.", s5: "FORCE STEM + CASE", note: "H2 DSP · 48 kHz ANC" },
+  "zh-TW": { a: "降噪波形：噪音+反相=靜音", b: "主動降噪抑制量", c: "運作階段", s0: "開蓋霍爾秒連", s1: "外向麥克風收噪", s2: "H2 算出反相波", s3: "動圈相消靜音", s4: "內向麥克風微調", s5: "壓感柄與磁吸充電", note: "H2 DSP · 48 kHz ANC" },
+  id: { a: "Gelombang ANC: Bising + Anti", b: "Redam Bising ANC", c: "Tahap Aktif", s0: "TUTUP HALL PAIR", s1: "MIK LUAR BISING", s2: "H2 INVERSI 180°", s3: "BATAL GELOMBANG", s4: "MIK DALAM EQ", s5: "BATANG SENTUH", note: "H2 DSP · 48 kHz ANC" },
+  ja: { a: "ANC波形：騒音＋逆位相＝静寂", b: "アクティブ消音量", c: "作動段階", s0: "開蓋ホール接続", s1: "外向マイク集音", s2: "H2逆位相演算", s3: "干渉で騒音相殺", s4: "内向マイク補正", s5: "感圧軸＆充電ケース", note: "H2 DSP · 48 kHz ANC" },
+  fr: { a: "Ondes ANC : Bruit + Anti = Calme", b: "Réduction ANC", c: "Étape active", s0: "CAPTEUR HALL", s1: "MICRO EXTERNE", s2: "H2 INVERSION 180°", s3: "ANNULATION ONDE", s4: "MICRO INTERNE EQ", s5: "TIGE & BOÎTIER", note: "H2 DSP · 48 kHz ANC" },
+};
+function paintAirpodsPro(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = AIRPODSL[lg] || AIRPODSL.en, S = airpodsProState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st >= 1 && st <= 4, T.a, fs); frame(1, st >= 2 && st <= 4, T.b, fs); frame(2, st === 0 || st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) * 0.5, amp = (y1 - y0) * 0.36;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    g.beginPath(); g.moveTo(x0, cy); g.lineTo(x0 + w, cy); g.stroke();
+    const phase = tc * 5.2;
+    // Ambient noise (red)
+    g.strokeStyle = "#ef4444"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const f = i / 40, px = x0 + f * w, py = cy - Math.sin(f * TAU * 2.2 + phase) * amp * S.noiseAmp;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    // Inverted anti-noise (cyan)
+    if (S.antiAmp > 0.05) {
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 1.6; g.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const f = i / 40, px = x0 + f * w, py = cy + Math.sin(f * TAU * 2.2 + phase) * amp * S.antiAmp;
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
+      }
+      g.stroke();
+    }
+    // Resultant cancelled wave (green near-flatline)
+    const rem = Math.max(0.06, S.noiseAmp - S.antiAmp);
+    g.strokeStyle = "#22c55e"; g.lineWidth = 2.0; g.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const f = i / 40, px = x0 + f * w, py = cy - Math.sin(f * TAU * 2.2 + phase) * amp * rem;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    fit("Red: Noise · Cyan: Anti · Green: Sum", x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 1.2, true, "center", "#22c55e");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st >= 3 ? "#22c55e" : st === 2 ? "#38bdf8" : "#f59e0b";
+    fit(`-${S.dbDrop} dB (${S.cancelPct}%)`, cx, small ? 35 : 42, w, small ? 10 : 12, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 46 : 54, Math.max(4, w * (S.cancelPct / 100)), small ? 9 : 11);
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 0 ? "#a855f7" : st === 1 ? "#ef4444" : st === 2 ? "#38bdf8" : st === 3 ? "#22c55e" : st === 4 ? "#f59e0b" : "#ec4899";
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintAirpodsPro.cols = [0.46, 0.26, 0.28];
+export const makeAirpodsProHud = () => makeHud("airpodsPro", "airpodspro-hud", "🎧", "Hide / show diagram", paintAirpodsPro);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -4833,4 +5061,7 @@ export const HUD_REGISTRY = {
   windowsLaptop: makeWindowsLaptopHud,
   macbookLaptop: makeMacbookLaptopHud,
   ipadAir: makeIpadAirHud,
+  iphoneProMax: makeIphoneProMaxHud,
+  iphoneDuo: makeIphoneDuoHud,
+  airpodsPro: makeAirpodsProHud,
 };

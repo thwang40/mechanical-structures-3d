@@ -8323,5 +8323,215 @@
   "file": "peripheral-ex2.mp3",
   "text": "Wireless Bluetooth peripherals keep your desk tidy by eliminating tangled mouse and keyboard cables.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tetraprism-word.mp3",
+  "text": "tetraprism",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tetraprism-ex1.mp3",
+  "text": "Light bounces four times inside the solid glass tetraprism so the slim camera achieves true 5× optical zoom.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tetraprism-ex2.mp3",
+  "text": "By folding the light path with a tetraprism, engineers fit a long lens into a pocketable body.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "telephoto-word.mp3",
+  "text": "telephoto",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "telephoto-ex1.mp3",
+  "text": "The 5× telephoto camera brings distant stage performers and wildlife into sharp close-up focus.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "telephoto-ex2.mp3",
+  "text": "Sports photographers rely on fast telephoto lenses to freeze action from across the stadium.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "periscope-word.mp3",
+  "text": "periscope",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "periscope-ex1.mp3",
+  "text": "Acting like a miniature periscope, the folded prism guides light sideways to a recessed image sensor.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "periscope-ex2.mp3",
+  "text": "Submarines raise a periscope above the waves to scan the horizon while remaining safely submerged.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sandwich-word.mp3",
+  "text": "sandwich",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sandwich-ex1.mp3",
+  "text": "Two miniature circuit boards are sandwiched together to pack the processor and 5G modem into half the footprint.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sandwich-ex2.mp3",
+  "text": "Acoustic foam is often sandwiched between drywall panels to keep studio noise from leaking out.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bezel-word.mp3",
+  "text": "bezel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bezel-ex1.mp3",
+  "text": "Shrinking the display bezel lets a larger OLED screen fit inside the same one-handed phone width.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bezel-ex2.mp3",
+  "text": "Divers rotate the notched bezel around a dive watch to track how many minutes of air remain.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "foldable-word.mp3",
+  "text": "foldable",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "foldable-ex1.mp3",
+  "text": "A book-style foldable combines a pocketable phone when shut with a roomy tablet screen when opened.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "foldable-ex2.mp3",
+  "text": "Commuters love foldable bicycles that collapse in seconds to roll onto crowded trains.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "unfold-word.mp3",
+  "text": "unfold",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unfold-ex1.mp3",
+  "text": "Synchronized hinge gears smoothly unfold both slim halves from 0° into a flat 180° tablet canvas.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unfold-ex2.mp3",
+  "text": "Wait until you unfold the paper map completely before plotting the hiking route.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "posture-word.mp3",
+  "text": "posture",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "posture-ex1.mp3",
+  "text": "A free-stop hinge holds the foldable in a 90° tabletop posture for hands-free video calls.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "posture-ex2.mp3",
+  "text": "Adjusting your chair height improves seated posture and reduces neck strain during long work sessions.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "multitasking-word.mp3",
+  "text": "multitasking",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "multitasking-ex1.mp3",
+  "text": "Opening the 180° inner display unlocks effortless split-screen multitasking between notes and live video.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "multitasking-ex2.mp3",
+  "text": "Modern operating systems handle background multitasking so music keeps playing while files download.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "seamless-word.mp3",
+  "text": "seamless",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "seamless-ex1.mp3",
+  "text": "The ultra-thin glass bridge creates a seamless tablet canvas when both display halves lie flat.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "seamless-ex2.mp3",
+  "text": "App continuity provides a seamless handoff from the cover screen to the wide inner OLED.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ambient-word.mp3",
+  "text": "ambient",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ambient-ex1.mp3",
+  "text": "Outward microphones sample ambient traffic and airplane cabin noise thousands of times every second.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ambient-ex2.mp3",
+  "text": "Automatic brightness sensors measure ambient room light to keep your screen comfortable on your eyes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "destructive-word.mp3",
+  "text": "destructive",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "destructive-ex1.mp3",
+  "text": "Noise-canceling earbuds rely on destructive wave interference to turn cabin roar into quiet calm.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "destructive-ex2.mp3",
+  "text": "Engineers test prototypes carefully to avoid destructive vibrations that could crack a bridge.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "interference-word.mp3",
+  "text": "interference",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "interference-ex1.mp3",
+  "text": "When an inverted anti-noise wave meets external rumble, destructive interference erases the unwanted sound.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "interference-ex2.mp3",
+  "text": "Soap bubbles shimmer with rainbow colors because thin-film light interference boosts certain wavelengths.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "counteract-word.mp3",
+  "text": "counteract",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "counteract-ex1.mp3",
+  "text": "The H2 chip synthesizes a 180°-inverted mirror wave in microseconds to counteract incoming engine roar.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "counteract-ex2.mp3",
+  "text": "Deep breathing exercises can quickly counteract stress hormones after a hectic afternoon.",
+  "voice": "en-US-GuyNeural"
  }
 ]
