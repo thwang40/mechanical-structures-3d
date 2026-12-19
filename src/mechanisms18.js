@@ -120,7 +120,7 @@ export function buildIphoneProMax() {
 
   // 2. tetraprismCamera — triple pro camera island + glass tetraprism 4-bounce telephoto + LiDAR
   const camG = K.group("tetraprismCamera"); rootG.add(camG);
-  const camBase = own(K, "tetraprismCamera", new THREE.Mesh(rbox(0.078, 0.082, 0.010, 0.003), K.mat("dark")), camG);
+  const camBase = own(K, "tetraprismCamera", new THREE.Mesh(rbox(0.078, 0.082, 0.010, 0.003), K.mat("tetraprismCamera", "dark")), camG);
   camBase.position.set(-0.034, 0.112, -0.014);
   // 3 protruding lenses
   const lensPos = [[-0.052, 0.132], [-0.052, 0.092], [-0.016, 0.112]];
@@ -131,15 +131,15 @@ export function buildIphoneProMax() {
     glass.rotation.x = Math.PI / 2; glass.position.set(lx, ly, -0.024);
   });
   // LiDAR & Flash
-  const lidar = own(K, "tetraprismCamera", new THREE.Mesh(cyl(0.006, 0.004, 16), K.mat("black")), camG);
+  const lidar = own(K, "tetraprismCamera", new THREE.Mesh(cyl(0.006, 0.004, 16), K.mat("tetraprismCamera", "black")), camG);
   lidar.rotation.x = Math.PI / 2; lidar.position.set(-0.016, 0.084, -0.019);
-  const flash = own(K, "tetraprismCamera", new THREE.Mesh(cyl(0.0055, 0.003, 16), K.mat("orange")), camG);
+  const flash = own(K, "tetraprismCamera", new THREE.Mesh(cyl(0.0055, 0.003, 16), K.mat("tetraprismCamera", "orange")), camG);
   flash.rotation.x = Math.PI / 2; flash.position.set(-0.016, 0.140, -0.019);
   // Glass Tetraprism block + folded sensor inside upper cutaway
   const prismMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.55, clearcoat: 1 });
   const prism = own(K, "tetraprismCamera", new THREE.Mesh(rbox(0.044, 0.018, 0.012, 0.002), prismMat), camG);
   prism.position.set(-0.012, 0.112, -0.003);
-  const sensor = own(K, "tetraprismCamera", new THREE.Mesh(box(0.012, 0.018, 0.010), K.mat("brass")), camG);
+  const sensor = own(K, "tetraprismCamera", new THREE.Mesh(box(0.012, 0.018, 0.010), K.mat("tetraprismCamera", "brass")), camG);
   sensor.position.set(0.014, 0.112, -0.003);
   // 4-bounce optical ray path (zigzag tube)
   const rayPts = [
@@ -163,7 +163,7 @@ export function buildIphoneProMax() {
   const socMat = new THREE.MeshPhysicalMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.25, emissive: 0x000000 });
   const soc = own(K, "stackedBoard", new THREE.Mesh(rbox(0.024, 0.026, 0.003, 0.0008), socMat), pcbG);
   soc.position.set(0.046, 0.068, 0.0075);
-  own(K, "stackedBoard", new THREE.Mesh(box(0.018, 0.020, 0.002), K.mat("brass")), pcbG).position.set(0.046, 0.026, 0.0072);
+  own(K, "stackedBoard", new THREE.Mesh(box(0.018, 0.020, 0.002), K.mat("stackedBoard", "brass")), pcbG).position.set(0.046, 0.026, 0.0072);
   const socGlow = glow(pcbG, new THREE.RingGeometry(0.014, 0.024, 24), 0xa855f7, 0.0);
   socGlow.position.set(0.046, 0.068, 0.0095);
 
@@ -178,12 +178,12 @@ export function buildIphoneProMax() {
 
   // 5. magsafeCoil — circular MagSafe magnet array + Qi2 copper wireless charging coil
   const magG = K.group("magsafeCoil"); rootG.add(magG);
-  const coil = own(K, "magsafeCoil", new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.0038, 12, 36), K.mat("copper")), magG);
+  const coil = own(K, "magsafeCoil", new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.0038, 12, 36), K.mat("magsafeCoil", "copper")), magG);
   coil.position.set(0, -0.012, -0.009);
-  const magRing = own(K, "magsafeCoil", new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.0025, 10, 32), K.mat("steel")), magG);
+  const magRing = own(K, "magsafeCoil", new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.0025, 10, 32), K.mat("magsafeCoil", "steel")), magG);
   magRing.position.set(0, -0.012, -0.009);
   // Alignment magnet bar below ring
-  own(K, "magsafeCoil", new THREE.Mesh(rbox(0.006, 0.022, 0.003, 0.0008), K.mat("steel")), magG).position.set(0, -0.076, -0.009);
+  own(K, "magsafeCoil", new THREE.Mesh(rbox(0.006, 0.022, 0.003, 0.0008), K.mat("magsafeCoil", "steel")), magG).position.set(0, -0.076, -0.009);
   const magGlow = glow(magG, new THREE.RingGeometry(0.036, 0.058, 32), 0x38bdf8, 0.0);
   magGlow.position.set(0, -0.012, -0.012);
 
@@ -196,9 +196,9 @@ export function buildIphoneProMax() {
 
   // 7. tapticEngine — linear resonant haptic actuator at bottom
   const tapG = K.group("tapticEngine"); rootG.add(tapG);
-  const tapBody = own(K, "tapticEngine", new THREE.Mesh(rbox(0.076, 0.024, 0.010, 0.0025), K.mat("steel")), tapG);
+  const tapBody = own(K, "tapticEngine", new THREE.Mesh(rbox(0.076, 0.024, 0.010, 0.0025), K.mat("tapticEngine", "steel")), tapG);
   tapBody.position.set(-0.018, -0.138, 0.0);
-  const tapMass = own(K, "tapticEngine", new THREE.Mesh(rbox(0.032, 0.014, 0.011, 0.002), K.mat("copper")), tapG);
+  const tapMass = own(K, "tapticEngine", new THREE.Mesh(rbox(0.032, 0.014, 0.011, 0.002), K.mat("tapticEngine", "copper")), tapG);
   tapMass.position.set(-0.018, -0.138, 0.001);
   const tapWave = glow(tapG, new THREE.RingGeometry(0.016, 0.030, 24), 0xec4899, 0.0);
   tapWave.position.set(-0.018, -0.138, 0.008);
@@ -298,13 +298,13 @@ export function buildIphoneDuo() {
 
   // 2. teardropHinge — precision multi-link waterdrop hinge + twin synchronized meshing gears
   const hG = K.group("teardropHinge"); rootG.add(hG);
-  const spine = own(K, "teardropHinge", new THREE.Mesh(rbox(0.020, WH + 0.004, 0.016, 0.004), K.mat("steel")), hG);
+  const spine = own(K, "teardropHinge", new THREE.Mesh(rbox(0.020, WH + 0.004, 0.016, 0.004), K.mat("teardropHinge", "steel")), hG);
   spine.position.set(0, 0, -0.004);
   const gearsL = [], gearsR = [];
   [-0.095, 0.0, 0.095].forEach((gy) => {
-    const gL = own(K, "teardropHinge", new THREE.Mesh(cyl(0.007, 0.014, 12), K.mat("brass")), hG);
+    const gL = own(K, "teardropHinge", new THREE.Mesh(cyl(0.007, 0.014, 12), K.mat("teardropHinge", "brass")), hG);
     gL.position.set(-0.0055, gy, 0.001); gearsL.push(gL);
-    const gR = own(K, "teardropHinge", new THREE.Mesh(cyl(0.007, 0.014, 12), K.mat("brass")), hG);
+    const gR = own(K, "teardropHinge", new THREE.Mesh(cyl(0.007, 0.014, 12), K.mat("teardropHinge", "brass")), hG);
     gR.position.set(0.0055, gy, 0.001); gearsR.push(gR);
   });
   const hingeGlow = glow(hG, new THREE.PlaneGeometry(0.026, WH * 0.92), 0xf59e0b, 0.0);
@@ -360,17 +360,17 @@ export function buildIphoneDuo() {
   const pcbG = K.group("logicBoard"); rootG.add(pcbG);
   const pcb = own(K, "logicBoard", new THREE.Mesh(rbox(0.105, 0.108, 0.004, 0.001), pcbMat), rightPivot);
   pcb.position.set(WW / 2, 0.075, 0.0);
-  const soc = own(K, "logicBoard", new THREE.Mesh(rbox(0.026, 0.026, 0.003, 0.0008), K.mat("brass")), rightPivot);
+  const soc = own(K, "logicBoard", new THREE.Mesh(rbox(0.026, 0.026, 0.003, 0.0008), K.mat("logicBoard", "brass")), rightPivot);
   soc.position.set(WW / 2, 0.075, 0.003);
 
   // 8. cameraBar — slim triple-lens camera bar on outer back of right wing
   const camG = K.group("cameraBar"); rootG.add(camG);
-  const bar = own(K, "cameraBar", new THREE.Mesh(rbox(0.088, 0.032, 0.008, 0.0025), K.mat("dark")), rightPivot);
+  const bar = own(K, "cameraBar", new THREE.Mesh(rbox(0.088, 0.032, 0.008, 0.0025), K.mat("cameraBar", "dark")), rightPivot);
   bar.position.set(WW / 2, 0.105, -WD / 2 - 0.004);
   [-0.026, 0.0, 0.026].forEach((cx) => {
-    const lens = own(K, "cameraBar", new THREE.Mesh(cyl(0.0095, 0.006, 20), K.mat("steel")), rightPivot);
+    const lens = own(K, "cameraBar", new THREE.Mesh(cyl(0.0095, 0.006, 20), K.mat("cameraBar", "steel")), rightPivot);
     lens.rotation.x = Math.PI / 2; lens.position.set(WW / 2 + cx, 0.105, -WD / 2 - 0.008);
-    const gl = own(K, "cameraBar", new THREE.Mesh(cyl(0.0065, 0.003, 16), K.mat("blued")), rightPivot);
+    const gl = own(K, "cameraBar", new THREE.Mesh(cyl(0.0065, 0.003, 16), K.mat("cameraBar", "blued")), rightPivot);
     gl.rotation.x = Math.PI / 2; gl.position.set(WW / 2 + cx, 0.105, -WD / 2 - 0.011);
   });
 
@@ -454,16 +454,16 @@ export function buildAirpodsPro() {
   const stemShell = own(K, "earbudShell", new THREE.Mesh(cyl(0.018, 0.125, 20, 0.015), shellMat), shG);
   stemShell.position.set(0.012, -0.048, 0);
   // Acoustic nozzle + soft silicone ear tip pointing toward -X (into ear canal)
-  const nozzle = own(K, "earbudShell", new THREE.Mesh(cyl(0.016, 0.030, 18, 0.020), K.mat("black")), shG);
+  const nozzle = own(K, "earbudShell", new THREE.Mesh(cyl(0.016, 0.030, 18, 0.020), K.mat("earbudShell", "black")), shG);
   nozzle.rotation.z = Math.PI / 2; nozzle.position.set(-0.052, 0.042, 0);
   const earTip = own(K, "earbudShell", new THREE.Mesh(cyl(0.034, 0.028, 22, 0.018), tipMat), shG);
   earTip.rotation.z = Math.PI / 2; earTip.position.set(-0.072, 0.042, 0);
 
   // 2. outwardMic — outward-facing ambient noise-detecting microphone
   const outG = K.group("outwardMic"); budG.add(outG);
-  const outGrill = own(K, "outwardMic", new THREE.Mesh(rbox(0.008, 0.030, 0.016, 0.003), K.mat("black")), outG);
+  const outGrill = own(K, "outwardMic", new THREE.Mesh(rbox(0.008, 0.030, 0.016, 0.003), K.mat("outwardMic", "black")), outG);
   outGrill.position.set(0.052, 0.048, 0);
-  const outMems = own(K, "outwardMic", new THREE.Mesh(box(0.010, 0.014, 0.012), K.mat("brass")), outG);
+  const outMems = own(K, "outwardMic", new THREE.Mesh(box(0.010, 0.014, 0.012), K.mat("outwardMic", "brass")), outG);
   outMems.position.set(0.040, 0.048, 0);
   // Incoming red ambient noise wave rings
   const noiseWaves = [0, 1, 2].map((i) => {
@@ -476,18 +476,18 @@ export function buildAirpodsPro() {
   const h2Mat = new THREE.MeshPhysicalMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.25, emissive: 0x000000 });
   const h2Pkg = own(K, "h2Chip", new THREE.Mesh(rbox(0.024, 0.022, 0.012, 0.002), h2Mat), h2G);
   h2Pkg.position.set(0.015, 0.056, 0);
-  const btAnt = own(K, "h2Chip", new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.0022, 8, 20, Math.PI), K.mat("copper")), h2G);
+  const btAnt = own(K, "h2Chip", new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.0022, 8, 20, Math.PI), K.mat("h2Chip", "copper")), h2G);
   btAnt.position.set(0.015, 0.068, 0);
   const h2Glow = glow(h2G, new THREE.SphereGeometry(0.024, 16, 16), 0x38bdf8, 0.0);
   h2Glow.position.set(0.015, 0.056, 0);
 
   // 4. dynamicDriver — custom high-excursion dynamic speaker driver & magnet
   const drvG = K.group("dynamicDriver"); budG.add(drvG);
-  const magnet = own(K, "dynamicDriver", new THREE.Mesh(cyl(0.024, 0.014, 22), K.mat("steel")), drvG);
+  const magnet = own(K, "dynamicDriver", new THREE.Mesh(cyl(0.024, 0.014, 22), K.mat("dynamicDriver", "steel")), drvG);
   magnet.rotation.z = Math.PI / 2; magnet.position.set(-0.012, 0.042, 0);
-  const vCoil = own(K, "dynamicDriver", new THREE.Mesh(cyl(0.018, 0.010, 20), K.mat("copper")), drvG);
+  const vCoil = own(K, "dynamicDriver", new THREE.Mesh(cyl(0.018, 0.010, 20), K.mat("dynamicDriver", "copper")), drvG);
   vCoil.rotation.z = Math.PI / 2; vCoil.position.set(-0.024, 0.042, 0);
-  const cone = own(K, "dynamicDriver", new THREE.Mesh(cyl(0.026, 0.012, 22, 0.014), K.mat("blued")), drvG);
+  const cone = own(K, "dynamicDriver", new THREE.Mesh(cyl(0.026, 0.012, 22, 0.014), K.mat("dynamicDriver", "blued")), drvG);
   cone.rotation.z = Math.PI / 2; cone.position.set(-0.032, 0.042, 0);
   // Anti-noise + music cancelled wavefronts heading into ear canal
   const antiWaves = [0, 1, 2].map((i) => {
@@ -497,25 +497,25 @@ export function buildAirpodsPro() {
 
   // 5. inwardMic — inward-facing feedback microphone & skin-detect sensor
   const inG = K.group("inwardMic"); budG.add(inG);
-  const inMic = own(K, "inwardMic", new THREE.Mesh(rbox(0.010, 0.014, 0.012, 0.002), K.mat("brass")), inG);
+  const inMic = own(K, "inwardMic", new THREE.Mesh(rbox(0.010, 0.014, 0.012, 0.002), K.mat("inwardMic", "brass")), inG);
   inMic.position.set(-0.046, 0.024, 0);
-  const skinSens = own(K, "inwardMic", new THREE.Mesh(cyl(0.007, 0.005, 16), K.mat("black")), inG);
+  const skinSens = own(K, "inwardMic", new THREE.Mesh(cyl(0.007, 0.005, 16), K.mat("inwardMic", "black")), inG);
   skinSens.rotation.z = Math.PI / 2; skinSens.position.set(-0.032, 0.014, 0.022);
   const fbGlow = glow(inG, new THREE.RingGeometry(0.010, 0.020, 20), 0xf59e0b, 0.0);
   fbGlow.rotation.y = Math.PI / 2; fbGlow.position.set(-0.056, 0.024, 0);
 
   // 6. forceStem — capacitive force-sensor touch stem
   const stG = K.group("forceStem"); budG.add(stG);
-  const touchPad = own(K, "forceStem", new THREE.Mesh(rbox(0.006, 0.046, 0.016, 0.002), K.mat("steel")), stG);
+  const touchPad = own(K, "forceStem", new THREE.Mesh(rbox(0.006, 0.046, 0.016, 0.002), K.mat("forceStem", "steel")), stG);
   touchPad.position.set(0.026, -0.044, 0);
   const touchGlow = glow(stG, new THREE.PlaneGeometry(0.016, 0.052), 0xec4899, 0.0);
   touchGlow.rotation.y = Math.PI / 2; touchGlow.position.set(0.033, -0.044, 0);
 
   // 7. stemBattery — miniature cylindrical lithium cell in the stem + gold charge contacts
   const sbG = K.group("stemBattery"); budG.add(sbG);
-  const cell = own(K, "stemBattery", new THREE.Mesh(cyl(0.011, 0.088, 20), K.mat("dark")), sbG);
+  const cell = own(K, "stemBattery", new THREE.Mesh(cyl(0.011, 0.088, 20), K.mat("stemBattery", "dark")), sbG);
   cell.position.set(0.012, -0.046, 0);
-  const tipRing = own(K, "stemBattery", new THREE.Mesh(cyl(0.014, 0.010, 18), K.mat("brass")), sbG);
+  const tipRing = own(K, "stemBattery", new THREE.Mesh(cyl(0.014, 0.010, 18), K.mat("stemBattery", "brass")), sbG);
   tipRing.position.set(0.012, -0.106, 0);
 
   // 8. chargingCase — MagSafe wireless charging case with hinged lid, Hall sensor & UWB speaker
@@ -523,12 +523,12 @@ export function buildAirpodsPro() {
   const caseBase = new THREE.Group(); caseBase.position.set(0.115, -0.018, 0); csG.add(caseBase);
   own(K, "chargingCase", new THREE.Mesh(rbox(0.125, 0.115, 0.058, 0.016), caseMat), caseBase);
   // Inner cradle wells
-  own(K, "chargingCase", new THREE.Mesh(cyl(0.014, 0.068, 16), K.mat("steel")), caseBase).position.set(-0.028, 0.012, 0);
-  own(K, "chargingCase", new THREE.Mesh(cyl(0.014, 0.068, 16), K.mat("steel")), caseBase).position.set(0.028, 0.012, 0);
+  own(K, "chargingCase", new THREE.Mesh(cyl(0.014, 0.068, 16), K.mat("chargingCase", "steel")), caseBase).position.set(-0.028, 0.012, 0);
+  own(K, "chargingCase", new THREE.Mesh(cyl(0.014, 0.068, 16), K.mat("chargingCase", "steel")), caseBase).position.set(0.028, 0.012, 0);
   // Rear MagSafe coil + bottom UWB speaker + status LED
-  const caseCoil = own(K, "chargingCase", new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.0032, 10, 28), K.mat("copper")), caseBase);
+  const caseCoil = own(K, "chargingCase", new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.0032, 10, 28), K.mat("chargingCase", "copper")), caseBase);
   caseCoil.position.set(0, -0.006, -0.020);
-  own(K, "chargingCase", new THREE.Mesh(rbox(0.024, 0.005, 0.012, 0.001), K.mat("dark")), caseBase).position.set(0, -0.058, 0);
+  own(K, "chargingCase", new THREE.Mesh(rbox(0.024, 0.005, 0.012, 0.001), K.mat("chargingCase", "dark")), caseBase).position.set(0, -0.058, 0);
   const ledMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
   own(K, "chargingCase", new THREE.Mesh(new THREE.SphereGeometry(0.0045, 12, 12), ledMat), caseBase).position.set(0, 0.018, 0.029);
   // Hinged top lid
