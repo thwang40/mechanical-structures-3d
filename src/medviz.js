@@ -4412,6 +4412,149 @@ function paintWdp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintWdp.cols = [0.46, 0.26, 0.28];
 export const makeWaterDispenserHud = () => makeHud("waterDispenser", "dispenser-hud", "🚰", "Hide / show diagram", paintWdp);
+// ── DLP Digital Projector (v36, #72) ──
+export const DLP_T = 36, DLP_STEPS = [0, 6, 12, 18, 24, 30];
+export function dlpProjectorState(tc) {
+  const ph = stepIdx(tc, DLP_STEPS), u = (tc - DLP_STEPS[ph]) / 6;
+  const wheelAngle = (tc * 2.4 * TAU) % TAU;
+  const seg = Math.floor(((wheelAngle / TAU) * 6) % 6);
+  const rgbIdx = seg % 3; // 0=R, 1=G, 2=B
+  const lampOn = ph === 0 ? 0.45 + 0.55 * sm(u) : 1.0;
+  const tunnelOn = ph >= 1 ? 1.0 : 0.25;
+  const wheelActive = ph >= 2 ? 1.0 : 0.2;
+  const dmdActive = ph >= 3 ? 1.0 : 0.15;
+  const lensActive = ph >= 4 ? 1.0 : 0.12;
+  const screenActive = ph === 5 ? 0.55 + 0.45 * sm(u) : ph === 4 ? 0.4 : 0.1;
+  // Duty cycle (0..1) for PWM waveform display
+  const duty = ph === 3 ? 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(u * TAU * 2)) : ph >= 4 ? 0.78 : 0.25;
+  return { ph, u, wheelAngle, rgbIdx, lampOn, tunnelOn, wheelActive, dmdActive, lensActive, screenActive, duty };
+}
+const DLPL = {
+  en: { a: "Color Wheel & DMD PWM (±12°)", b: "Optical Sync", c: "Stage", s0: "ARC LAMP BEAM", s1: "HOMOGENIZE", s2: "RGB COLOR WHEEL", s3: "DMD ±12° TILT", s4: "ZOOM PROJ LENS", s5: "EYE RGB BLEND", note: "RGB Sequential · 7200 RPM" },
+  "zh-TW": { a: "色輪相位與 DMD 微鏡 (±12°)", b: "光路同步狀態", c: "運作階段", s0: "高亮度燈泡聚光", s1: "光積分柱均光", s2: "RGB 色輪分色", s3: "DMD 微鏡翻轉", s4: "多鏡片變焦投射", s5: "視覺暫留合色", note: "RGB 分時序列・7200 RPM" },
+  id: { a: "Roda Warna & PWM DMD (±12°)", b: "Sinkron Optik", c: "Tahap", s0: "LAMPU PARABOLA", s1: "HOMOGENISASI", s2: "RODA WARNA RGB", s3: "MIRING DMD ±12°", s4: "LENSA PROYEKSI", s5: "PADU RGB MATA", note: "Sekuensial RGB · 7200 RPM" },
+  ja: { a: "カラーホイール & DMD (±12°)", b: "光学同期状態", c: "作動段階", s0: "高輝度ランプ集光", s1: "光均一化トンネル", s2: "RGB色輪切替", s3: "DMD ±12°反転", s4: "投射ズームレンズ", s5: "残像フルカラー", note: "RGB時分割・7200 RPM" },
+  fr: { a: "Roue RGB & PWM DMD (±12°)", b: "Synchro optique", c: "Étape", s0: "LAMPE PARABOLE", s1: "HOMOGÉNÉISER", s2: "ROUE COULEUR", s3: "DMD ±12° ON/OFF", s4: "OBJECTIF ZOOM", s5: "FUSION RÉTINE", note: "RGB séquentiel · 7200 tr/min" },
+};
+function paintDlp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DLPL[lg] || DLPL.en, S = dlpProjectorState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st >= 2 && st <= 4, T.a, fs); frame(1, st >= 1 && st <= 5, T.b, fs); frame(2, st === 5, T.c, fs);
+  const rgbCols = ["#ef4444", "#22c55e", "#3b82f6"];
+  const curCol = st < 2 ? "#f8fafc" : rgbCols[S.rgbIdx];
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    // Draw RGB sequential bands across top & DMD PWM square wave below
+    const midY = (y0 + y1) * 0.5;
+    const bandH = small ? 8 : 10;
+    for (let i = 0; i < 6; i++) {
+      const bx = x0 + (i / 6) * w, bw = w / 6;
+      g.fillStyle = rgbCols[i % 3] + (st >= 2 ? "55" : "22");
+      g.fillRect(bx, y0 + 2, bw - 1, bandH);
+    }
+    // DMD PWM waveform (±12° ON / OFF)
+    g.strokeStyle = curCol; g.lineWidth = 1.8; g.beginPath();
+    const pulses = 6;
+    for (let i = 0; i < pulses; i++) {
+      const px0 = x0 + (i / pulses) * w, pw = w / pulses;
+      const hiW = pw * S.duty;
+      const yHi = y0 + bandH + 5, yLo = y1 - 4;
+      if (i === 0) g.moveTo(px0, yLo);
+      g.lineTo(px0, yHi); g.lineTo(px0 + hiW, yHi); g.lineTo(px0 + hiW, yLo); g.lineTo(px0 + pw, yLo);
+    }
+    g.stroke();
+    // Moving phase marker
+    const cx = x0 + ((S.wheelAngle / TAU) * w);
+    g.strokeStyle = "#fde047"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx, y0); g.lineTo(cx, y1); g.stroke();
+    const tiltTxt = st === 3 ? (S.duty > 0.5 ? "+12° ON → LENS" : "-12° OFF → DUMP") : st >= 2 ? ["RED", "GREEN", "BLUE"][S.rgbIdx] + " · " + Math.round(S.duty * 100) + "% PWM" : "WHITE BEAM";
+    fit(tiltTxt, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.6, true, "center", C.ink);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const modeTxt = st === 0 ? "UHP 240W" : st === 1 ? "UNIFORM ROD" : st === 2 ? "6-SEG RGB" : st === 3 ? "±12° · 5 kHz" : st === 4 ? "ZOOM 1.3x" : "240 Hz BLEND";
+    const pct = st === 0 ? S.lampOn : st === 1 ? 0.65 : st === 2 ? 0.78 : st === 3 ? S.duty : st === 4 ? 0.88 : 0.96;
+    fit(modeTxt, cx, small ? 36 : 43, w, small ? 10.5 : 12.5, true, "center", curCol);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = curCol; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * pct), small ? 9 : 11);
+    fit(T.note, cx, H - (small ? 7 : 9), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st < 2 ? "#f59e0b" : st === 5 ? "#3ae07a" : curCol;
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintDlp.cols = [0.46, 0.26, 0.28];
+export const makeDlpProjectorHud = () => makeHud("dlpProjector", "dlp-hud", "📽️", "Hide / show diagram", paintDlp);
+
+// ── 3LCD Prism Projector (v36, #73) ──
+export const LCD_T = 36, LCD_STEPS = [0, 6, 12, 18, 24, 30];
+export function lcdProjectorState(tc) {
+  const ph = stepIdx(tc, LCD_STEPS), u = (tc - LCD_STEPS[ph]) / 6;
+  const lampOn = ph === 0 ? 0.45 + 0.55 * sm(u) : 1.0;
+  const splitOn = ph >= 1 ? (ph === 1 ? sm(u) : 1.0) : 0.15;
+  const relayOn = ph >= 2 ? (ph === 2 ? sm(u) : 1.0) : 0.12;
+  const lcdMod = ph >= 3 ? 1.0 : 0.15;
+  const prismOn = ph >= 4 ? (ph === 4 ? sm(u) : 1.0) : 0.12;
+  const projOn = ph === 5 ? 0.5 + 0.5 * sm(u) : ph === 4 ? 0.35 : 0.1;
+  // Simultaneous R/G/B transmission levels (0..1) modulated smoothly
+  const rLvl = ph >= 3 ? 0.55 + 0.38 * Math.sin(tc * 1.1) : splitOn * 0.7;
+  const gLvl = ph >= 3 ? 0.60 + 0.35 * Math.sin(tc * 1.1 + 2.1) : splitOn * 0.7;
+  const bLvl = ph >= 3 ? 0.58 + 0.37 * Math.sin(tc * 1.1 + 4.2) : splitOn * 0.7;
+  return { ph, u, lampOn, splitOn, relayOn, lcdMod, prismOn, projOn, rLvl, gLvl, bLvl };
+}
+const LCDL = {
+  en: { a: "Simultaneous R · G · B LCD + X-Cube", b: "Color Gamut", c: "Stage", s0: "FLY-EYE UNIFORM", s1: "DICHROIC SPLIT", s2: "RELAY STEERING", s3: "3× LCD SHUTTERS", s4: "X-CUBE RECOMBINE", s5: "FULL-COLOR PROJ", note: "3-Channel · No Rainbow" },
+  "zh-TW": { a: "R·G·B 三液晶同步調光與合光稜鏡", b: "色彩亮度狀態", c: "運作階段", s0: "複眼均勻白光", s1: "分光鏡拆三原色", s2: "中繼反射鏡導光", s3: "三片 LCD 顯像", s4: "X 型稜鏡合光", s5: "無彩虹全彩投射", note: "三色同步・無彩虹現象" },
+  id: { a: "LCD R·G·B Simultan + Prisma X-Cube", b: "Gamut Warna", c: "Tahap", s0: "LENSA MATA LALAT", s1: "PISAH DIKROIK", s2: "CERMIN RELAY", s3: "3× PANEL LCD", s4: "GABUNG X-CUBE", s5: "PROYEKSI PENUH", note: "3-Kanal · Bebas Pelangi" },
+  ja: { a: "R・G・B同時LCD透過 & Xプリズム", b: "色再現・輝度", c: "作動段階", s0: "フライアイ均一光", s1: "ダイクロイック分光", s2: "リレー反射導光", s3: "3枚LCD変調", s4: "Xプリズム合成", s5: "同時フルカラー投射", note: "3原色同時・虹割れゼロ" },
+  fr: { a: "LCD R·V·B simultanés + Prisme X", b: "Gamut couleur", c: "Étape", s0: "LENTILLE ŒIL", s1: "MIROIR DICHROÏQUE", s2: "MIROIRS RELAIS", s3: "3× PANNEAUX LCD", s4: "PRISME EN X", s5: "PROJECTION RVB", note: "3 canaux · Sans arc-en-ciel" },
+};
+function paintLcd(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = LCDL[lg] || LCDL.en, S = lcdProjectorState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st >= 1 && st <= 4, T.a, fs); frame(1, st >= 3 && st <= 5, T.b, fs); frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    // 3 horizontal simultaneous R, G, B transmission bars + combined X-Cube bar on right
+    const barW = w * 0.68, bh = (y1 - y0 - 12) / 3;
+    const chans = [["R", S.rLvl, "#ef4444"], ["G", S.gLvl, "#22c55e"], ["B", S.bLvl, "#3b82f6"]];
+    chans.forEach(([ch, val, col], idx) => {
+      const by = y0 + 3 + idx * (bh + 3);
+      g.fillStyle = C.grid; g.fillRect(x0 + 16, by, barW - 18, bh);
+      g.fillStyle = col; g.fillRect(x0 + 16, by, Math.max(3, (barW - 18) * val), bh);
+      fit(ch, x0 + 8, by + bh * 0.78, 12, fs2 - 1, true, "center", col);
+    });
+    // X-Cube combined color preview swatch on right side of panel 0
+    const sx = x0 + barW + 4, sw = w - barW - 8, sy = y0 + 4, sh = y1 - y0 - 8;
+    const rr = Math.round(S.rLvl * 255), gg = Math.round(S.gLvl * 255), bb = Math.round(S.bLvl * 255);
+    g.fillStyle = st >= 4 ? `rgb(${rr},${gg},${bb})` : "#334155";
+    g.fillRect(sx, sy, sw, sh);
+    g.strokeStyle = "#e2e8f0"; g.lineWidth = 1; g.strokeRect(sx, sy, sw, sh);
+    fit("X", sx + sw / 2, sy + sh * 0.62, sw - 4, fs2, true, "center", st >= 4 ? "#0f172a" : "#94a3b8");
+    fit(`R ${Math.round(S.rLvl * 100)}% · G ${Math.round(S.gLvl * 100)}% · B ${Math.round(S.bLvl * 100)}%`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.8, true, "center", C.ink);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const modeCol = st === 1 ? "#ec4899" : st === 2 ? "#38bdf8" : st === 3 ? "#22c55e" : st === 4 ? "#a855f7" : st === 5 ? "#3ae07a" : "#f59e0b";
+    const modeTxt = st === 0 ? "FLY-EYE 100%" : st === 1 ? "R / G / B SPLIT" : st === 2 ? "3-PATH RELAY" : st === 3 ? "100% COLOR CLO" : st === 4 ? "X-CUBE MERGE" : "0% RAINBOW";
+    const pct = st === 0 ? S.lampOn : st === 1 ? S.splitOn : st === 2 ? S.relayOn : st === 3 ? 0.85 : st === 4 ? S.prismOn : 0.98;
+    fit(modeTxt, cx, small ? 36 : 43, w, small ? 10.5 : 12.5, true, "center", modeCol);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = modeCol; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * pct), small ? 9 : 11);
+    fit(T.note, cx, H - (small ? 7 : 9), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 0 ? "#f59e0b" : st === 1 ? "#ec4899" : st === 2 ? "#38bdf8" : st === 3 ? "#22c55e" : st === 4 ? "#a855f7" : "#3ae07a";
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintLcd.cols = [0.46, 0.26, 0.28];
+export const makeLcdProjectorHud = () => makeHud("lcdProjector", "lcd-hud", "🌈", "Hide / show diagram", paintLcd);
+
 
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
@@ -4484,4 +4627,6 @@ export const HUD_REGISTRY = {
   drawerSlide: makeDrawerSlideHud,
   seatbeltRetractor: makeSeatbeltRetractorHud,
   waterDispenser: makeWaterDispenserHud,
+  dlpProjector: makeDlpProjectorHud,
+  lcdProjector: makeLcdProjectorHud,
 };

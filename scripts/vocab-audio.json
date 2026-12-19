@@ -7918,5 +7918,185 @@
   "file": "pathogen-ex2.mp3",
   "text": "Proper handwashing with soap removes harmful pathogens far more effectively than rinsing with water alone.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "parabolic-word.mp3",
+  "text": "parabolic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "parabolic-ex1.mp3",
+  "text": "An arc bulb sits at the focal point of a parabolic reflector bowl to aim a tight white beam into the projector optics.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "parabolic-ex2.mp3",
+  "text": "Satellite dishes use a parabolic curve to collect faint microwave signals onto the central receiver.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "homogenize-word.mp3",
+  "text": "homogenize",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "homogenize-ex1.mp3",
+  "text": "Bouncing lamp rays inside a rectangular glass light tunnel helps homogenize brightness so the screen has no center hotspot.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "homogenize-ex2.mp3",
+  "text": "Dairies homogenize milk under high pressure so cream never separates at the top of the bottle.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sequential-word.mp3",
+  "text": "sequential",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sequential-ex1.mp3",
+  "text": "A spinning color wheel slices white light into rapid sequential bursts of pure red, green, and blue.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sequential-ex2.mp3",
+  "text": "Numbered tabs keep the assembly instructions in clear sequential order from step one to ten.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "micromirror-word.mp3",
+  "text": "micromirror",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "micromirror-ex1.mp3",
+  "text": "Over two million hinged aluminum micromirrors on a DMD chip tilt ±12° thousands of times per second to paint each frame.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "micromirror-ex2.mp3",
+  "text": "Engineers inspect the micromirror array under a microscope before sealing the optical package.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "persistence-word.mp3",
+  "text": "persistence",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "persistence-ex1.mp3",
+  "text": "Human persistence of vision blends rapid red, green, and blue DLP flashes into one smooth full-color cinema image.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "persistence-ex2.mp3",
+  "text": "Her quiet persistence helped the team solve a stubborn acoustic resonance flaw.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "aperture-word.mp3",
+  "text": "aperture",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "aperture-ex1.mp3",
+  "text": "Modulated light from ON-state mirrors passes through the projection lens aperture to form a razor-sharp image on screen.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "aperture-ex2.mp3",
+  "text": "Widening the camera aperture lets in more light for crisp handheld night portraits.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dichroic-word.mp3",
+  "text": "dichroic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dichroic-ex1.mp3",
+  "text": "Two tilted dichroic mirrors split white lamp light into pure red, green, and blue channels without wasting energy as heat.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dichroic-ex2.mp3",
+  "text": "Tilting a dichroic glass filter in sunlight makes its reflected color shift from magenta to cyan.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "transmissive-word.mp3",
+  "text": "transmissive",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transmissive-ex1.mp3",
+  "text": "In a 3LCD projector, three separate transmissive LCD panels act as pixel light shutters for red, green, and blue.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transmissive-ex2.mp3",
+  "text": "Stained-glass windows are transmissive artworks that glow brightest when sunlight shines behind them.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "recombine-word.mp3",
+  "text": "recombine",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "recombine-ex1.mp3",
+  "text": "The central X-cube prism uses crossed internal coatings to recombine separate red, green, and blue images into one crisp full-color beam.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "recombine-ex2.mp3",
+  "text": "After testing each subsystem separately, the engineers recombine the modules into the final prototype.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "prism-word.mp3",
+  "text": "prism",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "prism-ex1.mp3",
+  "text": "All three modulated color beams enter three faces of the central X-cube prism and exit together toward the projection lens.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "prism-ex2.mp3",
+  "text": "Isaac Newton famously passed a narrow sunbeam through a triangular glass prism to reveal the visible spectrum.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "simultaneous-word.mp3",
+  "text": "simultaneous",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "simultaneous-ex1.mp3",
+  "text": "Simultaneous projection of red, green, and blue light lets 3LCD projectors eliminate the rainbow effect completely.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "simultaneous-ex2.mp3",
+  "text": "Translators provided simultaneous interpretation in five languages throughout the summit.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "luminance-word.mp3",
+  "text": "luminance",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "luminance-ex1.mp3",
+  "text": "Fly-eye lens arrays average out lamp hotspots so luminance stays remarkably even across every corner of the screen.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "luminance-ex2.mp3",
+  "text": "HDR televisions boost peak luminance so sunlit reflections look startlingly lifelike.",
+  "voice": "en-US-GuyNeural"
  }
 ]
