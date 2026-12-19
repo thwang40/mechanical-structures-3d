@@ -114,11 +114,11 @@ export function buildWindowsLaptop() {
 
   // 1. Chassis: translucent cutaway base + backlit keyboard deck outline
   const chassisG = K.group("chassis");
-  const bottomTray = rbox(0.42, 0.008, 0.28, 0.004);
+  const bottomTray = rbox(0.42, 0.008, 0.28, 0.0028);
   own(K, "chassis", new THREE.Mesh(bottomTray, K.mat("chassis", "dark", "tray")), chassisG).position.set(0, 0.004, 0);
   // Translucent cutaway keyboard deck hovering slightly above internals
   const deckMat = new THREE.MeshPhysicalMaterial({ color: 0x1e293b, roughness: 0.25, metalness: 0.35, transparent: true, opacity: 0.22, depthWrite: false });
-  const topDeck = own(K, "chassis", new THREE.Mesh(rbox(0.418, 0.005, 0.278, 0.003), deckMat), chassisG);
+  const topDeck = own(K, "chassis", new THREE.Mesh(rbox(0.418, 0.005, 0.278, 0.0017), deckMat), chassisG);
   topDeck.position.set(0, 0.030, 0);
   // Subtle backlit keycap strips on translucent deck
   const keyMat = K.mat("chassis", "blue", "kb");
@@ -150,7 +150,7 @@ export function buildWindowsLaptop() {
   const battG = K.group("battery");
   const battMat = K.mat("battery", "dark", "cells");
   for (let i = 0; i < 4; i++) {
-    own(K, "battery", new THREE.Mesh(rbox(0.082, 0.011, 0.086, 0.003), battMat), battG).position.set(-0.132 + i * 0.088, 0.014, 0.075);
+    own(K, "battery", new THREE.Mesh(rbox(0.082, 0.011, 0.086, 0.0030), battMat), battG).position.set(-0.132 + i * 0.088, 0.014, 0.075);
   }
   // Power rail ribbon from battery to motherboard VRM
   const pwrRail = glow(battG, box(0.016, 0.004, 0.068), 0x22c55e, 0.0);
@@ -212,11 +212,11 @@ export function buildWindowsLaptop() {
   // Twin centrifugal blower fans (left & right rear)
   const fans = [];
   for (const sx of [-0.142, 0.142]) {
-    own(K, "coolingSystem", new THREE.Mesh(cyl(0.038, 0.038, 0.010, 24), K.mat("coolingSystem", "dark", "shroud")), coolG).position.set(sx, 0.016, -0.088);
+    own(K, "coolingSystem", new THREE.Mesh(cyl(0.038, 0.010, 24), K.mat("coolingSystem", "dark", "shroud")), coolG).position.set(sx, 0.016, -0.088);
     const rotor = new THREE.Group();
     rotor.position.set(sx, 0.018, -0.088);
     coolG.add(rotor);
-    own(K, "coolingSystem", new THREE.Mesh(cyl(0.012, 0.012, 0.008, 16), K.mat("coolingSystem", "steel", "hub")), rotor);
+    own(K, "coolingSystem", new THREE.Mesh(cyl(0.012, 0.008, 16), K.mat("coolingSystem", "steel", "hub")), rotor);
     for (let b = 0; b < 10; b++) {
       const ang = (b / 10) * TAU;
       const blade = own(K, "coolingSystem", new THREE.Mesh(box(0.022, 0.006, 0.003), K.mat("coolingSystem", "blue", "blade")), rotor);
@@ -235,8 +235,8 @@ export function buildWindowsLaptop() {
   dispG.position.set(0, 0.026, -0.138);
   dispG.rotation.x = -0.30; // ~107° open angle
   // Dual hinges
-  own(K, "display", new THREE.Mesh(cyl(0.007, 0.007, 0.044, 14), K.mat("display", "steel", "hinge")), dispG).rotation.z = Math.PI / 2;
-  own(K, "display", new THREE.Mesh(rbox(0.418, 0.268, 0.009, 0.004), K.mat("display", "dark", "lid")), dispG).position.set(0, 0.136, -0.004);
+  own(K, "display", new THREE.Mesh(cyl(0.007, 0.044, 14), K.mat("display", "steel", "hinge")), dispG).rotation.z = Math.PI / 2;
+  own(K, "display", new THREE.Mesh(rbox(0.418, 0.268, 0.009, 0.0040), K.mat("display", "dark", "lid")), dispG).position.set(0, 0.136, -0.004);
   const scr = makeLaptopScreenTex("win");
   const scrMat = new THREE.MeshBasicMaterial({ map: scr.tex });
   const scrMesh = own(K, "display", new THREE.Mesh(new THREE.PlaneGeometry(0.388, 0.236), scrMat), dispG);
@@ -299,7 +299,7 @@ export function buildWindowsLaptop() {
         scr.draw(0.45 + 0.55 * S.dispOn, clamp(S.cpuLoad, 0.25, 0.95));
       }
       fadeLb17(lb, ph);
-      hud.update(p);
+      hud.draw(p);
     },
   };
 }
@@ -312,9 +312,9 @@ export function buildMacbookLaptop() {
 
   // 1. CNC Unibody Aluminum Enclosure (translucent cutaway upper deck)
   const uniG = K.group("unibody");
-  own(K, "unibody", new THREE.Mesh(rbox(0.40, 0.006, 0.268, 0.004), K.mat("unibody", "steel", "shell")), uniG).position.set(0, 0.003, 0);
+  own(K, "unibody", new THREE.Mesh(rbox(0.40, 0.006, 0.268, 0.0021), K.mat("unibody", "steel", "shell")), uniG).position.set(0, 0.003, 0);
   const deckMat = new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.65, transparent: true, opacity: 0.20, depthWrite: false });
-  own(K, "unibody", new THREE.Mesh(rbox(0.398, 0.004, 0.266, 0.003), deckMat), uniG).position.set(0, 0.022, 0);
+  own(K, "unibody", new THREE.Mesh(rbox(0.398, 0.004, 0.266, 0.0014), deckMat), uniG).position.set(0, 0.022, 0);
   // Subtle dark chiclet keyboard area
   own(K, "unibody", new THREE.Mesh(box(0.28, 0.0015, 0.105), K.mat("unibody", "dark", "kb")), uniG).position.set(0, 0.0245, -0.022);
   // MagSafe + Thunderbolt ports
@@ -326,11 +326,11 @@ export function buildMacbookLaptop() {
   const battG = K.group("battery");
   const bMat = K.mat("battery", "dark", "terraced");
   // Center front thinner cells flanking trackpad + thicker side cells
-  own(K, "battery", new THREE.Mesh(rbox(0.095, 0.009, 0.115, 0.002), bMat), battG).position.set(-0.115, 0.011, 0.056);
-  own(K, "battery", new THREE.Mesh(rbox(0.095, 0.009, 0.115, 0.002), bMat), battG).position.set(0.115, 0.011, 0.056);
-  own(K, "battery", new THREE.Mesh(rbox(0.118, 0.007, 0.052, 0.002), bMat), battG).position.set(0, 0.010, 0.005);
-  own(K, "battery", new THREE.Mesh(rbox(0.072, 0.008, 0.062, 0.002), bMat), battG).position.set(-0.132, 0.010, -0.038);
-  own(K, "battery", new THREE.Mesh(rbox(0.072, 0.008, 0.062, 0.002), bMat), battG).position.set(0.132, 0.010, -0.038);
+  own(K, "battery", new THREE.Mesh(rbox(0.095, 0.009, 0.115, 0.0020), bMat), battG).position.set(-0.115, 0.011, 0.056);
+  own(K, "battery", new THREE.Mesh(rbox(0.095, 0.009, 0.115, 0.0020), bMat), battG).position.set(0.115, 0.011, 0.056);
+  own(K, "battery", new THREE.Mesh(rbox(0.118, 0.007, 0.052, 0.0020), bMat), battG).position.set(0, 0.010, 0.005);
+  own(K, "battery", new THREE.Mesh(rbox(0.072, 0.008, 0.062, 0.0020), bMat), battG).position.set(-0.132, 0.010, -0.038);
+  own(K, "battery", new THREE.Mesh(rbox(0.072, 0.008, 0.062, 0.0020), bMat), battG).position.set(0.132, 0.010, -0.038);
   const battGlow = glow(battG, box(0.31, 0.004, 0.12), 0x22c55e, 0.0);
   battGlow.position.set(0, 0.016, 0.048);
 
@@ -367,7 +367,7 @@ export function buildMacbookLaptop() {
   // 6. Force Touch Glass Trackpad & Taptic Engine
   const tpG = K.group("forceTrackpad");
   const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x94a3b8, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.55 });
-  own(K, "forceTrackpad", new THREE.Mesh(rbox(0.118, 0.003, 0.076, 0.002), glassMat), tpG).position.set(0, 0.018, 0.084);
+  own(K, "forceTrackpad", new THREE.Mesh(rbox(0.118, 0.003, 0.076, 0.0010), glassMat), tpG).position.set(0, 0.018, 0.084);
   // Taptic Engine copper coil actuator under trackpad
   own(K, "forceTrackpad", new THREE.Mesh(box(0.068, 0.005, 0.018), K.mat("forceTrackpad", "copper", "taptic")), tpG).position.set(0, 0.012, 0.084);
   // 4 corner strain gauges
@@ -381,9 +381,9 @@ export function buildMacbookLaptop() {
   // 7. Force-Canceling Speaker Array
   const spkG = K.group("speakers");
   for (const sx of [-0.172, 0.172]) {
-    own(K, "speakers", new THREE.Mesh(rbox(0.028, 0.009, 0.115, 0.003), K.mat("speakers", "dark", "box")), spkG).position.set(sx, 0.011, 0.015);
-    own(K, "speakers", new THREE.Mesh(cyl(0.009, 0.009, 0.003, 16), K.mat("speakers", "blue", "w1")), spkG).position.set(sx, 0.016, -0.012);
-    own(K, "speakers", new THREE.Mesh(cyl(0.009, 0.009, 0.003, 16), K.mat("speakers", "blue", "w2")), spkG).position.set(sx, 0.016, 0.036);
+    own(K, "speakers", new THREE.Mesh(rbox(0.028, 0.009, 0.115, 0.0030), K.mat("speakers", "dark", "box")), spkG).position.set(sx, 0.011, 0.015);
+    own(K, "speakers", new THREE.Mesh(cyl(0.009, 0.003, 16), K.mat("speakers", "blue", "w1")), spkG).position.set(sx, 0.016, -0.012);
+    own(K, "speakers", new THREE.Mesh(cyl(0.009, 0.003, 16), K.mat("speakers", "blue", "w2")), spkG).position.set(sx, 0.016, 0.036);
   }
   const waveL = glow(spkG, new THREE.RingGeometry(0.018, 0.036, 20), 0x38bdf8, 0.0);
   waveL.rotation.x = -Math.PI / 2; waveL.position.set(-0.172, 0.026, 0.015);
@@ -394,8 +394,8 @@ export function buildMacbookLaptop() {
   const dispG = K.group("display");
   dispG.position.set(0, 0.019, -0.132);
   dispG.rotation.x = -0.30;
-  own(K, "display", new THREE.Mesh(cyl(0.005, 0.005, 0.22, 14), K.mat("display", "dark", "clutch")), dispG).rotation.z = Math.PI / 2;
-  own(K, "display", new THREE.Mesh(rbox(0.398, 0.258, 0.006, 0.003), K.mat("display", "steel", "lid")), dispG).position.set(0, 0.131, -0.003);
+  own(K, "display", new THREE.Mesh(cyl(0.005, 0.22, 14), K.mat("display", "dark", "clutch")), dispG).rotation.z = Math.PI / 2;
+  own(K, "display", new THREE.Mesh(rbox(0.398, 0.258, 0.006, 0.0030), K.mat("display", "steel", "lid")), dispG).position.set(0, 0.131, -0.003);
   const scr = makeLaptopScreenTex("mac");
   own(K, "display", new THREE.Mesh(new THREE.PlaneGeometry(0.376, 0.234), new THREE.MeshBasicMaterial({ map: scr.tex })), dispG).position.set(0, 0.132, 0.0015);
 
@@ -446,7 +446,7 @@ export function buildMacbookLaptop() {
         scr.draw(0.45 + 0.55 * S.avOn, clamp(S.umaGpu, 0.3, 0.95));
       }
       fadeLb17(lb, ph);
-      hud.update(p);
+      hud.draw(p);
     },
   };
 }
@@ -464,7 +464,7 @@ export function buildIpadAir() {
 
   // 1. Slim Anodized Aluminum Enclosure & Touch ID Power Button
   const encG = K.group("enclosure"); tilt.add(encG);
-  own(K, "enclosure", new THREE.Mesh(rbox(0.38, 0.011, 0.268, 0.005), K.mat("enclosure", "blue", "frame")), encG).position.set(0, -0.004, 0);
+  own(K, "enclosure", new THREE.Mesh(rbox(0.38, 0.011, 0.268, 0.0038), K.mat("enclosure", "blue", "frame")), encG).position.set(0, -0.004, 0);
   // Touch ID button on top-left corner edge
   const tidMat = K.mat("enclosure", "steel", "touchid");
   own(K, "enclosure", new THREE.Mesh(box(0.022, 0.005, 0.004), tidMat), encG).position.set(-0.155, 0.001, -0.135);
@@ -475,8 +475,8 @@ export function buildIpadAir() {
   // 2. Dual-Wing Ultra-Thin Lithium-Polymer Battery Cells
   const battG = K.group("dualBattery"); tilt.add(battG);
   const bMat = K.mat("dualBattery", "dark", "wings");
-  own(K, "dualBattery", new THREE.Mesh(rbox(0.118, 0.0065, 0.205, 0.003), bMat), battG).position.set(-0.098, 0.002, 0.004);
-  own(K, "dualBattery", new THREE.Mesh(rbox(0.118, 0.0065, 0.205, 0.003), bMat), battG).position.set(0.098, 0.002, 0.004);
+  own(K, "dualBattery", new THREE.Mesh(rbox(0.118, 0.0065, 0.205, 0.0023), bMat), battG).position.set(-0.098, 0.002, 0.004);
+  own(K, "dualBattery", new THREE.Mesh(rbox(0.118, 0.0065, 0.205, 0.0023), bMat), battG).position.set(0.098, 0.002, 0.004);
   const battGlowL = glow(battG, box(0.112, 0.003, 0.195), 0x22c55e, 0.0);
   battGlowL.position.set(-0.098, 0.0065, 0.004);
   const battGlowR = glow(battG, box(0.112, 0.003, 0.195), 0x22c55e, 0.0);
@@ -500,9 +500,9 @@ export function buildIpadAir() {
   const pencil = new THREE.Group();
   pencil.position.set(0.015, 0.004, -0.146);
   penG.add(pencil);
-  const pBody = own(K, "pencilCoil", new THREE.Mesh(cyl(0.0055, 0.0055, 0.21, 16), K.mat("pencilCoil", "white", "body")), pencil);
+  const pBody = own(K, "pencilCoil", new THREE.Mesh(cyl(0.0055, 0.21, 16), K.mat("pencilCoil", "white", "body")), pencil);
   pBody.rotation.z = Math.PI / 2;
-  const pTip = own(K, "pencilCoil", new THREE.Mesh(cyl(0.001, 0.0055, 0.022, 16), K.mat("pencilCoil", "steel", "tip")), pencil);
+  const pTip = own(K, "pencilCoil", new THREE.Mesh(cyl(0.0055, 0.022, 16, 0.001), K.mat("pencilCoil", "steel", "tip")), pencil);
   pTip.rotation.z = Math.PI / 2; pTip.position.set(0.116, 0, 0);
   const coilGlow = glow(penG, new THREE.RingGeometry(0.012, 0.030, 20), 0xa855f7, 0.0);
   coilGlow.position.set(0.015, 0.005, -0.136);
@@ -510,7 +510,7 @@ export function buildIpadAir() {
   // 5. Landscape Stereo / Quad Acoustic Speaker Chambers
   const spkG = K.group("speakers"); tilt.add(spkG);
   for (const [sx, sz] of [[-0.172, -0.076], [-0.172, 0.076], [0.172, -0.076], [0.172, 0.076]]) {
-    own(K, "speakers", new THREE.Mesh(rbox(0.022, 0.006, 0.048, 0.002), K.mat("speakers", "dark", "ch")), spkG).position.set(sx, 0.002, sz);
+    own(K, "speakers", new THREE.Mesh(rbox(0.022, 0.006, 0.048, 0.0020), K.mat("speakers", "dark", "ch")), spkG).position.set(sx, 0.002, sz);
   }
   const spkWaveL = glow(spkG, new THREE.RingGeometry(0.018, 0.040, 20), 0xec4899, 0.0);
   spkWaveL.rotation.x = -Math.PI / 2; spkWaveL.position.set(-0.178, 0.010, 0);
@@ -520,10 +520,10 @@ export function buildIpadAir() {
   // 6. Rear Wide Camera & Landscape Front Center Stage Camera
   const camG = K.group("cameras"); tilt.add(camG);
   // Front landscape Center Stage camera in top bezel
-  own(K, "cameras", new THREE.Mesh(cyl(0.006, 0.006, 0.004, 16), K.mat("cameras", "dark", "fcam")), camG).position.set(0, 0.008, -0.122);
-  own(K, "cameras", new THREE.Mesh(cyl(0.003, 0.003, 0.005, 16), K.mat("cameras", "blue", "flens")), camG).position.set(0, 0.009, -0.122);
+  own(K, "cameras", new THREE.Mesh(cyl(0.006, 0.004, 16), K.mat("cameras", "dark", "fcam")), camG).position.set(0, 0.008, -0.122);
+  own(K, "cameras", new THREE.Mesh(cyl(0.003, 0.005, 16), K.mat("cameras", "blue", "flens")), camG).position.set(0, 0.009, -0.122);
   // Rear wide camera module (corner)
-  own(K, "cameras", new THREE.Mesh(cyl(0.014, 0.014, 0.006, 20), K.mat("cameras", "steel", "rcam")), camG).position.set(-0.148, -0.009, -0.098);
+  own(K, "cameras", new THREE.Mesh(cyl(0.014, 0.006, 20), K.mat("cameras", "steel", "rcam")), camG).position.set(-0.148, -0.009, -0.098);
   const camCone = glow(camG, new THREE.ConeGeometry(0.036, 0.065, 16, 1, true), 0x38bdf8, 0.0);
   camCone.rotation.x = Math.PI; camCone.position.set(0, 0.044, -0.122);
 
@@ -532,7 +532,7 @@ export function buildIpadAir() {
   own(K, "usbCConnector", new THREE.Mesh(box(0.014, 0.005, 0.022), K.mat("usbCConnector", "steel", "usbc")), usbG).position.set(0.186, 0.001, 0);
   // 3 gold Smart Connector pins on bottom rear edge
   for (let i = -1; i <= 1; i++) {
-    own(K, "usbCConnector", new THREE.Mesh(cyl(0.004, 0.004, 0.004, 14), K.mat("usbCConnector", "brass", "pin")), usbG).position.set(i * 0.016, -0.008, 0.105);
+    own(K, "usbCConnector", new THREE.Mesh(cyl(0.004, 0.004, 14), K.mat("usbCConnector", "brass", "pin")), usbG).position.set(i * 0.016, -0.008, 0.105);
   }
   const usbGlow = glow(usbG, box(0.024, 0.012, 0.030), 0x3ae07a, 0.0);
   usbGlow.position.set(0.194, 0.002, 0);
@@ -545,7 +545,7 @@ export function buildIpadAir() {
   scrMesh.rotation.x = -Math.PI / 2; scrMesh.position.set(0, 0.011, 0);
   // Translucent glass bezel border
   const bezelMat = new THREE.MeshPhysicalMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.32, depthWrite: false });
-  own(K, "touchDisplay", new THREE.Mesh(rbox(0.376, 0.002, 0.264, 0.004), bezelMat), dispG).position.set(0, 0.010, 0);
+  own(K, "touchDisplay", new THREE.Mesh(rbox(0.376, 0.002, 0.264, 0.0007), bezelMat), dispG).position.set(0, 0.010, 0);
   // Live capacitive touch ripple ring
   const touchDot = glow(dispG, new THREE.RingGeometry(0.008, 0.022, 20), 0x38bdf8, 0.0);
   touchDot.rotation.x = -Math.PI / 2; touchDot.position.set(0, 0.014, 0);
@@ -604,7 +604,7 @@ export function buildIpadAir() {
         scr.draw(0.75, clamp(S.u, 0.2, 1));
       }
       fadeLb17(lb, ph);
-      hud.update(p);
+      hud.draw(p);
     },
   };
 }
