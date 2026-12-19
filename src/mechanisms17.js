@@ -240,20 +240,20 @@ export function buildWindowsLaptop() {
   const scr = makeLaptopScreenTex("win");
   const scrMat = new THREE.MeshBasicMaterial({ map: scr.tex });
   const scrMesh = own(K, "display", new THREE.Mesh(new THREE.PlaneGeometry(0.388, 0.236), scrMat), dispG);
-  scrMesh.position.set(0, 0.138, 0.002);
+  scrMesh.position.set(0, 0.138, 0.0068);
   // Top-bezel Wi-Fi antennas
-  own(K, "display", new THREE.Mesh(box(0.048, 0.005, 0.004), K.mat("display", "brass", "ant1")), dispG).position.set(-0.11, 0.262, 0.003);
-  own(K, "display", new THREE.Mesh(box(0.048, 0.005, 0.004), K.mat("display", "brass", "ant2")), dispG).position.set(0.11, 0.262, 0.003);
+  own(K, "display", new THREE.Mesh(box(0.048, 0.005, 0.004), K.mat("display", "brass", "ant1")), dispG).position.set(-0.11, 0.262, 0.0065);
+  own(K, "display", new THREE.Mesh(box(0.048, 0.005, 0.004), K.mat("display", "brass", "ant2")), dispG).position.set(0.11, 0.262, 0.0065);
   const wifiGlow = glow(dispG, new THREE.RingGeometry(0.015, 0.032, 20), 0x3ae07a, 0.0);
-  wifiGlow.position.set(0, 0.268, 0.006);
+  wifiGlow.position.set(0, 0.268, 0.008);
 
   const lb = [
-    mkLabel17(K.root, "BATTERY & VRM RAIL", "#22c55e", -0.05, 0.12, 0.06, 0.24),
-    mkLabel17(K.root, "M.2 NVMe PCIe SSD", "#a855f7", 0.12, 0.12, 0.01, 0.24),
-    mkLabel17(K.root, "SO-DIMM + x86/dGPU", "#3b82f6", -0.02, 0.12, -0.04, 0.25),
-    mkLabel17(K.root, "COPPER HEAT PIPES", "#f97316", 0.0, 0.12, -0.06, 0.24),
-    mkLabel17(K.root, "DUAL BLOWER EXHAUST", "#38bdf8", 0.0, 0.12, -0.14, 0.25),
-    mkLabel17(K.root, "HIGH-Hz SCREEN & Wi-Fi", "#3ae07a", 0.0, 0.30, -0.16, 0.26),
+    mkLabel17(K.root, "BATTERY & VRM RAIL", "#22c55e", -0.05, 0.12, 0.06, 0.17),
+    mkLabel17(K.root, "M.2 NVMe PCIe SSD", "#a855f7", 0.12, 0.12, 0.01, 0.17),
+    mkLabel17(K.root, "SO-DIMM + x86/dGPU", "#3b82f6", -0.02, 0.12, -0.04, 0.17),
+    mkLabel17(K.root, "COPPER HEAT PIPES", "#f97316", 0.0, 0.12, -0.06, 0.17),
+    mkLabel17(K.root, "DUAL BLOWER EXHAUST", "#38bdf8", 0.0, 0.12, -0.14, 0.17),
+    mkLabel17(K.root, "HIGH-Hz SCREEN & Wi-Fi", "#3ae07a", 0.0, 0.30, -0.16, 0.17),
   ];
 
   const hud = makeWindowsLaptopHud();
@@ -397,15 +397,15 @@ export function buildMacbookLaptop() {
   own(K, "display", new THREE.Mesh(cyl(0.005, 0.22, 14), K.mat("display", "dark", "clutch")), dispG).rotation.z = Math.PI / 2;
   own(K, "display", new THREE.Mesh(rbox(0.398, 0.258, 0.006, 0.0030), K.mat("display", "steel", "lid")), dispG).position.set(0, 0.131, -0.003);
   const scr = makeLaptopScreenTex("mac");
-  own(K, "display", new THREE.Mesh(new THREE.PlaneGeometry(0.376, 0.234), new THREE.MeshBasicMaterial({ map: scr.tex })), dispG).position.set(0, 0.132, 0.0015);
+  own(K, "display", new THREE.Mesh(new THREE.PlaneGeometry(0.376, 0.234), new THREE.MeshBasicMaterial({ map: scr.tex })), dispG).position.set(0, 0.132, 0.0048);
 
   const lb = [
-    mkLabel17(K.root, "TERRACED BATTERY", "#22c55e", 0.0, 0.11, 0.05, 0.24),
-    mkLabel17(K.root, "APPLE SILICON SoC", "#38bdf8", 0.0, 0.11, -0.07, 0.24),
-    mkLabel17(K.root, "ZERO-COPY UNIFIED RAM", "#a855f7", 0.0, 0.11, -0.07, 0.25),
-    mkLabel17(K.root, "GRAPHITE HEAT SPREADER", "#14b8a6", 0.0, 0.11, -0.09, 0.25),
-    mkLabel17(K.root, "FORCE TOUCH + TAPTIC", "#f59e0b", 0.0, 0.11, 0.08, 0.25),
-    mkLabel17(K.root, "RETINA & FORCE SPEAKERS", "#3ae07a", 0.0, 0.29, -0.15, 0.26),
+    mkLabel17(K.root, "TERRACED BATTERY", "#22c55e", 0.0, 0.11, 0.05, 0.17),
+    mkLabel17(K.root, "APPLE SILICON SoC", "#38bdf8", 0.0, 0.11, -0.07, 0.17),
+    mkLabel17(K.root, "ZERO-COPY UNIFIED RAM", "#a855f7", 0.0, 0.11, -0.07, 0.17),
+    mkLabel17(K.root, "GRAPHITE HEAT SPREADER", "#14b8a6", 0.0, 0.11, -0.09, 0.17),
+    mkLabel17(K.root, "FORCE TOUCH + TAPTIC", "#f59e0b", 0.0, 0.11, 0.08, 0.17),
+    mkLabel17(K.root, "RETINA & FORCE SPEAKERS", "#3ae07a", 0.0, 0.29, -0.15, 0.17),
   ];
 
   const hud = makeMacbookLaptopHud();
@@ -551,12 +551,12 @@ export function buildIpadAir() {
   touchDot.rotation.x = -Math.PI / 2; touchDot.position.set(0, 0.014, 0);
 
   const lb = [
-    mkLabel17(K.root, "DUAL-WING BATTERY", "#22c55e", 0.0, 0.25, 0.04, 0.24),
-    mkLabel17(K.root, "LAMINATED TOUCH GRID", "#38bdf8", 0.0, 0.25, 0.02, 0.25),
-    mkLabel17(K.root, "MAGNETIC PENCIL COIL", "#a855f7", 0.02, 0.27, -0.10, 0.25),
-    mkLabel17(K.root, "CENTERED M-SERIES SoC", "#f59e0b", 0.0, 0.25, 0.0, 0.25),
-    mkLabel17(K.root, "STEREO + CENTER STAGE", "#ec4899", 0.0, 0.26, -0.04, 0.26),
-    mkLabel17(K.root, "USB-C & SMART PINS", "#3ae07a", 0.14, 0.24, 0.02, 0.24),
+    mkLabel17(K.root, "DUAL-WING BATTERY", "#22c55e", 0.0, 0.25, 0.04, 0.17),
+    mkLabel17(K.root, "LAMINATED TOUCH GRID", "#38bdf8", 0.0, 0.25, 0.02, 0.17),
+    mkLabel17(K.root, "MAGNETIC PENCIL COIL", "#a855f7", 0.02, 0.27, -0.10, 0.17),
+    mkLabel17(K.root, "CENTERED M-SERIES SoC", "#f59e0b", 0.0, 0.25, 0.0, 0.17),
+    mkLabel17(K.root, "STEREO + CENTER STAGE", "#ec4899", 0.0, 0.26, -0.04, 0.17),
+    mkLabel17(K.root, "USB-C & SMART PINS", "#3ae07a", 0.14, 0.24, 0.02, 0.17),
   ];
 
   const hud = makeIpadAirHud();
