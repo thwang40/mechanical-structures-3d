@@ -4610,7 +4610,7 @@ function paintWinLap(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
     const barCol = tdp > 85 ? "#f97316" : tdp > 55 ? "#38bdf8" : "#22c55e";
     fit(`${tdp} W TDP`, cx, small ? 35 : 42, w, small ? 10.5 : 12.5, true, "center", barCol);
     g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
-    g.fillStyle = barCol; g.fillRect(x0, small ? 46 : 54, Math.max(4, w * clamp(tdp / 120, 0.08, 1)), small ? 9 : 11);
+    g.fillStyle = barCol; g.fillRect(x0, small ? 46 : 54, Math.max(4, w * Math.max(0.08, Math.min(1, tdp / 120))), small ? 9 : 11);
     fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.0, false, "center", C.mute);
   }
   { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
@@ -4668,7 +4668,7 @@ function paintMacBook(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
   }
   { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
     const col = st === 4 ? "#f59e0b" : "#38bdf8";
-    const effPct = clamp(1 - (S.watt - 8) / 40, 0.35, 0.96);
+    const effPct = Math.max(0.35, Math.min(0.96, 1 - (S.watt - 8) / 40));
     fit(`${S.watt} W · 150 GB/s`, cx, small ? 35 : 42, w, small ? 10 : 12, true, "center", col);
     g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
     g.fillStyle = "#22c55e"; g.fillRect(x0, small ? 46 : 54, Math.max(4, w * effPct), small ? 9 : 11);
