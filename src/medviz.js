@@ -4413,9 +4413,9 @@ function paintWdp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintWdp.cols = [0.46, 0.26, 0.28];
 export const makeWaterDispenserHud = () => makeHud("waterDispenser", "dispenser-hud", "🚰", "Hide / show diagram", paintWdp);
 // ── DLP Digital Projector (v36, #72) ──
-export const DLP_T = 36, DLP_STEPS = [0, 6, 12, 18, 24, 30];
+export const DLP_T = 36, DLP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
 export function dlpProjectorState(tc) {
-  const ph = stepIdx(tc, DLP_STEPS), u = (tc - DLP_STEPS[ph]) / 6;
+  const ph = stepIdx(DLP_STEPS, tc), u = (tc - DLP_STEPS[ph][0]) / 6;
   const wheelAngle = (tc * 2.4 * TAU) % TAU;
   const seg = Math.floor(((wheelAngle / TAU) * 6) % 6);
   const rgbIdx = seg % 3; // 0=R, 1=G, 2=B
@@ -4489,9 +4489,9 @@ paintDlp.cols = [0.46, 0.26, 0.28];
 export const makeDlpProjectorHud = () => makeHud("dlpProjector", "dlp-hud", "📽️", "Hide / show diagram", paintDlp);
 
 // ── 3LCD Prism Projector (v36, #73) ──
-export const LCD_T = 36, LCD_STEPS = [0, 6, 12, 18, 24, 30];
+export const LCD_T = 36, LCD_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
 export function lcdProjectorState(tc) {
-  const ph = stepIdx(tc, LCD_STEPS), u = (tc - LCD_STEPS[ph]) / 6;
+  const ph = stepIdx(LCD_STEPS, tc), u = (tc - LCD_STEPS[ph][0]) / 6;
   const lampOn = ph === 0 ? 0.45 + 0.55 * sm(u) : 1.0;
   const splitOn = ph >= 1 ? (ph === 1 ? sm(u) : 1.0) : 0.15;
   const relayOn = ph >= 2 ? (ph === 2 ? sm(u) : 1.0) : 0.12;
