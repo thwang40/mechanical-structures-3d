@@ -7798,5 +7798,125 @@
   "file": "jolt-ex2.mp3",
   "text": "The train stopped with a brief jolt, spilling a few drops of coffee on the tray.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "potable-word.mp3",
+  "text": "potable",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "potable-ex1.mp3",
+  "text": "Filtered potable water enters through the float valve before being boiled in the stainless tank.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "potable-ex2.mp3",
+  "text": "After boiling and filtering the stream water, the campers finally had enough potable water for the hike.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "spigot-word.mp3",
+  "text": "spigot",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spigot-ex1.mp3",
+  "text": "Pressing any front button opens its dedicated solenoid spigot over the stainless drip tray.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spigot-ex2.mp3",
+  "text": "Turn the brass spigot at the base of the wooden barrel to pour fresh apple cider.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "counterflow-word.mp3",
+  "text": "counterflow",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "counterflow-ex1.mp3",
+  "text": "The copper counterflow heat exchanger cools 98 °C boiled water to 42 °C while preheating incoming cold water.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "counterflow-ex2.mp3",
+  "text": "Engineers prefer counterflow radiators because they maintain a steady temperature difference from end to end.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sterilize-word.mp3",
+  "text": "sterilize",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sterilize-ex1.mp3",
+  "text": "The submerged 800 W heater boils every drop to 100 °C to sterilize the water before cooling.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sterilize-ex2.mp3",
+  "text": "Hospitals use high-pressure steam autoclaves to sterilize surgical instruments between operations.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "lukewarm-word.mp3",
+  "text": "lukewarm",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lukewarm-ex1.mp3",
+  "text": "Boiled water leaves the spiral heat exchanger at a gentle lukewarm 42 °C, ready to drink immediately.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lukewarm-ex2.mp3",
+  "text": "Dissolve the baker’s yeast in lukewarm water so it activates quickly without being killed by heat.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "replenish-word.mp3",
+  "text": "replenish",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "replenish-ex1.mp3",
+  "text": "When the tank drops, the float valve opens the inlet solenoid to replenish the chamber automatically.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "replenish-ex2.mp3",
+  "text": "Runners stopped at the aid station to replenish their water bottles before the steep mountain climb.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "preheat-word.mp3",
+  "text": "preheat",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "preheat-ex1.mp3",
+  "text": "Heat passing through the copper coil walls preheats incoming cold water and cuts boiler electricity use.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "preheat-ex2.mp3",
+  "text": "Always preheat the oven for ten minutes before sliding in the sourdough loaf.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pathogen-word.mp3",
+  "text": "pathogen",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pathogen-ex1.mp3",
+  "text": "Boiling every drop to 100 °C destroys waterborne pathogens before any water reaches the warm or cold tank.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pathogen-ex2.mp3",
+  "text": "Proper handwashing with soap removes harmful pathogens far more effectively than rinsing with water alone.",
+  "voice": "en-US-GuyNeural"
  }
 ]

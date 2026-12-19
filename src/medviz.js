@@ -4330,6 +4330,89 @@ function paintSbt(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintSbt.cols = [0.42, 0.28, 0.30];
 export const makeSeatbeltRetractorHud = () => makeHud("seatbeltRetractor", "seatbelt-hud", "🚗", "Hide / show diagram", paintSbt);
 
+
+// ======================= Tri-Temperature Water Dispenser (v35) =======================
+export const WDP_T = 36, WDP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function waterDispenserState(tc) {
+  const ph = stepIdx(WDP_STEPS, tc);
+  const u = (tc % 6) / 6;
+  const hotT = ph === 0 ? lerp(94, 91, sm(u))
+    : ph === 1 ? lerp(91, 100, sm(u))
+    : ph === 2 ? lerp(100, 98.5, sm(u))
+    : ph === 3 ? 98.5
+    : ph === 4 ? 98.2
+    : 98.0;
+  const warmT = ph === 0 ? 42.5
+    : ph === 1 ? 42.2
+    : ph === 2 ? lerp(42.2, 44.5, Math.sin(u * Math.PI))
+    : ph === 3 ? lerp(44.0, 42.0, sm(u))
+    : ph === 4 ? 42.0
+    : 42.0;
+  const coldT = ph === 0 ? 9.2
+    : ph === 1 ? 9.4
+    : ph === 2 ? 9.6
+    : ph === 3 ? lerp(9.6, 11.6, sm(u))
+    : ph === 4 ? lerp(11.6, 7.8, sm(u))
+    : lerp(7.8, 8.2, sm(u));
+  const intakeFlow = ph === 0 ? Math.sin(u * Math.PI) : 0;
+  const boilGlow = ph === 1 ? 0.35 + 0.65 * Math.sin(u * Math.PI) : ph === 2 ? 0.25 : 0.08;
+  const hxFlow = ph === 2 ? 0.25 + 0.75 * Math.sin(u * Math.PI) : 0;
+  const warmFill = ph === 3 ? Math.sin(u * Math.PI) : 0;
+  const chillOn = ph === 4 ? 0.35 + 0.65 * Math.sin(u * Math.PI) : 0;
+  const pourMode = ph === 5 ? (u < 0.36 ? 1 : u < 0.68 ? 2 : 3) : 0;
+  return { ph, u, hotT, warmT, coldT, intakeFlow, boilGlow, hxFlow, warmFill, chillOn, pourMode };
+}
+const WDPL = {
+  en: { a: "3-Tank Temps (°C): Hot · Warm · Cold", b: "Thermal & Safety", c: "Stage", s0: "FLOAT REFILL", s1: "100°C STERILIZE", s2: "HX 98→42°C", s3: "BOILED FEED", s4: "CHILL TO 8°C", s5: "3-TEMP + LOCK", note: "100% boiled first · zero raw mix" },
+  "zh-TW": { a: "三膽即時溫度 (°C)：熱 · 溫 · 冰", b: "熱交換與製冷狀態", c: "運作階段", s0: "浮球自動補水", s1: "100°C 煮沸殺菌", s2: "熱交換降溫 42°C", s3: "熟水送溫冰膽", s4: "壓縮機冷至 8°C", s5: "三溫出水＋童鎖", note: "生水先煮沸才降溫・絕不喝生水" },
+  id: { a: "Suhu 3 Tangki (°C): Panas·Hangat·Dingin", b: "Termal & Keamanan", c: "Tahap", s0: "ISI PELAMPUNG", s1: "DIDIH 100°C", s2: "HX 98→42°C", s3: "PASOK MATANG", s4: "DINGIN 8°C", s5: "3 SUHU + KUNCI", note: "100% dididihkan dulu · tanpa air mentah" },
+  ja: { a: "3タンク温度 (°C)：熱湯・温水・冷水", b: "熱交換＆冷却状態", c: "作動段階", s0: "フロート自動給水", s1: "100°C 沸騰殺菌", s2: "熱交換 98→42°C", s3: "沸騰水のみ分配", s4: "コンプレッサ 8°C", s5: "3温度＋安全ロック", note: "全量沸騰後に冷却・生水混入ゼロ" },
+  fr: { a: "Temp. 3 cuves (°C) : Chaude·Tiède·Froide", b: "Thermique & Sûreté", c: "Étape", s0: "APPOINT FLOTTEUR", s1: "ÉBULLITION 100°C", s2: "ÉCH. 98→42°C", s3: "EAU BOUILLIE", s4: "FROID 8°C", s5: "3 TEMP. + SÉCU", note: "100 % bouillie d’abord · zéro eau crue" },
+};
+function paintWdp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = WDPL[lg] || WDPL.en, S = waterDispenserState(tc), st = S.ph;
+  const fs2 = small ? 8.8 : 10;
+  frame([T.a, T.b, T.c]);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 22);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const yOf = (t) => lerp(y1, y0, Math.max(0, Math.min(1, t / 108)));
+    const drawCurve = (fn, col, lw) => {
+      g.strokeStyle = col; g.lineWidth = lw; g.beginPath();
+      for (let i = 0; i <= 36; i++) {
+        const u = i / 36, s2 = waterDispenserState(u * WDP_T), x = x0 + u * w, y = yOf(fn(s2));
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    };
+    drawCurve((s) => s.hotT, "#ef4444", 1.9);
+    drawCurve((s) => s.warmT, "#f59e0b", 1.7);
+    drawCurve((s) => s.coldT, "#38bdf8", 1.8);
+    const cx = x0 + (tc / WDP_T) * w;
+    for (const [val, col] of [[S.hotT, "#ef4444"], [S.warmT, "#f59e0b"], [S.coldT, "#38bdf8"]]) {
+      g.fillStyle = col; g.beginPath(); g.arc(cx, yOf(val), small ? 2.8 : 3.5, 0, TAU); g.fill();
+    }
+    fit(`${Math.round(S.hotT)}°C · ${Math.round(S.warmT)}°C · ${S.coldT.toFixed(1)}°C`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 0.6, true, "center", C.ink);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const modeCol = st === 1 ? "#ef4444" : st === 2 || st === 3 ? "#f59e0b" : st === 4 ? "#38bdf8" : st === 5 ? "#3ae07a" : "#60a5fa";
+    const modeTxt = st === 0 ? "INLET OPEN" : st === 1 ? "HEATER 800W" : st === 2 ? "COUNTERFLOW" : st === 3 ? "BOILED ONLY" : st === 4 ? "EVAP -12°C" : "CHILD LOCK";
+    const pct = st === 0 ? 0.35 + 0.55 * S.intakeFlow : st === 1 ? S.boilGlow : st === 2 ? S.hxFlow : st === 3 ? 0.35 + 0.55 * S.warmFill : st === 4 ? S.chillOn : 0.88;
+    fit(modeTxt, cx, small ? 36 : 43, w, small ? 10.5 : 12.5, true, "center", modeCol);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 47 : 55, w, small ? 9 : 11);
+    g.fillStyle = modeCol; g.fillRect(x0, small ? 47 : 55, Math.max(4, w * pct), small ? 9 : 11);
+    fit(T.note, cx, H - (small ? 7 : 9), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 1 ? "#ef4444" : st === 2 || st === 3 ? "#f59e0b" : st === 4 || st === 0 ? "#38bdf8" : "#3ae07a";
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintWdp.cols = [0.46, 0.26, 0.28];
+export const makeWaterDispenserHud = () => makeHud("waterDispenser", "dispenser-hud", "🚰", "Hide / show diagram", paintWdp);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -4400,4 +4483,5 @@ export const HUD_REGISTRY = {
   mouseEncoder: makeMouseEncoderHud,
   drawerSlide: makeDrawerSlideHud,
   seatbeltRetractor: makeSeatbeltRetractorHud,
+  waterDispenser: makeWaterDispenserHud,
 };

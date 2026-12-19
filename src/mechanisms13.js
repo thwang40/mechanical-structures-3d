@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Kit, thread, bar, gear, helix, spiral, lathe, cyl, box, tube, rbox, extrude, sm, lerp, clamp, TAU } from "./mechanisms.js";
-import { stepIdx, PEN2_T, PEN2_STEPS, mechanicalPencilState, makeMechanicalPencilHud, PZO_T, PZO_STEPS, piezoLighterState, makePiezoLighterHud, KSW_T, KSW_STEPS, mechKeySwitchState, makeMechKeySwitchHud, MOU_T, MOU_STEPS, mouseEncoderState, makeMouseEncoderHud, DRW_T, DRW_STEPS, drawerSlideState, makeDrawerSlideHud, SBT_T, SBT_STEPS, seatbeltRetractorState, makeSeatbeltRetractorHud } from "./medviz.js";
+import { stepIdx, PEN2_T, PEN2_STEPS, mechanicalPencilState, makeMechanicalPencilHud, PZO_T, PZO_STEPS, piezoLighterState, makePiezoLighterHud, KSW_T, KSW_STEPS, mechKeySwitchState, makeMechKeySwitchHud, MOU_T, MOU_STEPS, mouseEncoderState, makeMouseEncoderHud, DRW_T, DRW_STEPS, drawerSlideState, makeDrawerSlideHud, SBT_T, SBT_STEPS, seatbeltRetractorState, makeSeatbeltRetractorHud, WDP_T, WDP_STEPS, waterDispenserState, makeWaterDispenserHud } from "./medviz.js";
 function mkLabel13(parent, text, color, x, y, z, w = 0.26) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 96; const g = c.getContext("2d");
   g.fillStyle = "rgba(10,16,28,0.82)"; g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.roundRect(4, 4, 248, 88, 22); g.fill(); g.stroke();
@@ -402,4 +402,216 @@ export function buildSeatbeltRetractor() {
       setEm(K.mat("pawl", "red", "pw"), [1.0, 0.2, 0.2], S.locked ? 0.85 : 0);
       fadeLb13(lb, ph); hud.draw(p);
     } };
+}
+
+export function buildWaterDispenser() {
+  const K = new Kit();
+  const st = { intake: 0, hx: 0, feed: 0, pourHot: 0, pourWarm: 0, pourCold: 0 };
+
+  // 1. Cutaway Cabinet & Front Control Panel + Drip Tray
+  const cabG = K.group("cabinet");
+  K.add("cabinet", rbox(0.40, 0.024, 0.30, 0.008), "dark", cabG).position.set(0, 0.012, 0);
+  K.add("cabinet", rbox(0.40, 0.022, 0.30, 0.008), "white", cabG).position.set(0, 0.565, 0);
+  K.add("cabinet", box(0.39, 0.54, 0.014), "white", cabG).position.set(0, 0.29, -0.143);
+  K.add("cabinet", box(0.012, 0.54, 0.29), "white", cabG).position.set(-0.194, 0.29, 0);
+  // Right cutaway framing pillars so interior is wide open from front-right
+  K.add("cabinet", box(0.012, 0.54, 0.028), "steel", cabG).position.set(0.194, 0.29, -0.13);
+  K.add("cabinet", box(0.012, 0.54, 0.024), "steel", cabG).position.set(0.194, 0.29, 0.132);
+  // Translucent front acrylic window & top control bezel
+  const frontGlass = K.add("cabinet", box(0.37, 0.28, 0.008), "clearPlastic", cabG);
+  frontGlass.position.set(0, 0.40, 0.144); frontGlass.material.opacity = 0.16;
+  K.add("cabinet", rbox(0.38, 0.052, 0.022, 0.006), "black", cabG).position.set(0, 0.532, 0.14);
+  // 3-temp LED status dots on top bezel
+  const ledH = K.add("cabinet", cyl(0.008, 0.008, 14).rotateX(Math.PI / 2), "red", cabG, "lh"); ledH.position.set(-0.075, 0.532, 0.151);
+  const ledW = K.add("cabinet", cyl(0.008, 0.008, 14).rotateX(Math.PI / 2), "orange", cabG, "lw"); ledW.position.set(0, 0.532, 0.151);
+  const ledC = K.add("cabinet", cyl(0.008, 0.008, 14).rotateX(Math.PI / 2), "blue", cabG, "lc"); ledC.position.set(0.075, 0.532, 0.151);
+  // Lower drip tray + perforated steel grate
+  K.add("cabinet", rbox(0.32, 0.022, 0.11, 0.005), "dark", cabG).position.set(0, 0.036, 0.095);
+  for (let i = -5; i <= 5; i++) K.add("cabinet", box(0.012, 0.004, 0.088), "steel", cabG).position.set(i * 0.026, 0.049, 0.095);
+  K.housing.push(frontGlass); K.housingIds.add("cabinet");
+
+  // 2. Float Valve & Filtered Water Inlet (Upper-Left)
+  const fvG = K.group("floatValve");
+  K.add("floatValve", cyl(0.010, 0.08, 14).rotateZ(Math.PI / 2), "blue", fvG).position.set(-0.165, 0.495, -0.02);
+  const solIn = K.add("floatValve", rbox(0.038, 0.036, 0.034, 0.005), "blue", fvG, "si"); solIn.position.set(-0.125, 0.495, -0.02);
+  K.add("floatValve", cyl(0.011, 0.024, 14), "brass", fvG).position.set(-0.125, 0.470, -0.02);
+  // Mini raw-water float chamber (translucent)
+  const rawCh = K.add("floatValve", box(0.072, 0.078, 0.072), "glass", fvG); rawCh.position.set(-0.125, 0.422, -0.02);
+  const rawWater = new THREE.Mesh(box(0.064, 0.056, 0.064), new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, roughness: 0.1 }));
+  rawWater.position.set(-0.125, 0.410, -0.02); fvG.add(rawWater);
+  const flArmG = new THREE.Group(); flArmG.position.set(-0.148, 0.455, -0.02); fvG.add(flArmG);
+  K.add("floatValve", box(0.044, 0.004, 0.004), "brass", flArmG).position.set(0.022, 0, 0);
+  K.add("floatValve", new THREE.SphereGeometry(0.015, 16, 12), "white", flArmG).position.set(0.044, -0.006, 0);
+
+  // 3. Stainless Hot Boiler Tank (Upper-Center, Cutaway)
+  const htG = K.group("hotTank");
+  const htPts = [[0.0, 0.34], [0.062, 0.34], [0.062, 0.505], [0.055, 0.505], [0.055, 0.348], [0.0, 0.348]];
+  const htShell = cutMesh(K, "hotTank", htPts, "steel", htG); htShell.position.set(0.0, 0, -0.02); htShell.rotation.y = -Math.PI * 0.65;
+  // Translucent hot water column inside boiler
+  const hotWaterMat = new THREE.MeshPhysicalMaterial({ color: 0xff5a36, transparent: true, opacity: 0.48, roughness: 0.12, emissive: 0x7a1200, emissiveIntensity: 0.25 });
+  const hotWater = new THREE.Mesh(cyl(0.051, 0.135, 24), hotWaterMat); hotWater.position.set(0.0, 0.418, -0.02); htG.add(hotWater);
+  // U-shaped electric heating element submerged at bottom of hot tank
+  const hPath = new THREE.CatmullRomCurve3([V(-0.022, 0.348, -0.02), V(-0.022, 0.435, -0.01), V(0, 0.452, -0.01), V(0.022, 0.435, -0.01), V(0.022, 0.348, -0.02)]);
+  const heaterCoil = K.add("hotTank", new THREE.TubeGeometry(hPath, 28, 0.0055, 10, false), "copper", htG, "hc");
+  // Top NTC/bimetallic thermostat cap
+  K.add("hotTank", cyl(0.016, 0.012, 16), "red", htG).position.set(0, 0.511, -0.02);
+  // Animated rising boil bubbles / steam puffs inside hot tank
+  const bubbles = [];
+  for (let i = 0; i < 10; i++) {
+    const b = glow(htG, new THREE.SphereGeometry(0.0055 + (i % 3) * 0.0018, 10, 8), 0xffc88a, 0);
+    b.userData.seed = i * 0.63; bubbles.push(b);
+  }
+
+  // 4. Counterflow Spiral Heat Exchanger (Upper-Right, tube-in-tube)
+  const hxG = K.group("heatExchanger");
+  const hxJacket = K.add("heatExchanger", cyl(0.036, 0.155, 22), "glass", hxG); hxJacket.position.set(0.125, 0.415, -0.01);
+  const hxCoil = K.add("heatExchanger", helix(0.023, 0.0042, 6.5, 0.132, 120), "copper", hxG, "hx");
+  hxCoil.position.set(0.125, 0.348, -0.01);
+  // Connecting pipes: hot tank top -> HX top, HX bottom -> warm tank
+  K.add("heatExchanger", tube([[0.056, 0.48, -0.02], [0.095, 0.48, -0.01], [0.125, 0.48, -0.01]], 0.0055), "red", hxG);
+  K.add("heatExchanger", tube([[0.125, 0.345, -0.01], [0.125, 0.31, -0.01], [-0.02, 0.30, -0.01], [-0.095, 0.295, -0.01]], 0.0055), "orange", hxG);
+
+  // 5. Warm-Water Holding Tank (Middle-Left, ~42°C, boiled water only)
+  const wtG = K.group("warmTank");
+  const wtPts = [[0.0, 0.19], [0.054, 0.19], [0.054, 0.315], [0.048, 0.315], [0.048, 0.197], [0.0, 0.197]];
+  const wtShell = cutMesh(K, "warmTank", wtPts, "steel", wtG); wtShell.position.set(-0.105, 0, -0.015); wtShell.rotation.y = -Math.PI * 0.55;
+  const warmWaterMat = new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.50, roughness: 0.12, emissive: 0x6b3a00, emissiveIntensity: 0.15 });
+  const warmWater = new THREE.Mesh(cyl(0.045, 0.095, 22), warmWaterMat); warmWater.position.set(-0.105, 0.246, -0.015); wtG.add(warmWater);
+  // Feed pipe from warm tank over to cold tank
+  K.add("warmTank", tube([[-0.052, 0.24, -0.015], [0.02, 0.24, -0.015], [0.068, 0.24, -0.015]], 0.005), "orange", wtG);
+
+  // 6. Cold-Water Tank + Evaporator Cooling Coil (Middle-Right, ~8°C)
+  const ctG = K.group("coldTank");
+  const ctPts = [[0.0, 0.19], [0.056, 0.19], [0.056, 0.315], [0.050, 0.315], [0.050, 0.197], [0.0, 0.197]];
+  const ctShell = cutMesh(K, "coldTank", ctPts, "steel", ctG); ctShell.position.set(0.115, 0, -0.015); ctShell.rotation.y = -Math.PI * 0.7;
+  const coldWaterMat = new THREE.MeshPhysicalMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.52, roughness: 0.1, emissive: 0x064e63, emissiveIntensity: 0.2 });
+  const coldWater = new THREE.Mesh(cyl(0.047, 0.098, 22), coldWaterMat); coldWater.position.set(0.115, 0.248, -0.015); ctG.add(coldWater);
+  const evapCoil = K.add("coldTank", helix(0.060, 0.0042, 6, 0.108, 120), "blue", ctG, "ev");
+  evapCoil.position.set(0.115, 0.198, -0.015);
+
+  // 7. Mini Refrigeration Compressor & Condenser (Lower-Rear)
+  const cmpG = K.group("compressor");
+  K.add("compressor", cyl(0.046, 0.095, 22), "black", cmpG).position.set(0.095, 0.088, -0.068);
+  K.add("compressor", new THREE.SphereGeometry(0.046, 20, 12, 0, TAU, 0, Math.PI / 2), "black", cmpG).position.set(0.095, 0.135, -0.068);
+  const condFins = finBlock(K, "compressor", cmpG, { w: 0.135, h: 0.085, d: 0.028, n: 12, tubes: 3, key: "dark", tubeKey: "copper" });
+  condFins.position.set(-0.065, 0.092, -0.098);
+  const fanG = new THREE.Group(); fanG.position.set(-0.065, 0.092, -0.072); cmpG.add(fanG);
+  K.add("compressor", cyl(0.011, 0.010, 12).rotateX(Math.PI / 2), "steel", fanG);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * TAU, bl = K.add("compressor", box(0.011, 0.032, 0.003), "steel", fanG);
+    bl.position.set(Math.cos(a) * 0.020, Math.sin(a) * 0.020, 0); bl.rotation.z = a + 0.35; bl.rotation.y = 0.25;
+  }
+  // Refrigerant tubes between compressor & cold evaporator
+  K.add("compressor", tube([[0.115, 0.145, -0.06], [0.135, 0.175, -0.04], [0.155, 0.205, -0.015]], 0.004), "copper", cmpG);
+
+  // 8. Three-Way Solenoid Spigots + Hot Child-Safety Lock + Glass Cup (Lower-Front)
+  const spG = K.group("spigots");
+  const tapXs = [-0.078, 0.0, 0.078], tapCols = ["red", "orange", "blue"];
+  for (let i = 0; i < 3; i++) {
+    const tx = tapXs[i];
+    K.add("spigots", rbox(0.036, 0.028, 0.034, 0.005), tapCols[i], spG).position.set(tx, 0.176, 0.088);
+    K.add("spigots", cyl(0.007, 0.026, 12), "steel", spG).position.set(tx, 0.152, 0.095);
+    K.add("spigots", rbox(0.032, 0.018, 0.010, 0.003), tapCols[i], spG).position.set(tx, 0.194, 0.106);
+  }
+  // Bright brass/yellow child-safety lock slider on the red hot tap
+  const lockTab = K.add("spigots", rbox(0.016, 0.014, 0.014, 0.003), "brass", spG, "lk");
+  lockTab.position.set(-0.078, 0.208, 0.110);
+  // Translucent glass cup on drip tray + rising water fill inside cup
+  const cup = K.add("spigots", cyl(0.024, 0.066, 20, true), "glass", spG); cup.position.set(0, 0.084, 0.095);
+  const cupFillMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, roughness: 0.1 });
+  const cupFill = new THREE.Mesh(cyl(0.021, 0.052, 18), cupFillMat); cupFill.position.set(0, 0.078, 0.095); spG.add(cupFill);
+
+  // Animated Kit.flow streams!
+  K.flow({ pts: [[-0.175, 0.495, -0.02], [-0.125, 0.485, -0.02], [-0.125, 0.43, -0.02], [-0.04, 0.42, -0.02]], c0: 0x38bdf8, c1: 0x60a5fa, n: 10, speed: 0.18, size: 0.012, active: () => st.intake });
+  K.flow({ pts: [[0.03, 0.48, -0.02], [0.125, 0.475, -0.01], [0.125, 0.415, -0.01], [0.125, 0.345, -0.01], [0.02, 0.30, -0.01], [-0.095, 0.295, -0.01]], c0: 0xef4444, c1: 0xf59e0b, n: 16, speed: 0.22, size: 0.012, active: () => st.hx });
+  K.flow({ pts: [[-0.085, 0.24, -0.015], [0.0, 0.24, -0.015], [0.095, 0.24, -0.015]], c0: 0xf59e0b, c1: 0x38bdf8, n: 10, speed: 0.18, size: 0.011, active: () => st.feed });
+  K.flow({ pts: [[-0.078, 0.145, 0.095], [-0.078, 0.11, 0.095], [-0.078, 0.07, 0.095]], c0: 0xef4444, c1: 0xfb923c, n: 8, speed: 0.28, size: 0.010, active: () => st.pourHot });
+  K.flow({ pts: [[0.0, 0.145, 0.095], [0.0, 0.11, 0.095], [0.0, 0.07, 0.095]], c0: 0xf59e0b, c1: 0xfbbf24, n: 8, speed: 0.28, size: 0.010, active: () => st.pourWarm });
+  K.flow({ pts: [[0.078, 0.145, 0.095], [0.078, 0.11, 0.095], [0.078, 0.07, 0.095]], c0: 0x38bdf8, c1: 0x22d3ee, n: 8, speed: 0.28, size: 0.010, active: () => st.pourCold });
+
+  // Zero-linger 3D step labels
+  const lb = [
+    mkLabel13(K.root, "FLOAT VALVE REFILL", "#38bdf8", -0.125, 0.545, 0.04, 0.22),
+    mkLabel13(K.root, "100°C BOIL STERILIZE", "#ef4444", 0.0, 0.545, 0.04, 0.23),
+    mkLabel13(K.root, "HX COOLS 98→42°C", "#f59e0b", 0.125, 0.51, 0.06, 0.22),
+    mkLabel13(K.root, "BOILED WARM & COLD", "#fbbf24", 0.0, 0.34, 0.06, 0.23),
+    mkLabel13(K.root, "COMPRESSOR CHILL 8°C", "#22d3ee", 0.11, 0.34, 0.06, 0.23),
+    mkLabel13(K.root, "3-TEMP + CHILD LOCK", "#3ae07a", 0.0, 0.245, 0.13, 0.23),
+  ];
+
+  const hud = makeWaterDispenserHud();
+  const CAMS = [
+    [[-0.08, 0.44, 0.0], 0.56, [-0.35, 0.25, 1.35]],
+    [[0.0, 0.43, 0.0], 0.54, [0.2, 0.22, 1.35]],
+    [[0.08, 0.41, 0.0], 0.56, [0.65, 0.25, 1.25]],
+    [[0.0, 0.27, 0.0], 0.62, [0.15, 0.25, 1.4]],
+    [[0.07, 0.19, -0.02], 0.62, [0.85, 0.22, 1.1]],
+    [[0.0, 0.14, 0.08], 0.54, [0.15, 0.22, 1.4]],
+  ];
+
+  return {
+    K, closeup: "heatExchanger", closeDir: [0.55, 0.30, 1.35], steps: WDP_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      cabinet: [0, 0, -0.18], floatValve: [-0.14, 0.10, 0], hotTank: [0, 0.12, 0],
+      heatExchanger: [0.16, 0.08, 0.04], warmTank: [-0.14, -0.02, 0.04],
+      coldTank: [0.15, -0.02, 0.04], compressor: [0.06, -0.12, -0.12], spigots: [0, -0.04, 0.16]
+    },
+    animate(t) {
+      const p = t % WDP_T, S = waterDispenserState(p), ph = S.ph;
+      st.intake = S.intakeFlow > 0.05 ? 1 : 0;
+      st.hx = S.hxFlow > 0.05 ? 1 : 0;
+      st.feed = S.warmFill > 0.05 ? 1 : 0;
+      st.pourHot = S.pourMode === 1 ? 1 : 0;
+      st.pourWarm = S.pourMode === 2 ? 1 : 0;
+      st.pourCold = S.pourMode === 3 ? 1 : 0;
+
+      // Float ball bobbing during refill
+      flArmG.rotation.z = ph === 0 ? -0.32 + 0.34 * sm(S.u) : 0.02;
+      rawWater.scale.y = ph === 0 ? 0.55 + 0.45 * sm(S.u) : 1.0;
+
+      // Heater coil glow & boiling bubbles in hot tank
+      setEm(K.mat("hotTank", "copper", "hc"), [1.0, 0.32, 0.06], S.boilGlow * 1.4);
+      hotWaterMat.emissiveIntensity = 0.18 + S.boilGlow * 0.65;
+      for (const b of bubbles) {
+        const cyc = (t * 0.95 + b.userData.seed) % 1;
+        b.position.set(Math.sin(b.userData.seed * 7) * 0.032, 0.36 + cyc * 0.125, -0.02 + Math.cos(b.userData.seed * 5) * 0.028);
+        b.material.opacity = ph === 1 ? Math.sin(cyc * Math.PI) * 0.78 : ph === 2 ? Math.sin(cyc * Math.PI) * 0.25 : 0;
+      }
+
+      // Heat exchanger warm thermal glow
+      setEm(K.mat("heatExchanger", "copper", "hx"), [1.0, 0.58, 0.12], S.hxFlow * 0.95);
+      // Warm tank gentle pulse on Step 4
+      warmWaterMat.emissiveIntensity = 0.15 + S.warmFill * 0.45;
+      // Cold tank & evaporator icy cyan glow + compressor fan spin on Step 5
+      setEm(K.mat("coldTank", "blue", "ev"), [0.15, 0.85, 1.0], S.chillOn * 1.05);
+      coldWaterMat.emissiveIntensity = 0.18 + S.chillOn * 0.55;
+      fanG.rotation.z -= ph === 4 ? 0.28 : 0.03;
+
+      // Inlet solenoid glow & LED bezel indicators
+      setEm(K.mat("floatValve", "blue", "si"), [0.22, 0.75, 1.0], S.intakeFlow * 0.9);
+      setEm(K.mat("cabinet", "red", "lh"), [1.0, 0.2, 0.2], ph === 1 || S.pourMode === 1 ? 1.1 : 0.25);
+      setEm(K.mat("cabinet", "orange", "lw"), [1.0, 0.65, 0.1], ph === 2 || ph === 3 || S.pourMode === 2 ? 1.0 : 0.25);
+      setEm(K.mat("cabinet", "blue", "lc"), [0.15, 0.82, 1.0], ph === 4 || S.pourMode === 3 ? 1.1 : 0.25);
+
+      // Step 6: cup slides under active tap, child-safety lock slides aside for hot water, cup fills!
+      const cupX = S.pourMode === 1 ? -0.078 : S.pourMode === 3 ? 0.078 : 0.0;
+      cup.position.x += (cupX - cup.position.x) * 0.18;
+      cupFill.position.x = cup.position.x;
+      lockTab.position.x = S.pourMode === 1 ? -0.062 : -0.078;
+      setEm(K.mat("spigots", "brass", "lk"), [1.0, 0.85, 0.2], S.pourMode === 1 ? 1.0 : 0);
+      if (S.pourMode > 0) {
+        const sub = S.pourMode === 1 ? S.u / 0.36 : S.pourMode === 2 ? (S.u - 0.36) / 0.32 : (S.u - 0.68) / 0.32;
+        const fill = clamp(sub, 0.08, 1);
+        cupFill.scale.y = fill;
+        cupFill.position.y = 0.053 + fill * 0.026;
+        cupFillMat.color.setHex(S.pourMode === 1 ? 0xff5a36 : S.pourMode === 2 ? 0xf59e0b : 0x22d3ee);
+      } else {
+        cupFill.scale.y = 0.22; cupFill.position.y = 0.059; cupFillMat.color.setHex(0x38bdf8);
+      }
+
+      fadeLb13(lb, ph);
+      hud.draw(p);
+    }
+  };
 }
