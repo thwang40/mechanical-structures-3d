@@ -138,7 +138,7 @@ export function buildWindowsLaptop() {
     own(K, "motherboard", new THREE.Mesh(box(0.011, 0.007, 0.011), vrmMat), mbG).position.set(-0.085 + i * 0.016, 0.016, -0.095);
   }
   // Side I/O ports (HDMI, USB-A, USB-C)
-  const ioMat = K.mat("motherboard", "chrome", "io");
+  const ioMat = K.mat("motherboard", "steel", "io");
   for (let i = 0; i < 3; i++) {
     own(K, "motherboard", new THREE.Mesh(box(0.018, 0.008, 0.016), ioMat), mbG).position.set(-0.195, 0.015, -0.08 + i * 0.028);
     own(K, "motherboard", new THREE.Mesh(box(0.018, 0.008, 0.016), ioMat), mbG).position.set(0.195, 0.015, -0.08 + i * 0.028);
@@ -158,11 +158,11 @@ export function buildWindowsLaptop() {
 
   // 4. M.2 NVMe SSD & PCIe Slot
   const ssdG = K.group("nvmeSsd");
-  own(K, "nvmeSsd", new THREE.Mesh(box(0.082, 0.003, 0.024), K.mat("nvmeSsd", "purple", "pcb")), ssdG).position.set(0.115, 0.015, 0.006);
+  own(K, "nvmeSsd", new THREE.Mesh(box(0.082, 0.003, 0.024), K.mat("nvmeSsd", "blued", "pcb")), ssdG).position.set(0.115, 0.015, 0.006);
   // NAND flash chips + gold connector
   own(K, "nvmeSsd", new THREE.Mesh(box(0.022, 0.003, 0.016), K.mat("nvmeSsd", "dark", "nand")), ssdG).position.set(0.098, 0.018, 0.006);
   own(K, "nvmeSsd", new THREE.Mesh(box(0.022, 0.003, 0.016), K.mat("nvmeSsd", "dark", "nand2")), ssdG).position.set(0.128, 0.018, 0.006);
-  own(K, "nvmeSsd", new THREE.Mesh(box(0.008, 0.004, 0.024), K.mat("nvmeSsd", "gold", "slot")), ssdG).position.set(0.072, 0.015, 0.006);
+  own(K, "nvmeSsd", new THREE.Mesh(box(0.008, 0.004, 0.024), K.mat("nvmeSsd", "brass", "slot")), ssdG).position.set(0.072, 0.015, 0.006);
   const ssdPulse = glow(ssdG, box(0.084, 0.005, 0.026), 0xa855f7, 0.0);
   ssdPulse.position.set(0.115, 0.019, 0.006);
 
@@ -183,11 +183,11 @@ export function buildWindowsLaptop() {
   // 6. x86 CPU & Discrete GPU Silicon Dies
   const dieG = K.group("cpuGpu");
   // CPU package (left-center)
-  own(K, "cpuGpu", new THREE.Mesh(box(0.044, 0.004, 0.038), K.mat("cpuGpu", "teal", "csub")), dieG).position.set(-0.042, 0.015, -0.048);
-  own(K, "cpuGpu", new THREE.Mesh(box(0.024, 0.004, 0.018), K.mat("cpuGpu", "chrome", "cdie")), dieG).position.set(-0.042, 0.019, -0.048);
+  own(K, "cpuGpu", new THREE.Mesh(box(0.044, 0.004, 0.038), K.mat("cpuGpu", "blued", "csub")), dieG).position.set(-0.042, 0.015, -0.048);
+  own(K, "cpuGpu", new THREE.Mesh(box(0.024, 0.004, 0.018), K.mat("cpuGpu", "steel", "cdie")), dieG).position.set(-0.042, 0.019, -0.048);
   // Discrete GPU package (right-center) + VRAM chips
-  own(K, "cpuGpu", new THREE.Mesh(box(0.048, 0.004, 0.048), K.mat("cpuGpu", "teal", "gsub")), dieG).position.set(0.046, 0.015, -0.048);
-  own(K, "cpuGpu", new THREE.Mesh(box(0.026, 0.004, 0.026), K.mat("cpuGpu", "chrome", "gdie")), dieG).position.set(0.046, 0.019, -0.048);
+  own(K, "cpuGpu", new THREE.Mesh(box(0.048, 0.004, 0.048), K.mat("cpuGpu", "blued", "gsub")), dieG).position.set(0.046, 0.015, -0.048);
+  own(K, "cpuGpu", new THREE.Mesh(box(0.026, 0.004, 0.026), K.mat("cpuGpu", "steel", "gdie")), dieG).position.set(0.046, 0.019, -0.048);
   for (let v = 0; v < 4; v++) {
     own(K, "cpuGpu", new THREE.Mesh(box(0.011, 0.003, 0.009), K.mat("cpuGpu", "dark", "vram")), dieG).position.set(0.026 + v * 0.013, 0.016, -0.014);
   }
@@ -242,8 +242,8 @@ export function buildWindowsLaptop() {
   const scrMesh = own(K, "display", new THREE.Mesh(new THREE.PlaneGeometry(0.388, 0.236), scrMat), dispG);
   scrMesh.position.set(0, 0.138, 0.002);
   // Top-bezel Wi-Fi antennas
-  own(K, "display", new THREE.Mesh(box(0.048, 0.005, 0.004), K.mat("display", "gold", "ant1")), dispG).position.set(-0.11, 0.262, 0.003);
-  own(K, "display", new THREE.Mesh(box(0.048, 0.005, 0.004), K.mat("display", "gold", "ant2")), dispG).position.set(0.11, 0.262, 0.003);
+  own(K, "display", new THREE.Mesh(box(0.048, 0.005, 0.004), K.mat("display", "brass", "ant1")), dispG).position.set(-0.11, 0.262, 0.003);
+  own(K, "display", new THREE.Mesh(box(0.048, 0.005, 0.004), K.mat("display", "brass", "ant2")), dispG).position.set(0.11, 0.262, 0.003);
   const wifiGlow = glow(dispG, new THREE.RingGeometry(0.015, 0.032, 20), 0x3ae07a, 0.0);
   wifiGlow.position.set(0, 0.268, 0.006);
 
@@ -312,7 +312,7 @@ export function buildMacbookLaptop() {
 
   // 1. CNC Unibody Aluminum Enclosure (translucent cutaway upper deck)
   const uniG = K.group("unibody");
-  own(K, "unibody", new THREE.Mesh(rbox(0.40, 0.006, 0.268, 0.004), K.mat("unibody", "silver", "shell")), uniG).position.set(0, 0.003, 0);
+  own(K, "unibody", new THREE.Mesh(rbox(0.40, 0.006, 0.268, 0.004), K.mat("unibody", "steel", "shell")), uniG).position.set(0, 0.003, 0);
   const deckMat = new THREE.MeshPhysicalMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.65, transparent: true, opacity: 0.20, depthWrite: false });
   own(K, "unibody", new THREE.Mesh(rbox(0.398, 0.004, 0.266, 0.003), deckMat), uniG).position.set(0, 0.022, 0);
   // Subtle dark chiclet keyboard area
@@ -344,12 +344,12 @@ export function buildMacbookLaptop() {
   // 4. Apple Silicon SoC + On-Package Unified Memory
   const socG = K.group("appleSilicon");
   // Substrate
-  own(K, "appleSilicon", new THREE.Mesh(box(0.056, 0.003, 0.040), K.mat("appleSilicon", "teal", "pkg")), socG).position.set(0, 0.0135, -0.074);
+  own(K, "appleSilicon", new THREE.Mesh(box(0.056, 0.003, 0.040), K.mat("appleSilicon", "blued", "pkg")), socG).position.set(0, 0.0135, -0.074);
   // Central SoC die (CPU+GPU+NPU)
-  own(K, "appleSilicon", new THREE.Mesh(box(0.024, 0.0035, 0.024), K.mat("appleSilicon", "chrome", "soc")), socG).position.set(-0.008, 0.0165, -0.074);
+  own(K, "appleSilicon", new THREE.Mesh(box(0.024, 0.0035, 0.024), K.mat("appleSilicon", "steel", "soc")), socG).position.set(-0.008, 0.0165, -0.074);
   // Twin Unified Memory chips directly beside die on same package
-  own(K, "appleSilicon", new THREE.Mesh(box(0.014, 0.003, 0.013), K.mat("appleSilicon", "purple", "uma1")), socG).position.set(0.016, 0.0162, -0.082);
-  own(K, "appleSilicon", new THREE.Mesh(box(0.014, 0.003, 0.013), K.mat("appleSilicon", "purple", "uma2")), socG).position.set(0.016, 0.0162, -0.066);
+  own(K, "appleSilicon", new THREE.Mesh(box(0.014, 0.003, 0.013), K.mat("appleSilicon", "blued", "uma1")), socG).position.set(0.016, 0.0162, -0.082);
+  own(K, "appleSilicon", new THREE.Mesh(box(0.014, 0.003, 0.013), K.mat("appleSilicon", "blued", "uma2")), socG).position.set(0.016, 0.0162, -0.066);
   const umaRing = glow(socG, new THREE.RingGeometry(0.018, 0.032, 24), 0xa855f7, 0.0);
   umaRing.rotation.x = -Math.PI / 2;
   umaRing.position.set(0.002, 0.0195, -0.074);
@@ -372,7 +372,7 @@ export function buildMacbookLaptop() {
   own(K, "forceTrackpad", new THREE.Mesh(box(0.068, 0.005, 0.018), K.mat("forceTrackpad", "copper", "taptic")), tpG).position.set(0, 0.012, 0.084);
   // 4 corner strain gauges
   for (const [sx, sz] of [[-0.05, 0.052], [0.05, 0.052], [-0.05, 0.116], [0.05, 0.116]]) {
-    own(K, "forceTrackpad", new THREE.Mesh(box(0.008, 0.003, 0.008), K.mat("forceTrackpad", "gold", "sg")), tpG).position.set(sx, 0.014, sz);
+    own(K, "forceTrackpad", new THREE.Mesh(box(0.008, 0.003, 0.008), K.mat("forceTrackpad", "brass", "sg")), tpG).position.set(sx, 0.014, sz);
   }
   const hapticRing = glow(tpG, new THREE.RingGeometry(0.014, 0.042, 24), 0xf59e0b, 0.0);
   hapticRing.rotation.x = -Math.PI / 2;
@@ -395,7 +395,7 @@ export function buildMacbookLaptop() {
   dispG.position.set(0, 0.019, -0.132);
   dispG.rotation.x = -0.30;
   own(K, "display", new THREE.Mesh(cyl(0.005, 0.005, 0.22, 14), K.mat("display", "dark", "clutch")), dispG).rotation.z = Math.PI / 2;
-  own(K, "display", new THREE.Mesh(rbox(0.398, 0.258, 0.006, 0.003), K.mat("display", "silver", "lid")), dispG).position.set(0, 0.131, -0.003);
+  own(K, "display", new THREE.Mesh(rbox(0.398, 0.258, 0.006, 0.003), K.mat("display", "steel", "lid")), dispG).position.set(0, 0.131, -0.003);
   const scr = makeLaptopScreenTex("mac");
   own(K, "display", new THREE.Mesh(new THREE.PlaneGeometry(0.376, 0.234), new THREE.MeshBasicMaterial({ map: scr.tex })), dispG).position.set(0, 0.132, 0.0015);
 
@@ -466,7 +466,7 @@ export function buildIpadAir() {
   const encG = K.group("enclosure"); tilt.add(encG);
   own(K, "enclosure", new THREE.Mesh(rbox(0.38, 0.011, 0.268, 0.005), K.mat("enclosure", "blue", "frame")), encG).position.set(0, -0.004, 0);
   // Touch ID button on top-left corner edge
-  const tidMat = K.mat("enclosure", "silver", "touchid");
+  const tidMat = K.mat("enclosure", "steel", "touchid");
   own(K, "enclosure", new THREE.Mesh(box(0.022, 0.005, 0.004), tidMat), encG).position.set(-0.155, 0.001, -0.135);
   // Volume buttons
   own(K, "enclosure", new THREE.Mesh(box(0.014, 0.004, 0.004), tidMat), encG).position.set(-0.118, 0.001, -0.135);
@@ -484,9 +484,9 @@ export function buildIpadAir() {
 
   // 3. M-Series SoC & Centered Compact Logic Board
   const lbG = K.group("logicBoard"); tilt.add(lbG);
-  own(K, "logicBoard", new THREE.Mesh(box(0.056, 0.004, 0.215), K.mat("logicBoard", "teal", "pcb")), lbG).position.set(0, 0.002, 0.004);
+  own(K, "logicBoard", new THREE.Mesh(box(0.056, 0.004, 0.215), K.mat("logicBoard", "blued", "pcb")), lbG).position.set(0, 0.002, 0.004);
   // M-series SoC dead center
-  own(K, "logicBoard", new THREE.Mesh(box(0.032, 0.0045, 0.032), K.mat("logicBoard", "chrome", "msoc")), lbG).position.set(0, 0.0055, 0.0);
+  own(K, "logicBoard", new THREE.Mesh(box(0.032, 0.0045, 0.032), K.mat("logicBoard", "steel", "msoc")), lbG).position.set(0, 0.0055, 0.0);
   // Supporting NAND & PMIC
   own(K, "logicBoard", new THREE.Mesh(box(0.022, 0.003, 0.018), K.mat("logicBoard", "dark", "nand")), lbG).position.set(0, 0.0045, 0.048);
   own(K, "logicBoard", new THREE.Mesh(box(0.022, 0.003, 0.018), K.mat("logicBoard", "dark", "pmic")), lbG).position.set(0, 0.0045, -0.048);
@@ -502,7 +502,7 @@ export function buildIpadAir() {
   penG.add(pencil);
   const pBody = own(K, "pencilCoil", new THREE.Mesh(cyl(0.0055, 0.0055, 0.21, 16), K.mat("pencilCoil", "white", "body")), pencil);
   pBody.rotation.z = Math.PI / 2;
-  const pTip = own(K, "pencilCoil", new THREE.Mesh(cyl(0.001, 0.0055, 0.022, 16), K.mat("pencilCoil", "silver", "tip")), pencil);
+  const pTip = own(K, "pencilCoil", new THREE.Mesh(cyl(0.001, 0.0055, 0.022, 16), K.mat("pencilCoil", "steel", "tip")), pencil);
   pTip.rotation.z = Math.PI / 2; pTip.position.set(0.116, 0, 0);
   const coilGlow = glow(penG, new THREE.RingGeometry(0.012, 0.030, 20), 0xa855f7, 0.0);
   coilGlow.position.set(0.015, 0.005, -0.136);
@@ -523,16 +523,16 @@ export function buildIpadAir() {
   own(K, "cameras", new THREE.Mesh(cyl(0.006, 0.006, 0.004, 16), K.mat("cameras", "dark", "fcam")), camG).position.set(0, 0.008, -0.122);
   own(K, "cameras", new THREE.Mesh(cyl(0.003, 0.003, 0.005, 16), K.mat("cameras", "blue", "flens")), camG).position.set(0, 0.009, -0.122);
   // Rear wide camera module (corner)
-  own(K, "cameras", new THREE.Mesh(cyl(0.014, 0.014, 0.006, 20), K.mat("cameras", "silver", "rcam")), camG).position.set(-0.148, -0.009, -0.098);
+  own(K, "cameras", new THREE.Mesh(cyl(0.014, 0.014, 0.006, 20), K.mat("cameras", "steel", "rcam")), camG).position.set(-0.148, -0.009, -0.098);
   const camCone = glow(camG, new THREE.ConeGeometry(0.036, 0.065, 16, 1, true), 0x38bdf8, 0.0);
   camCone.rotation.x = Math.PI; camCone.position.set(0, 0.044, -0.122);
 
   // 7. USB-C Port & Rear Smart Connector Magnetic Pins
   const usbG = K.group("usbCConnector"); tilt.add(usbG);
-  own(K, "usbCConnector", new THREE.Mesh(box(0.014, 0.005, 0.022), K.mat("usbCConnector", "chrome", "usbc")), usbG).position.set(0.186, 0.001, 0);
+  own(K, "usbCConnector", new THREE.Mesh(box(0.014, 0.005, 0.022), K.mat("usbCConnector", "steel", "usbc")), usbG).position.set(0.186, 0.001, 0);
   // 3 gold Smart Connector pins on bottom rear edge
   for (let i = -1; i <= 1; i++) {
-    own(K, "usbCConnector", new THREE.Mesh(cyl(0.004, 0.004, 0.004, 14), K.mat("usbCConnector", "gold", "pin")), usbG).position.set(i * 0.016, -0.008, 0.105);
+    own(K, "usbCConnector", new THREE.Mesh(cyl(0.004, 0.004, 0.004, 14), K.mat("usbCConnector", "brass", "pin")), usbG).position.set(i * 0.016, -0.008, 0.105);
   }
   const usbGlow = glow(usbG, box(0.024, 0.012, 0.030), 0x3ae07a, 0.0);
   usbGlow.position.set(0.194, 0.002, 0);
