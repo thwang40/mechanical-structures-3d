@@ -4371,8 +4371,8 @@ const WDPL = {
 };
 function paintWdp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
   const T = WDPL[lg] || WDPL.en, S = waterDispenserState(tc), st = S.ph;
-  const fs2 = small ? 8.8 : 10;
-  frame([T.a, T.b, T.c]);
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 4, T.a, fs); frame(1, st >= 1 && st <= 4, T.b, fs); frame(2, st === 5, T.c, fs);
   { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 22);
     g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
     const yOf = (t) => lerp(y1, y0, Math.max(0, Math.min(1, t / 108)));
