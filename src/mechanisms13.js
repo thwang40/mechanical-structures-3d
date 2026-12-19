@@ -465,7 +465,7 @@ export function buildWaterDispenser() {
   // 4. Counterflow Spiral Heat Exchanger (Upper-Right, tube-in-tube)
   const hxG = K.group("heatExchanger");
   const hxJacket = K.add("heatExchanger", cyl(0.036, 0.155, 22), "glass", hxG); hxJacket.position.set(0.125, 0.415, -0.01);
-  const hxCoil = K.add("heatExchanger", helix(0.023, 0.0042, 6.5, 0.132, 120), "copper", hxG, "hx");
+  const hxCoil = K.add("heatExchanger", helix(0.023, 0.132, 6.5, 0.0042), "copper", hxG, "hx");
   hxCoil.position.set(0.125, 0.348, -0.01);
   // Connecting pipes: hot tank top -> HX top, HX bottom -> warm tank
   K.add("heatExchanger", tube([[0.056, 0.48, -0.02], [0.095, 0.48, -0.01], [0.125, 0.48, -0.01]], 0.0055), "red", hxG);
@@ -486,7 +486,7 @@ export function buildWaterDispenser() {
   const ctShell = cutMesh(K, "coldTank", ctPts, "steel", ctG); ctShell.position.set(0.115, 0, -0.015); ctShell.rotation.y = -Math.PI * 0.7;
   const coldWaterMat = new THREE.MeshPhysicalMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.52, roughness: 0.1, emissive: 0x064e63, emissiveIntensity: 0.2 });
   const coldWater = new THREE.Mesh(cyl(0.047, 0.098, 22), coldWaterMat); coldWater.position.set(0.115, 0.248, -0.015); ctG.add(coldWater);
-  const evapCoil = K.add("coldTank", helix(0.060, 0.0042, 6, 0.108, 120), "blue", ctG, "ev");
+  const evapCoil = K.add("coldTank", helix(0.060, 0.108, 6, 0.0042), "blue", ctG, "ev");
   evapCoil.position.set(0.115, 0.198, -0.015);
 
   // 7. Mini Refrigeration Compressor & Condenser (Lower-Rear)

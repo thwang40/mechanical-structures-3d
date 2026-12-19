@@ -4363,11 +4363,11 @@ export function waterDispenserState(tc) {
   return { ph, u, hotT, warmT, coldT, intakeFlow, boilGlow, hxFlow, warmFill, chillOn, pourMode };
 }
 const WDPL = {
-  en: { a: "3-Tank Temps (°C): Hot · Warm · Cold", b: "Thermal & Safety", c: "Stage", s0: "FLOAT REFILL", s1: "100°C STERILIZE", s2: "HX 98→42°C", s3: "BOILED FEED", s4: "CHILL TO 8°C", s5: "3-TEMP + LOCK", note: "100% boiled first · zero raw mix" },
-  "zh-TW": { a: "三膽即時溫度 (°C)：熱 · 溫 · 冰", b: "熱交換與製冷狀態", c: "運作階段", s0: "浮球自動補水", s1: "100°C 煮沸殺菌", s2: "熱交換降溫 42°C", s3: "熟水送溫冰膽", s4: "壓縮機冷至 8°C", s5: "三溫出水＋童鎖", note: "生水先煮沸才降溫・絕不喝生水" },
-  id: { a: "Suhu 3 Tangki (°C): Panas·Hangat·Dingin", b: "Termal & Keamanan", c: "Tahap", s0: "ISI PELAMPUNG", s1: "DIDIH 100°C", s2: "HX 98→42°C", s3: "PASOK MATANG", s4: "DINGIN 8°C", s5: "3 SUHU + KUNCI", note: "100% dididihkan dulu · tanpa air mentah" },
-  ja: { a: "3タンク温度 (°C)：熱湯・温水・冷水", b: "熱交換＆冷却状態", c: "作動段階", s0: "フロート自動給水", s1: "100°C 沸騰殺菌", s2: "熱交換 98→42°C", s3: "沸騰水のみ分配", s4: "コンプレッサ 8°C", s5: "3温度＋安全ロック", note: "全量沸騰後に冷却・生水混入ゼロ" },
-  fr: { a: "Temp. 3 cuves (°C) : Chaude·Tiède·Froide", b: "Thermique & Sûreté", c: "Étape", s0: "APPOINT FLOTTEUR", s1: "ÉBULLITION 100°C", s2: "ÉCH. 98→42°C", s3: "EAU BOUILLIE", s4: "FROID 8°C", s5: "3 TEMP. + SÉCU", note: "100 % bouillie d’abord · zéro eau crue" },
+  en: { a: "3-Tank Temps (°C): Hot · Warm · Cold", b: "Thermal & Safety", c: "Stage", s0: "FLOAT REFILL", s1: "100°C STERILIZE", s2: "HX 98→42°C", s3: "BOILED FEED", s4: "CHILL TO 8°C", s5: "3-TEMP + LOCK", note: "100% boiled first" },
+  "zh-TW": { a: "三膽即時溫度 (°C)：熱 · 溫 · 冰", b: "熱交換與製冷狀態", c: "運作階段", s0: "浮球自動補水", s1: "100°C 煮沸殺菌", s2: "熱交換降溫 42°C", s3: "熟水送溫冰膽", s4: "壓縮機冷至 8°C", s5: "三溫出水＋童鎖", note: "100% 先煮沸・不喝生水" },
+  id: { a: "Suhu 3 Tangki (°C): Panas·Hangat·Dingin", b: "Termal & Keamanan", c: "Tahap", s0: "ISI PELAMPUNG", s1: "DIDIH 100°C", s2: "HX 98→42°C", s3: "PASOK MATANG", s4: "DINGIN 8°C", s5: "3 SUHU + KUNCI", note: "100% dididihkan dulu" },
+  ja: { a: "3タンク温度 (°C)：熱湯・温水・冷水", b: "熱交換＆冷却状態", c: "作動段階", s0: "フロート自動給水", s1: "100°C 沸騰殺菌", s2: "熱交換 98→42°C", s3: "沸騰水のみ分配", s4: "コンプレッサ 8°C", s5: "3温度＋安全ロック", note: "全量沸騰後・生水ゼロ" },
+  fr: { a: "Temp. 3 cuves (°C) : Chaude·Tiède·Froide", b: "Thermique & Sûreté", c: "Étape", s0: "APPOINT FLOTTEUR", s1: "ÉBULLITION 100°C", s2: "ÉCH. 98→42°C", s3: "EAU BOUILLIE", s4: "FROID 8°C", s5: "3 TEMP. + SÉCU", note: "100 % bouillie d’abord" },
 };
 function paintWdp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
   const T = WDPL[lg] || WDPL.en, S = waterDispenserState(tc), st = S.ph;
