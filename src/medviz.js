@@ -4556,6 +4556,207 @@ paintLcd.cols = [0.46, 0.26, 0.28];
 export const makeLcdProjectorHud = () => makeHud("lcdProjector", "lcd-hud", "🌈", "Hide / show diagram", paintLcd);
 
 
+
+// ── Windows Laptop (v37, #74) ──
+export const WINLAP_T = 36, WINLAP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function windowsLaptopState(tc) {
+  const ph = stepIdx(WINLAP_STEPS, tc), u = (tc - WINLAP_STEPS[ph][0]) / 6;
+  const vrmOn = ph === 0 ? 0.35 + 0.65 * sm(u) : 1.0;
+  const ssdLoad = ph === 1 ? 0.3 + 0.7 * sm(u) : ph > 1 ? 0.45 : 0.08;
+  const cpuLoad = ph === 2 ? 0.35 + 0.65 * sm(u) : ph >= 3 && ph <= 4 ? 0.92 : ph === 5 ? 0.72 : 0.18;
+  const gpuLoad = ph === 2 ? 0.25 + 0.6 * sm(u) : ph >= 3 && ph <= 4 ? 0.88 : ph === 5 ? 0.8 : 0.12;
+  const dieTemp = ph < 2 ? 42 + 8 * ph : ph === 2 ? 58 + 22 * sm(u) : ph === 3 ? 80 + 8 * Math.sin(u * Math.PI) : ph === 4 ? 86 - 18 * sm(u) : 68 - 4 * sm(u);
+  const fanRpm = ph < 3 ? 1600 + ph * 400 : ph === 3 ? 2800 + 2000 * sm(u) : ph === 4 ? 4800 + 400 * Math.sin(u * TAU) : 3400;
+  const dispOn = ph === 5 ? 0.4 + 0.6 * sm(u) : ph >= 2 ? 0.55 : 0.25;
+  return { ph, u, vrmOn, ssdLoad, cpuLoad, gpuLoad, dieTemp, fanRpm, dispOn };
+}
+const WINLAPL = {
+  en: { a: "CPU/GPU Thermal & Fan RPM", b: "Modularity & TDP", c: "Active Stage", s0: "VRM POWER RAIL", s1: "NVMe SSD LOAD", s2: "SO-DIMM + x86", s3: "HEAT PIPES", s4: "DUAL BLOWERS", s5: "HINGE DISPLAY", note: "x86 + dGPU · Dual Fan" },
+  "zh-TW": { a: "CPU/GPU 溫度與風扇轉速", b: "模組化與功耗", c: "運作階段", s0: "電池與 VRM 穩壓", s1: "NVMe SSD 載入", s2: "記憶體與雙晶片", s3: "銅熱導管傳熱", s4: "雙離心風扇排熱", s5: "轉軸螢幕與天線", note: "x86 + 獨顯 · 雙風扇" },
+  id: { a: "Suhu CPU/GPU & RPM Kipas", b: "Modularitas & TDP", c: "Tahap Aktif", s0: "DAYA VRM", s1: "MUAT NVMe SSD", s2: "SO-DIMM + x86", s3: "PIPA PANAS", s4: "KIPAS GANDA", s5: "LAYAR ENGSEL", note: "x86 + dGPU · Kipas Ganda" },
+  ja: { a: "CPU/GPU温度 & ファン回転", b: "拡張性とTDP", c: "作動段階", s0: "電源とVRM制御", s1: "NVMe SSD読込", s2: "メモリ＆x86", s3: "銅ヒートパイプ", s4: "デュアルファン", s5: "液晶＆Wi-Fi", note: "x86 + dGPU・2基ファン" },
+  fr: { a: "Thermique CPU/GPU & Ventil.", b: "Modularité & TDP", c: "Étape active", s0: "ALIM. & VRM", s1: "CHARG. NVMe", s2: "SO-DIMM + x86", s3: "CALODUCS CU", s4: "DOUBLE SOUFFL.", s5: "ÉCRAN & WI-FI", note: "x86 + dGPU · Double ventil." },
+};
+function paintWinLap(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = WINLAPL[lg] || WINLAPL.en, S = windowsLaptopState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st >= 2 && st <= 4, T.a, fs); frame(1, st <= 2 || st === 4, T.b, fs); frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 21);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    // Thermal curve (orange-red)
+    g.strokeStyle = "#f97316"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const f = i / 36, tSample = f * WINLAP_T, ss = windowsLaptopState(tSample);
+      const px = x0 + f * w, py = y1 - ((ss.dieTemp - 35) / 60) * (y1 - y0 - 4) - 2;
+      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.stroke();
+    // Fan RPM curve (cyan)
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const f = i / 36, tSample = f * WINLAP_T, ss = windowsLaptopState(tSample);
+      const px = x0 + f * w, py = y1 - ((ss.fanRpm - 1200) / 4400) * (y1 - y0 - 4) - 2;
+      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.stroke();
+    // Current time cursor
+    const cx = x0 + (tc / WINLAP_T) * w;
+    g.strokeStyle = "#e2e8f088"; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, y0); g.lineTo(cx, y1); g.stroke();
+    fit(`${Math.round(S.dieTemp)}°C`, x0 + 3, H - (small ? 6 : 8), w * 0.45, fs2 - 0.8, true, "left", "#f97316");
+    fit(`${Math.round(S.fanRpm)} RPM`, x0 + w - 3, H - (small ? 6 : 8), w * 0.52, fs2 - 0.8, true, "right", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const tdp = Math.round(18 + S.cpuLoad * 45 + S.gpuLoad * 52);
+    const barCol = tdp > 85 ? "#f97316" : tdp > 55 ? "#38bdf8" : "#22c55e";
+    fit(`${tdp} W TDP`, cx, small ? 35 : 42, w, small ? 10.5 : 12.5, true, "center", barCol);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
+    g.fillStyle = barCol; g.fillRect(x0, small ? 46 : 54, Math.max(4, w * clamp(tdp / 120, 0.08, 1)), small ? 9 : 11);
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 0 ? "#22c55e" : st === 1 ? "#a855f7" : st === 2 ? "#3b82f6" : st === 3 ? "#f97316" : st === 4 ? "#38bdf8" : "#3ae07a";
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintWinLap.cols = [0.46, 0.26, 0.28];
+export const makeWindowsLaptopHud = () => makeHud("windowsLaptop", "winlaptop-hud", "💻", "Hide / show diagram", paintWinLap);
+
+// ── MacBook Laptop (v37, #75) ──
+export const MACBOOK_T = 36, MACBOOK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function macbookLaptopState(tc) {
+  const ph = stepIdx(MACBOOK_STEPS, tc), u = (tc - MACBOOK_STEPS[ph][0]) / 6;
+  const battOn = ph === 0 ? 0.35 + 0.65 * sm(u) : 1.0;
+  const socOn = ph >= 1 ? (ph === 1 ? 0.35 + 0.65 * sm(u) : 1.0) : 0.25;
+  const umaCpu = ph === 2 ? 0.4 + 0.55 * sm(u) : ph >= 1 ? 0.55 : 0.2;
+  const umaGpu = ph === 2 ? 0.35 + 0.6 * sm(u) : ph === 5 ? 0.8 : 0.22;
+  const umaNpu = ph === 2 ? 0.3 + 0.55 * Math.sin(u * Math.PI) : ph >= 1 ? 0.38 : 0.15;
+  const tempC = ph < 2 ? 34 + ph * 4 : ph === 2 ? 42 + 10 * sm(u) : ph === 3 ? 52 - 11 * sm(u) : 41;
+  const watt = Math.round(6 + umaCpu * 8 + umaGpu * 10 + umaNpu * 5);
+  const hapticPulse = ph === 4 ? Math.abs(Math.sin(u * 3 * Math.PI)) : 0;
+  const avOn = ph === 5 ? 0.4 + 0.6 * sm(u) : ph >= 2 ? 0.5 : 0.25;
+  return { ph, u, battOn, socOn, umaCpu, umaGpu, umaNpu, tempC, watt, hapticPulse, avOn };
+}
+const MACBOOKL = {
+  en: { a: "Unified Memory Pool & Thermal", b: "Architecture", c: "Active Stage", s0: "TERRACED BATT", s1: "APPLE SILICON", s2: "ZERO-COPY UMA", s3: "HEAT SPREADER", s4: "FORCE TOUCH", s5: "RETINA + AUDIO", note: "Apple Silicon · Unibody" },
+  "zh-TW": { a: "統一記憶體頻寬與低功耗散熱", b: "一體架構", c: "運作階段", s0: "階梯高密電池", s1: "Apple Silicon", s2: "零複製統一記憶體", s3: "低功耗均熱散熱", s4: "壓感觸控與馬達", s5: "對消喇叭與螢幕", note: "Apple Silicon · 一體鋁殼" },
+  id: { a: "Memori Terpadu & Termal", b: "Arsitektur", c: "Tahap Aktif", s0: "BATERAI BERTINGKAT", s1: "APPLE SILICON", s2: "MEMORI TERPADU", s3: "PENYEBAR PANAS", s4: "FORCE TOUCH", s5: "RETINA + AUDIO", note: "Apple Silicon · Unibody" },
+  ja: { a: "ユニファイドメモリ & 放熱", b: "設計構造", c: "作動段階", s0: "段差大容量電池", s1: "Apple Silicon", s2: "ゼロコピー共有", s3: "静音放熱ダクト", s4: "感圧トラックパッド", s5: "Retina＆音響", note: "Apple Silicon・一体筐体" },
+  fr: { a: "Mémoire unifiée & Thermique", b: "Architecture", c: "Étape active", s0: "BATT. ÉTAGÉE", s1: "APPLE SILICON", s2: "MÉMOIRE UNIFIÉE", s3: "DISSIPATEUR ALU", s4: "FORCE TOUCH", s5: "RETINA + AUDIO", note: "Apple Silicon · Unibody" },
+};
+function paintMacBook(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = MACBOOKL[lg] || MACBOOKL.en, S = macbookLaptopState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st >= 1 && st <= 3, T.a, fs); frame(1, st === 0 || st === 1 || st === 4, T.b, fs); frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 23 : 26, bh = small ? 8 : 10, gap = small ? 4 : 5;
+    const rows = [
+      ["CPU", S.umaCpu, "#38bdf8"],
+      ["GPU", S.umaGpu, "#a855f7"],
+      ["NPU", S.umaNpu, "#22c55e"],
+    ];
+    const lblW = small ? 26 : 30, bw = w - lblW - 4;
+    rows.forEach(([lbl, val, col], i) => {
+      const ry = y0 + i * (bh + gap);
+      fit(lbl, x0, ry + bh - 1, lblW, fs2 - 1.0, true, "left", col);
+      g.fillStyle = C.grid; g.fillRect(x0 + lblW + 2, ry, bw, bh);
+      g.fillStyle = col; g.fillRect(x0 + lblW + 2, ry, Math.max(4, bw * val), bh);
+    });
+    fit("CPU/GPU/NPU Shared Pool", x0 + 2, H - (small ? 6 : 8), w * 0.68, fs2 - 1.2, false, "left", C.mute);
+    fit(`${Math.round(S.tempC)}°C`, x0 + w - 2, H - (small ? 6 : 8), w * 0.28, fs2 - 0.8, true, "right", "#22c55e");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 4 ? "#f59e0b" : "#38bdf8";
+    const effPct = clamp(1 - (S.watt - 8) / 40, 0.35, 0.96);
+    fit(`${S.watt} W · 150 GB/s`, cx, small ? 35 : 42, w, small ? 10 : 12, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
+    g.fillStyle = "#22c55e"; g.fillRect(x0, small ? 46 : 54, Math.max(4, w * effPct), small ? 9 : 11);
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 0 ? "#22c55e" : st === 1 ? "#38bdf8" : st === 2 ? "#a855f7" : st === 3 ? "#14b8a6" : st === 4 ? "#f59e0b" : "#3ae07a";
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintMacBook.cols = [0.46, 0.26, 0.28];
+export const makeMacbookLaptopHud = () => makeHud("macbookLaptop", "macbook-hud", "🍎", "Hide / show diagram", paintMacBook);
+
+// ── iPad Air Tablet (v37, #76) ──
+export const IPADAIR_T = 36, IPADAIR_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function ipadAirState(tc) {
+  const ph = stepIdx(IPADAIR_STEPS, tc), u = (tc - IPADAIR_STEPS[ph][0]) / 6;
+  const battL = 0.86 + 0.04 * Math.sin(tc * 0.4);
+  const battR = 0.86 - 0.03 * Math.sin(tc * 0.4);
+  const touchActive = ph === 1 ? 1.0 : ph >= 2 ? 0.35 : 0.1;
+  const touchX = 0.5 + 0.32 * Math.cos(u * TAU * 1.2);
+  const touchY = 0.5 + 0.28 * Math.sin(u * TAU * 1.2);
+  const pencilPct = ph === 2 ? Math.round(62 + 36 * sm(u)) : ph > 2 ? 98 : 62;
+  const socLoad = ph === 3 ? 0.35 + 0.6 * sm(u) : ph === 4 ? 0.65 : 0.28;
+  const spkOn = ph === 4 ? 0.4 + 0.6 * sm(u) : 0.15;
+  const usbOn = ph === 5 ? 0.4 + 0.6 * sm(u) : 0.15;
+  return { ph, u, battL, battR, touchActive, touchX, touchY, pencilPct, socLoad, spkOn, usbOn };
+}
+const IPADAIRL = {
+  en: { a: "Touch Grid · Pencil & Dual Batt", b: "Ultra-Thin Profile", c: "Active Stage", s0: "DUAL BATTERY", s1: "LAMINATED TOUCH", s2: "PENCIL COIL", s3: "M-SERIES SoC", s4: "STEREO + CAM", s5: "USB-C + PINS", note: "~6.1 mm · Laminated Glass" },
+  "zh-TW": { a: "觸控網格・磁吸充電與雙電池", b: "超薄機身結構", c: "運作階段", s0: "雙翼薄型電池", s1: "全貼合電容觸控", s2: "磁吸感應充電", s3: "居中 M 晶片散熱", s4: "四喇叭與鏡頭", s5: "USB-C 與接點", note: "~6.1 mm · 全貼合玻璃" },
+  id: { a: "Sentuh · Pencil & Baterai Ganda", b: "Profil Ultra-Tipis", c: "Tahap Aktif", s0: "BATERAI GANDA", s1: "SENTUH LAMINASI", s2: "KOIL PENCIL", s3: "CHIP M-SERIES", s4: "STEREO + KAMERA", s5: "USB-C + PIN", note: "~6.1 mm · Kaca Laminasi" },
+  ja: { a: "タッチ網・Pencil充電＆2セル", b: "極薄ボディ構造", c: "作動段階", s0: "両翼薄型電池", s1: "フルラミ触控", s2: "磁気ワイヤレス", s3: "中央Mチップ", s4: "ステレオ＆カメラ", s5: "USB-C＆接点", note: "約6.1mm・フルラミ" },
+  fr: { a: "Grille tactile · Pencil & Batt.", b: "Profil ultra-fin", c: "Étape active", s0: "DOUBLE BATTERIE", s1: "TACTILE LAMINÉ", s2: "BOBINE PENCIL", s3: "PUCE M-SERIES", s4: "STÉRÉO + CAM", s5: "USB-C + PINS", note: "~6,1 mm · Verre laminé" },
+};
+function paintIpadAir(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = IPADAIRL[lg] || IPADAIRL.en, S = ipadAirState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st >= 0 && st <= 2, T.a, fs); frame(1, st === 0 || st === 1 || st === 3, T.b, fs); frame(2, st >= 4, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    // Left half: capacitive touch grid
+    const gw = w * 0.42, gh = y1 - y0;
+    g.strokeStyle = C.grid; g.lineWidth = 0.8; g.strokeRect(x0, y0, gw, gh);
+    for (let i = 1; i < 4; i++) {
+      g.beginPath(); g.moveTo(x0 + (gw * i) / 4, y0); g.lineTo(x0 + (gw * i) / 4, y1); g.stroke();
+      g.beginPath(); g.moveTo(x0, y0 + (gh * i) / 4); g.lineTo(x0 + gw, y0 + (gh * i) / 4); g.stroke();
+    }
+    const tx = x0 + S.touchX * gw, ty = y0 + S.touchY * gh;
+    g.fillStyle = st === 1 ? "#38bdf8" : "#38bdf866";
+    g.beginPath(); g.arc(tx, ty, small ? 3.2 : 4, 0, TAU); g.fill();
+    // Right half: Pencil charge % + L/R battery bars
+    const rx = x0 + gw + 7, rw = w - gw - 7, bh = small ? 7 : 8.5, gap = small ? 4 : 5;
+    const bars = [
+      ["Pen", S.pencilPct / 100, "#a855f7"],
+      ["L%", S.battL, "#22c55e"],
+      ["R%", S.battR, "#22c55e"],
+    ];
+    const lw = small ? 22 : 25;
+    bars.forEach(([lbl, val, col], i) => {
+      const ry = y0 + i * (bh + gap);
+      fit(lbl, rx, ry + bh - 0.5, lw, fs2 - 1.2, true, "left", col);
+      g.fillStyle = C.grid; g.fillRect(rx + lw + 2, ry, rw - lw - 2, bh);
+      g.fillStyle = col; g.fillRect(rx + lw + 2, ry, Math.max(3, (rw - lw - 2) * val), bh);
+    });
+    fit(`Pencil ${S.pencilPct}%`, x0 + w / 2, H - (small ? 6 : 8), w, fs2 - 1.0, true, "center", "#a855f7");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 2 ? "#a855f7" : st === 3 ? "#38bdf8" : "#22c55e";
+    const pct = st === 2 ? S.pencilPct / 100 : st === 3 ? S.socLoad : 0.88;
+    fit(st === 2 ? `Coil ${S.pencilPct}%` : "6.1 mm Thin", cx, small ? 35 : 42, w, small ? 10 : 12, true, "center", col);
+    g.fillStyle = C.grid; g.fillRect(x0, small ? 46 : 54, w, small ? 9 : 11);
+    g.fillStyle = col; g.fillRect(x0, small ? 46 : 54, Math.max(4, w * pct), small ? 9 : 11);
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = st === 0 ? "#22c55e" : st === 1 ? "#38bdf8" : st === 2 ? "#a855f7" : st === 3 ? "#f59e0b" : st === 4 ? "#ec4899" : "#3ae07a";
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintIpadAir.cols = [0.46, 0.26, 0.28];
+export const makeIpadAirHud = () => makeHud("ipadAir", "ipadair-hud", "📱", "Hide / show diagram", paintIpadAir);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -4629,4 +4830,7 @@ export const HUD_REGISTRY = {
   waterDispenser: makeWaterDispenserHud,
   dlpProjector: makeDlpProjectorHud,
   lcdProjector: makeLcdProjectorHud,
+  windowsLaptop: makeWindowsLaptopHud,
+  macbookLaptop: makeMacbookLaptopHud,
+  ipadAir: makeIpadAirHud,
 };

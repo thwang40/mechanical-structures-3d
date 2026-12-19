@@ -1,7 +1,7 @@
 // v15: dumps every Indonesian clip as sentence segments for Pocket TTS (scripts/pt-id-jobs.json)
 import { readFileSync, writeFileSync } from "node:fs";
 import { MECHS, CATEGORIES } from "../src/i18n.js";
-import "../src/i18n2.js"; import "../src/i18n3.js"; import "../src/i18n4.js"; import "../src/i18n5.js"; import "../src/i18n6.js"; import "../src/i18n7.js"; import "../src/i18n8.js"; import "../src/i18n9.js"; import "../src/i18n10.js"; import "../src/i18n11.js"; import "../src/i18n12.js"; import "../src/i18n13.js"; import "../src/i18n14.js"; import "../src/i18n15.js"; import "../src/i18n16.js";
+import "../src/i18n2.js"; import "../src/i18n3.js"; import "../src/i18n4.js"; import "../src/i18n5.js"; import "../src/i18n6.js"; import "../src/i18n7.js"; import "../src/i18n8.js"; import "../src/i18n9.js"; import "../src/i18n10.js"; import "../src/i18n11.js"; import "../src/i18n12.js"; import "../src/i18n13.js"; import "../src/i18n14.js"; import "../src/i18n15.js"; import "../src/i18n16.js"; import "../src/i18n17.js";
 import { narrSlots, flatSegments, splitSentences } from "../src/narrseg.js";
 import { stepText } from "../src/speechText.js";
 const jobs = []; let v = 0;

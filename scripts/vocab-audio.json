@@ -8098,5 +8098,230 @@
   "file": "luminance-ex2.mp3",
   "text": "HDR televisions boost peak luminance so sunlit reflections look startlingly lifelike.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "modular-word.mp3",
+  "text": "modular",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "modular-ex1.mp3",
+  "text": "Performance Windows laptops keep modular SO-DIMM memory sticks and M.2 drives so owners can upgrade them with a screwdriver.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "modular-ex2.mp3",
+  "text": "Modular office furniture lets teams rearrange desks and partitions in minutes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "discrete-word.mp3",
+  "text": "discrete",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "discrete-ex1.mp3",
+  "text": "A discrete GPU sits beside the x86 CPU with its own high-speed VRAM for demanding 3D graphics and AI workloads.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "discrete-ex2.mp3",
+  "text": "Engineers break complex software into discrete modules so each piece can be tested independently.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "soldered-word.mp3",
+  "text": "soldered",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "soldered-ex1.mp3",
+  "text": "Ultra-thin laptops use soldered flash storage to shrink the logic board, trading upgradeability for compactness.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "soldered-ex2.mp3",
+  "text": "Make sure the copper wire is cleanly soldered to the terminal so it never shakes loose.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "chassis-word.mp3",
+  "text": "chassis",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chassis-ex1.mp3",
+  "text": "Rubber feet lift the laptop chassis slightly off the desk so twin blower fans can draw in cool air from below.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chassis-ex2.mp3",
+  "text": "Modern electric cars mount the heavy battery pack straight into the aluminum chassis for extra stiffness.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bandwidth-word.mp3",
+  "text": "bandwidth",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bandwidth-ex1.mp3",
+  "text": "On-package unified memory delivers hundreds of gigabytes per second of bandwidth straight to CPU and GPU cores.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bandwidth-ex2.mp3",
+  "text": "Streaming uncompressed 4K video requires far more network bandwidth than listening to audio.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "latency-word.mp3",
+  "text": "latency",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "latency-ex1.mp3",
+  "text": "Zero-copy unified memory and a laminated touch screen keep visual latency so low that sketching feels instantaneous.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "latency-ex2.mp3",
+  "text": "Musicians need low-latency audio interfaces so they hear their guitar notes the exact millisecond they pluck a string.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "unibody-word.mp3",
+  "text": "unibody",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unibody-ex1.mp3",
+  "text": "Carving a MacBook unibody enclosure from one solid block of aluminum eliminates dozens of seams and internal brackets.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unibody-ex2.mp3",
+  "text": "Unibody car construction makes passenger cabins both lighter and stronger in a collision.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "unified-word.mp3",
+  "text": "unified",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unified-ex1.mp3",
+  "text": "Apple Silicon’s unified memory lets the CPU, GPU, and Neural Engine read the same data pool simultaneously without copying.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unified-ex2.mp3",
+  "text": "The hospital rolled out a unified medical record system so doctors in every wing see the same lab results.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "haptic-word.mp3",
+  "text": "haptic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "haptic-ex1.mp3",
+  "text": "Four strain gauges sense finger pressure on the solid glass trackpad and fire the Taptic Engine for a crisp haptic click.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "haptic-ex2.mp3",
+  "text": "Modern game controllers use precision haptic feedback so gravel feels completely different from smooth asphalt.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "terraced-word.mp3",
+  "text": "terraced",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "terraced-ex1.mp3",
+  "text": "Terraced multi-cell batteries fill every spare millimeter inside the tapered aluminum unibody for all-day endurance.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "terraced-ex2.mp3",
+  "text": "Farmers carved terraced rice fields into the steep mountainside to hold rainwater evenly.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "wattage-word.mp3",
+  "text": "wattage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wattage-ex1.mp3",
+  "text": "Because Apple Silicon runs at remarkably low wattage, a thin graphite heat spreader keeps it cool in complete silence.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wattage-ex2.mp3",
+  "text": "Always check the charger’s output wattage before plugging it into a power-hungry laptop.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "enclosure-word.mp3",
+  "text": "enclosure",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "enclosure-ex1.mp3",
+  "text": "Two ultra-thin battery wings sandwich the centered logic board inside a 6.1-millimeter anodized aluminum enclosure.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "enclosure-ex2.mp3",
+  "text": "Outdoor security cameras require weatherproof enclosures to keep rain and dust off the circuit board.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "anodized-word.mp3",
+  "text": "anodized",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "anodized-ex1.mp3",
+  "text": "Anodized aluminum shells resist scratches and corrosion far better than painted metal because the oxide layer is fused into the metal itself.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "anodized-ex2.mp3",
+  "text": "High-end cookware and aerospace brackets often use anodized aluminum to stay light yet tough.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "laminated-word.mp3",
+  "text": "laminated",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "laminated-ex1.mp3",
+  "text": "Fully laminated glass fuses the capacitive touch grid and display panel together so the Apple Pencil tip lands directly on the drawn line.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "laminated-ex2.mp3",
+  "text": "Car windshields are made of laminated safety glass so shards stick to the inner film instead of shattering inward.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "peripheral-word.mp3",
+  "text": "peripheral",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "peripheral-ex1.mp3",
+  "text": "A single high-speed USB-C port connects the iPad Air to 6K monitors, card readers, and fast storage peripherals.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "peripheral-ex2.mp3",
+  "text": "Wireless Bluetooth peripherals keep your desk tidy by eliminating tangled mouse and keyboard cables.",
+  "voice": "en-US-GuyNeural"
  }
 ]
