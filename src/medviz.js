@@ -5931,6 +5931,195 @@ function paintFrenchHorn(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintFrenchHorn.cols = [0.34, 0.36, 0.3];
 export const makeFrenchHornHud = () => makeHud("frenchHorn", "frenchhorn-hud", "📯", "Hide / show diagram", paintFrenchHorn);
 
+// ── #95 Tenor Trombone (v44) ──
+export const TROMBONE_T = 36, TROMBONE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export const TROMBONE_POS = [0, 0.036, 0.074, 0.114, 0.156, 0.2, 0.246];
+export function tromboneState(tc) {
+  const ph = stepIdx(TROMBONE_STEPS, tc), u = (tc - TROMBONE_STEPS[ph][0]) / 6;
+  const buzz = ph === 0 ? sm(Math.min(1, u * 2)) : 1;
+  const air = ph === 0 ? 0.4 * buzz : 1;
+  let ext = 0, pos = 1;
+  if (ph === 2) { const k = Math.min(6, Math.floor(u * 6.999)); pos = k + 1; const f = u * 7 - k; ext = TROMBONE_POS[k] + (k < 6 ? (TROMBONE_POS[k + 1] - TROMBONE_POS[k]) * sm(Math.max(0, (f - 0.5) * 2)) : 0); }
+  if (ph === 3) { const seq = [0, 2, 4, 6, 3, 1]; const k = Math.min(5, Math.floor(u * 6)); pos = seq[k] + 1; ext = TROMBONE_POS[seq[k]]; }
+  if (ph >= 4) { pos = 1; ext = 0; }
+  const rotor = ph === 4 ? sm(Math.min(1, u * 2)) : 0;
+  const water = ph === 5 ? Math.max(0, Math.sin(u * Math.PI * 2)) : 0;
+  return { ph, u, buzz, air, ext, pos, rotor, water };
+}
+const TROMBONEL = {
+  en: { a: "Lip Buzz & Harmonic Series", b: "Slide Position → Pitch", c: "Active Stage", pos: "pos.", F: "F rotor on: −4th", off: "B♭ tenor", s0: "LIPS BUZZ", s1: "AIR ROUNDS THE U-BOW", s2: "SLIDE OUT = LOWER", s3: "7 CONTINUOUS POSITIONS", s4: "F ROTOR ADDS TUBE", s5: "BELL RADIATES" },
+  "zh-TW": { a: "嘴唇振動與泛音列", b: "拉管把位→音高", c: "運作階段", pos: "把位", F: "F 調閥開：降四度", off: "B♭ 次中音", s0: "嘴唇嗡鳴", s1: "空氣繞過 U 形彎管", s2: "拉管推出＝音變低", s3: "七個連續把位", s4: "F 調旋轉閥加管長", s5: "喇叭口傳出聲音" },
+  id: { a: "Dengung Bibir & Deret Harmonik", b: "Posisi Slide → Nada", c: "Tahap Aktif", pos: "pos.", F: "rotor F aktif: −kuart", off: "tenor B♭", s0: "BIBIR BERDENGUNG", s1: "UDARA MEMUTARI TEKUKAN U", s2: "SLIDE KELUAR = LEBIH RENDAH", s3: "7 POSISI MENERUS", s4: "ROTOR F TAMBAH PIPA", s5: "CORONG MEMANCARKAN" },
+  ja: { a: "唇の振動と倍音列", b: "スライド位置→音高", c: "作動段階", pos: "ポジション", F: "F ローター作動：4度下", off: "B♭ テナー", s0: "唇が震える", s1: "空気が U 字管を回る", s2: "伸ばすと低くなる", s3: "連続する 7 ポジション", s4: "F ローターが管を追加", s5: "ベルから放射" },
+  fr: { a: "Vibration des lèvres & harmoniques", b: "Position → hauteur", c: "Étape active", pos: "pos.", F: "barillet fa : −quarte", off: "ténor si♭", s0: "LES LÈVRES VIBRENT", s1: "L’AIR CONTOURNE LE U", s2: "COULISSE SORTIE = PLUS GRAVE", s3: "7 POSITIONS CONTINUES", s4: "BARILLET FA : TUBE EN PLUS", s5: "LE PAVILLON RAYONNE" },
+};
+function paintTrombone(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TROMBONEL[lg] || TROMBONEL.en, S = tromboneState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 1, T.a, fs); frame(1, st >= 2 && st <= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const base = y1 - 4, n = 8;
+    const sel = 2 + Math.floor(((tc % 6) / 6) * 3) - (S.pos - 1 > 3 ? 1 : 0);
+    for (let k = 0; k < n; k++) {
+      const bx = x0 + 4 + k * ((w - 8) / n), bw = (w - 8) / n - 3;
+      const h = (base - y0 - 12) * (1 - k * 0.07);
+      g.fillStyle = k + 1 === sel && S.buzz > 0.3 ? "#fbbf24" : "#d6a94e55";
+      g.fillRect(bx, base - h * S.buzz, bw, h * S.buzz);
+    }
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const ty = y0 + (y1 - y0) * 0.32, xa = x0 + 8, xb = x0 + w - 22;
+    // slide drawing: outer tubes and U bow moving left
+    const extPx = (S.ext / 0.246) * (w * 0.28);
+    g.strokeStyle = "#c9ced6"; g.lineWidth = 2; g.beginPath(); g.moveTo(xa + w * 0.3, ty - 5); g.lineTo(xb, ty - 5); g.moveTo(xa + w * 0.3, ty + 5); g.lineTo(xb, ty + 5); g.stroke();
+    const bx = xa + w * 0.3 - extPx;
+    g.strokeStyle = "#d6a94e"; g.lineWidth = 3; g.beginPath(); g.moveTo(xb - 4, ty - 5); g.lineTo(bx, ty - 5); g.arc(bx, ty, 5, Math.PI / 2, Math.PI * 1.5); g.lineTo(xb - 4, ty + 5); g.stroke();
+    // position ticks
+    const py = y1 - 12;
+    for (let i = 0; i < 7; i++) {
+      const px = xa + (TROMBONE_POS[i] / 0.246) * (xb - xa - 10);
+      const on = i + 1 === S.pos;
+      g.strokeStyle = on ? "#22c55e" : C.mute; g.lineWidth = on ? 2.2 : 1; g.beginPath(); g.moveTo(px, py - (on ? 7 : 4)); g.lineTo(px, py + 4); g.stroke();
+      fit(String(i + 1), px, py + 10, 10, fs2 - 2, on, "center", on ? "#22c55e" : C.mute);
+    }
+    fit(T.pos + " " + S.pos, x0 + w - 3, y0 + 9, w * 0.45, fs2 - 1.4, true, "right", "#22c55e");
+    fit(S.rotor > 0.5 ? T.F : T.off, x0 + 3, y0 + 9, w * 0.55, fs2 - 1.6, true, "left", S.rotor > 0.5 ? "#a855f7" : C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#fb7185", "#7dd3fc", "#38bdf8", "#22c55e", "#a855f7", "#fbbf24"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintTrombone.cols = [0.32, 0.4, 0.28];
+export const makeTromboneHud = () => makeHud("trombone", "trombone-hud", "🎺", "Hide / show diagram", paintTrombone);
+
+// ── #96 Chromatic Harmonica (v44) ──
+export const HARMONICA_T = 36, HARMONICA_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function harmonicaState(tc) {
+  const ph = stepIdx(HARMONICA_STEPS, tc), u = (tc - HARMONICA_STEPS[ph][0]) / 6;
+  const cyc = Math.sin(tc * 1.2) >= 0;
+  const blow = ph === 0 ? sm(Math.min(1, u * 2)) : ph === 1 ? 0 : ph >= 2 ? (ph === 5 ? (cyc ? 1 : 0) : 1) : 0;
+  const draw = ph === 1 ? sm(Math.min(1, u * 2)) : ph === 5 ? (cyc ? 0 : 1) : 0;
+  const slide = ph === 3 ? sm(Math.min(1, u * 2)) * (u > 0.75 ? 1 - sm((u - 0.75) * 4) : 1) : ph === 4 ? 1 - sm(Math.min(1, u * 1.5)) : 0;
+  return { ph, u, blow, draw, slide };
+}
+const HARMONICAL = {
+  en: { a: "Blow & Draw Reeds", b: "Chromatic Slide", c: "Active Stage", bl: "blow", dr: "draw", nat: "natural", sharp: "slide: +½ step", s0: "BLOW: OUTER REEDS", s1: "DRAW: INNER REEDS", s2: "COMB CHANNELS", s3: "SLIDE RAISES SEMITONE", s4: "SPRING RETURNS SLIDE", s5: "COVERS SHAPE TONE" },
+  "zh-TW": { a: "吹氣與吸氣簧片", b: "半音階推桿", c: "運作階段", bl: "吹", dr: "吸", nat: "原音", sharp: "推桿：升半音", s0: "吹：外側簧片", s1: "吸：內側簧片", s2: "琴格氣道", s3: "推桿升高半音", s4: "彈簧推回推桿", s5: "蓋板塑造音色" },
+  id: { a: "Lidah Tiup & Hisap", b: "Slide Kromatik", c: "Tahap Aktif", bl: "tiup", dr: "hisap", nat: "asli", sharp: "slide: +½ nada", s0: "TIUP: LIDAH LUAR", s1: "HISAP: LIDAH DALAM", s2: "SALURAN SISIR", s3: "SLIDE NAIK SEMITON", s4: "PEGAS MENGEMBALIKAN", s5: "PENUTUP MEMBENTUK NADA" },
+  ja: { a: "吹きと吸いのリード", b: "半音スライド", c: "作動段階", bl: "吹く", dr: "吸う", nat: "元の音", sharp: "スライド：半音上", s0: "吹く：外側リード", s1: "吸う：内側リード", s2: "櫛の空気路", s3: "スライドで半音上", s4: "ばねが戻す", s5: "カバーが音色を作る" },
+  fr: { a: "Anches soufflées & aspirées", b: "Coulisseau chromatique", c: "Étape active", bl: "soufflé", dr: "aspiré", nat: "naturel", sharp: "poussoir : +½ ton", s0: "SOUFFLER : ANCHES EXT.", s1: "ASPIRER : ANCHES INT.", s2: "CANAUX DU SOM mier".replace(" ", ""), s3: "LE POUSSOIR MONTE D’UN ½ TON", s4: "LE RESSORT RAPPELLE", s5: "CAPOTS ET TIMBRE" },
+};
+function paintHarmonica(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = HARMONICAL[lg] || HARMONICAL.en, S = harmonicaState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 1, T.a, fs); frame(1, st === 3 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const mid = (y0 + y1) / 2 + 2, xa = x0 + 6, xb = x0 + w * 0.62;
+    // reed plate
+    g.fillStyle = "#e6c46a"; g.fillRect(xa, mid - 1.5, xb - xa, 3);
+    // blow reed above, draw reed below
+    const vb = S.blow * Math.sin(tc * 26) * 6, vd = S.draw * Math.sin(tc * 22) * 6;
+    g.strokeStyle = "#7dd3fc"; g.lineWidth = 2.2; g.globalAlpha = S.blow > 0.1 ? 1 : 0.45; g.beginPath(); g.moveTo(xa + 3, mid - 3); g.lineTo(xb - 3, mid - 3 - vb); g.stroke(); g.globalAlpha = 1;
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2.2; g.globalAlpha = S.draw > 0.1 ? 1 : 0.45; g.beginPath(); g.moveTo(xa + 3, mid + 3); g.lineTo(xb - 3, mid + 3 + vd); g.stroke(); g.globalAlpha = 1;
+    // airflow arrow
+    const dir = S.blow > 0.2 ? 1 : S.draw > 0.2 ? -1 : 0;
+    if (dir) { const ax = x0 + w * 0.8; g.strokeStyle = dir > 0 ? "#7dd3fc" : "#38bdf8"; g.fillStyle = g.strokeStyle; g.lineWidth = 2; g.beginPath(); g.moveTo(ax + dir * 10, mid); g.lineTo(ax - dir * 10, mid); g.stroke(); g.beginPath(); g.moveTo(ax - dir * 12, mid); g.lineTo(ax - dir * 6, mid - 4); g.lineTo(ax - dir * 6, mid + 4); g.closePath(); g.fill(); }
+    fit(S.draw > 0.2 ? T.dr : T.bl, x0 + w - 3, y1 - 3, w * 0.4, fs2 - 1.4, true, "right", S.draw > 0.2 ? "#38bdf8" : "#7dd3fc");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const my = y0 + (y1 - y0) * 0.42, mh = (y1 - y0) * 0.36;
+    // mouthpiece with two rows of holes
+    g.fillStyle = "#94a3b855"; g.fillRect(x0 + 6, my - mh / 2, w - 12, mh);
+    const n = 6, hw = (w - 20) / n;
+    for (let i = 0; i < n; i++) { const hx = x0 + 10 + i * hw; g.fillStyle = "#0f172a"; g.fillRect(hx, my - mh / 2 + 2, hw - 4, mh / 2 - 3); g.fillRect(hx, my + 1, hw - 4, mh / 2 - 3); }
+    // slide bar holes, shifted when pressed
+    const sh = S.slide * hw * 0.5;
+    g.fillStyle = S.slide > 0.5 ? "#a855f7cc" : "#e2e8f0aa";
+    for (let i = 0; i < n; i++) { const hx = x0 + 10 + i * hw + hw * 0.45 - sh; g.fillRect(hx, my - mh / 2 - 4, 2.5, mh + 8); }
+    // spring
+    const sx0 = x0 + w - 6, sl = 10 * (1 - 0.4 * S.slide);
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 1; g.beginPath(); for (let k = 0; k <= 10; k++) { const yy = my - sl / 2 + (k / 10) * sl; k ? g.lineTo(sx0 - 3 + (k % 2) * 3, yy) : g.moveTo(sx0, yy); } g.stroke();
+    fit(S.slide > 0.5 ? T.sharp : T.nat, x0 + w - 3, y1 - 3, w * 0.8, fs2 - 1.4, true, "right", S.slide > 0.5 ? "#a855f7" : C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#7dd3fc", "#38bdf8", "#22c55e", "#a855f7", "#fb923c", "#fbbf24"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintHarmonica.cols = [0.36, 0.36, 0.28];
+export const makeHarmonicaHud = () => makeHud("harmonica", "harmonica-hud", "🎵", "Hide / show diagram", paintHarmonica);
+
+// ── #97 Great Highland Bagpipe (v44) ──
+export const BAGPIPE_T = 36, BAGPIPE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function bagpipeState(tc) {
+  const ph = stepIdx(BAGPIPE_STEPS, tc), u = (tc - BAGPIPE_STEPS[ph][0]) / 6;
+  const blow = ph === 0 ? sm(Math.min(1, u * 2)) : ph === 1 ? (Math.sin(u * Math.PI * 2) > 0 ? 1 : 0) * 0.9 : ph === 3 ? (Math.sin(tc * 1.5) > 0.3 ? 0.8 : 0) : 0.3;
+  const valve = ph === 0 ? 1 : ph === 1 ? (blow > 0.3 ? 1 : 0) : blow > 0.3 ? 1 : 0;
+  const pressure = ph <= 1 ? (ph === 1 ? 0.7 : 0.5 * blow) : 1;
+  const squeeze = ph === 3 ? 0.5 + 0.5 * Math.sin(tc * 1.6) : ph > 3 ? 0.6 : 0;
+  const drones = ph >= 4 ? 1 : ph === 3 ? 0.6 : 0;
+  const chanter = ph === 5 ? 1 : ph === 4 ? 0.3 : 0;
+  return { ph, u, blow, valve, pressure, squeeze, drones, chanter };
+}
+const BAGPIPEL = {
+  en: { a: "Blowpipe & Check Valve", b: "Bag Pressure", c: "Active Stage", op: "valve open", cl: "valve shut", pr: "pressure", s0: "BREATH ENTERS BLOWPIPE", s1: "CHECK VALVE CLOSES", s2: "BAG STORES AIR", s3: "ARM KEEPS PRESSURE", s4: "DRONES SOUND ON", s5: "CHANTER PLAYS MELODY" },
+  "zh-TW": { a: "吹管與止回閥", b: "氣囊壓力", c: "運作階段", op: "閥門打開", cl: "閥門關閉", pr: "壓力", s0: "氣息進入吹管", s1: "止回閥關閉", s2: "氣囊儲存空氣", s3: "手臂維持壓力", s4: "低音管持續發聲", s5: "旋律管吹奏曲調" },
+  id: { a: "Pipa Tiup & Katup Searah", b: "Tekanan Kantung", c: "Tahap Aktif", op: "katup terbuka", cl: "katup tertutup", pr: "tekanan", s0: "NAPAS MASUK PIPA TIUP", s1: "KATUP SEARAH MENUTUP", s2: "KANTUNG MENYIMPAN UDARA", s3: "LENGAN MENJAGA TEKANAN", s4: "DRONE TERUS BERBUNYI", s5: "CHANTER MEMAINKAN MELODI" },
+  ja: { a: "ブローパイプと逆止弁", b: "バッグの圧力", c: "作動段階", op: "弁が開く", cl: "弁が閉じる", pr: "圧力", s0: "息がブローパイプへ", s1: "逆止弁が閉じる", s2: "バッグが空気を蓄える", s3: "腕で圧力を保つ", s4: "ドローンが鳴り続ける", s5: "チャンターが旋律を奏でる" },
+  fr: { a: "Porte-vent & clapet", b: "Pression de la poche", c: "Étape active", op: "clapet ouvert", cl: "clapet fermé", pr: "pression", s0: "LE SOUFFLE ENTRE", s1: "LE CLAPET SE FERME", s2: "LA POCHE STOCKE L’AIR", s3: "LE BRAS GARDE LA PRESSION", s4: "BOURDONS CONTINUS", s5: "LE LEVRIAD JOUE LA MÉLODIE".replace("LEVRIAD", "CHALUMEAU") },
+};
+function paintBagpipe(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = BAGPIPEL[lg] || BAGPIPEL.en, S = bagpipeState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 1, T.a, fs); frame(1, st === 2 || st === 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const mid = (y0 + y1) / 2 - 3, xa = x0 + 5, xb = x0 + w - 5;
+    g.strokeStyle = "#8a5a34"; g.lineWidth = 2; g.strokeRect(xa, mid - 9, xb - xa, 18);
+    // flap hinged at top
+    const open = S.valve;
+    g.save(); g.translate(xa + (xb - xa) * 0.45, mid - 8); g.rotate(open * 0.9);
+    g.strokeStyle = open > 0.5 ? "#22c55e" : "#ef4444"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 16); g.stroke(); g.restore();
+    // airflow dots
+    if (S.blow > 0.2) for (let i = 0; i < 4; i++) { const k = ((tc * 0.8 + i / 4) % 1); g.fillStyle = "#7dd3fc"; g.beginPath(); g.arc(xa + 3 + k * (xb - xa) * 0.4, mid + 2, 1.8, 0, TAU); g.fill(); }
+    fit(open > 0.5 ? T.op : T.cl, x0 + w - 3, y1 - 3, w * 0.8, fs2 - 1.4, true, "right", open > 0.5 ? "#22c55e" : "#ef4444");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const gx0 = x0 + 5, gx1 = x0 + w - 5, gy0 = y0 + 6, gy1 = y1 - 14;
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 50; i++) {
+      const f = i / 50, tt = tc - (1 - f) * 6;
+      const SS = bagpipeState(Math.max(0, Math.min(35.99, tt)));
+      const pr = Math.min(1, SS.pressure * 0.75 + SS.squeeze * 0.25 + (SS.blow > 0.3 ? 0.05 : 0));
+      const yy = gy1 - pr * (gy1 - gy0) + Math.sin(tt * 9) * 1.2 * SS.squeeze;
+      i ? g.lineTo(gx0 + f * (gx1 - gx0), yy) : g.moveTo(gx0 + f * (gx1 - gx0), yy);
+    }
+    g.stroke();
+    fit(T.pr, x0 + w - 3, y0 + 9, w * 0.5, fs2 - 1.6, false, "right", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#7dd3fc", "#22c55e", "#38bdf8", "#fb923c", "#fbbf24", "#fb7185"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintBagpipe.cols = [0.34, 0.36, 0.3];
+export const makeBagpipeHud = () => makeHud("bagpipe", "bagpipe-hud", "🎶", "Hide / show diagram", paintBagpipe);
+
 
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
@@ -6026,4 +6215,7 @@ export const HUD_REGISTRY = {
   erhu: makeErhuHud,
   flute: makeFluteHud,
   frenchHorn: makeFrenchHornHud,
+  trombone: makeTromboneHud,
+  harmonica: makeHarmonicaHud,
+  bagpipe: makeBagpipeHud,
 };

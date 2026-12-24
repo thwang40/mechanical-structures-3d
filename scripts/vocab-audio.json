@@ -9583,5 +9583,215 @@
   "file": "divert-ex2.mp3",
   "text": "The police diverted traffic away from the accident.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "glissando-word.mp3",
+  "text": "glissando",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "glissando-ex1.mp3",
+  "text": "Pushing the outer slide out lengthens the air column, and a smooth move makes a glissando.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "glissando-ex2.mp3",
+  "text": "The singer ended the phrase with a dramatic glissando.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "lengthen-word.mp3",
+  "text": "lengthen",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lengthen-ex1.mp3",
+  "text": "Pulling the outer slide out lengthens the air path, so the pitch falls.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lengthen-ex2.mp3",
+  "text": "Daylight lengthens as spring approaches.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "attachment-word.mp3",
+  "text": "attachment",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "attachment-ex1.mp3",
+  "text": "Many tenor trombones also have an F attachment that lowers every note by a perfect fourth.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "attachment-ex2.mp3",
+  "text": "Please see the attachment for the full report.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "flared-word.mp3",
+  "text": "flared",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flared-ex1.mp3",
+  "text": "Finally the tube widens into a flared bell that radiates the bright, powerful sound.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flared-ex2.mp3",
+  "text": "She wore flared jeans in the photo.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "moisture-word.mp3",
+  "text": "moisture",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "moisture-ex1.mp3",
+  "text": "A small water key on the slide bow lets the player drain condensed moisture.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "moisture-ex2.mp3",
+  "text": "Keep the seeds in a dry place away from moisture.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "inhale-word.mp3",
+  "text": "inhale",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inhale-ex1.mp3",
+  "text": "The chromatic harmonica sounds notes both when the player blows and when the player draws (inhales).",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inhale-ex2.mp3",
+  "text": "Inhale slowly through your nose and relax.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slot-word.mp3",
+  "text": "slot",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slot-ex1.mp3",
+  "text": "Each reed can swing freely through a slot in its plate.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slot-ex2.mp3",
+  "text": "I booked a slot at the dentist for Tuesday.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "neighbouring-word.mp3",
+  "text": "neighbouring",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "neighbouring-ex1.mp3",
+  "text": "Separate channels lead the breath to each pair of reeds, so neighbouring notes do not mix.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "neighbouring-ex2.mp3",
+  "text": "We visited a neighbouring town on Sunday.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "flap-word.mp3",
+  "text": "flap",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flap-ex1.mp3",
+  "text": "A small leather flap inside the blowpipe acts as a check valve.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flap-ex2.mp3",
+  "text": "The flag flapped in the strong wind.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hum-word.mp3",
+  "text": "hum",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hum-ex1.mp3",
+  "text": "Each drone has a single cane reed that beats against itself to give a steady low hum.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hum-ex2.mp3",
+  "text": "The refrigerator hums quietly in the kitchen.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "drone-word.mp3",
+  "text": "drone",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drone-ex1.mp3",
+  "text": "Three drones rise over the shoulder: two tenor drones and one longer bass drone.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drone-ex2.mp3",
+  "text": "A drone flew over the field taking photos.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "chanter-word.mp3",
+  "text": "chanter",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chanter-ex1.mp3",
+  "text": "The chanter, held in front with both hands, is the melody pipe.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chanter-ex2.mp3",
+  "text": "The piper adjusted the reed of the chanter.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tartan-word.mp3",
+  "text": "tartan",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tartan-ex1.mp3",
+  "text": "Bags are made of sheepskin or synthetic materials and are often covered with tartan cloth.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tartan-ex2.mp3",
+  "text": "He wore a tartan scarf to the festival.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sheepskin-word.mp3",
+  "text": "sheepskin",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sheepskin-ex1.mp3",
+  "text": "Bags are made of sheepskin or synthetic materials and are often covered with tartan cloth.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sheepskin-ex2.mp3",
+  "text": "The jacket is lined with warm sheepskin.",
+  "voice": "en-US-GuyNeural"
  }
 ]
