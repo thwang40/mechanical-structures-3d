@@ -1,7 +1,7 @@
 // v10: builds src/narr_cues.json — segment start times for every mechanism & part narration MP3,
 // by detecting the real pauses in each file (ffmpeg silencedetect) and matching them to sentence boundaries (same algorithm as 人體結構 v8).
 import { MECHS, CATEGORIES } from "../src/i18n.js";
-import "../src/i18n2.js"; import "../src/i18n3.js"; import "../src/i18n4.js"; import "../src/i18n5.js"; import "../src/i18n6.js"; import "../src/i18n7.js"; import "../src/i18n8.js"; import "../src/i18n9.js"; import "../src/i18n10.js"; import "../src/i18n11.js"; import "../src/i18n12.js"; import "../src/i18n13.js"; import "../src/i18n14.js"; import "../src/i18n15.js"; import "../src/i18n16.js"; import "../src/i18n17.js"; import "../src/i18n18.js"; import "../src/i18n19.js";
+import "../src/i18n2.js"; import "../src/i18n3.js"; import "../src/i18n4.js"; import "../src/i18n5.js"; import "../src/i18n6.js"; import "../src/i18n7.js"; import "../src/i18n8.js"; import "../src/i18n9.js"; import "../src/i18n10.js"; import "../src/i18n11.js"; import "../src/i18n12.js"; import "../src/i18n13.js"; import "../src/i18n14.js"; import "../src/i18n15.js"; import "../src/i18n16.js"; import "../src/i18n17.js"; import "../src/i18n18.js"; import "../src/i18n19.js"; import "../src/i18n20.js";
 import { narrSlots, flatSegments, segWeight } from "../src/narrseg.js";
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";

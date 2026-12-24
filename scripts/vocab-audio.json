@@ -8743,5 +8743,215 @@
   "file": "ligature-ex2.mp3",
   "text": "If the ligature is too loose, the reed can slip and the tone becomes weak.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pluck-word.mp3",
+  "text": "pluck",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pluck-ex1.mp3",
+  "text": "The pins on the cylinder pluck the tuned teeth of the steel comb one by one.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pluck-ex2.mp3",
+  "text": "She learned to pluck the guitar strings gently with her fingertips.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rosin-word.mp3",
+  "text": "rosin",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rosin-ex1.mp3",
+  "text": "Players rub rosin on the horsehair so the bow grips the string instead of sliding silently.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rosin-ex2.mp3",
+  "text": "A block of rosin lasts a violinist for many months of daily practice.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "vibrato-word.mp3",
+  "text": "vibrato",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vibrato-ex1.mp3",
+  "text": "Rocking the finger on the string produces vibrato that makes the violin tone warm and singing.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vibrato-ex2.mp3",
+  "text": "The singer added a gentle vibrato at the end of the long note.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "spruce-word.mp3",
+  "text": "spruce",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spruce-ex1.mp3",
+  "text": "The thin spruce soundboard flexes like a loudspeaker cone when the bridge drives it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spruce-ex2.mp3",
+  "text": "Spruce is light yet stiff, so instrument tops respond quickly to the strings.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ebony-word.mp3",
+  "text": "ebony",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ebony-ex1.mp3",
+  "text": "The smooth fretless ebony fingerboard lets the player slide between notes with ease.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ebony-ex2.mp3",
+  "text": "The black keys of an old piano were made of polished ebony.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bracing-word.mp3",
+  "text": "bracing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bracing-ex1.mp3",
+  "text": "Scalloped X-bracing under the top resists string tension while letting the soundboard flex.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bracing-ex2.mp3",
+  "text": "Engineers added diagonal bracing to keep the steel tower from swaying.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "scalloped-word.mp3",
+  "text": "scalloped",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scalloped-ex1.mp3",
+  "text": "Scalloped braces are thinner at their ends so the soundboard can vibrate more freely.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scalloped-ex2.mp3",
+  "text": "The baker piped a scalloped border of cream around the cake.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "horsehair-word.mp3",
+  "text": "horsehair",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "horsehair-ex1.mp3",
+  "text": "Rosin-coated horsehair grips the violin string and pulls it sideways before it slips.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "horsehair-ex2.mp3",
+  "text": "The antique chair was stuffed with horsehair and covered in velvet.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "transverse-word.mp3",
+  "text": "transverse",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transverse-ex1.mp3",
+  "text": "A plucked guitar string swings in transverse standing waves between the fret and the saddle.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transverse-ex2.mp3",
+  "text": "Transverse beams run across the width of the bridge to support the deck.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "interchangeable-word.mp3",
+  "text": "interchangeable",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "interchangeable-ex1.mp3",
+  "text": "Some music boxes came with several interchangeable cylinders, each carrying a different tune.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "interchangeable-ex2.mp3",
+  "text": "The two batteries are interchangeable, so either one fits the remote.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "fretless-word.mp3",
+  "text": "fretless",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fretless-ex1.mp3",
+  "text": "On a fretless fingerboard the player must place each finger precisely by ear.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fretless-ex2.mp3",
+  "text": "A fretless bass guitar gives a smooth, singing sound between notes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "mahogany-word.mp3",
+  "text": "mahogany",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "mahogany-ex1.mp3",
+  "text": "Curved mahogany sides join the spruce top and back into a hollow resonance chamber.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "mahogany-ex2.mp3",
+  "text": "The dining table was carved from solid mahogany.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sawtooth-word.mp3",
+  "text": "sawtooth",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sawtooth-ex1.mp3",
+  "text": "The stick-slip cycle of the bow drives a sawtooth vibration in the violin string.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sawtooth-ex2.mp3",
+  "text": "The signal generator can output a sawtooth wave for testing audio circuits.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "graduated-word.mp3",
+  "text": "graduated",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "graduated-ex1.mp3",
+  "text": "The graduated teeth of the steel comb get shorter from the bass end to the treble end.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "graduated-ex2.mp3",
+  "text": "The measuring cylinder has graduated markings every ten millilitres.",
+  "voice": "en-US-GuyNeural"
  }
 ]

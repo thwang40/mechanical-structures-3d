@@ -5186,6 +5186,195 @@ function paintTrumpet(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintTrumpet.cols = [0.46, 0.26, 0.28];
 export const makeTrumpetHud = () => makeHud("trumpet", "trumpet-hud", "🎺", "Hide / show diagram", paintTrumpet);
 
+// ── #83 Mechanical Music Box (v40) ──
+export const MBOX_T = 36, MBOX_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function musicBoxState(tc) {
+  const ph = stepIdx(MBOX_STEPS, tc), u = (tc - MBOX_STEPS[ph][0]) / 6;
+  const wind = ph === 0 ? sm(u) : 1 - sm(Math.min(1, (tc - 6) / 24)) * 0.6;
+  const run = ph === 0 ? 0 : ph === 1 ? sm(Math.min(1, u * 2)) : 1;
+  const gov = ph === 0 ? 0 : ph === 1 ? 0.5 * sm(u) : ph === 2 ? 0.5 + 0.5 * sm(u) : 1;
+  const pluck = ph < 3 ? 0 : ph === 3 ? sm(u) : 1;
+  const res = ph === 5 ? 0.4 + 0.6 * sm(u) : ph >= 3 ? 0.3 : 0;
+  const brake = ph === 0 ? 1 : 0;
+  const rpm = gov * 2400 * (ph === 2 ? 0.85 + 0.15 * Math.sin(tc * 3) * (1 - sm(u)) : 1);
+  return { ph, u, wind, run, gov, pluck, res, brake, rpm };
+}
+const MBOXL = {
+  en: { a: "Tuned Comb Teeth · Bass → Treble", b: "Air Governor", c: "Active Stage", bass: "bass", treble: "treble", s0: "WIND SPRING", s1: "GEAR TRAIN", s2: "GOVERNOR", s3: "PINS LIFT TEETH", s4: "TEETH SNAP & RING", s5: "BOX RESONATES", note: "Pinned Cylinder · Air Governor" },
+  "zh-TW": { a: "調音音梳齒 · 低音 → 高音", b: "空氣調速器", c: "運作階段", bass: "低音", treble: "高音", s0: "上緊發條", s1: "減速齒輪", s2: "調速飛輪", s3: "凸點撥齒", s4: "梳齒彈回發聲", s5: "木箱共鳴", note: "凸點音筒 · 空氣調速器" },
+  id: { a: "Gigi Sisir Bernada · Bas → Trebel", b: "Governor Udara", c: "Tahap Aktif", bass: "bas", treble: "trebel", s0: "PUTAR PER", s1: "RODA GIGI", s2: "GOVERNOR", s3: "PIN MENGANGKAT", s4: "GIGI BERDENTING", s5: "KOTAK BERGEMA", note: "Silinder Berpin · Governor Udara" },
+  ja: { a: "音階付き櫛歯 · 低音 → 高音", b: "空気ガバナー", c: "作動段階", bass: "低音", treble: "高音", s0: "ぜんまい巻き上げ", s1: "減速歯車", s2: "ガバナー", s3: "ピンが歯を弾く", s4: "歯が戻って発音", s5: "木箱が共鳴", note: "ピン付きシリンダー · 空気ガバナー" },
+  fr: { a: "Dents du peigne · grave → aigu", b: "Régulateur à ailettes", c: "Étape active", bass: "grave", treble: "aigu", s0: "REMONTAGE", s1: "ENGRENAGES", s2: "RÉGULATEUR", s3: "PICOTS SOULÈVENT", s4: "DENTS VIBRENT", s5: "CAISSE RÉSONNE", note: "Cylindre à picots · Régulateur" },
+};
+function paintMusicBox(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = MBOXL[lg] || MBOXL.en, S = musicBoxState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 3 || st === 4, T.a, fs); frame(1, st === 0 || st === 1 || st === 2, T.b, fs); frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const n = 18, sp = (w - 8) / n, base = y1 - 3;
+    for (let i = 0; i < n; i++) {
+      const f = i / (n - 1), len = (y1 - y0 - 8) * (0.95 - f * 0.5);
+      const phase = (tc * 1.7 + i * 0.37) % 1;
+      const hit = S.pluck * (phase < 0.3 ? 1 - phase / 0.3 : 0);
+      const x = x0 + 4 + sp * i + sp * 0.2, bw = sp * 0.6;
+      const col = f < 0.5 ? "#f59e0b" : "#38bdf8";
+      g.fillStyle = hit > 0.05 ? col : col + "55";
+      g.fillRect(x, base - len, bw, len);
+      if (hit > 0.05) { g.strokeStyle = col; g.lineWidth = 1; for (let k = 1; k <= 2; k++) { g.beginPath(); g.arc(x + bw / 2, base - len - 2, 2 + k * 2.5 * hit, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } }
+    }
+    fit(T.bass, x0 + 4, H - (small ? 6 : 8), w * 0.4, fs2 - 1.4, true, "left", "#f59e0b");
+    fit(T.treble, x0 + w - 3, H - (small ? 6 : 8), w * 0.4, fs2 - 1.4, true, "right", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const by = small ? 26 : 30, bh = small ? 9 : 11;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, by, w, bh);
+    const k = Math.max(0, Math.min(1, S.rpm / 2600));
+    g.fillStyle = "#22d3ee"; g.fillRect(x0 + 1, by + 1, (w - 2) * k, bh - 2);
+    fit(Math.round(S.rpm) + " rpm", cx, by + bh + (small ? 11 : 13), w, fs2 - 0.6, true, "center", "#0891b2");
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.4, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#f59e0b", "#fb923c", "#22d3ee", "#ef4444", "#38bdf8", "#22c55e"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintMusicBox.cols = [0.46, 0.26, 0.28];
+export const makeMusicBoxHud = () => makeHud("musicBox", "musicbox-hud", "🎶", "Hide / show diagram", paintMusicBox);
+
+// ── #84 Acoustic Guitar (v40) ──
+export const GUITAR_T = 36, GUITAR_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function guitarState(tc) {
+  const ph = stepIdx(GUITAR_STEPS, tc), u = (tc - GUITAR_STEPS[ph][0]) / 6;
+  const tune = ph === 0 ? 1 - sm(Math.max(0, (u - 0.7) / 0.3)) : 0;
+  const finger = ph === 1 ? sm(Math.min(1, u * 2)) : ph === 2 ? 1 - sm(Math.max(0, (u - 0.5) / 0.5)) : 0;
+  const pluck = ph === 2 ? 1 : ph >= 3 ? 0.6 : 0;
+  const vib = ph === 2 ? sm(Math.min(1, u * 2.5)) : ph >= 3 ? 1 : ph === 1 ? 0.3 : 0.1;
+  const bridge = ph === 3 ? sm(u) : ph >= 4 ? 1 : ph === 2 ? 0.3 * sm(u) : 0;
+  const top = ph === 3 ? 0.4 * sm(u) : ph === 4 ? 0.4 + 0.6 * sm(u) : ph === 5 ? 1 : 0;
+  const brace = ph === 4 ? sm(u) : ph === 5 ? 1 : 0;
+  const helm = ph === 5 ? sm(u) : 0;
+  return { ph, u, tune, finger, pluck, vib, bridge, top, brace, helm };
+}
+const GUITARL = {
+  en: { a: "String Wave & Soundhole Air", b: "Bridge · X-Bracing", c: "Active Stage", str: "string", air: "air", br: "BRIDGE", xb: "X-BRACE", s0: "TUNE TENSION", s1: "FRET LENGTH", s2: "PLUCKED WAVE", s3: "BRIDGE DRIVES TOP", s4: "X-BRACING FLEX", s5: "HELMHOLTZ BASS", note: "X-Bracing · Helmholtz Cavity" },
+  "zh-TW": { a: "琴弦波形與音孔空氣", b: "琴橋 · X 型音樑", c: "運作階段", str: "弦", air: "空氣", br: "琴橋", xb: "X 音樑", s0: "旋鈕調張力", s1: "琴格定弦長", s2: "撥弦駐波", s3: "琴橋推動面板", s4: "X 音樑彈性", s5: "共鳴腔低音", note: "X 型音樑 · 赫姆霍茲共鳴腔" },
+  id: { a: "Gelombang Senar & Udara Lubang", b: "Bridge · X-Bracing", c: "Tahap Aktif", str: "senar", air: "udara", br: "BRIDGE", xb: "X-BRACE", s0: "SETEL TEGANGAN", s1: "FRET ATUR PANJANG", s2: "GELOMBANG PETIK", s3: "BRIDGE GERAKKAN", s4: "X-BRACING LENTUR", s5: "BASS HELMHOLTZ", note: "X-Bracing · Rongga Helmholtz" },
+  ja: { a: "弦の波形とサウンドホールの空気", b: "ブリッジ · X ブレーシング", c: "作動段階", str: "弦", air: "空気", br: "ブリッジ", xb: "X 支柱", s0: "ペグで張力調整", s1: "フレットで弦長", s2: "弾いた弦の波", s3: "ブリッジが響板へ", s4: "X 支柱がたわむ", s5: "ヘルムホルツ低音", note: "X ブレーシング · ヘルムホルツ共鳴" },
+  fr: { a: "Onde de corde & air de la rosace", b: "Chevalet · barrage en X", c: "Étape active", str: "corde", air: "air", br: "CHEVALET", xb: "BARRAGE X", s0: "TENSION", s1: "FRETTE & LONGUEUR", s2: "CORDE PINCÉE", s3: "CHEVALET → TABLE", s4: "BARRAGE EN X", s5: "BASSE HELMHOLTZ", note: "Barrage en X · Cavité de Helmholtz" },
+};
+function paintGuitar(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = GUITARL[lg] || GUITARL.en, S = guitarState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 1 || st === 2 || st === 5, T.a, fs); frame(1, st === 0 || st === 3 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const split = x0 + w * 0.6, cy = (y0 + y1) * 0.5;
+    const sw = split - x0 - 10, node = S.finger > 0.5 ? 0.3 : 0;
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const f = i / 60, px = x0 + 5 + f * sw;
+      const env = f < node ? 0 : Math.sin(((f - node) / (1 - node)) * Math.PI);
+      const py = cy - env * Math.sin(tc * 14) * (y1 - y0) * 0.36 * S.vib;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    if (node > 0) { g.fillStyle = "#ef4444"; g.beginPath(); g.arc(x0 + 5 + node * sw, cy, 2.6, 0, TAU); g.fill(); }
+    g.strokeStyle = C.grid; g.beginPath(); g.moveTo(split, y0); g.lineTo(split, y1); g.stroke();
+    // soundhole air: plug oscillation
+    const ax0 = split + 6, aw = x0 + w - ax0 - 5, acx = ax0 + aw / 2;
+    g.strokeStyle = "#8a5a2b"; g.lineWidth = 1.4; g.beginPath(); g.arc(acx, cy, Math.min(aw, y1 - y0) * 0.36, 0, TAU); g.stroke();
+    const puff = S.helm * (0.5 + 0.5 * Math.sin(tc * 10));
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.6;
+    for (let k = 1; k <= 3; k++) { g.globalAlpha = S.helm * (1 - k * 0.22); g.beginPath(); g.arc(acx, cy, Math.min(aw, y1 - y0) * (0.36 + k * 0.07 + puff * 0.05), Math.PI * 1.2, Math.PI * 1.8); g.stroke(); }
+    g.globalAlpha = 1;
+    fit(T.str + " " + Math.round(S.vib * 100) + "%", split - 4, H - (small ? 6 : 8), sw, fs2 - 1.4, true, "right", "#f59e0b");
+    fit(T.air, x0 + w - 3, H - (small ? 6 : 8), aw, fs2 - 1.4, true, "right", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    [[T.br, S.bridge, "#fb923c", small ? 23 : 26], [T.xb, S.brace, "#a855f7", small ? 40 : 46]].forEach(([lab, val, col, yy]) => {
+      fit(lab, x0, yy + (small ? 7 : 8), w * 0.45, fs2 - 1.2, true, "left", col);
+      const bx = x0 + w * 0.46, bw = w * 0.54;
+      g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(bx, yy, bw, small ? 8 : 9);
+      g.fillStyle = col; g.fillRect(bx + 1, yy + 1, (bw - 2) * Math.max(0, Math.min(1, val)), (small ? 8 : 9) - 2);
+    });
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.4, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#f59e0b", "#fb923c", "#38bdf8", "#ef4444", "#a855f7", "#22c55e"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintGuitar.cols = [0.42, 0.29, 0.29];
+export const makeGuitarHud = () => makeHud("acousticGuitar", "guitar-hud", "🎸", "Hide / show diagram", paintGuitar);
+
+// ── #85 Violin (v40) ──
+export const VIOLIN_T = 36, VIOLIN_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function violinState(tc) {
+  const ph = stepIdx(VIOLIN_STEPS, tc), u = (tc - VIOLIN_STEPS[ph][0]) / 6;
+  const bow = ph === 0 ? 0.3 + 0.7 * sm(u) : 1;
+  const finger = ph === 1 ? sm(Math.min(1, u * 2)) : ph >= 2 ? 0.6 : 0;
+  const vibrato = ph === 1 ? sm(Math.max(0, (u - 0.4) / 0.3)) : 0;
+  const vib = ph === 0 ? 0.3 + 0.7 * sm(u) : 1;
+  const bridge = ph === 2 ? sm(u) : ph >= 3 ? 1 : ph <= 1 ? 0.3 : 0;
+  const post = ph === 3 ? sm(u) : ph >= 4 ? 1 : 0;
+  const bar = ph === 4 ? sm(u) : ph === 5 ? 1 : 0;
+  const res = ph === 5 ? 0.4 + 0.6 * sm(u) : ph >= 3 ? 0.25 : 0;
+  return { ph, u, bow, finger, vibrato, vib, bridge, post, bar, res };
+}
+const VIOLINL = {
+  en: { a: "Bow Stick-Slip Sawtooth", b: "Soundpost · Bass Bar", c: "Active Stage", stick: "stick", slip: "slip", top: "TOP", back: "BACK", sp: "post", bb: "bar", s0: "STICK-SLIP BOW", s1: "FINGER & VIBRATO", s2: "BRIDGE ROCKS", s3: "SOUNDPOST", s4: "BASS BAR", s5: "F-HOLES RADIATE", note: "Stick-Slip Bow · Soundpost" },
+  "zh-TW": { a: "弓弦黏滑鋸齒波", b: "音柱 · 低音樑", c: "運作階段", stick: "黏住", slip: "滑開", top: "面板", back: "背板", sp: "音柱", bb: "低音樑", s0: "弓弦黏滑", s1: "按弦與揉弦", s2: "琴橋搖動", s3: "音柱傳振", s4: "低音樑分散", s5: "F 孔放音", note: "黏滑運弓 · 音柱" },
+  id: { a: "Gergaji Stick-Slip Busur", b: "Soundpost · Bass Bar", c: "Tahap Aktif", stick: "lengket", slip: "lepas", top: "ATAS", back: "BELAKANG", sp: "tiang", bb: "balok", s0: "BUSUR STICK-SLIP", s1: "JARI & VIBRATO", s2: "BRIDGE BERGOYANG", s3: "SOUNDPOST", s4: "BASS BAR", s5: "LUBANG-F", note: "Busur Stick-Slip · Soundpost" },
+  ja: { a: "弓のスティックスリップ鋸歯波", b: "魂柱 · バスバー", c: "作動段階", stick: "固着", slip: "滑り", top: "表板", back: "裏板", sp: "魂柱", bb: "バスバー", s0: "弓のスティックスリップ", s1: "押弦とビブラート", s2: "駒が揺れる", s3: "魂柱が伝える", s4: "バスバーが分散", s5: "F 字孔から放音", note: "スティックスリップ · 魂柱" },
+  fr: { a: "Dent de scie adhérence-glissement", b: "Âme · barre d’harmonie", c: "Étape active", stick: "adhère", slip: "glisse", top: "TABLE", back: "FOND", sp: "âme", bb: "barre", s0: "ARCHET STICK-SLIP", s1: "DOIGT & VIBRATO", s2: "CHEVALET OSCILLE", s3: "ÂME", s4: "BARRE", s5: "OUÏES RAYONNENT", note: "Archet stick-slip · Âme" },
+};
+function paintViolin(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = VIOLINL[lg] || VIOLINL.en, S = violinState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 1, T.a, fs); frame(1, st === 2 || st === 3 || st === 4, T.b, fs); frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cy = (y0 + y1) * 0.5, amp = (y1 - y0) * 0.34 * S.vib, cycles = 3;
+    g.strokeStyle = "#ef4444"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const f = i / 120, phs = ((f * cycles - tc * 1.2) % 1 + 1) % 1;
+      const saw = phs < 0.78 ? phs / 0.78 * 2 - 1 : 1 - (phs - 0.78) / 0.22 * 2;
+      const px = x0 + 4 + f * (w - 8), py = cy - saw * amp;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    fit(T.stick + " / " + T.slip, x0 + w / 2, H - (small ? 6 : 8), w - 8, fs2 - 1.4, true, "center", "#ef4444");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const topV = Math.max(S.bridge * 0.6, S.bar, S.res), backV = Math.max(S.post, S.res * 0.9);
+    const bw = w * 0.3, yb = H - (small ? 19 : 22), yt = small ? 24 : 28, mh = yb - yt;
+    [[x0 + w * 0.14, topV, "#f59e0b", T.top], [x0 + w * 0.56, backV, "#fb923c", T.back]].forEach(([x, v, col, lab]) => {
+      g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x, yt, bw, mh);
+      g.fillStyle = col; const hh = mh * Math.max(0, Math.min(1, v)); g.fillRect(x + 1, yb - hh + 0.5, bw - 2, Math.max(0, hh - 1));
+      fit(lab, x + bw / 2, H - (small ? 6 : 8), bw + 8, fs2 - 1.6, true, "center", col);
+    });
+    // coupling posts between plates
+    g.strokeStyle = S.post > 0.1 ? "#ef4444" : C.grid; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + w * 0.14 + bw + 2, yt + mh * 0.35); g.lineTo(x0 + w * 0.56 - 2, yt + mh * 0.35); g.stroke();
+    fit(T.sp, cx, yt + mh * 0.35 - 3, w * 0.14, fs2 - 2, true, "center", S.post > 0.1 ? "#ef4444" : C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#ef4444", "#fb923c", "#f59e0b", "#ef4444", "#a855f7", "#22c55e"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintViolin.cols = [0.44, 0.27, 0.29];
+export const makeViolinHud = () => makeHud("violin", "violin-hud", "🎻", "Hide / show diagram", paintViolin);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -5268,4 +5457,7 @@ export const HUD_REGISTRY = {
   grandPiano: makeGrandPianoHud,
   saxophone: makeSaxophoneHud,
   trumpet: makeTrumpetHud,
+  musicBox: makeMusicBoxHud,
+  acousticGuitar: makeGuitarHud,
+  violin: makeViolinHud,
 };
