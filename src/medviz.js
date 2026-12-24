@@ -4985,6 +4985,207 @@ function paintAirpodsPro(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintAirpodsPro.cols = [0.46, 0.26, 0.28];
 export const makeAirpodsProHud = () => makeHud("airpodsPro", "airpodspro-hud", "🎧", "Hide / show diagram", paintAirpodsPro);
 
+
+
+// ── #80 Grand Piano Action (v39) ──
+export const GPIANO_T = 36, GPIANO_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function grandPianoState(tc) {
+  const ph = stepIdx(GPIANO_STEPS, tc), u = (tc - GPIANO_STEPS[ph][0]) / 6;
+  const keyDown = ph === 0 ? sm(u) : ph < 5 ? 1 : 1 - sm(Math.max(0, (u - 0.35) / 0.4));
+  const wipLift = ph === 0 ? 0.35 * sm(u) : ph === 5 ? keyDown : 1;
+  const hammerUp = ph === 0 ? 0 : ph === 1 ? sm(u) : ph === 2 ? (u < 0.25 ? 1 : 1 - 0.55 * sm((u - 0.25) / 0.5)) : ph === 3 ? 0.45 : ph === 4 ? 0.45 - 0.45 * sm(Math.max(0, (u - 0.6) / 0.4)) * keyDown : 0.0;
+  const jackTrip = ph === 1 ? sm(Math.max(0, (u - 0.7) / 0.3)) : ph === 2 || ph === 3 ? 1 : ph === 4 ? 1 - sm(Math.max(0, (u - 0.5) / 0.5)) : 0;
+  const damperUp = ph === 3 ? sm(u) : ph === 4 ? 1 : ph === 5 ? (u < 0.75 ? 1 : sm(u)) : ph === 2 ? 0.5 * sm(u) : 0;
+  const stringVib = ph === 2 ? sm(Math.max(0, (u - 0.2) / 0.3)) : ph === 3 || ph === 4 ? 1 : ph === 5 ? (u < 0.85 ? 0.9 : 0.9 * (1 - sm((u - 0.85) / 0.15))) : 0;
+  const pedal = ph === 5 ? (u < 0.3 ? sm(u / 0.3) : u < 0.8 ? 1 : 1 - sm((u - 0.8) / 0.2)) : 0;
+  const damperAll = ph === 5 ? pedal : damperUp;
+  return { ph, u, keyDown, wipLift, hammerUp: Math.max(0, hammerUp), jackTrip, damperUp: ph === 5 ? damperAll : damperUp, stringVib, pedal };
+}
+const GPIANOL = {
+  en: { a: "Hammer Height & String Wave", b: "Damper / Escapement", c: "Active Stage", dUp: "DAMPER UP", dDn: "DAMPER ON", esc: "ESCAPED", set: "JACK SET", s0: "KEY SEESAW", s1: "WIPPEN + JACK", s2: "ESCAPEMENT", s3: "DAMPER & BOARD", s4: "BACKCHECK", s5: "SUSTAIN PEDAL", note: "Double Escapement · 88 Keys" },
+  "zh-TW": { a: "琴槌高度與琴弦波形", b: "制音器／擒縱狀態", c: "運作階段", dUp: "制音器升起", dDn: "制音器壓弦", esc: "已脫離", set: "頂桿就位", s0: "琴鍵蹺蹺板", s1: "槓桿頂起頂桿", s2: "擒縱脫離", s3: "制音器與響板", s4: "制動木承接", s5: "延音踏板", note: "雙擒縱擊弦機 · 88 鍵" },
+  id: { a: "Tinggi Palu & Gelombang Dawai", b: "Peredam / Pelepasan", c: "Tahap Aktif", dUp: "PEREDAM NAIK", dDn: "PEREDAM TURUN", esc: "TERLEPAS", set: "JACK SIAP", s0: "TUTS JUNGCAT", s1: "WIPPEN + JACK", s2: "PELEPASAN", s3: "PEREDAM & PAPAN", s4: "PENANGKAP", s5: "PEDAL TAHAN", note: "Double Escapement · 88 Tuts" },
+  ja: { a: "ハンマー高さと弦の波形", b: "ダンパー／脱進状態", c: "作動段階", dUp: "ダンパー上昇", dDn: "ダンパー接触", esc: "ジャック離脱", set: "ジャック待機", s0: "鍵盤シーソー", s1: "ウィッペン上昇", s2: "脱進・解放", s3: "ダンパーと響板", s4: "バックチェック", s5: "サスティンペダル", note: "ダブルエスケープメント · 88鍵" },
+  fr: { a: "Hauteur marteau & onde corde", b: "Étouffoir / échappement", c: "Étape active", dUp: "ÉTOUFFOIR LEVÉ", dDn: "ÉTOUFFOIR POSÉ", esc: "ÉCHAPPÉ", set: "ATTRAPE PRÊT", s0: "TOUCHE BASCULE", s1: "LEVIER + ATTRAPE", s2: "ÉCHAPPEMENT", s3: "ÉTOUFFOIR & TABLE", s4: "ATTRAPE-MARTEAU", s5: "PÉDALE FORTE", note: "Double échappement · 88 touches" },
+};
+function paintGrandPiano(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = GPIANOL[lg] || GPIANOL.en, S = grandPianoState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st >= 1 && st <= 3, T.a, fs); frame(1, st === 0 || st === 4 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const split = x0 + w * 0.42, cy = (y0 + y1) * 0.5;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    // hammer height trace
+    const hw = split - x0 - 8, base = y1 - 5;
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 30; i++) {
+      const f = i / 30, ss = grandPianoState(f * GPIANO_T);
+      const px = x0 + 4 + f * hw, py = base - ss.hammerUp * (y1 - y0 - 10);
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    const hx = x0 + 4 + (tc / GPIANO_T) * hw, hy = base - S.hammerUp * (y1 - y0 - 10);
+    g.fillStyle = "#fbbf24"; g.beginPath(); g.arc(hx, hy, 2.6, 0, TAU); g.fill();
+    // strings line (top) and vibrating waveform
+    g.strokeStyle = C.grid; g.beginPath(); g.moveTo(split, y0); g.lineTo(split, y1); g.stroke();
+    const sx0 = split + 6, sw = x0 + w - sx0 - 4;
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const f = i / 48, px = sx0 + f * sw;
+      const py = cy - Math.sin(f * Math.PI) * Math.sin(f * TAU * 3 + tc * 16) * (y1 - y0) * 0.34 * S.stringVib;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    fit("Hammer", x0 + 4, H - (small ? 6 : 8), hw, fs2 - 1.2, true, "left", "#f59e0b");
+    fit("String " + Math.round(S.stringVib * 100) + "%", x0 + w - 3, H - (small ? 6 : 8), sw, fs2 - 1.2, true, "right", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const up = S.damperUp > 0.5, trip = S.jackTrip > 0.5;
+    const c1 = up ? "#22c55e" : "#ef4444", c2 = trip ? "#a855f7" : "#f59e0b";
+    g.fillStyle = c1 + "26"; g.strokeStyle = c1; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(x0, small ? 22 : 25, w, small ? 15 : 18, 5); g.fill(); g.stroke();
+    fit(up ? T.dUp : T.dDn, cx, small ? 33 : 38, w - 6, fs2 - 0.6, true, "center", c1);
+    g.fillStyle = c2 + "26"; g.strokeStyle = c2;
+    g.beginPath(); g.roundRect(x0, small ? 40 : 46, w, small ? 15 : 18, 5); g.fill(); g.stroke();
+    fit(trip ? T.esc : T.set, cx, small ? 51 : 59, w - 6, fs2 - 0.6, true, "center", c2);
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#f59e0b", "#fb923c", "#ef4444", "#38bdf8", "#a855f7", "#22c55e"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintGrandPiano.cols = [0.46, 0.26, 0.28];
+export const makeGrandPianoHud = () => makeHud("grandPiano", "grandpiano-hud", "🎹", "Hide / show diagram", paintGrandPiano);
+
+// ── #81 Saxophone (v39) ──
+export const SAX_T = 36, SAX_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function saxophoneState(tc) {
+  const ph = stepIdx(SAX_STEPS, tc), u = (tc - SAX_STEPS[ph][0]) / 6;
+  const reed = ph === 0 ? 0.3 + 0.7 * sm(u) : 1;
+  const wave = ph === 0 ? 0.2 * sm(u) : ph === 1 ? 0.4 + 0.6 * sm(u) : 1;
+  const closed = ph < 2 ? 0 : ph === 2 ? Math.round(4 * sm(u)) : ph === 3 ? 4 - Math.round(3 * sm(u)) : ph === 4 ? 1 : 2;
+  const octave = ph === 4 ? sm(Math.min(1, u * 1.6)) : ph === 5 ? 1 - sm(Math.max(0, (u - 0.5) / 0.5)) * 0 : 0;
+  const openLen = ph >= 3 ? 1 - 0.45 * (ph === 3 ? sm(u) : 1) : 1; // effective column length fraction
+  const radiate = ph === 5 ? sm(u) : 0.15;
+  return { ph, u, reed, wave, closed, octave, openLen, radiate };
+}
+const SAXL = {
+  en: { a: "Conical Air-Column Standing Wave", b: "Tone Holes", c: "Active Stage", fund: "Fundamental", oct: "2nd harmonic · octave", s0: "REED VIBRATES", s1: "CONICAL BORE", s2: "KEYS & PADS", s3: "HOLES SET PITCH", s4: "OCTAVE KEY", s5: "BELL RADIATES", note: "Single Reed · Conical Bore" },
+  "zh-TW": { a: "錐形空氣柱駐波", b: "音孔開閉", c: "運作階段", fund: "基音", oct: "第二諧波 · 高八度", s0: "簧片振動", s1: "錐形管身", s2: "按鍵與音墊", s3: "音孔決定音高", s4: "八度鍵", s5: "喇叭口放音", note: "單簧片 · 錐形管身" },
+  id: { a: "Gelombang Berdiri Kolom Udara", b: "Lubang Nada", c: "Tahap Aktif", fund: "Fundamental", oct: "Harmonik ke-2 · oktaf", s0: "REED BERGETAR", s1: "PIPA KERUCUT", s2: "TUTS & BANTALAN", s3: "LUBANG NADA", s4: "KUNCI OKTAF", s5: "CORONG BERSUARA", note: "Reed Tunggal · Pipa Kerucut" },
+  ja: { a: "円錐管の気柱定常波", b: "トーンホール", c: "作動段階", fund: "基音", oct: "第2倍音 · オクターブ上", s0: "リード振動", s1: "円錐管", s2: "キーとタンポ", s3: "音孔で音高決定", s4: "オクターブキー", s5: "ベルから放音", note: "シングルリード · 円錐管" },
+  fr: { a: "Onde stationnaire colonne d’air", b: "Cheminées", c: "Étape active", fund: "Fondamentale", oct: "2e harmonique · octave", s0: "ANCHE VIBRE", s1: "PERCE CONIQUE", s2: "CLÉS & TAMPONS", s3: "TROUS & HAUTEUR", s4: "CLÉ D’OCTAVE", s5: "PAVILLON RAYONNE", note: "Anche simple · Perce conique" },
+};
+function paintSaxophone(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SAXL[lg] || SAXL.en, S = saxophoneState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 1 || st === 4 || st === 5, T.a, fs); frame(1, st === 2 || st === 3, T.b, fs); frame(2, st === 0, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cy = (y0 + y1) * 0.5 + 2, amp = (y1 - y0) * 0.3;
+    // conical bore outline
+    g.strokeStyle = "#d6a94e"; g.lineWidth = 1.2; g.beginPath();
+    g.moveTo(x0 + 4, cy - 4); g.lineTo(x0 + w - 4, cy - (y1 - y0) * 0.4); g.moveTo(x0 + 4, cy + 4); g.lineTo(x0 + w - 4, cy + (y1 - y0) * 0.4); g.stroke();
+    const mode = S.octave > 0.5 ? 2 : 1, eff = Math.max(0.3, S.openLen);
+    g.strokeStyle = mode === 2 ? "#a855f7" : "#38bdf8"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const f = i / 60, px = x0 + 4 + f * (w - 8);
+      const env = f <= eff ? Math.sin((f / eff) * Math.PI * mode) : 0;
+      const py = cy - env * Math.cos(tc * 9) * amp * S.wave;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    if (mode === 2) { const nx = x0 + 4 + eff * 0.5 * (w - 8); g.fillStyle = "#f59e0b"; g.beginPath(); g.arc(nx, cy, 2.5, 0, TAU); g.fill(); }
+    fit(mode === 2 ? T.oct : T.fund, x0 + w / 2, H - (small ? 6 : 8), w - 8, fs2 - 1.2, true, "center", mode === 2 ? "#a855f7" : "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const n = 6, sp = w / n, r = Math.min(sp * 0.32, small ? 4 : 5.5), hy = small ? 36 : 43;
+    for (let i = 0; i < n; i++) {
+      const closed = i < S.closed, hx = x0 + sp * (i + 0.5);
+      g.beginPath(); g.arc(hx, hy, r, 0, TAU);
+      g.fillStyle = closed ? "#b3262e" : (document.documentElement.dataset.theme === "dark" ? "#0b1220" : "#ffffff"); g.fill();
+      g.strokeStyle = closed ? "#ef4444" : "#22c55e"; g.lineWidth = 1.5; g.stroke();
+    }
+    const oc = S.octave > 0.5;
+    fit(oc ? "Octave vent OPEN" : S.closed + " closed · " + (n - S.closed) + " open", cx, small ? 52 : 60, w, fs2 - 0.8, true, "center", oc ? "#a855f7" : C.ink);
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#f59e0b", "#38bdf8", "#ef4444", "#22c55e", "#a855f7", "#fb923c"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintSaxophone.cols = [0.46, 0.26, 0.28];
+export const makeSaxophoneHud = () => makeHud("saxophone", "saxophone-hud", "🎷", "Hide / show diagram", paintSaxophone);
+
+// ── #82 Piston-Valve Trumpet (v39) ──
+export const TRUMPET_T = 36, TRUMPET_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function trumpetState(tc) {
+  const ph = stepIdx(TRUMPET_STEPS, tc), u = (tc - TRUMPET_STEPS[ph][0]) / 6;
+  let v = [0, 0, 0];
+  if (ph === 2) v = [0, u > 0.15 ? 1 : 0, 0];
+  else if (ph === 3) v = u < 0.5 ? [1, 0, 0] : [0, 0, 1];
+  else if (ph === 4) { const k = Math.min(6, Math.floor(u * 7)); const combos = [[1, 1, 0], [0, 1, 1], [1, 0, 1], [1, 1, 1], [1, 0, 0], [0, 1, 0], [0, 0, 0]]; v = combos[k]; }
+  else if (ph === 5) v = [0, 0, 0];
+  const semis = v[0] * 2 + v[1] * 1 + v[2] * 3;
+  const buzz = ph === 0 ? 0.3 + 0.7 * sm(u) : 1;
+  return { ph, u, v, semis, buzz };
+}
+const TRUMPETL = {
+  en: { a: "Valve State & Tube Length", b: "Harmonic Standing Wave", c: "Active Stage", s0: "LIPS BUZZ", s1: "OPEN HARMONICS", s2: "VALVE 2 · −1", s3: "VALVES 1 & 3", s4: "7 COMBINATIONS", s5: "BELL PROJECTS", note: "3 Piston Valves · 7 Combos" },
+  "zh-TW": { a: "活塞狀態與管長", b: "諧波駐波", c: "運作階段", s0: "嘴唇嗡鳴", s1: "開放泛音列", s2: "第 2 活塞 −1", s3: "第 1、3 活塞", s4: "7 種組合", s5: "喇叭口投射", note: "三活塞閥 · 7 種組合" },
+  id: { a: "Status Katup & Panjang Pipa", b: "Gelombang Harmonik", c: "Tahap Aktif", s0: "BIBIR BERGETAR", s1: "HARMONIK TERBUKA", s2: "KATUP 2 · −1", s3: "KATUP 1 & 3", s4: "7 KOMBINASI", s5: "CORONG MEMANCAR", note: "3 Katup Piston · 7 Kombo" },
+  ja: { a: "ピストン状態と管長", b: "倍音の定常波", c: "作動段階", s0: "唇のバズ音", s1: "開放倍音列", s2: "第2ピストン −1", s3: "第1・第3ピストン", s4: "7通りの組合せ", s5: "ベルから放射", note: "3ピストンバルブ · 7組合せ" },
+  fr: { a: "Pistons & longueur du tube", b: "Onde stationnaire harmonique", c: "Étape active", s0: "LÈVRES VIBRENT", s1: "HARMONIQUES", s2: "PISTON 2 · −1", s3: "PISTONS 1 & 3", s4: "7 COMBINAISONS", s5: "PAVILLON PROJETTE", note: "3 pistons · 7 combinaisons" },
+};
+function paintTrumpet(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TRUMPETL[lg] || TRUMPETL.en, S = trumpetState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st >= 2 && st <= 4, T.a, fs); frame(1, st <= 1 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const names = ["V1", "V2", "V3"], semis = [2, 1, 3], cols3 = ["#f59e0b", "#22c55e", "#38bdf8"];
+    const bw = Math.min(16, w / 5), gap = (w - bw * 3) / 4, top = small ? 22 : 25, bh = small ? 22 : 27;
+    for (let i = 0; i < 3; i++) {
+      const x = x0 + gap + i * (bw + gap), down = S.v[i];
+      g.strokeStyle = cols3[i]; g.lineWidth = 1.2; g.strokeRect(x, top, bw, bh);
+      const ph2 = bh * 0.42;
+      g.fillStyle = down ? cols3[i] : cols3[i] + "55";
+      g.fillRect(x + 2, down ? top + bh - ph2 - 2 : top + 2, bw - 4, ph2);
+      fit(names[i] + (down ? "↓" : "↑"), x + bw / 2, top + bh + (small ? 9 : 10), bw + gap, fs2 - 1.2, true, "center", cols3[i]);
+    }
+    fit("+" + S.semis + " semitones", cx, H - (small ? 6 : 8), w, fs2 - 0.6, true, "center", S.semis ? "#f97316" : C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cy = (y0 + y1) / 2, amp = (y1 - y0) * 0.36;
+    const nHalf = 3; // harmonic mode
+    g.strokeStyle = "#fbbf24"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const f = i / 60, px = x0 + 3 + f * (w - 6);
+      const py = cy - Math.sin(f * Math.PI * nHalf) * Math.cos(tc * 10) * amp * S.buzz * (1 + 0.08 * S.semis);
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+    fit(T.note, cx, H - (small ? 6 : 8), w, fs2 - 1.0, false, "center", C.mute);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#f59e0b", "#fb923c", "#22c55e", "#38bdf8", "#a855f7", "#ef4444"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintTrumpet.cols = [0.46, 0.26, 0.28];
+export const makeTrumpetHud = () => makeHud("trumpet", "trumpet-hud", "🎺", "Hide / show diagram", paintTrumpet);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -5064,4 +5265,7 @@ export const HUD_REGISTRY = {
   iphoneProMax: makeIphoneProMaxHud,
   iphoneDuo: makeIphoneDuoHud,
   airpodsPro: makeAirpodsProHud,
+  grandPiano: makeGrandPianoHud,
+  saxophone: makeSaxophoneHud,
+  trumpet: makeTrumpetHud,
 };
