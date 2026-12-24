@@ -464,12 +464,12 @@ export function buildAccordion() {
   for (let i = 0; i < 3; i++) soundWaves.push(glow(rootG, new THREE.RingGeometry(0.02, 0.025, 32), 0xfbbf24, 0));
 
   const lb = [
-    mkLabel21(K.root, "BELLOWS OPEN · AIR IN", "#38bdf8", 0.0, 0.25, 0.1, 0.22),
-    mkLabel21(K.root, "BELLOWS SQUEEZE · PRESSURE", "#f59e0b", 0.0, 0.25, 0.1, 0.26),
-    mkLabel21(K.root, "TREBLE KEY OPENS PALLET", "#ef4444", 0.2, 0.24, 0.12, 0.24),
+    mkLabel21(K.root, "BELLOWS OPEN · AIR IN", "#38bdf8", 0.0, 0.15, 0.1, 0.22),
+    mkLabel21(K.root, "BELLOWS SQUEEZE · PRESSURE", "#f59e0b", 0.0, 0.15, 0.1, 0.26),
+    mkLabel21(K.root, "TREBLE KEY OPENS PALLET", "#ef4444", 0.2, 0.15, 0.12, 0.24),
     mkLabel21(K.root, "FREE REED VIBRATES", "#fbbf24", 0.18, -0.24, 0.12, 0.22),
-    mkLabel21(K.root, "STRADELLA BASS CHORD", "#fb923c", -0.2, 0.24, 0.12, 0.24),
-    mkLabel21(K.root, "REGISTERS MIX REED SETS", "#22c55e", 0.18, 0.25, 0.12, 0.24),
+    mkLabel21(K.root, "STRADELLA BASS CHORD", "#fb923c", -0.2, 0.15, 0.12, 0.24),
+    mkLabel21(K.root, "REGISTERS MIX REED SETS", "#22c55e", 0.18, 0.15, 0.12, 0.24),
   ];
 
   const hud = makeAccordionHud();
