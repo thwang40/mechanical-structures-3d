@@ -9793,5 +9793,215 @@
   "file": "sheepskin-ex2.mp3",
   "text": "The jacket is lined with warm sheepskin.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "timpani-word.mp3",
+  "text": "timpani",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "timpani-ex1.mp3",
+  "text": "The timpani can play notes of a melody and not only rhythm.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "timpani-ex2.mp3",
+  "text": "The timpani rolled softly under the final chord.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "kettle-word.mp3",
+  "text": "kettle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kettle-ex1.mp3",
+  "text": "The air enclosed in the copper kettle resonates with the head.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kettle-ex2.mp3",
+  "text": "Put the kettle on and make some tea.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "drumhead-word.mp3",
+  "text": "drumhead",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drumhead-ex1.mp3",
+  "text": "Pressing the toe of the foot pedal down stretches the drumhead tighter.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drumhead-ex2.mp3",
+  "text": "The drumhead needs replacing after years of hard playing.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "counterhoop-word.mp3",
+  "text": "counterhoop",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "counterhoop-ex1.mp3",
+  "text": "The head is wrapped around a thin flesh hoop that sits inside the counterhoop.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "counterhoop-ex2.mp3",
+  "text": "The drum tech polished the chrome counterhoop before the concert.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "mallet-word.mp3",
+  "text": "mallet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "mallet-ex1.mp3",
+  "text": "The player strikes the plastic drumhead with a felt-covered mallet.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "mallet-ex2.mp3",
+  "text": "Use a rubber mallet so you don't dent the metal.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "marimba-word.mp3",
+  "text": "marimba",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "marimba-ex1.mp3",
+  "text": "The concert marimba is a large keyboard percussion instrument with wooden bars arranged like the keys of a piano.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "marimba-ex2.mp3",
+  "text": "She practised the marimba for two hours every day.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "undercut-word.mp3",
+  "text": "undercut",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "undercut-ex1.mp3",
+  "text": "The underside of each bar is carved into an arch, called an undercut.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "undercut-ex2.mp3",
+  "text": "The new supplier tried to undercut our prices.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "nodal-word.mp3",
+  "text": "nodal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nodal-ex1.mp3",
+  "text": "Cords run through holes drilled at the nodal points of the bars.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nodal-ex2.mp3",
+  "text": "The engineer marked the nodal lines on the vibrating plate.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "suspension-word.mp3",
+  "text": "suspension",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "suspension-ex1.mp3",
+  "text": "The nodal suspension lets each bar vibrate freely.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "suspension-ex2.mp3",
+  "text": "The driver received a three-day suspension.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rosewood-word.mp3",
+  "text": "rosewood",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rosewood-ex1.mp3",
+  "text": "The bars are usually made of rosewood, a hard, dense wood that rings clearly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rosewood-ex2.mp3",
+  "text": "The antique desk is made of polished rosewood.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "fundamental-word.mp3",
+  "text": "fundamental",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fundamental-ex1.mp3",
+  "text": "The overtones fall at musical intervals above the fundamental.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fundamental-ex2.mp3",
+  "text": "Trust is fundamental to any good partnership.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "metronome-word.mp3",
+  "text": "metronome",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "metronome-ex1.mp3",
+  "text": "A mechanical metronome is a clockwork device that gives musicians a steady beat.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "metronome-ex2.mp3",
+  "text": "Practise slowly with a metronome before speeding up.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tempo-word.mp3",
+  "text": "tempo",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tempo-ex1.mp3",
+  "text": "A numbered scale behind the rod shows the tempo in beats per minute.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tempo-ex2.mp3",
+  "text": "The team kept up a fast tempo throughout the project.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "inverted-word.mp3",
+  "text": "inverted",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inverted-ex1.mp3",
+  "text": "Most of the rod stands above the pivot; this is called an inverted pendulum.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inverted-ex2.mp3",
+  "text": "The photo was printed inverted by mistake.",
+  "voice": "en-US-GuyNeural"
  }
 ]

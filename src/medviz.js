@@ -6121,6 +6121,200 @@ paintBagpipe.cols = [0.34, 0.36, 0.3];
 export const makeBagpipeHud = () => makeHud("bagpipe", "bagpipe-hud", "🎶", "Hide / show diagram", paintBagpipe);
 
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// v45: timpani, marimba & metronome
+// ═══════════════════════════════════════════════════════════════════════════════
+export const TIMPANI_T = 36, TIMPANI_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function timpaniState(tc) {
+  const ph = stepIdx(TIMPANI_STEPS, tc), u = (tc - TIMPANI_STEPS[ph][0]) / 6;
+  const strike = ph === 0 ? Math.max(0, Math.sin(u * Math.PI * 4)) : ph >= 1 ? 0.3 * Math.max(0, Math.sin(tc * 2.2)) : 0;
+  const since = (tc * 2.2) % 1;
+  const vib = ph === 0 ? Math.max(0, Math.sin(u * Math.PI * 4)) : Math.exp(-since * 2.2) * (0.6 + 0.4 * Math.min(1, tc / 12));
+  let tension = 0.25;
+  if (ph === 2) tension = 0.25 + 0.5 * sm(u);
+  if (ph === 3) tension = 0.75;
+  if (ph === 4) tension = 0.75 - 0.35 * sm(u);
+  if (ph === 5) tension = 0.4 + 0.45 * (0.5 + 0.5 * Math.sin(u * Math.PI * 2 - Math.PI / 2));
+  const pitch = 110 * Math.pow(2, tension * 0.6);
+  return { ph, u, strike, vib, tension, pitch };
+}
+const TIMPANIL = {
+  en: { a: "Head Vibration (Strike)", b: "Head Tension → Pitch", c: "Active Stage", ten: "tension", s0: "MALLET STRIKES", s1: "HEAD & AIR RESONATE", s2: "TOE PRESSES PEDAL", s3: "SPRING BALANCES", s4: "SPIDER PULLS RODS", s5: "PITCH CHANGES" },
+  "zh-TW": { a: "鼓面振動（敲擊）", b: "鼓面張力→音高", c: "運作階段", ten: "張力", s0: "鼓槌敲擊", s1: "鼓面與空氣共鳴", s2: "腳尖踩下踏板", s3: "彈簧平衡張力", s4: "蜘蛛拉條拉動", s5: "音高改變" },
+  id: { a: "Getaran Membran (Pukulan)", b: "Tegangan → Nada", c: "Tahap Aktif", ten: "tegangan", s0: "PEMukul MEMUKUL", s1: "MEMBRAN & UDARA BERESONANSI", s2: "Ujung KAKI MENEKAN PEDAL", s3: "PEGAS MENYEIMBANGKAN", s4: "SPIDER MENARIK BATANG", s5: "NADA BERUBAH" },
+  ja: { a: "ヘッドの振動（打撃）", b: "張力→音高", c: "作動段階", ten: "張力", s0: "マレットで打つ", s1: "ヘッドと空気が共鳴", s2: "ペダルをつま先で踏む", s3: "ばねが張力と釣り合う", s4: "スパイダーがロッドを引く", s5: "音高が変わる" },
+  fr: { a: "Vibration de la peau (frappe)", b: "Tension → hauteur", c: "Étape active", ten: "tension", s0: "LA MAILLOCHE FRAPPE", s1: "PEAU ET AIR RÉSONNENT", s2: "LA POINTE PRESSE LA PÉDALE", s3: "LE RESSORT ÉQUILIBRE", s4: "L’ARAIGNÉE TIRE LES TIGES", s5: "LA HAUTEUR CHANGE" },
+};
+function paintTimpani(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TIMPANIL[lg] || TIMPANIL.en, S = timpaniState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 1, T.a, fs); frame(1, st >= 2, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const mid = (y0 + y1) / 2 - 2, gx0 = x0 + 5, gx1 = x0 + w - 5;
+    g.strokeStyle = C.grid; g.beginPath(); g.moveTo(gx0, mid); g.lineTo(gx1, mid); g.stroke();
+    g.strokeStyle = "#fbbf24"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const f = i / 80, env = Math.exp(-f * 2.4) * S.vib;
+      const yy = mid - env * (y1 - y0) * 0.42 * Math.sin(f * 34 - tc * 6);
+      i ? g.lineTo(gx0 + f * (gx1 - gx0), yy) : g.moveTo(gx0 + f * (gx1 - gx0), yy);
+    }
+    g.stroke();
+    // head profile bending
+    g.strokeStyle = "#f1e6cf"; g.lineWidth = 2; g.beginPath();
+    for (let i = 0; i <= 30; i++) { const f = i / 30; const yy = y1 - 5 - Math.cos((f - 0.5) * Math.PI) * 0 * 0 - S.vib * 3 * Math.sin(tc * 20) * Math.sin(f * Math.PI); i ? g.lineTo(gx0 + f * (gx1 - gx0), yy) : g.moveTo(gx0 + f * (gx1 - gx0), yy); }
+    g.stroke();
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const bx = x0 + 8, bw = w * 0.22, by0 = y0 + 8, by1 = y1 - 14;
+    g.strokeStyle = C.mute; g.strokeRect(bx, by0, bw, by1 - by0);
+    const fh = (by1 - by0) * S.tension;
+    g.fillStyle = "#a855f7aa"; g.fillRect(bx + 1, by1 - fh, bw - 2, fh);
+    fit(T.ten, bx + bw / 2, y1 - 4, bw + 10, fs2 - 1.6, false, "center", C.mute);
+    // pedal sketch
+    const px = x0 + w * 0.5, py = y1 - 16;
+    g.save(); g.translate(px + 14, py); g.rotate(0.25 - S.tension * 0.5);
+    g.fillStyle = "#d9dde3"; g.fillRect(-4, -3, 30, 5); g.restore();
+    g.strokeStyle = "#22c55e"; g.lineWidth = 1.5; g.beginPath();
+    const sx = x0 + w * 0.72; for (let i = 0; i <= 24; i++) { const yy = by0 + 4 + i * ((by1 - by0 - 8) / 24) * (1 - S.tension * 0.15); const xx = sx + (i % 2 ? 5 : -5) * (i === 0 || i === 24 ? 0 : 1); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke();
+    fit(Math.round(S.pitch) + " Hz", x0 + w - 4, y0 + 12, w * 0.3, fs2 - 0.6, true, "right", "#fbbf24");
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#fb7185", "#38bdf8", "#f59e0b", "#22c55e", "#a855f7", "#fbbf24"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintTimpani.cols = [0.36, 0.36, 0.28];
+export const makeTimpaniHud = () => makeHud("timpani", "timpani-hud", "🥁", "Hide / show diagram", paintTimpani);
+
+export const MARIMBA_T = 36, MARIMBA_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function marimbaState(tc) {
+  const ph = stepIdx(MARIMBA_STEPS, tc), u = (tc - MARIMBA_STEPS[ph][0]) / 6;
+  const strike = ph === 0 ? Math.max(0, Math.sin(u * Math.PI * 3)) : 0.25 * Math.max(0, Math.sin(tc * 1.8));
+  const vib = ph === 0 ? Math.max(0.2, Math.sin(u * Math.PI * 3)) : Math.exp(-((tc * 1.8) % 1) * 1.8);
+  const bar = ph === 5 ? 2 + Math.floor(u * 6) % 7 : ph === 2 ? 4 : 4;
+  const res = ph >= 4 || ph === 1 ? 1 : 0.4 + 0.6 * vib;
+  const strike2 = ph === 5 ? Math.max(0, Math.sin(tc * 3)) : 0;
+  const vib2 = ph === 5 ? Math.exp(-((tc * 3) % 1) * 2) : 0;
+  return { ph, u, strike, vib, bar, res, strike2, vib2 };
+}
+const MARIMBAL = {
+  en: { a: "Bar Bending & Nodes", b: "Closed Resonator (¼ wave)", c: "Active Stage", nd: "node", s0: "MALLET STRIKES", s1: "BAR VIBRATES", s2: "UNDERCUT TUNES", s3: "CORD AT NODES", s4: "RESONATOR AMPLIFIES", s5: "TWO-ROW KEYBOARD" },
+  "zh-TW": { a: "琴鍵彎曲與節點", b: "閉管共鳴筒（1/4 波長）", c: "運作階段", nd: "節點", s0: "琴槌敲擊", s1: "琴鍵振動", s2: "削底調整泛音", s3: "繩穿過節點", s4: "共鳴筒放大", s5: "雙排琴鍵" },
+  id: { a: "Lenturan Bilah & Simpul", b: "Resonator Tertutup (¼ gelombang)", c: "Tahap Aktif", nd: "simpul", s0: "MALLET MEMUKUL", s1: "BILAH BERGETAR", s2: "LENGKUNGAN MENYETEL", s3: "TALI DI SIMPUL", s4: "RESONATOR MEMPERKUAT", s5: "PAPAN DUA BARIS" },
+  ja: { a: "音板のたわみと節", b: "閉管共鳴筒（1/4 波長）", c: "作動段階", nd: "節", s0: "マレットで打つ", s1: "音板が振動", s2: "アーチで倍音調整", s3: "節を紐が通る", s4: "共鳴筒が増幅", s5: "2 段の鍵盤" },
+  fr: { a: "Flexion de la lame & nœuds", b: "Résonateur fermé (¼ d’onde)", c: "Étape active", nd: "nœud", s0: "LA MAILLOCHE FRAPPE", s1: "LA LAME VIBRE", s2: "L’ARCHE ACCORDE", s3: "CORDE AUX NŒUDS", s4: "LE RÉSONATEUR AMPLIFIE", s5: "CLAVIER À DEUX RANGÉES" },
+};
+function paintMarimba(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = MARIMBAL[lg] || MARIMBAL.en, S = marimbaState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st === 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const bx0 = x0 + 8, bx1 = x0 + w - 8, mid = y0 + (y1 - y0) * 0.42;
+    const amp = (st === 2 ? 0.6 : 1) * S.vib * (y1 - y0) * 0.22 * Math.sin(tc * 14);
+    // bar outline with arch undercut
+    g.fillStyle = "#7d3a2466"; g.beginPath();
+    for (let i = 0; i <= 40; i++) { const f = i / 40; const yy = mid + amp * Math.cos((f - 0.5) * Math.PI * 1.0) * (0.4 + 0.6 * Math.cos((f - 0.5) * Math.PI)); i ? g.lineTo(bx0 + f * (bx1 - bx0), yy - 5) : g.moveTo(bx0 + f * (bx1 - bx0), yy - 5); }
+    for (let i = 40; i >= 0; i--) { const f = i / 40; const arch = f > 0.2 && f < 0.8 ? Math.sin(((f - 0.2) / 0.6) * Math.PI) * 7 : 0; const yy = mid + amp * Math.cos((f - 0.5) * Math.PI) * (0.4 + 0.6 * Math.cos((f - 0.5) * Math.PI)); g.lineTo(bx0 + f * (bx1 - bx0), yy + 5 - arch); }
+    g.closePath(); g.fill(); g.strokeStyle = "#c2704a"; g.lineWidth = 1.2; g.stroke();
+    [0.224, 0.776].forEach((f) => { const x = bx0 + f * (bx1 - bx0); g.fillStyle = "#22c55e"; g.beginPath(); g.arc(x, mid, 3, 0, TAU); g.fill(); });
+    fit(T.nd, bx0 + 0.224 * (bx1 - bx0), y1 - 4, w * 0.3, fs2 - 1.6, false, "center", "#22c55e");
+    fit(T.nd, bx0 + 0.776 * (bx1 - bx0), y1 - 4, w * 0.3, fs2 - 1.6, false, "center", "#22c55e");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const tx = (a + b) / 2, tw = Math.min(26, w * 0.22), ty0 = y0 + 8, ty1 = y1 - 8;
+    g.strokeStyle = "#d3d7dd"; g.lineWidth = 2; g.beginPath(); g.moveTo(tx - tw / 2, ty0); g.lineTo(tx - tw / 2, ty1); g.lineTo(tx + tw / 2, ty1); g.lineTo(tx + tw / 2, ty0); g.stroke();
+    // quarter-wave pressure: max at closed bottom, zero at open top
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 30; i++) { const f = i / 30; const yy = ty0 + f * (ty1 - ty0); const pr = Math.sin(f * Math.PI / 2) * Math.sin(tc * 12) * S.res; const xx = tx + pr * tw * 0.9; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+    g.stroke();
+    g.strokeStyle = C.mute; g.setLineDash([2, 2]); g.beginPath(); g.moveTo(tx, ty0); g.lineTo(tx, ty1); g.stroke(); g.setLineDash([]);
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#fb7185", "#c2704a", "#f59e0b", "#22c55e", "#38bdf8", "#fbbf24"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintMarimba.cols = [0.38, 0.34, 0.28];
+export const makeMarimbaHud = () => makeHud("marimba", "marimba-hud", "🎶", "Hide / show diagram", paintMarimba);
+
+export const METRONOME_T = 36, METRONOME_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function metronomeState(tc) {
+  const ph = stepIdx(METRONOME_STEPS, tc), u = (tc - METRONOME_STEPS[ph][0]) / 6;
+  const wind = ph === 0 ? 1 : 0;
+  const run = ph === 0 ? sm(Math.min(1, u * 1.5)) : 1;
+  let weightPos = 0.45; // 0 = low (fast), 1 = high (slow)
+  if (ph === 4) weightPos = 0.45 + 0.5 * sm(u) * (u < 0.6 ? 1 : 1) - (u > 0.7 ? 0.8 * sm((u - 0.7) / 0.3) : 0);
+  if (ph === 5) weightPos = 0.3;
+  const bpm = 208 - weightPos * 160;
+  const rate = bpm / 60 / 1.6;
+  const amp = 0.32;
+  return { ph, u, wind, run, weightPos, bpm, rate, amp };
+}
+const METRONOMEL = {
+  en: { a: "Escapement: Lock & Release", b: "Weight Position → Tempo", c: "Active Stage", fast: "fast", slow: "slow", s0: "WIND THE SPRING", s1: "GEARS TURN", s2: "ESCAPE WHEEL STEPS", s3: "PENDULUM SWINGS", s4: "SLIDE THE WEIGHT", s5: "STEADY TICK-TOCK" },
+  "zh-TW": { a: "擒縱：鎖住與釋放", b: "配重位置→速度", c: "運作階段", fast: "快", slow: "慢", s0: "上緊發條", s1: "齒輪轉動", s2: "擒縱輪步進", s3: "擺桿擺動", s4: "滑動配重", s5: "穩定滴答" },
+  id: { a: "Eskapemen: Kunci & Lepas", b: "Posisi Beban → Tempo", c: "Tahap Aktif", fast: "cepat", slow: "lambat", s0: "PUTAR PEGAS", s1: "RODA GIGI BERPUTAR", s2: "RODA ESKAPEMEN MELANGKAH", s3: "BANDUL BERAYUN", s4: "GESER BEBAN", s5: "TIK-TOK STABIL" },
+  ja: { a: "脱進機：止めと解放", b: "おもりの位置→テンポ", c: "作動段階", fast: "速い", slow: "遅い", s0: "ぜんまいを巻く", s1: "歯車が回る", s2: "がんぎ車が進む", s3: "振り子が振れる", s4: "おもりを滑らせる", s5: "一定のチックタック" },
+  fr: { a: "Échappement : blocage & libération", b: "Position du poids → tempo", c: "Étape active", fast: "rapide", slow: "lent", s0: "REMONTAGE DU RESSORT", s1: "LES ROUES TOURNENT", s2: "LA ROUE D’ÉCHAPPEMENT AVANCE", s3: "LE PENDULE OSCILLE", s4: "GLISSER LE POIDS", s5: "TIC-TAC RÉGULIER" },
+};
+function paintMetronome(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = METRONOMEL[lg] || METRONOMEL.en, S = metronomeState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 2, T.a, fs); frame(1, st >= 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = (a + b) / 2, cy = y1 - 12 - (y1 - y0) * 0.0 - 4, R = Math.min(w * 0.34, (y1 - y0) * 0.5);
+    const rot = S.run * Math.floor(tc * S.rate) * (TAU / 30) * 0.5;
+    g.save(); g.translate(cx, cy - R * 0.55); g.rotate(rot);
+    g.strokeStyle = "#d6a94e"; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i < 30; i++) { const a0 = (i / 30) * TAU, a1 = ((i + 0.55) / 30) * TAU, a2 = ((i + 0.72) / 30) * TAU; g.lineTo(Math.cos(a0) * R, Math.sin(a0) * R); g.lineTo(Math.cos(a1) * R, Math.sin(a1) * R); g.lineTo(Math.cos(a2) * R * 1.18, Math.sin(a2) * R * 1.18); }
+    g.closePath(); g.stroke(); g.restore();
+    const beat = S.run * tc * S.rate * Math.PI, sw = Math.sin(beat);
+    g.save(); g.translate(cx, cy - R * 1.95); g.rotate(sw * 0.14);
+    g.strokeStyle = "#fb7185"; g.lineWidth = 2.2;
+    [-1, 1].forEach((s) => { g.beginPath(); g.moveTo(0, 0); g.lineTo(s * R * 0.95, R * 1.25); g.stroke(); });
+    g.restore();
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const px = x0 + w * 0.3, top = y0 + 8, bot = y1 - 16;
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 2;
+    const ang = Math.sin(S.run * tc * S.rate * Math.PI) * S.amp;
+    const pivY = bot + 4;
+    g.save(); g.translate(px, pivY); g.rotate(-ang);
+    g.beginPath(); g.moveTo(0, 6); g.lineTo(0, -(pivY - top)); g.stroke();
+    const wy = -(pivY - bot) - (bot - top) * (0.25 + S.weightPos * 0.65) + 0;
+    g.fillStyle = "#d6a94e"; g.fillRect(-9, wy - 5, 18, 10);
+    g.restore();
+    fit(T.slow, x0 + w - 4, top + 4, w * 0.4, fs2 - 1.6, false, "right", C.mute);
+    fit(T.fast, x0 + w - 4, bot - 2, w * 0.4, fs2 - 1.6, false, "right", C.mute);
+    fit(Math.round(S.bpm) + " BPM", x0 + w - 4, (top + bot) / 2 + 4, w * 0.45, fs2 - 0.4, true, "right", "#22c55e");
+    // tick marks along bottom
+    const ticks = Math.floor(tc * S.rate) % 8;
+    for (let i = 0; i < 8; i++) { g.fillStyle = i <= ticks ? "#fb7185" : C.grid; g.fillRect(x0 + 6 + i * ((w - 12) / 8), y1 - 6, (w - 12) / 8 - 3, 3); }
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#f59e0b", "#fb923c", "#fb7185", "#38bdf8", "#22c55e", "#fbbf24"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintMetronome.cols = [0.34, 0.38, 0.28];
+export const makeMetronomeHud = () => makeHud("metronome", "metronome-hud", "⏱️", "Hide / show diagram", paintMetronome);
+
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -6218,4 +6412,7 @@ export const HUD_REGISTRY = {
   trombone: makeTromboneHud,
   harmonica: makeHarmonicaHud,
   bagpipe: makeBagpipeHud,
+  timpani: makeTimpaniHud,
+  marimba: makeMarimbaHud,
+  metronome: makeMetronomeHud,
 };
