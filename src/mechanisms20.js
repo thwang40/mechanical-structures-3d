@@ -107,7 +107,7 @@ export function buildMusicBox() {
   // inner lining
   own(K, "resonanceBox", new THREE.Mesh(box(BW - 2 * WT, 0.002, BD - 2 * WT), woodIn), rbG).position.set(0, WT + 0.001, 0);
   // open lid hinged at the back, tilted up
-  const lidP = new THREE.Group(); lidP.position.set(0, BH, -BD / 2 + WT / 2); lidP.rotation.x = -1.95; rbG.add(lidP);
+  const lidP = new THREE.Group(); lidP.position.set(0, BH, -BD / 2 + WT / 2); lidP.rotation.x = -1.25; rbG.add(lidP);
   own(K, "resonanceBox", new THREE.Mesh(box(BW, WT, BD), boxCut), lidP).position.set(0, WT / 2, BD / 2);
   [-0.2, 0.2].forEach((x) => { const h = own(K, "resonanceBox", new THREE.Mesh(cyl(0.005, 0.04, 10), K.mat("resonanceBox", "brass")), rbG); h.rotation.z = Math.PI / 2; h.position.set(x, BH, -BD / 2 + WT / 2); });
   // sound waves radiating from the box (step 6)
@@ -237,7 +237,7 @@ export function buildMusicBox() {
     [[-0.17, 0.05, -0.02], 0.27, [-0.6, 0.42, 0.68]],
     [[-0.1, 0.04, -0.02], 0.24, [0.15, 0.75, 0.65]],
     [[0.14, 0.07, 0.03], 0.14, [0.45, 0.45, 0.77]],
-    [[0.0, 0.05, 0.07], 0.17, [0.25, 0.55, 0.8]],
+    [[0.0, 0.06, 0.06], 0.21, [0.25, 0.6, 0.76]],
     [[0.0, 0.05, 0.07], 0.18, [-0.3, 0.6, 0.75]],
     [[0.0, 0.06, 0.0], 0.36, [0.3, 0.5, 0.81]],
   ];
@@ -595,11 +595,11 @@ export function buildViolin() {
   const ssGlow = glow(bowMove, new THREE.SphereGeometry(0.007, 12, 12), 0xef4444, 0); ssGlow.position.set(0, bowY, TOPZ + 0.022);
 
   const lb = [
-    mkLabel20(K.root, "BOW STICK-SLIP CYCLE", "#ef4444", 0.12, -0.17, 0.08, 0.18),
+    mkLabel20(K.root, "BOW STICK-SLIP CYCLE", "#ef4444", 0.15, 0.07, 0.08, 0.18),
     mkLabel20(K.root, "FINGERBOARD · VIBRATO", "#fb923c", 0.12, 0.25, 0.04, 0.20),
     mkLabel20(K.root, "MAPLE BRIDGE ROCKS", "#f59e0b", 0.14, 0.06, 0.07, 0.18),
-    mkLabel20(K.root, "SOUNDPOST · TREBLE FOOT", "#ef4444", 0.14, -0.15, 0.06, 0.18),
-    mkLabel20(K.root, "BASS BAR · BASS FOOT", "#a855f7", -0.14, -0.15, 0.06, 0.18),
+    mkLabel20(K.root, "SOUNDPOST · TREBLE FOOT", "#ef4444", 0.15, 0.06, 0.06, 0.18),
+    mkLabel20(K.root, "BASS BAR · BASS FOOT", "#a855f7", -0.15, 0.06, 0.06, 0.18),
     mkLabel20(K.root, "PLATES & AIR · F-HOLES", "#22c55e", 0.0, -0.15, 0.06, 0.22),
   ];
 
