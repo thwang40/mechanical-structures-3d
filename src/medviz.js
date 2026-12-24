@@ -5555,6 +5555,199 @@ function paintDrumKit(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintDrumKit.cols = [0.4, 0.32, 0.28];
 export const makeDrumKitHud = () => makeHud("drumKit", "drumkit-hud", "🥁", "Hide / show diagram", paintDrumKit);
 
+
+// ── #89 Concert Pedal Harp (v42) ──
+export const HARP_T = 36, HARP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function concertHarpState(tc) {
+  const ph = stepIdx(HARP_STEPS, tc), u = (tc - HARP_STEPS[ph][0]) / 6;
+  const pluck = ph === 0 ? sm(Math.min(1, u * 3)) : 1;
+  const vib = ph === 0 ? sm(Math.min(1, u * 3)) * (1 - 0.3 * u) : ph === 5 ? 1 : 0.55;
+  // pedal position 0 (flat, top notch) -> 1 (natural) -> 2 (sharp, bottom notch)
+  const pedal = ph <= 1 ? 0 : ph === 2 ? sm(Math.min(1, u * 1.6)) : ph === 3 ? 1 : ph === 4 ? 1 + sm(Math.min(1, u * 1.6)) : 2;
+  const rod = pedal / 2;
+  const discLo = Math.min(1, pedal), discHi = Math.max(0, pedal - 1);
+  const shorten = discLo * 0.5 + discHi * 0.5;
+  const pitch = shorten; // 0 flat .. 1 natural .. 2 sharp
+  const board = ph === 5 ? sm(Math.min(1, u * 2)) : ph >= 1 ? 0.4 : 0.5 * pluck;
+  return { ph, u, pluck, vib, pedal, rod, discLo, discHi, shorten, pitch, board };
+}
+const HARPL = {
+  en: { a: "String Pitch (3 pedal positions)", b: "Double-Action Discs", c: "Active Stage", fl: "♭", na: "♮", sh: "♯", lo: "lower", hi: "upper", s0: "PLUCK OPEN STRING", s1: "PRESS 3-POSITION PEDAL", s2: "RODS MOVE IN COLUMN", s3: "LOWER DISC → NATURAL", s4: "UPPER DISC → SHARP", s5: "SOUNDBOARD RESONATES" },
+  "zh-TW": { a: "弦的音高（踏板三段）", b: "雙動轉盤", c: "運作階段", fl: "♭", na: "♮", sh: "♯", lo: "下盤", hi: "上盤", s0: "撥動空弦", s1: "踩三段踏板", s2: "柱內連桿傳動", s3: "下轉盤→本位音", s4: "上轉盤→升半音", s5: "響板共鳴" },
+  id: { a: "Nada Senar (3 posisi pedal)", b: "Cakram Aksi Ganda", c: "Tahap Aktif", fl: "♭", na: "♮", sh: "♯", lo: "bawah", hi: "atas", s0: "PETIK SENAR", s1: "TEKAN PEDAL", s2: "BATANG DI TIANG", s3: "CAKRAM BAWAH → NADA", s4: "CAKRAM ATAS → KRES", s5: "PAPAN SUARA BERGEMA" },
+  ja: { a: "弦の音高（ペダル3段）", b: "ダブルアクション・ディスク", c: "作動段階", fl: "♭", na: "♮", sh: "♯", lo: "下", hi: "上", s0: "開放弦をはじく", s1: "3段ペダルを踏む", s2: "柱のロッドが動く", s3: "下ディスク→本位音", s4: "上ディスク→半音上げ", s5: "響板が共鳴" },
+  fr: { a: "Hauteur (3 positions)", b: "Disques à double mouvement", c: "Étape active", fl: "♭", na: "♮", sh: "♯", lo: "bas", hi: "haut", s0: "PINCER LA CORDE", s1: "PÉDALE 3 POSITIONS", s2: "TRINGLES DE COLONNE", s3: "DISQUE BAS → BÉCARRE", s4: "DISQUE HAUT → DIÈSE", s5: "TABLE D’HARMONIE" },
+};
+function paintConcertHarp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = HARPL[lg] || HARPL.en, S = concertHarpState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 5, T.a, fs); frame(1, st === 2 || st === 3 || st === 4, T.b, fs); frame(2, st === 1, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cy = (y0 + y1) / 2 + 2, amp = (y1 - y0) * 0.3 * Math.max(0.15, S.vib);
+    const freq = 3 + S.pitch * 1.1;
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const f = i / 80, xx = x0 + 3 + f * (w - 6);
+      const env = Math.sin(f * Math.PI);
+      const yy = cy - amp * env * Math.sin(f * TAU * freq - tc * 9);
+      i ? g.lineTo(xx, yy) : g.moveTo(xx, yy);
+    }
+    g.stroke();
+    // pitch ladder on the right
+    const syms = [T.fl, T.na, T.sh], colsP = ["#38bdf8", "#22c55e", "#ef4444"];
+    syms.forEach((sy, i) => { const yy = y1 - 3 - i * ((y1 - y0 - 8) / 2.3); fit(sy, x0 + 3, yy, 12, fs2, true, "left", Math.round(S.pitch) === i ? colsP[i] : C.mute); });
+    fit(["♭", "♮", "♯"][Math.max(0, Math.min(2, Math.round(S.pitch)))], x0 + w - 3, H - (small ? 6 : 8), 14, fs2, true, "right", "#f59e0b");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14;
+    const rows = [[T.hi, S.discHi, "#ef4444"], [T.lo, S.discLo, "#22c55e"]];
+    rows.forEach(([lab, on, col], i) => {
+      const yy = (small ? 24 : 28) + i * (small ? 17 : 20);
+      fit(lab, x0, yy + 6, w * 0.36, fs2 - 1.2, true, "left", col);
+      const cx = x0 + w * 0.66, R = small ? 6.5 : 8;
+      g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.arc(cx, yy + 3, R, 0, TAU); g.stroke();
+      g.save(); g.translate(cx, yy + 3); g.rotate(on * 0.9);
+      g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(-R + 1, 0); g.lineTo(R - 1, 0); g.stroke();
+      [[-1, 0], [1, 0]].forEach(([s]) => { g.fillStyle = col; g.beginPath(); g.arc(s * (R - 2), 0, 1.8, 0, TAU); g.fill(); });
+      g.restore();
+      // string through the disc
+      g.strokeStyle = "#f5efe0"; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, yy - R - 2); g.lineTo(cx, yy + R + 8); g.stroke();
+    });
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#f59e0b", "#38bdf8", "#a855f7", "#22c55e", "#ef4444", "#fbbf24"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintConcertHarp.cols = [0.4, 0.3, 0.3];
+export const makeConcertHarpHud = () => makeHud("concertHarp", "concertharp-hud", "🎵", "Hide / show diagram", paintConcertHarp);
+
+// ── #90 Electric Guitar (v42) ──
+export const EGUITAR_T = 36, EGUITAR_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function electricGuitarState(tc) {
+  const ph = stepIdx(EGUITAR_STEPS, tc), u = (tc - EGUITAR_STEPS[ph][0]) / 6;
+  const vib = ph === 0 ? sm(Math.min(1, u * 3)) : 1;
+  const flux = ph >= 1 ? 0.5 + 0.5 * sm(Math.min(1, ph === 1 ? u * 2 : 1)) : 0.2;
+  const induce = ph >= 2 ? 1 : 0;
+  const sel = ph === 3 ? Math.floor(u * 3) % 3 : ph > 3 ? 2 : 1; // 0 neck, 1 both, 2 bridge
+  const tone = ph === 4 ? 0.15 + 0.85 * (0.5 + 0.5 * Math.cos(u * TAU)) : ph === 5 ? 0.8 : 0.6;
+  const trem = ph === 5 ? Math.sin(u * TAU * 1.5) * sm(Math.min(1, u * 3)) : 0;
+  return { ph, u, vib, flux, induce, sel, tone, trem };
+}
+const EGL = {
+  en: { a: "String & Magnetic Flux", b: "Pickup Signal & Tone", c: "Active Stage", sg: "signal", tn: "tone", s0: "PLUCK STEEL STRING", s1: "FLUX CHANGES AT POLE", s2: "COIL INDUCES CURRENT", s3: "PICKUP SELECTOR", s4: "VOLUME & TONE POTS", s5: "TREMOLO ARM DIPS PITCH" },
+  "zh-TW": { a: "琴弦與磁場", b: "拾音訊號與音色", c: "運作階段", sg: "訊號", tn: "音色", s0: "撥動鋼弦", s1: "磁極磁通改變", s2: "線圈感應電流", s3: "拾音器選擇", s4: "音量與音色電位器", s5: "搖桿顫音改變音高" },
+  id: { a: "Senar & Fluks Magnet", b: "Sinyal Pickup & Nada", c: "Tahap Aktif", sg: "sinyal", tn: "nada", s0: "PETIK SENAR BAJA", s1: "FLUKS BERUBAH", s2: "KOIL INDUKSI", s3: "PEMILIH PICKUP", s4: "POTENSIO VOLUME/NADA", s5: "TREMOLO MENGUBAH NADA" },
+  ja: { a: "弦と磁束", b: "ピックアップ信号と音色", c: "作動段階", sg: "信号", tn: "トーン", s0: "スチール弦を弾く", s1: "磁極の磁束が変化", s2: "コイルが電流を誘導", s3: "ピックアップ切替", s4: "ボリューム・トーン", s5: "トレモロで音程変化" },
+  fr: { a: "Corde & flux magnétique", b: "Signal & tonalité", c: "Étape active", sg: "signal", tn: "tonalité", s0: "PINCER LA CORDE", s1: "LE FLUX CHANGE", s2: "LA BOBINE INDUIT", s3: "SÉLECTEUR", s4: "POTENTIOMÈTRES", s5: "VIBRATO AU LEVIER" },
+};
+function paintElectricGuitar(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = EGL[lg] || EGL.en, S = electricGuitarState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 1, T.a, fs); frame(1, st >= 2 && st <= 4, T.b, fs); frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const sy = y0 + (y1 - y0) * 0.3, amp = (y1 - y0) * 0.16 * S.vib;
+    g.strokeStyle = "#e5e7eb"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 60; i++) { const f = i / 60, xx = x0 + 3 + f * (w - 6), yy = sy - amp * Math.sin(f * Math.PI) * Math.sin(f * TAU * 3 - tc * 14); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+    g.stroke();
+    // pole piece + field lines
+    const px = (x0 + x0 + w) / 2, py = y1 - 6;
+    g.fillStyle = "#94a3b8"; g.fillRect(px - 3, py - 12, 6, 12);
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1;
+    for (let k = -2; k <= 2; k++) { if (!k) continue; g.globalAlpha = 0.35 + 0.6 * S.flux * (0.7 + 0.3 * Math.sin(tc * 14 + k)); g.beginPath(); g.moveTo(px + k * 1.5, py - 12); g.quadraticCurveTo(px + k * 12, (sy + py) / 2, px + k * 3, sy + 2); g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cy = (y0 + y1) / 2 + 2, amp = (y1 - y0) * 0.32 * S.induce * (0.35 + 0.65 * S.tone);
+    g.strokeStyle = "#22c55e"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 80; i++) { const f = i / 80, xx = x0 + 3 + f * (w - 6); const yy = cy - amp * (Math.sin(f * TAU * 3 - tc * 10) * 0.8 + Math.sin(f * TAU * 9 - tc * 17) * 0.2 * S.tone); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+    g.stroke();
+    // selector dots
+    for (let k = 0; k < 3; k++) { g.fillStyle = S.sel === k ? "#f59e0b" : C.grid; g.beginPath(); g.arc(x0 + 6 + k * 7, y0 + 5, 2.2, 0, TAU); g.fill(); }
+    fit(T.tn + " " + Math.round(S.tone * 100) + "%", x0 + w - 3, H - (small ? 6 : 8), w * 0.6, fs2 - 1.4, true, "right", "#22c55e");
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#f59e0b", "#38bdf8", "#22c55e", "#a855f7", "#fb923c", "#ef4444"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintElectricGuitar.cols = [0.36, 0.34, 0.3];
+export const makeElectricGuitarHud = () => makeHud("electricGuitar", "electricguitar-hud", "🎸", "Hide / show diagram", paintElectricGuitar);
+
+// ── #91 Harpsichord (v42) ──
+export const HSC_T = 36, HSC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function harpsichordState(tc) {
+  const ph = stepIdx(HSC_STEPS, tc), u = (tc - HSC_STEPS[ph][0]) / 6;
+  // key press cycle within steps 0..4: press in step 0/1, pluck in step 2, release in step 3, damp in step 4
+  const cyc = (tc * 0.0);
+  const key = ph === 0 ? sm(Math.min(1, u * 2)) : ph <= 2 ? 1 : ph === 3 ? 1 - sm(Math.min(1, u * 2)) : 0;
+  const jack = key;
+  const pluck = ph === 2 ? sm(Math.min(1, u * 2.5)) : ph > 2 ? 1 : 0;
+  const tongue = ph === 3 ? sm(Math.min(1, u * 2)) : 0; // tongue pivots aside on the way down
+  const sound = ph === 2 ? sm(Math.min(1, u * 2)) : ph === 3 ? 1 - 0.3 * u : ph === 4 ? 1 - sm(Math.min(1, u * 1.5)) : 0;
+  const damp = ph === 4 ? sm(Math.min(1, u * 2)) : ph === 3 ? 0 : 1 - key;
+  const couple = ph === 5 ? sm(Math.min(1, u * 2)) : 0;
+  void cyc;
+  return { ph, u, key, jack, pluck, tongue, sound, damp, couple };
+}
+const HSCL = {
+  en: { a: "Jack, Plectrum & String", b: "Sound & Damper", c: "Active Stage", dm: "damper", so: "sound", s0: "PRESS KEY: JACK RISES", s1: "JACK LIFTS PLECTRUM", s2: "PLECTRUM PLUCKS", s3: "TONGUE PIVOTS BACK", s4: "DAMPER STOPS STRING", s5: "COUPLER LINKS MANUALS" },
+  "zh-TW": { a: "頂桿、撥弦爪與琴弦", b: "聲音與制音氈", c: "運作階段", dm: "制音", so: "聲音", s0: "按鍵：頂桿上升", s1: "頂桿抬起撥弦爪", s2: "撥弦爪撥弦", s3: "舌片回彈讓路", s4: "制音氈止弦", s5: "耦合器連動雙鍵盤" },
+  id: { a: "Jack, Plektrum & Senar", b: "Suara & Peredam", c: "Tahap Aktif", dm: "peredam", so: "suara", s0: "TEKAN TUTS: JACK NAIK", s1: "JACK ANGKAT PLEKTRUM", s2: "PLEKTRUM MEMETIK", s3: "LIDAH BERPUTAR", s4: "PEREDAM HENTIKAN", s5: "KOPLER HUBUNGKAN" },
+  ja: { a: "ジャック・爪・弦", b: "音とダンパー", c: "作動段階", dm: "止音", so: "音", s0: "鍵を押す：ジャック上昇", s1: "ジャックが爪を上げる", s2: "爪が弦をはじく", s3: "タングが逃げる", s4: "ダンパーが止音", s5: "カプラーで二段鍵盤連動" },
+  fr: { a: "Sautereau, bec & corde", b: "Son & étouffoir", c: "Étape active", dm: "étouffoir", so: "son", s0: "TOUCHE : SAUTEREAU", s1: "LE BEC MONTE", s2: "LE BEC PINCE", s3: "LA LANGUETTE PIVOTE", s4: "L’ÉTOUFFOIR ARRÊTE", s5: "ACCOUPLEMENT" },
+};
+function paintHarpsichord(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = HSCL[lg] || HSCL.en, S = harpsichordState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st === 4 || st === 2, T.b, fs); frame(2, st === 5, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const strY = y0 + (y1 - y0) * 0.28;
+    // string
+    g.strokeStyle = "#f5d38a"; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i <= 40; i++) { const f = i / 40; const yy = strY - S.sound * 3 * Math.sin(f * Math.PI) * Math.sin(f * TAU * 4 - tc * 16); const xx = x0 + 3 + f * (w - 6); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+    g.stroke();
+    // jack body rising
+    const jx = (x0 + x0 + w) / 2 + 4, jTop0 = y1 - 4, rise = S.jack * (y1 - strY - 16);
+    const jTop = jTop0 - rise - (y1 - y0) * 0.3;
+    g.fillStyle = "#b58a55"; g.fillRect(jx - 3, jTop, 6, jTop0 - jTop);
+    // tongue + plectrum
+    g.save(); g.translate(jx, jTop + 5); g.rotate(-S.tongue * 0.7);
+    g.fillStyle = "#e7c27a"; g.beginPath(); g.moveTo(0, -5); g.lineTo(-9, -1); g.lineTo(0, 3); g.closePath(); g.fill();
+    g.restore();
+    // damper pad on top
+    g.fillStyle = S.damp > 0.5 ? "#ef4444" : "#7f1d1d"; g.fillRect(jx - 5, jTop - 5, 10, 4);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const bw = (w - 16) / 2, bh = y1 - y0 - 16;
+    [[S.sound, "#fbbf24", T.so], [S.damp, "#ef4444", T.dm]].forEach(([v, col, lab], i) => {
+      const bx = x0 + 5 + i * (bw + 6);
+      g.strokeStyle = C.grid; g.strokeRect(bx, y0 + 4, bw, bh);
+      g.fillStyle = col + "aa"; const hh = bh * c01(v); g.fillRect(bx, y0 + 4 + bh - hh, bw, hh);
+      fit(lab, bx + bw / 2, y1 - 3, bw, fs2 - 1.6, true, "center", col);
+    });
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#f59e0b", "#38bdf8", "#fbbf24", "#a855f7", "#ef4444", "#22c55e"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintHarpsichord.cols = [0.4, 0.3, 0.3];
+export const makeHarpsichordHud = () => makeHud("harpsichord", "harpsichord-hud", "🎼", "Hide / show diagram", paintHarpsichord);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -5643,4 +5836,7 @@ export const HUD_REGISTRY = {
   pipeOrgan: makePipeOrganHud,
   accordion: makeAccordionHud,
   drumKit: makeDrumKitHud,
+  concertHarp: makeConcertHarpHud,
+  electricGuitar: makeElectricGuitarHud,
+  harpsichord: makeHarpsichordHud,
 };

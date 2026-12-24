@@ -9163,5 +9163,215 @@
   "file": "rhythmic-ex2.mp3",
   "text": "The rhythmic sound of the waves helped her fall asleep.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "harp-word.mp3",
+  "text": "harp",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "harp-ex1.mp3",
+  "text": "With the pedal in its top notch both discs leave the string free, so the harp string sounds its lowest pitch.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "harp-ex2.mp3",
+  "text": "She played the harp at her sister's wedding.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "disc-word.mp3",
+  "text": "disc",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "disc-ex1.mp3",
+  "text": "Each string of the pedal harp passes two small brass discs, a lower disc and an upper disc.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "disc-ex2.mp3",
+  "text": "Please save the report to a disc before you shut down.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pickup-word.mp3",
+  "text": "pickup",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pickup-ex1.mp3",
+  "text": "Under the strings sit magnetic pickups with magnetised pole pieces and coils of fine copper wire.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pickup-ex2.mp3",
+  "text": "They loaded the furniture into the back of a pickup.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pole-word.mp3",
+  "text": "pole",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pole-ex1.mp3",
+  "text": "Each magnetised pole piece of the pickup magnetises the steel string above it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pole-ex2.mp3",
+  "text": "The flag was raised to the top of the pole.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "coil-word.mp3",
+  "text": "coil",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "coil-ex1.mp3",
+  "text": "The changing magnetic flux through the coil induces a small alternating voltage in the wire.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "coil-ex2.mp3",
+  "text": "The snake coiled itself around the branch.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "flux-word.mp3",
+  "text": "flux",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flux-ex1.mp3",
+  "text": "As the steel strings vibrate they change the magnetic flux through the coil.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flux-ex2.mp3",
+  "text": "The company is in flux while the new manager settles in.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "selector-word.mp3",
+  "text": "selector",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "selector-ex1.mp3",
+  "text": "A pickup selector switch chooses the neck pickup, the bridge pickup or combinations of them.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "selector-ex2.mp3",
+  "text": "Turn the selector to the cold wash setting.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "potentiometer-word.mp3",
+  "text": "potentiometer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "potentiometer-ex1.mp3",
+  "text": "The volume potentiometer sets how much signal goes on to the amplifier.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "potentiometer-ex2.mp3",
+  "text": "The joystick uses a potentiometer to measure its position.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tremolo-word.mp3",
+  "text": "tremolo",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tremolo-ex1.mp3",
+  "text": "Rocking the tremolo arm tilts the bridge and changes the string tension so the pitch dips or rises.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tremolo-ex2.mp3",
+  "text": "The singer added a gentle tremolo to the long final note.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "jack-word.mp3",
+  "text": "jack",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "jack-ex1.mp3",
+  "text": "Pressing a key lifts the far end of the key lever, which pushes up a thin wooden jack standing on it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "jack-ex2.mp3",
+  "text": "Plug the headphones into the jack on the side of the laptop.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "plectrum-word.mp3",
+  "text": "plectrum",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plectrum-ex1.mp3",
+  "text": "At the top of the jack a small pivoting tongue carries a tiny plectrum that plucks the string.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plectrum-ex2.mp3",
+  "text": "He dropped his plectrum and finished the song with his fingers.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tongue-word.mp3",
+  "text": "tongue",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tongue-ex1.mp3",
+  "text": "When the key is released, the tongue pivots backwards so the plectrum slips past the string.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tongue-ex2.mp3",
+  "text": "The doctor asked him to stick out his tongue.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "manual-word.mp3",
+  "text": "manual",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "manual-ex1.mp3",
+  "text": "Many large harpsichords have two manuals, one above the other, each with its own jacks and strings.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "manual-ex2.mp3",
+  "text": "Read the manual before you install the new software.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "quill-word.mp3",
+  "text": "quill",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "quill-ex1.mp3",
+  "text": "Harpsichord plectra were once made of quill and are now often made of plastic.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "quill-ex2.mp3",
+  "text": "Medieval writers dipped a quill in ink to write letters.",
+  "voice": "en-US-GuyNeural"
  }
 ]

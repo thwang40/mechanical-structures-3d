@@ -3,2647 +3,2647 @@
   "dir": "vocab-id",
   "file": "air-word.mp3",
   "text": "air",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "air-ex1.mp3",
   "text": "Saya minum air setiap pagi.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "air-ex2.mp3",
   "text": "Air di ketel sudah panas.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "api-word.mp3",
   "text": "api",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "api-ex1.mp3",
   "text": "Api di kompor kecil sekali.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "api-ex2.mp3",
   "text": "Hati-hati, ada api!",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "panas-word.mp3",
   "text": "panas",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "panas-ex1.mp3",
   "text": "Hari ini sangat panas.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "panas-ex2.mp3",
   "text": "Jangan sentuh, ini masih panas.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pemanas-word.mp3",
   "text": "pemanas",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pemanas-ex1.mp3",
   "text": "Pemanas air ini pakai listrik.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pemanas-ex2.mp3",
   "text": "Tolong nyalakan pemanasnya.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dingin-word.mp3",
   "text": "dingin",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dingin-ex1.mp3",
   "text": "Saya mau minum air dingin.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dingin-ex2.mp3",
   "text": "Malam ini dingin sekali.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "putar-word.mp3",
   "text": "putar",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "putar-ex1.mp3",
   "text": "Putar kuncinya ke kanan.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "putar-ex2.mp3",
   "text": "Roda itu berputar cepat.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tekan-word.mp3",
   "text": "tekan",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tekan-ex1.mp3",
   "text": "Tekan tombol ini.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tekan-ex2.mp3",
   "text": "Jangan tekan terlalu keras.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tekanan-word.mp3",
   "text": "tekanan",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tekanan-ex1.mp3",
   "text": "Tekanan udara di ban rendah.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tekanan-ex2.mp3",
   "text": "Dokter mengukur tekanan darah saya.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "buka-word.mp3",
   "text": "buka",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "buka-ex1.mp3",
   "text": "Tolong buka pintunya.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "buka-ex2.mp3",
   "text": "Toko itu buka jam delapan.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tutup-word.mp3",
   "text": "tutup",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tutup-ex1.mp3",
   "text": "Tolong tutup jendela.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tutup-ex2.mp3",
   "text": "Di mana tutup botolnya?",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kunci-word.mp3",
   "text": "kunci",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kunci-ex1.mp3",
   "text": "Saya lupa kunci rumah.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kunci-ex2.mp3",
   "text": "Pintu sudah dikunci.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pintu-word.mp3",
   "text": "pintu",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pintu-ex1.mp3",
   "text": "Pintu itu berat.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pintu-ex2.mp3",
   "text": "Tunggu saya di depan pintu.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lampu-word.mp3",
   "text": "lampu",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lampu-ex1.mp3",
   "text": "Lampu kamar saya mati.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lampu-ex2.mp3",
   "text": "Tolong matikan lampunya.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "listrik-word.mp3",
   "text": "listrik",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "listrik-ex1.mp3",
   "text": "Listrik di rumah padam.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "listrik-ex2.mp3",
   "text": "Mobil ini pakai listrik.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tombol-word.mp3",
   "text": "tombol",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tombol-ex1.mp3",
   "text": "Tombol merah untuk berhenti.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tombol-ex2.mp3",
   "text": "Saya tidak tahu tombol mana.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kabel-word.mp3",
   "text": "kabel",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kabel-ex1.mp3",
   "text": "Kabelnya terlalu pendek.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kabel-ex2.mp3",
   "text": "Jangan tarik kabel itu.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mesin-word.mp3",
   "text": "mesin",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mesin-ex1.mp3",
   "text": "Mesin cuci saya baru.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mesin-ex2.mp3",
   "text": "Mesin mobil itu berisik.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "roda-word.mp3",
   "text": "roda",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "roda-ex1.mp3",
   "text": "Sepeda punya dua roda.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "roda-ex2.mp3",
   "text": "Roda kursi ini rusak.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gigi-word.mp3",
   "text": "gigi",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gigi-ex1.mp3",
   "text": "Saya sikat gigi dua kali sehari.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gigi-ex2.mp3",
   "text": "Gigi roda ini kecil.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pegas-word.mp3",
   "text": "pegas",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pegas-ex1.mp3",
   "text": "Pegas ini mendorong tombol kembali.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pegas-ex2.mp3",
   "text": "Pegasnya sudah lemah.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "udara-word.mp3",
   "text": "udara",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "udara-ex1.mp3",
   "text": "Udara di sini segar.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "udara-ex2.mp3",
   "text": "Ban ini perlu udara.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "angin-word.mp3",
   "text": "angin",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "angin-ex1.mp3",
   "text": "Anginnya kencang hari ini.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "angin-ex2.mp3",
   "text": "Kipas ini membuat angin.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tangan-word.mp3",
   "text": "tangan",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tangan-ex1.mp3",
   "text": "Cuci tangan dulu.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tangan-ex2.mp3",
   "text": "Tangan saya dingin.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kecil-word.mp3",
   "text": "kecil",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kecil-ex1.mp3",
   "text": "Kamar saya kecil.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kecil-ex2.mp3",
   "text": "Ini terlalu kecil untuk saya.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "besar-word.mp3",
   "text": "besar",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "besar-ex1.mp3",
   "text": "Rumahnya besar sekali.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "besar-ex2.mp3",
   "text": "Saya mau ukuran besar.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "cepat-word.mp3",
   "text": "cepat",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "cepat-ex1.mp3",
   "text": "Ayo, cepat!",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "cepat-ex2.mp3",
   "text": "Kereta ini sangat cepat.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lambat-word.mp3",
   "text": "lambat",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lambat-ex1.mp3",
   "text": "Internetnya lambat.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lambat-ex2.mp3",
   "text": "Tolong bicara lebih lambat.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kuat-word.mp3",
   "text": "kuat",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kuat-ex1.mp3",
   "text": "Meja ini kuat.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kuat-ex2.mp3",
   "text": "Dia sangat kuat.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "keluar-word.mp3",
   "text": "keluar",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "keluar-ex1.mp3",
   "text": "Saya mau keluar sebentar.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "keluar-ex2.mp3",
   "text": "Air keluar dari pipa.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "masuk-word.mp3",
   "text": "masuk",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "masuk-ex1.mp3",
   "text": "Silakan masuk.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "masuk-ex2.mp3",
   "text": "Kertas masuk ke mesin.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "naik-word.mp3",
   "text": "naik",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "naik-ex1.mp3",
   "text": "Saya naik bus ke kantor.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "naik-ex2.mp3",
   "text": "Harga bensin naik lagi.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "turun-word.mp3",
   "text": "turun",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "turun-ex1.mp3",
   "text": "Saya turun di sini.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "turun-ex2.mp3",
   "text": "Suhunya turun malam ini.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dorong-word.mp3",
   "text": "dorong",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dorong-ex1.mp3",
   "text": "Dorong pintunya pelan-pelan.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dorong-ex2.mp3",
   "text": "Tolong bantu saya dorong mobil.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tarik-word.mp3",
   "text": "tarik",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tarik-ex1.mp3",
   "text": "Tarik, jangan dorong.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tarik-ex2.mp3",
   "text": "Tarik kursinya ke sini.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jatuh-word.mp3",
   "text": "jatuh",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jatuh-ex1.mp3",
   "text": "HP saya jatuh.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jatuh-ex2.mp3",
   "text": "Hati-hati, jangan jatuh.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "berhenti-word.mp3",
   "text": "berhenti",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "berhenti-ex1.mp3",
   "text": "Bus berhenti di depan.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "berhenti-ex2.mp3",
   "text": "Tolong berhenti di sini.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mulai-word.mp3",
   "text": "mulai",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mulai-ex1.mp3",
   "text": "Kelas mulai jam sembilan.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mulai-ex2.mp3",
   "text": "Ayo kita mulai.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "waktu-word.mp3",
   "text": "waktu",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "waktu-ex1.mp3",
   "text": "Saya tidak punya waktu.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "waktu-ex2.mp3",
   "text": "Waktunya makan!",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jam-word.mp3",
   "text": "jam",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jam-ex1.mp3",
   "text": "Jam berapa sekarang?",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jam-ex2.mp3",
   "text": "Saya tidur delapan jam.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "detik-word.mp3",
   "text": "detik",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "detik-ex1.mp3",
   "text": "Tunggu sepuluh detik.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "detik-ex2.mp3",
   "text": "Satu menit ada enam puluh detik.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "suara-word.mp3",
   "text": "suara",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "suara-ex1.mp3",
   "text": "Suaranya terlalu kecil.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "suara-ex2.mp3",
   "text": "Saya suka suara hujan.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "cahaya-word.mp3",
   "text": "cahaya",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "cahaya-ex1.mp3",
   "text": "Cahaya matahari masuk ke kamar.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "cahaya-ex2.mp3",
   "text": "Cahayanya terlalu terang.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "panjang-word.mp3",
   "text": "panjang",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "panjang-ex1.mp3",
   "text": "Rambutnya panjang.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "panjang-ex2.mp3",
   "text": "Jalan ini panjang sekali.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pendek-word.mp3",
   "text": "pendek",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pendek-ex1.mp3",
   "text": "Celana ini terlalu pendek.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pendek-ex2.mp3",
   "text": "Tulis kalimat pendek saja.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "berat-word.mp3",
   "text": "berat",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "berat-ex1.mp3",
   "text": "Tas ini berat sekali.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "berat-ex2.mp3",
   "text": "Berat badan saya naik.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ringan-word.mp3",
   "text": "ringan",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ringan-ex1.mp3",
   "text": "Laptop ini ringan.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ringan-ex2.mp3",
   "text": "Saya mau makan yang ringan.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "logam-word.mp3",
   "text": "logam",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "logam-ex1.mp3",
   "text": "Sendok ini dari logam.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "logam-ex2.mp3",
   "text": "Logam cepat panas.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "plastik-word.mp3",
   "text": "plastik",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "plastik-ex1.mp3",
   "text": "Saya tidak perlu kantong plastik.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "plastik-ex2.mp3",
   "text": "Botol ini dari plastik.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kaca-word.mp3",
   "text": "kaca",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kaca-ex1.mp3",
   "text": "Gelas kaca itu pecah.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kaca-ex2.mp3",
   "text": "Bersihkan kaca jendela.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tinggi-word.mp3",
   "text": "tinggi",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tinggi-ex1.mp3",
   "text": "Gedung itu tinggi sekali.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tinggi-ex2.mp3",
   "text": "Suhunya tinggi hari ini.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "rendah-word.mp3",
   "text": "rendah",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "rendah-ex1.mp3",
   "text": "Meja ini terlalu rendah.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "rendah-ex2.mp3",
   "text": "Tekanan darahnya rendah.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bawah-word.mp3",
   "text": "bawah",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bawah-ex1.mp3",
   "text": "Kucing ada di bawah meja.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bawah-ex2.mp3",
   "text": "Tas saya di lantai bawah.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "atas-word.mp3",
   "text": "atas",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "atas-ex1.mp3",
   "text": "Bukunya di atas meja.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "atas-ex2.mp3",
   "text": "Kamar saya di lantai atas.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dalam-word.mp3",
   "text": "dalam",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dalam-ex1.mp3",
   "text": "HP saya di dalam tas.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dalam-ex2.mp3",
   "text": "Ada apa di dalam kotak?",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "luar-word.mp3",
   "text": "luar",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "luar-ex1.mp3",
   "text": "Anak-anak main di luar.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "luar-ex2.mp3",
   "text": "Di luar hujan.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gerak-word.mp3",
   "text": "gerak",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gerak-ex1.mp3",
   "text": "Jangan bergerak!",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gerak-ex2.mp3",
   "text": "Mesin itu bergerak pelan.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "aman-word.mp3",
   "text": "aman",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "aman-ex1.mp3",
   "text": "Di sini aman.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "aman-ex2.mp3",
   "text": "Simpan uangmu di tempat aman.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "rumah-word.mp3",
   "text": "rumah",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "rumah-ex1.mp3",
   "text": "Saya sudah di rumah.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "rumah-ex2.mp3",
   "text": "Rumah jam ini dari kayu.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dapur-word.mp3",
   "text": "dapur",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dapur-ex1.mp3",
   "text": "Ibu ada di dapur.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dapur-ex2.mp3",
   "text": "Dapur kami kecil.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "cuci-word.mp3",
   "text": "cuci",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "cuci-ex1.mp3",
   "text": "Saya cuci baju hari Minggu.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "cuci-ex2.mp3",
   "text": "Tolong cuci piringnya.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bersih-word.mp3",
   "text": "bersih",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bersih-ex1.mp3",
   "text": "Kamar ini sangat bersih.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bersih-ex2.mp3",
   "text": "Tolong bersihkan meja.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kotor-word.mp3",
   "text": "kotor",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kotor-ex1.mp3",
   "text": "Sepatu saya kotor.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kotor-ex2.mp3",
   "text": "Bajunya kotor sekali.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "masak-word.mp3",
   "text": "masak",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "masak-ex1.mp3",
   "text": "Saya suka masak nasi goreng.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "masak-ex2.mp3",
   "text": "Nasinya sudah masak?",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kopi-word.mp3",
   "text": "kopi",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kopi-ex1.mp3",
   "text": "Saya minum kopi tanpa gula.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kopi-ex2.mp3",
   "text": "Mau kopi atau teh?",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "darah-word.mp3",
   "text": "darah",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "darah-ex1.mp3",
   "text": "Ini tes darah biasa.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "darah-ex2.mp3",
   "text": "Darahnya keluar sedikit.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gula-word.mp3",
   "text": "gula",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gula-ex1.mp3",
   "text": "Kurangi gula, ya.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gula-ex2.mp3",
   "text": "Gula darah saya normal.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tubuh-word.mp3",
   "text": "tubuh",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tubuh-ex1.mp3",
   "text": "Olahraga baik untuk tubuh.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tubuh-ex2.mp3",
   "text": "Suhu tubuh saya normal.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "layar-word.mp3",
   "text": "layar",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "layar-ex1.mp3",
   "text": "Layar HP saya retak.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "layar-ex2.mp3",
   "text": "Lihat angka di layar.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "angka-word.mp3",
   "text": "angka",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "angka-ex1.mp3",
   "text": "Tulis angkanya di sini.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "angka-ex2.mp3",
   "text": "Angka ini terlalu kecil.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "baterai-word.mp3",
   "text": "baterai",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "baterai-ex1.mp3",
   "text": "Baterai HP saya habis.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "baterai-ex2.mp3",
   "text": "Ganti baterainya dulu.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "isi-word.mp3",
   "text": "isi",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "isi-ex1.mp3",
   "text": "Isi botol ini dengan air.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "isi-ex2.mp3",
   "text": "Apa isinya?",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kosong-word.mp3",
   "text": "kosong",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kosong-ex1.mp3",
   "text": "Botolnya sudah kosong.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kosong-ex2.mp3",
   "text": "Kursi ini kosong?",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "penuh-word.mp3",
   "text": "penuh",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "penuh-ex1.mp3",
   "text": "Bus itu penuh.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "penuh-ex2.mp3",
   "text": "Gelasnya sudah penuh.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kering-word.mp3",
   "text": "kering",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kering-ex1.mp3",
   "text": "Bajunya sudah kering.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kering-ex2.mp3",
   "text": "Kulit saya kering.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tetes-word.mp3",
   "text": "tetes",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tetes-ex1.mp3",
   "text": "Satu tetes saja cukup.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tetes-ex2.mp3",
   "text": "Air menetes dari keran.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sikat-word.mp3",
   "text": "sikat",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sikat-ex1.mp3",
   "text": "Di mana sikat gigi saya?",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sikat-ex2.mp3",
   "text": "Sikat sepatunya sampai bersih.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pisau-word.mp3",
   "text": "pisau",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pisau-ex1.mp3",
   "text": "Pisau ini tajam.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pisau-ex2.mp3",
   "text": "Pakai pisau dengan hati-hati.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "potong-word.mp3",
   "text": "potong",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "potong-ex1.mp3",
   "text": "Tolong potong rotinya.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "potong-ex2.mp3",
   "text": "Saya mau potong rambut.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pena-word.mp3",
   "text": "pena",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pena-ex1.mp3",
   "text": "Boleh pinjam pena?",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pena-ex2.mp3",
   "text": "Pena saya tidak keluar tinta.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kertas-word.mp3",
   "text": "kertas",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kertas-ex1.mp3",
   "text": "Saya perlu selembar kertas.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kertas-ex2.mp3",
   "text": "Kertasnya habis.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lipat-word.mp3",
   "text": "lipat",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lipat-ex1.mp3",
   "text": "Lipat bajunya dengan rapi.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lipat-ex2.mp3",
   "text": "Kursi ini bisa dilipat.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gulung-word.mp3",
   "text": "gulung",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gulung-ex1.mp3",
   "text": "Gulung kabelnya.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gulung-ex2.mp3",
   "text": "Tolong gulung lengan baju.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tali-word.mp3",
   "text": "tali",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tali-ex1.mp3",
   "text": "Tali sepatu saya lepas.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tali-ex2.mp3",
   "text": "Ikat dengan tali.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "keras-word.mp3",
   "text": "keras",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "keras-ex1.mp3",
   "text": "Rotinya keras sekali.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "keras-ex2.mp3",
   "text": "Jangan bicara terlalu keras.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "nyala-word.mp3",
   "text": "nyala",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "nyala-ex1.mp3",
   "text": "Lampunya masih menyala.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "nyala-ex2.mp3",
   "text": "Kompornya tidak mau menyala.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mati-word.mp3",
   "text": "mati",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mati-ex1.mp3",
   "text": "Lampunya mati.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mati-ex2.mp3",
   "text": "HP saya mati.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lubang-word.mp3",
   "text": "lubang",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lubang-ex1.mp3",
   "text": "Ada lubang di baju saya.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lubang-ex2.mp3",
   "text": "Masukkan kunci ke lubang.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pipa-word.mp3",
   "text": "pipa",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pipa-ex1.mp3",
   "text": "Pipa air itu bocor.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pipa-ex2.mp3",
   "text": "Air mengalir di dalam pipa.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tempat-word.mp3",
   "text": "tempat",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tempat-ex1.mp3",
   "text": "Ini tempat favorit saya.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tempat-ex2.mp3",
   "text": "Taruh di tempat yang kering.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "uap-word.mp3",
   "text": "uap",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "uap-ex1.mp3",
   "text": "Ada uap dari panci.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "uap-ex2.mp3",
   "text": "Uapnya panas sekali.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bola-word.mp3",
   "text": "bola",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bola-ex1.mp3",
   "text": "Anak itu main bola.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bola-ex2.mp3",
   "text": "Bolanya kecil dan bulat.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kepala-word.mp3",
   "text": "kepala",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kepala-ex1.mp3",
   "text": "Kepala saya sakit.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kepala-ex2.mp3",
   "text": "Kepala sekrup ini kecil.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ujung-word.mp3",
   "text": "ujung",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ujung-ex1.mp3",
   "text": "Toilet ada di ujung lorong.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ujung-ex2.mp3",
   "text": "Ujung pensil ini tajam.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tengah-word.mp3",
   "text": "tengah",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tengah-ex1.mp3",
   "text": "Duduk di tengah, ya.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tengah-ex2.mp3",
   "text": "Lubangnya ada di tengah.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sisi-word.mp3",
   "text": "sisi",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sisi-ex1.mp3",
   "text": "Tombolnya di sisi kanan.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sisi-ex2.mp3",
   "text": "Lihat sisi lain.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "batang-word.mp3",
   "text": "batang",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "batang-ex1.mp3",
   "text": "Batang ini dari besi.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "batang-ex2.mp3",
   "text": "Saya beli dua batang coklat.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lengan-word.mp3",
   "text": "lengan",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lengan-ex1.mp3",
   "text": "Lengan saya pegal.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lengan-ex2.mp3",
   "text": "Lengan mesin itu bergerak.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pegangan-word.mp3",
   "text": "pegangan",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pegangan-ex1.mp3",
   "text": "Pegang pegangannya.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pegangan-ex2.mp3",
   "text": "Pegangan pintu ini rusak.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jarum-word.mp3",
   "text": "jarum",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jarum-ex1.mp3",
   "text": "Jarum jam menunjuk angka tiga.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jarum-ex2.mp3",
   "text": "Saya takut jarum suntik.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ukur-word.mp3",
   "text": "ukur",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ukur-ex1.mp3",
   "text": "Tolong ukur panjangnya.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ukur-ex2.mp3",
   "text": "Saya ukur suhu tubuh setiap pagi.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "suhu-word.mp3",
   "text": "suhu",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "suhu-ex1.mp3",
   "text": "Suhu hari ini tiga puluh derajat.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "suhu-ex2.mp3",
   "text": "Atur suhunya lebih rendah.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "getar-word.mp3",
   "text": "getar",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "getar-ex1.mp3",
   "text": "HP saya bergetar.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "getar-ex2.mp3",
   "text": "Mesinnya bergetar keras.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sekrup-word.mp3",
   "text": "sekrup",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sekrup-ex1.mp3",
   "text": "Sekrupnya lepas.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sekrup-ex2.mp3",
   "text": "Saya perlu obeng untuk sekrup ini.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kawat-word.mp3",
   "text": "kawat",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kawat-ex1.mp3",
   "text": "Kawat ini tipis sekali.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kawat-ex2.mp3",
   "text": "Ikat dengan kawat.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "magnet-word.mp3",
   "text": "magnet",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "magnet-ex1.mp3",
   "text": "Magnet menempel di kulkas.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "magnet-ex2.mp3",
   "text": "Magnet menarik besi.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "besi-word.mp3",
   "text": "besi",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "besi-ex1.mp3",
   "text": "Pagar ini dari besi.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "besi-ex2.mp3",
   "text": "Besi bisa berkarat.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tembaga-word.mp3",
   "text": "tembaga",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tembaga-ex1.mp3",
   "text": "Kabel ini dari tembaga.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tembaga-ex2.mp3",
   "text": "Tembaga menghantar listrik.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "karet-word.mp3",
   "text": "karet",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "karet-ex1.mp3",
   "text": "Sandal ini dari karet.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "karet-ex2.mp3",
   "text": "Pakai karet gelang.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "debu-word.mp3",
   "text": "debu",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "debu-ex1.mp3",
   "text": "Mejanya penuh debu.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "debu-ex2.mp3",
   "text": "Saya alergi debu.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kipas-word.mp3",
   "text": "kipas",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kipas-ex1.mp3",
   "text": "Tolong nyalakan kipas.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kipas-ex2.mp3",
   "text": "Kipasnya berisik.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gas-word.mp3",
   "text": "gas",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gas-ex1.mp3",
   "text": "Gasnya habis.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gas-ex2.mp3",
   "text": "Matikan gas setelah masak.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "minyak-word.mp3",
   "text": "minyak",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "minyak-ex1.mp3",
   "text": "Pakai sedikit minyak saja.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "minyak-ex2.mp3",
   "text": "Minyak goreng mahal sekarang.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "es-word.mp3",
   "text": "es",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "es-ex1.mp3",
   "text": "Saya mau es teh.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "es-ex2.mp3",
   "text": "Tambah es, ya.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kain-word.mp3",
   "text": "kain",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kain-ex1.mp3",
   "text": "Lap dengan kain basah.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kain-ex2.mp3",
   "text": "Kain ini lembut.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "rambut-word.mp3",
   "text": "rambut",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "rambut-ex1.mp3",
   "text": "Rambut saya masih basah.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "rambut-ex2.mp3",
   "text": "Saya keringkan rambut dulu.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lantai-word.mp3",
   "text": "lantai",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lantai-ex1.mp3",
   "text": "Lantainya licin.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lantai-ex2.mp3",
   "text": "Kantor saya di lantai lima.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dinding-word.mp3",
   "text": "dinding",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dinding-ex1.mp3",
   "text": "Jam itu di dinding.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dinding-ex2.mp3",
   "text": "Jangan tulis di dinding.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pakai-word.mp3",
   "text": "pakai",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pakai-ex1.mp3",
   "text": "Boleh saya pakai ini?",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "pakai-ex2.mp3",
   "text": "Pakai jaket, di luar dingin.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ganti-word.mp3",
   "text": "ganti",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ganti-ex1.mp3",
   "text": "Saya mau ganti baju.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "ganti-ex2.mp3",
   "text": "Ganti lampunya yang baru.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tahan-word.mp3",
   "text": "tahan",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tahan-ex1.mp3",
   "text": "Tahan sebentar.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tahan-ex2.mp3",
   "text": "Jam ini tahan air.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bakar-word.mp3",
   "text": "bakar",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bakar-ex1.mp3",
   "text": "Saya suka ayam bakar.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bakar-ex2.mp3",
   "text": "Jangan bakar sampah.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jalan-word.mp3",
   "text": "jalan",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jalan-ex1.mp3",
   "text": "Saya jalan kaki ke sekolah.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "jalan-ex2.mp3",
   "text": "Jalannya macet.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "meja-word.mp3",
   "text": "meja",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "meja-ex1.mp3",
   "text": "Taruh di atas meja.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "meja-ex2.mp3",
   "text": "Meja ini dari kayu.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "anak-word.mp3",
   "text": "anak",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "anak-ex1.mp3",
   "text": "Anak saya umur lima tahun.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "anak-ex2.mp3",
   "text": "Ini aman untuk anak-anak.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kerja-word.mp3",
   "text": "kerja",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kerja-ex1.mp3",
   "text": "Saya kerja dari rumah.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kerja-ex2.mp3",
   "text": "Mesin ini tidak bekerja.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "basah-word.mp3",
   "text": "basah",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "basah-ex1.mp3",
   "text": "Bajunya masih basah.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "basah-ex2.mp3",
   "text": "Lantainya basah, hati-hati.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sabun-word.mp3",
   "text": "sabun",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sabun-ex1.mp3",
   "text": "Cuci tangan pakai sabun.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sabun-ex2.mp3",
   "text": "Sabunnya habis.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mandi-word.mp3",
   "text": "mandi",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mandi-ex1.mp3",
   "text": "Saya mandi dua kali sehari.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mandi-ex2.mp3",
   "text": "Air mandinya terlalu panas.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "minum-word.mp3",
   "text": "minum",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "minum-ex1.mp3",
   "text": "Mau minum apa?",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "minum-ex2.mp3",
   "text": "Minum obat setelah makan.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "nasi-word.mp3",
   "text": "nasi",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "nasi-ex1.mp3",
   "text": "Saya makan nasi setiap hari.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "nasi-ex2.mp3",
   "text": "Nasinya masih panas.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "telepon-word.mp3",
   "text": "telepon",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "telepon-ex1.mp3",
   "text": "Nanti saya telepon, ya.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "telepon-ex2.mp3",
   "text": "Nomor telepon kamu berapa?",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mobil-word.mp3",
   "text": "mobil",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mobil-ex1.mp3",
   "text": "Mobil saya warna putih.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mobil-ex2.mp3",
   "text": "Kita naik mobil saja.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kursi-word.mp3",
   "text": "kursi",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kursi-ex1.mp3",
   "text": "Silakan duduk di kursi ini.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kursi-ex2.mp3",
   "text": "Kursinya bisa berputar.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "garam-word.mp3",
   "text": "garam",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "garam-ex1.mp3",
   "text": "Tambah sedikit garam.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "garam-ex2.mp3",
   "text": "Garamnya terlalu banyak.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "simpan-word.mp3",
   "text": "simpan",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "simpan-ex1.mp3",
   "text": "Simpan di kulkas.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "simpan-ex2.mp3",
   "text": "Jangan lupa simpan filenya.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bunyi-word.mp3",
   "text": "bunyi",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bunyi-ex1.mp3",
   "text": "Bel berbunyi.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "bunyi-ex2.mp3",
   "text": "Bunyi apa itu?",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gambar-word.mp3",
   "text": "gambar",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gambar-ex1.mp3",
   "text": "Lihat gambar ini.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "gambar-ex2.mp3",
   "text": "Gambarnya jelas sekali.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mata-word.mp3",
   "text": "mata",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mata-ex1.mp3",
   "text": "Mata saya lelah.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "mata-ex2.mp3",
   "text": "Tutup mata sebentar.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dokter-word.mp3",
   "text": "dokter",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dokter-ex1.mp3",
   "text": "Saya mau ke dokter.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "dokter-ex2.mp3",
   "text": "Dokternya sangat baik.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sakit-word.mp3",
   "text": "sakit",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sakit-ex1.mp3",
   "text": "Saya sakit hari ini.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "sakit-ex2.mp3",
   "text": "Apakah ini sakit?",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "hidup-word.mp3",
   "text": "hidup",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "hidup-ex1.mp3",
   "text": "Lampunya hidup terus.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "hidup-ex2.mp3",
   "text": "Ikan itu masih hidup.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "baca-word.mp3",
   "text": "baca",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "baca-ex1.mp3",
   "text": "Saya suka membaca buku.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "baca-ex2.mp3",
   "text": "Tolong baca angkanya.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tunggu-word.mp3",
   "text": "tunggu",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tunggu-ex1.mp3",
   "text": "Tunggu sebentar, ya.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "tunggu-ex2.mp3",
   "text": "Saya tunggu di sini.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lihat-word.mp3",
   "text": "lihat",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lihat-ex1.mp3",
   "text": "Coba lihat ini.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "lihat-ex2.mp3",
   "text": "Saya tidak bisa lihat.",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "berisik-word.mp3",
   "text": "berisik",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "berisik-ex1.mp3",
   "text": "Tetangga saya berisik.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "berisik-ex2.mp3",
   "text": "Mesin ini tidak berisik.",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "obat-word.mp3",
   "text": "obat",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "obat-ex1.mp3",
   "text": "Jangan lupa minum obat.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "obat-ex2.mp3",
   "text": "Obat ini untuk sakit kepala.",
-  "voice": "pt-id-voice2 (CV 20954552)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kamar-word.mp3",
   "text": "kamar",
-  "voice": "pt-id-voice3 (CV 20954811)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kamar-ex1.mp3",
   "text": "Kamar mandi di mana?",
-  "voice": "pt-id-voice4 (CV 22918082)"
+  "voice": "id-ID-GadisNeural"
  },
  {
   "dir": "vocab-id",
   "file": "kamar-ex2.mp3",
   "text": "Kamar saya di atas.",
-  "voice": "pt-id-voice1 (CV 19961910)"
+  "voice": "id-ID-ArdiNeural"
  },
  {
   "dir": "vocab-ja",
