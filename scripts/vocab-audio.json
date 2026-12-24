@@ -9373,5 +9373,215 @@
   "file": "quill-ex2.mp3",
   "text": "Medieval writers dipped a quill in ink to write letters.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "python-word.mp3",
+  "text": "python",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "python-ex1.mp3",
+  "text": "The python skin stretched over the hexagonal body gives the erhu its warm, slightly nasal tone.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "python-ex2.mp3",
+  "text": "A python kills its prey by coiling around it and squeezing.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sideways-word.mp3",
+  "text": "sideways",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sideways-ex1.mp3",
+  "text": "Rosin lets the bow hair grip the string and drag it sideways before it slips back.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sideways-ex2.mp3",
+  "text": "A crab walks sideways along the beach.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "fifth-word.mp3",
+  "text": "fifth",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fifth-ex1.mp3",
+  "text": "The erhu's two strings are usually tuned a fifth apart, to D4 and A4.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fifth-ex2.mp3",
+  "text": "She lives on the fifth floor of the building.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "overblow-word.mp3",
+  "text": "overblow",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "overblow-ex1.mp3",
+  "text": "A cylindrical flute overblows at the octave, so the same fingering plays a higher note.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "overblow-ex2.mp3",
+  "text": "If you overblow a recorder, the note suddenly jumps up.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "fingering-word.mp3",
+  "text": "fingering",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fingering-ex1.mp3",
+  "text": "Blowing harder makes the air column jump to the octave while the fingering stays the same.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fingering-ex2.mp3",
+  "text": "The fingering chart shows which keys to press for each note.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cylindrical-word.mp3",
+  "text": "cylindrical",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cylindrical-ex1.mp3",
+  "text": "The flute has a nearly cylindrical bore, unlike the conical bore of a saxophone.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cylindrical-ex2.mp3",
+  "text": "A soup can is a simple cylindrical container.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cork-word.mp3",
+  "text": "cork",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cork-ex1.mp3",
+  "text": "The cork inside the headjoint must sit about 17 mm from the centre of the embouchure hole.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cork-ex2.mp3",
+  "text": "He pulled the cork out of the wine bottle.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "buzz-word.mp3",
+  "text": "buzz",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "buzz-ex1.mp3",
+  "text": "The horn player buzzes the lips inside the funnel mouthpiece to start the sound.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "buzz-ex2.mp3",
+  "text": "Bees buzz from flower to flower in the garden.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "funnel-word.mp3",
+  "text": "funnel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "funnel-ex1.mp3",
+  "text": "The horn's funnel mouthpiece has no sharp cup edge, which helps produce a mellow tone.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "funnel-ex2.mp3",
+  "text": "Use a funnel to pour the oil into the bottle.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "taper-word.mp3",
+  "text": "taper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "taper-ex1.mp3",
+  "text": "The taper of the leadpipe affects resistance and tone, and some horns use detachable leadpipes.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "taper-ex2.mp3",
+  "text": "The candle tapers to a point at the top.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "register-word.mp3",
+  "text": "register",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "register-ex1.mp3",
+  "text": "The shorter B♭ side of a double horn is easier to control in the high register.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "register-ex2.mp3",
+  "text": "Please register for the course before Friday.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "legato-word.mp3",
+  "text": "legato",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "legato-ex1.mp3",
+  "text": "Rotary valves give a smooth, legato change between notes.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "legato-ex2.mp3",
+  "text": "Play this phrase legato, without any break between the notes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "mellow-word.mp3",
+  "text": "mellow",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "mellow-ex1.mp3",
+  "text": "The horn mouthpiece helps produce the instrument's smooth, mellow tone.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "mellow-ex2.mp3",
+  "text": "The old guitar has a warm, mellow sound.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "divert-word.mp3",
+  "text": "divert",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "divert-ex1.mp3",
+  "text": "When a rotor turns, it diverts the air through an extra loop of tubing.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "divert-ex2.mp3",
+  "text": "The police diverted traffic away from the accident.",
+  "voice": "en-US-GuyNeural"
  }
 ]

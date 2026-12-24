@@ -5748,6 +5748,190 @@ function paintHarpsichord(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintHarpsichord.cols = [0.4, 0.3, 0.3];
 export const makeHarpsichordHud = () => makeHud("harpsichord", "harpsichord-hud", "🎼", "Hide / show diagram", paintHarpsichord);
 
+// ── #92 Erhu (v43) ──
+export const ERHU_T = 36, ERHU_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function erhuState(tc) {
+  const ph = stepIdx(ERHU_STEPS, tc), u = (tc - ERHU_STEPS[ph][0]) / 6;
+  const bow = ph === 0 ? sm(Math.min(1, u * 2)) : 1;
+  const vib = ph === 0 ? sm(Math.max(0, (u - 0.3) * 1.5)) : 1;
+  const stop = ph === 2 ? sm(Math.min(1, u * 2)) : ph > 2 ? 1 : 0;
+  const qian = ph === 3 ? 1 : 0.3;
+  const bridge = ph >= 4 ? 1 : vib * 0.4;
+  const skin = ph === 4 ? sm(u) * 0.6 : ph === 5 ? 1 : vib * 0.25;
+  return { ph, u, bow, vib, stop, qian, bridge, skin };
+}
+const ERHUL = {
+  en: { a: "Bow Hair & Stick-Slip", b: "String Length & Pitch", c: "Active Stage", st: "stick", sl: "slip", s0: "BOW BETWEEN STRINGS", s1: "STICK-SLIP VIBRATION", s2: "FINGER SHORTENS STRING", s3: "QIANJIN = STRING END", s4: "BRIDGE → PYTHON SKIN", s5: "SKIN & BODY RESONATE" },
+  "zh-TW": { a: "弓毛與黏滑振動", b: "弦長與音高", c: "運作階段", st: "黏", sl: "滑", s0: "弓毛穿在兩弦間", s1: "黏滑循環振動", s2: "手指按弦縮短", s3: "千斤＝弦的上端", s4: "琴碼→蟒皮", s5: "蟒皮與琴筒共鳴" },
+  id: { a: "Rambut Busur & Lengket-Lepas", b: "Panjang Senar & Nada", c: "Tahap Aktif", st: "lengket", sl: "lepas", s0: "BUSUR DI ANTARA SENAR", s1: "GETARAN LENGKET-LEPAS", s2: "JARI MEMPENDEK SENAR", s3: "QIANJIN = UJUNG SENAR", s4: "JEMBATAN → KULIT", s5: "KULIT & BADAN BERGEMA" },
+  ja: { a: "弓の毛とスティックスリップ", b: "弦の長さと音高", c: "作動段階", st: "付着", sl: "滑り", s0: "弓毛は2本の弦の間", s1: "付着と滑りの振動", s2: "指で弦を短くする", s3: "千斤＝弦の上端", s4: "駒→ニシキヘビ皮", s5: "皮と胴が共鳴" },
+  fr: { a: "Crin & adhérence-glissement", b: "Longueur & hauteur", c: "Étape active", st: "adhère", sl: "glisse", s0: "CRIN ENTRE LES CORDES", s1: "VIBRATION ACCROCHE-GLISSE", s2: "LE DOIGT RACCOURCIT", s3: "QIANJIN = BOUT DE CORDE", s4: "CHEVALET → PEAU", s5: "PEAU ET CORPS RÉSONNENT" },
+};
+function paintErhu(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ERHUL[lg] || ERHUL.en, S = erhuState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 1, T.a, fs); frame(1, st === 2 || st === 3, T.b, fs); frame(2, st >= 4, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const mid = (y0 + y1) / 2 - 4;
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const f = i / 60, q = (f * 3 + tc * 1.5) % 1;
+      const tri = q < 0.75 ? q / 0.75 * 2 - 1 : 1 - (q - 0.75) / 0.25 * 2;
+      const yy = mid - tri * (y1 - y0) * 0.26 * S.vib;
+      i ? g.lineTo(x0 + 3 + f * (w - 6), yy) : g.moveTo(x0 + 3, yy);
+    }
+    g.stroke();
+    // bow hair band moving
+    const bx = x0 + 3 + ((tc * 0.25) % 1) * (w - 6);
+    g.fillStyle = "#f4efe2aa"; g.fillRect(bx - 2, y1 - 9, 4, 6);
+    fit(T.st + " / " + T.sl, x0 + w - 3, y0 + 9, w * 0.6, fs2 - 1.4, false, "right", C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const sy = (y0 + y1) / 2 - 3, xa = x0 + 6, xb = x0 + w - 6;
+    // qianjin end and bridge end
+    g.fillStyle = "#22c55e"; g.fillRect(xa - 2, sy - 10, 4, 20);
+    g.fillStyle = "#fb923c"; g.fillRect(xb - 2, sy - 10, 4, 20);
+    const fx = xa + (xb - xa) * 0.38 * S.stop;
+    g.strokeStyle = "#e2e8f0"; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i <= 40; i++) { const f = i / 40; const xx = fx + (xb - fx) * f; const yy = sy - Math.sin(f * Math.PI) * Math.sin(tc * 14) * 6 * S.vib; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+    g.stroke();
+    if (S.stop > 0.05) { g.fillStyle = "#ef4444"; g.beginPath(); g.arc(fx, sy - 9, 4, 0, TAU); g.fill(); }
+    const pitch = Math.round(294 * Math.pow(2, (S.stop * 0.38 * 7) / 12));
+    fit(pitch + " Hz", x0 + w - 3, y1 - 3, w * 0.5, fs2 - 1.2, true, "right", "#38bdf8");
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#f59e0b", "#ef4444", "#fb923c", "#22c55e", "#fb923c", "#fbbf24"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintErhu.cols = [0.38, 0.32, 0.3];
+export const makeErhuHud = () => makeHud("erhu", "erhu-hud", "🎻", "Hide / show diagram", paintErhu);
+
+// ── #93 Concert Flute (v43) ──
+export const FLUTE_T = 36, FLUTE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function fluteState(tc) {
+  const ph = stepIdx(FLUTE_STEPS, tc), u = (tc - FLUTE_STEPS[ph][0]) / 6;
+  const jet = ph === 0 ? sm(Math.min(1, u * 2)) : 1;
+  const edge = ph === 0 ? 0.3 * sm(u) : 1;
+  const air = ph <= 1 ? (ph === 1 ? sm(u) : 0.2 * jet) : 1;
+  const openHole = ph === 3 ? sm(Math.min(1, u * 2)) : ph > 3 ? 0.6 : 0;
+  const link = ph === 4 ? sm(Math.min(1, u * 2)) : ph > 4 ? 1 : 0;
+  const over = ph === 5 ? sm(Math.min(1, u * 2)) : 0;
+  return { ph, u, jet, edge, air, openHole, link, over };
+}
+const FLUTEL = {
+  en: { a: "Embouchure Jet & Edge", b: "Open-Pipe Standing Wave", c: "Active Stage", o1: "1st mode", o2: "2nd mode (octave)", s0: "BREATH JET ACROSS HOLE", s1: "EDGE-TONE OSCILLATES", s2: "OPEN PIPE RESONATES", s3: "OPEN HOLE SHORTENS AIR", s4: "BOEHM LINKAGE CLOSES", s5: "OVERBLOW → OCTAVE" },
+  "zh-TW": { a: "吹口氣流與邊稜", b: "開管駐波", c: "運作階段", o1: "第一模態", o2: "第二模態（八度）", s0: "氣息吹過吹口", s1: "邊稜音來回擺動", s2: "開管共鳴", s3: "開孔縮短空氣柱", s4: "伯姆連桿閉孔", s5: "超吹→八度" },
+  id: { a: "Aliran & Tepi Embouchure", b: "Gelombang Tegak Pipa Terbuka", c: "Tahap Aktif", o1: "mode 1", o2: "mode 2 (oktaf)", s0: "EMBUSAN MELINTASI LUBANG", s1: "NADA TEPI BEROSILASI", s2: "PIPA TERBUKA BERGEMA", s3: "LUBANG BUKA PERPENDEK", s4: "TUAS BOEHM MENUTUP", s5: "TIUP KUAT → OKTAF" },
+  ja: { a: "歌口の気流とエッジ", b: "開管の定常波", c: "作動段階", o1: "基本モード", o2: "第2モード（オクターブ）", s0: "息が歌口を横切る", s1: "エッジトーンが振動", s2: "開管が共鳴", s3: "音孔を開け短く", s4: "ベーム機構で閉じる", s5: "強く吹く→オクターブ" },
+  fr: { a: "Jet & biseau de l’embouchure", b: "Onde stationnaire (tuyau ouvert)", c: "Étape active", o1: "1er mode", o2: "2e mode (octave)", s0: "SOUFFLE SUR LE TROU", s1: "LE BISEAU OSCILLE", s2: "TUYAU OUVERT RÉSONNE", s3: "TROU OUVERT RACCOURCIT", s4: "TRINGLERIE BOEHM", s5: "OCTAVIER → OCTAVE" },
+};
+function paintFlute(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = FLUTEL[lg] || FLUTEL.en, S = fluteState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 1, T.a, fs); frame(1, st >= 2, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const mid = (y0 + y1) / 2 + 2;
+    // lip plate with hole, edge on the right
+    g.fillStyle = "#cbd5e1"; g.fillRect(x0 + w * 0.3, mid + 4, w * 0.16, 5); g.fillRect(x0 + w * 0.56, mid + 4, w * 0.2, 5);
+    // lips
+    g.fillStyle = "#d97a78"; g.beginPath(); g.ellipse(x0 + w * 0.14, mid - 4, w * 0.1, 6, 0, 0, TAU); g.fill();
+    // jet oscillating around edge
+    const flip = S.edge * Math.sin(tc * 22);
+    g.strokeStyle = "#7dd3fc"; g.lineWidth = 2.2; g.globalAlpha = 0.3 + 0.7 * S.jet; g.beginPath();
+    g.moveTo(x0 + w * 0.2, mid - 3); g.quadraticCurveTo(x0 + w * 0.45, mid - 2 + flip * 5, x0 + w * 0.57, mid + 3 + flip * 6); g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = "#fbbf24"; g.beginPath(); g.moveTo(x0 + w * 0.56, mid + 4); g.lineTo(x0 + w * 0.6, mid + 4); g.lineTo(x0 + w * 0.575, mid - 1); g.closePath(); g.fill();
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const mid = (y0 + y1) / 2 + 1, xa = x0 + 5, xb = x0 + w - 5;
+    g.strokeStyle = C.mute; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(xa, mid); g.lineTo(xb, mid); g.stroke(); g.setLineDash([]);
+    const n = S.over > 0.5 ? 2 : 1, short = phShort(S);
+    g.strokeStyle = n === 2 ? "#ef4444" : "#38bdf8"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 60; i++) { const f = i / 60; const env = f < short ? Math.sin((f / short) * Math.PI * n) : 0; const yy = mid - env * Math.cos(tc * 10 * n) * (y1 - y0) * 0.3 * S.air; i ? g.lineTo(xa + f * (xb - xa), yy) : g.moveTo(xa + f * (xb - xa), yy); }
+    g.stroke();
+    fit(n === 2 ? T.o2 : T.o1, x0 + w - 3, y1 - 3, w * 0.7, fs2 - 1.4, true, "right", n === 2 ? "#ef4444" : "#38bdf8");
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#7dd3fc", "#fbbf24", "#38bdf8", "#22c55e", "#a855f7", "#ef4444"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+function phShort(S) { return 1 - 0.3 * S.openHole; }
+paintFlute.cols = [0.36, 0.36, 0.28];
+export const makeFluteHud = () => makeHud("flute", "flute-hud", "🎶", "Hide / show diagram", paintFlute);
+
+// ── #94 Double French Horn (v43) ──
+export const HORN_T = 36, HORN_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function frenchHornState(tc) {
+  const ph = stepIdx(HORN_STEPS, tc), u = (tc - HORN_STEPS[ph][0]) / 6;
+  const buzz = ph === 0 ? sm(Math.min(1, u * 2)) : 1;
+  const air = ph === 0 ? 0.4 * buzz : 1;
+  const lever = ph === 2 ? sm(Math.min(1, u * 2)) : ph > 2 ? 1 : 0;
+  const valve = ph === 2 ? sm(Math.max(0, (u - 0.2) * 1.5)) : ph === 3 ? 1 : ph === 4 ? 0.5 : 0;
+  const thumb = ph === 4 ? sm(Math.min(1, u * 2)) : 0;
+  const hand = ph === 5 ? sm(Math.min(1, u * 2)) : 0;
+  return { ph, u, buzz, air, lever, valve, thumb, hand };
+}
+const HORNL = {
+  en: { a: "Lip Buzz & Harmonic Series", b: "Rotary Valve Path", c: "Active Stage", op: "open", dv: "diverted", F: "F side", B: "B♭ side", s0: "LIPS BUZZ", s1: "LONG COILS RESONATE", s2: "LEVER TURNS ROTOR", s3: "VALVE ADDS TUBING", s4: "THUMB: F → B♭", s5: "HAND IN BELL" },
+  "zh-TW": { a: "嘴唇振動與泛音列", b: "旋轉閥氣路", c: "運作階段", op: "直通", dv: "改道", F: "F 調側", B: "B♭ 調側", s0: "嘴唇嗡鳴", s1: "長號管共鳴", s2: "撥鍵轉動閥芯", s3: "閥門加入附加管", s4: "拇指鍵：F→B♭", s5: "手伸入喇叭口" },
+  id: { a: "Dengung Bibir & Deret Harmonik", b: "Jalur Katup Putar", c: "Tahap Aktif", op: "lurus", dv: "dibelokkan", F: "sisi F", B: "sisi B♭", s0: "BIBIR BERDENGUNG", s1: "PIPA PANJANG BERGEMA", s2: "TUAS MEMUTAR ROTOR", s3: "KATUP TAMBAH PIPA", s4: "JEMPOL: F → B♭", s5: "TANGAN DI CORONG" },
+  ja: { a: "唇の振動と倍音列", b: "ロータリーバルブの経路", c: "作動段階", op: "直進", dv: "迂回", F: "F 管側", B: "B♭ 管側", s0: "唇が震える", s1: "長い管が共鳴", s2: "レバーがローターを回す", s3: "バルブが管を追加", s4: "親指：F→B♭", s5: "ベルに手を入れる" },
+  fr: { a: "Vibration des lèvres & harmoniques", b: "Trajet du barillet", c: "Étape active", op: "direct", dv: "dévié", F: "côté fa", B: "côté si♭", s0: "LES LÈVRES VIBRENT", s1: "LONGS TUBES RÉSONNENT", s2: "LA CLÉ TOURNE LE BARILLET", s3: "LE BARILLET AJOUTE UN TUBE", s4: "POUCE : FA → SI♭", s5: "MAIN DANS LE PAVILLON" },
+};
+function paintFrenchHorn(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = HORNL[lg] || HORNL.en, S = frenchHornState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 1, T.a, fs); frame(1, st >= 2 && st <= 4, T.b, fs); frame(2, st === 5 || st === 3, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const base = y1 - 4, n = 8;
+    const sel = st === 5 ? 5 : st >= 2 ? 3 + Math.round(S.valve) : 2 + Math.floor(((tc % 6) / 6) * 3);
+    for (let k = 0; k < n; k++) {
+      const bx = x0 + 4 + k * ((w - 8) / n), bw = (w - 8) / n - 3;
+      const h = (base - y0 - 12) * (1 - k * 0.07);
+      g.fillStyle = k + 1 === sel && S.buzz > 0.3 ? "#fbbf24" : "#d6a94e55";
+      g.fillRect(bx, base - h * S.buzz, bw, h * S.buzz);
+    }
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = (x0 + x0 + w) / 2, cy = (y0 + y1) / 2 - 4, r = Math.min(w, y1 - y0) * 0.28;
+    g.strokeStyle = "#d6a94e"; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();
+    const on = S.valve;
+    g.save(); g.translate(cx, cy); g.rotate(-on * Math.PI / 2);
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-r, 0); g.lineTo(r, 0); g.stroke();
+    g.strokeStyle = "#22c55e"; g.beginPath(); g.moveTo(0, -r); g.lineTo(0, r); g.stroke();
+    g.restore();
+    // main path and loop
+    g.strokeStyle = on > 0.5 ? "#22c55e" : "#38bdf8"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x0 + 3, cy); g.lineTo(cx - r, cy); g.moveTo(cx + r, cy); g.lineTo(x0 + w - 3, cy); g.stroke();
+    if (on > 0.5) { g.strokeStyle = "#22c55e"; g.beginPath(); g.moveTo(cx, cy + r); g.lineTo(cx - 6, cy + r + 8); g.lineTo(cx + 6, cy + r + 8); g.stroke(); }
+    fit(on > 0.5 ? T.dv : T.op, x0 + w - 3, y0 + 9, w * 0.5, fs2 - 1.4, true, "right", on > 0.5 ? "#22c55e" : "#38bdf8");
+    fit(S.thumb > 0.5 ? T.B : T.F, x0 + 3, y1 - 3, w * 0.5, fs2 - 1.4, true, "left", S.thumb > 0.5 ? "#38bdf8" : "#f59e0b");
+  }
+  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+    const col = ["#fb7185", "#fbbf24", "#38bdf8", "#22c55e", "#a855f7", "#ef4444"][st];
+    const lbls = [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5];
+    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+    fit(lbls[st] || T.s0, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  }
+}
+paintFrenchHorn.cols = [0.34, 0.36, 0.3];
+export const makeFrenchHornHud = () => makeHud("frenchHorn", "frenchhorn-hud", "📯", "Hide / show diagram", paintFrenchHorn);
+
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -5839,4 +6023,7 @@ export const HUD_REGISTRY = {
   concertHarp: makeConcertHarpHud,
   electricGuitar: makeElectricGuitarHud,
   harpsichord: makeHarpsichordHud,
+  erhu: makeErhuHud,
+  flute: makeFluteHud,
+  frenchHorn: makeFrenchHornHud,
 };
