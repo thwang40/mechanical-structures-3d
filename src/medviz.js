@@ -7519,6 +7519,213 @@ function paintPack(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintPack.cols = [0.34, 0.38, 0.28];
 export const makePackHud = () => makeHud("rotaryPackaging", "pack-hud", "🏭", "Hide / show diagram", paintPack);
 
+
+// ═══════════════ v59 Transportation Batch 1: four-stroke engine, manual transmission & clutch, open differential ═══════════════
+
+export const ENGINE_T = 36, ENGINE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const bump = (x, a, b) => { if (x <= a || x >= b) return 0; const u = (x - a) / (b - a); return Math.sin(Math.PI * u); };
+export function engineState(tc) {
+  const ph = stepIdx(ENGINE_STEPS, tc), u = (tc - ENGINE_STEPS[ph][0]) / 6;
+  // crank angle: steps 1-4 each show one stroke (half turn); steps 5-6 run two full cycles
+  let theta;
+  if (ph < 4) theta = (ph + u) * Math.PI;
+  else theta = (tc - 24) / 12 * 4 * Math.PI * 2;
+  const cyc = ((theta % (4 * Math.PI)) + 4 * Math.PI) % (4 * Math.PI); // 0..4π
+  const sub = Math.min(3, Math.floor(cyc / Math.PI));
+  const liftIn = 0.016 * bump(cyc, -0.3, Math.PI + 0.3) + 0.016 * bump(cyc - 4 * Math.PI, -0.3, Math.PI + 0.3);
+  const liftEx = 0.016 * bump(cyc, 3 * Math.PI - 0.3, 4 * Math.PI + 0.3);
+  const ds = Math.min(Math.abs(cyc - 2 * Math.PI), Math.abs(cyc - 6 * Math.PI));
+  const spark = Math.exp(-ds * ds / 0.02);
+  const burn = cyc >= 2 * Math.PI && cyc < 3 * Math.PI ? 1 - (cyc - 2 * Math.PI) / Math.PI * 0.6 : (cyc >= 3 * Math.PI && cyc < 3.6 * Math.PI ? 0.4 * (1 - (cyc - 3 * Math.PI) / (0.6 * Math.PI)) : 0);
+  const burnGrow = cyc >= 2 * Math.PI ? c01((cyc - 2 * Math.PI) / Math.PI) : 0;
+  return { ph, u, theta, cyc, sub, liftIn, liftEx, spark, burn, burnGrow, inNose: 0.0, exNose: Math.PI * 1.5 };
+}
+export const TRANS_T = 36, TRANS_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function transState(tc) {
+  const ph = stepIdx(TRANS_STEPS, tc), u = (tc - TRANS_STEPS[ph][0]) / 6;
+  const w = 5.0; // engine rad/s
+  const engA = tc * w;
+  // clutch: 1 = disengaged
+  let clutch = 0;
+  if (ph === 0) clutch = sm(u / 0.5);
+  else if (ph === 1) clutch = 1;
+  else if (ph === 2) clutch = 1 - sm(u / 0.5);
+  else if (ph === 3) clutch = u < 0.15 ? sm(u / 0.15) : u < 0.45 ? 1 : u < 0.6 ? 1 - sm((u - 0.45) / 0.15) : u < 0.7 ? sm((u - 0.6) / 0.1) : u < 0.9 ? 1 : 1 - sm((u - 0.9) / 0.1);
+  else if (ph === 4) clutch = u < 0.3 ? sm(u / 0.15) * (u < 0.15 ? 1 : 1) : u < 0.5 ? 1 - sm((u - 0.3) / 0.2) : 0;
+  else if (ph === 5) clutch = u < 0.25 ? sm(u / 0.2) : u < 0.7 ? 1 : 1 - sm((u - 0.7) / 0.25);
+  if (ph === 4 && u < 0.15) clutch = sm(u / 0.15);
+  // gear selection: s12 (+1 → 1st, -1 → 2nd), s34 (+1 → 3rd, -1 → 4th), rev
+  let s12 = 0, s34 = 0, rev = 0, levX = 0, levZ = 0, gear = "N";
+  if (ph === 1) { s12 = sm((u - 0.2) / 0.6); levX = -sm((u - 0.1) / 0.3); levZ = sm((u - 0.4) / 0.4); gear = s12 > 0.9 ? "1" : "N"; }
+  else if (ph === 2) { s12 = 1; levX = -1; levZ = 1; gear = "1"; }
+  else if (ph === 3) {
+    if (u < 0.4) { s12 = 1 - 2 * sm((u - 0.1) / 0.3); levX = -1; levZ = 1 - 2 * sm((u - 0.1) / 0.3); gear = u < 0.25 ? "1" : u < 0.4 ? "N" : "2"; }
+    else if (u < 0.6) { s12 = -1; levX = -1 + sm((u - 0.45) / 0.15); levZ = -1; gear = "2"; }
+    else { s12 = -1 + sm((u - 0.62) / 0.1); s34 = sm((u - 0.72) / 0.2); levX = 0; levZ = -1 + 2 * sm((u - 0.7) / 0.25); gear = s34 > 0.9 ? "3" : "2"; }
+  } else if (ph === 4) {
+    s34 = u < 0.45 ? 1 - 2 * sm((u - 0.15) / 0.3) : -1; levZ = u < 0.45 ? 1 - 2 * sm((u - 0.15) / 0.3) : -1; gear = s34 < -0.9 ? "4" : "3";
+  } else if (ph === 5) {
+    if (u < 0.3) { s34 = -1 + sm(u / 0.3); levZ = -1 + sm(u / 0.3); gear = "N"; }
+    else { rev = sm((u - 0.35) / 0.3); levX = sm((u - 0.3) / 0.15); levZ = -sm((u - 0.45) / 0.25); gear = rev > 0.9 ? "R" : "N"; }
+  }
+  const ratio = { N: 0, "1": 3.4, "2": 2.0, "3": 1.35, "4": 1.0, R: -3.2 }[gear];
+  // shafts: input follows clutch disc; integrate simply using time proportions (visual)
+  const inA = engA * (1 - 0.0);
+  const layA = -inA * (20 / 32);
+  const freeA = { g4: -layA * (30 / 22) * -1, g3: layA * (26 / 26), g2: layA * (21 / 31), g1: layA * (15 / 37), rev: -layA * (14 / 30) };
+  freeA.g4 = layA * (30 / 22);
+  const outA = gear === "N" ? 0 : tc * w / ratio * (gear === "R" ? -1 : 1) * (gear === "R" ? -1 : 1);
+  const discA = clutch > 0.5 ? inA * (1 - clutch) + engA * 0 : engA;
+  return { ph, u, engA, discA: engA, clutch, s12, s34, rev, levX, levZ, gear, ratio, inA: engA, layA, freeA, outA: gear === "N" ? tc * 0.0 : (tc * w) / Math.abs(ratio) * (gear === "R" ? -1 : 1) };
+}
+export const DIFF_T = 36, DIFF_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function diffState(tc) {
+  const ph = stepIdx(DIFF_STEPS, tc), u = (tc - DIFF_STEPS[ph][0]) / 6;
+  const drvA = tc * 9;
+  const carA = drvA * (10 / 43);
+  // turn: -1 left turn (right wheel outer faster), +1 right turn
+  let turn = 0;
+  if (ph === 3) turn = -sm(u / 0.4);
+  else if (ph === 4) turn = sm(u / 0.4);
+  else if (ph === 5) turn = Math.sin(((tc - 30) / 6) * Math.PI * 2) * 0.9;
+  const d = turn * 0.35; // fractional speed difference
+  // integrate wheel angles approximately: base carA plus accumulated difference
+  const leftA = carA * (1 + d), rightA = carA * (1 - d);
+  const spiA = (rightA - leftA) * 0.8;
+  return { ph, u, drvA, carA, turn, leftA, rightA, spiA, leftRpm: 1 + d, rightRpm: 1 - d };
+}
+
+const ENGL = {
+  en: { a: "Piston & Valves", b: "Crank Angle · 720° Cycle", c: "Active Stage", s0: "INTAKE STROKE", s1: "COMPRESSION STROKE", s2: "POWER STROKE · SPARK", s3: "EXHAUST STROKE", s4: "TIMING BELT 2:1", s5: "FOUR-STROKE CYCLE" },
+  "zh-TW": { a: "活塞與氣門", b: "曲軸角度・720° 循環", c: "運作階段", s0: "進氣行程", s1: "壓縮行程", s2: "動力行程・點火", s3: "排氣行程", s4: "正時皮帶 2:1", s5: "四行程循環" },
+  id: { a: "Piston & Katup", b: "Sudut Poros Engkol · 720°", c: "Tahap Aktif", s0: "LANGKAH HISAP", s1: "LANGKAH KOMPRESI", s2: "LANGKAH USAHA · BUSI", s3: "LANGKAH BUANG", s4: "SABUK TIMING 2:1", s5: "SIKLUS EMPAT LANGKAH" },
+  ja: { a: "ピストンとバルブ", b: "クランク角・720°サイクル", c: "作動段階", s0: "吸気行程", s1: "圧縮行程", s2: "膨張行程・点火", s3: "排気行程", s4: "タイミングベルト 2:1", s5: "4ストロークサイクル" },
+  fr: { a: "Piston et soupapes", b: "Angle vilebrequin · 720°", c: "Étape active", s0: "ADMISSION", s1: "COMPRESSION", s2: "COMBUSTION · ÉTINCELLE", s3: "ÉCHAPPEMENT", s4: "COURROIE 2:1", s5: "CYCLE À QUATRE TEMPS" },
+};
+function paintEngine(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ENGL[lg] || ENGL.en, S = engineState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st >= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = (x0 + a + b - 7) / 2 - 0, cw = Math.min(w * 0.42, 46), top = y0 + 12, bot = y1 - 4;
+    const R = 0.046, L = 0.15;
+    const th = S.theta, py = R * Math.cos(th) + Math.sqrt(L * L - R * R * Math.sin(th) ** 2);
+    const tdc = L + R, bdc = L - R;
+    const yy = (v) => top + 10 + (tdc - v) / (tdc - bdc) * (bot - top - 34);
+    g.strokeStyle = C.mute; g.lineWidth = 1.2; g.strokeRect(cx - cw / 2, top, cw, bot - top - 22);
+    const gas = ["#38bdf8", "#a3e635", "#fb923c", "#9ca3af"][S.sub];
+    g.fillStyle = gas + "55"; g.fillRect(cx - cw / 2 + 1, top + 1, cw - 2, Math.max(0, yy(py) - 6 - top));
+    g.fillStyle = "#cbd5e1"; g.fillRect(cx - cw / 2 + 2, yy(py) - 6, cw - 4, 12);
+    const ccy = bot - 10, r = 9;
+    const px = cx + Math.sin(th) * r, pyy = ccy - Math.cos(th) * r;
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(px, pyy); g.lineTo(cx, yy(py)); g.stroke();
+    g.fillStyle = "#64748b"; g.beginPath(); g.arc(cx, ccy, 3, 0, TAU); g.fill();
+    g.fillStyle = "#f43f5e"; g.beginPath(); g.arc(px, pyy, 2.5, 0, TAU); g.fill();
+    // valves
+    [[cx - cw / 2 - 7, S.liftIn, "#38bdf8"], [cx + cw / 2 + 7, S.liftEx, "#9ca3af"]].forEach(([x, lf, col]) => {
+      g.strokeStyle = col; g.lineWidth = 2; const d = lf / 0.016 * 6;
+      g.beginPath(); g.moveTo(x, top - 6); g.lineTo(x, top + 3 + d); g.stroke();
+      g.beginPath(); g.moveTo(x - 4, top + 3 + d); g.lineTo(x + 4, top + 3 + d); g.stroke();
+    });
+    if (S.spark > 0.05) { g.fillStyle = "#fde047"; g.beginPath(); g.arc(cx, top + 4, 3 + 3 * S.spark, 0, TAU); g.fill(); }
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const bx0 = x0 + 2, bw = w - 4, by = (y0 + y1) / 2 - 4, bh = Math.min(16, (y1 - y0) * 0.25);
+    const cols4 = ["#38bdf8", "#a3e635", "#fb923c", "#9ca3af"];
+    for (let i = 0; i < 4; i++) { g.fillStyle = cols4[i] + (i === S.sub ? "cc" : "44"); g.fillRect(bx0 + (i * bw) / 4, by - bh / 2, bw / 4 - 1.5, bh); }
+    const mx = bx0 + (S.cyc / (4 * Math.PI)) * bw;
+    g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(mx, by - bh / 2 - 5); g.lineTo(mx, by + bh / 2 + 5); g.stroke();
+    fit(Math.round((S.cyc * 180) / Math.PI) + "°", bx0 + bw / 2, by + bh / 2 + 16, bw, fs2, true, "center", C.ink);
+    fit("crank 2× · cam 1×", bx0 + bw / 2, y0 + 8, bw, fs2 - 1, false, "center", C.mute);
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#9ca3af", "#f472b6", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintEngine.cols = [0.36, 0.36, 0.28];
+export const makeEngineHud = () => makeHud("fourStrokeEngine", "engine-hud", "🚲", "Hide / show diagram", paintEngine);
+
+const TRL = {
+  en: { a: "Clutch", b: "Gear & Ratio", c: "Active Stage", s0: "CLUTCH DISENGAGED", s1: "SELECT 1ST GEAR", s2: "TORQUE FLOWS IN 1ST", s3: "SYNCHRO SHIFTS 2ND/3RD", s4: "4TH DIRECT DRIVE", s5: "REVERSE VIA IDLER" },
+  "zh-TW": { a: "離合器", b: "檔位與齒比", c: "運作階段", s0: "離合器分離", s1: "排入一檔", s2: "一檔傳遞扭力", s3: "同步器換二三檔", s4: "四檔直接傳動", s5: "倒檔惰輪反向" },
+  id: { a: "Kopling", b: "Gigi & Rasio", c: "Tahap Aktif", s0: "KOPLING DILEPAS", s1: "PILIH GIGI 1", s2: "TORSI MENGALIR DI GIGI 1", s3: "SINKRONISASI GIGI 2/3", s4: "GIGI 4 LANGSUNG", s5: "MUNDUR LEWAT IDLER" },
+  ja: { a: "クラッチ", b: "ギアと変速比", c: "作動段階", s0: "クラッチ切断", s1: "1速を選択", s2: "1速でトルク伝達", s3: "シンクロで2・3速へ", s4: "4速ダイレクト", s5: "後退はアイドラ経由" },
+  fr: { a: "Embrayage", b: "Rapport & démultiplication", c: "Étape active", s0: "EMBRAYAGE DÉBRAYÉ", s1: "SÉLECTION 1re", s2: "COUPLE EN 1re", s3: "SYNCHRO 2e/3e", s4: "4e PRISE DIRECTE", s5: "MARCHE ARRIÈRE" },
+};
+function paintTrans(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TRL[lg] || TRL.en, S = transState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 2, T.a, fs); frame(1, st !== 0 && st !== 2, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2 + 2, gap = S.clutch * 5;
+    const fw = x0 + w * 0.25;
+    g.fillStyle = "#64748b"; g.fillRect(fw - 4, cy - 24, 7, 48);
+    g.fillStyle = "#78350f"; g.fillRect(fw + 5 + gap, cy - 20, 4, 40);
+    g.fillStyle = "#94a3b8"; g.fillRect(fw + 12 + gap * 2, cy - 22, 6, 44);
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(fw + 18 + gap * 2, cy - 14); g.lineTo(fw + 30, cy); g.lineTo(fw + 18 + gap * 2, cy + 14); g.stroke();
+    g.fillStyle = "#475569"; g.fillRect(fw + 30, cy - 4, 6, 8);
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath(); g.moveTo(fw + 36, cy - 22); g.lineTo(fw + 30 - S.clutch * 4, cy + 22); g.stroke();
+    fit(S.clutch > 0.5 ? "OPEN" : "LOCKED", x0 + w / 2, y1 - 2, w, fs2 - 1, true, "center", S.clutch > 0.5 ? "#38bdf8" : "#22c55e");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gears = ["1", "2", "3", "4", "R"], ratios = ["3.4", "2.0", "1.35", "1.0", "-3.2"];
+    const bw = (w - 8) / 5;
+    gears.forEach((gr, i) => {
+      const on = S.gear === gr; const x = x0 + 4 + i * bw;
+      g.fillStyle = on ? (gr === "R" ? "#f43f5e" : "#fb923c") : "rgba(148,163,184,.25)";
+      g.fillRect(x, y0 + 6, bw - 3, 18);
+      fit(gr, x + (bw - 3) / 2, y0 + 19, bw - 4, fs2, true, "center", on ? "#0b1220" : C.ink);
+      fit(ratios[i], x + (bw - 3) / 2, y0 + 36, bw - 2, fs2 - 1.5, false, "center", C.mute);
+    });
+    // H pattern
+    const hx = x0 + w / 2, hy = y1 - 16, hw = Math.min(26, w * 0.3);
+    g.strokeStyle = C.mute; g.lineWidth = 1.2;
+    [-1, 0, 1].forEach((k) => { g.beginPath(); g.moveTo(hx + k * hw / 2 * 1.6, hy - 9); g.lineTo(hx + k * hw / 2 * 1.6, hy + 9); g.stroke(); });
+    g.beginPath(); g.moveTo(hx - hw * 0.8, hy); g.lineTo(hx + hw * 0.8, hy); g.stroke();
+    g.fillStyle = "#fbbf24"; g.beginPath(); g.arc(hx + S.levX * hw * 0.8, hy - S.levZ * 9, 3, 0, TAU); g.fill();
+  }
+  const col = ["#38bdf8", "#f472b6", "#fb923c", "#fbbf24", "#a3e635", "#f43f5e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintTrans.cols = [0.34, 0.38, 0.28];
+export const makeTransHud = () => makeHud("manualTransmission", "trans-hud", "🚲", "Hide / show diagram", paintTrans);
+
+const DFL = {
+  en: { a: "Top View · Axle", b: "Wheel Speeds", c: "Active Stage", s0: "DRIVESHAFT TURNS PINION", s1: "PINION DRIVES RING GEAR", s2: "STRAIGHT: EQUAL SPEEDS", s3: "LEFT TURN: RIGHT FASTER", s4: "RIGHT TURN: LEFT FASTER", s5: "OUTER WHEEL FASTER" },
+  "zh-TW": { a: "俯視・車軸", b: "車輪轉速", c: "運作階段", s0: "傳動軸轉動小齒輪", s1: "小齒輪驅動環齒輪", s2: "直行：兩輪同速", s3: "左轉：右輪較快", s4: "右轉：左輪較快", s5: "外側車輪較快" },
+  id: { a: "Tampak Atas · As", b: "Kecepatan Roda", c: "Tahap Aktif", s0: "POROS MEMUTAR PINION", s1: "PINION MEMUTAR RING GEAR", s2: "LURUS: KECEPATAN SAMA", s3: "BELOK KIRI: KANAN CEPAT", s4: "BELOK KANAN: KIRI CEPAT", s5: "RODA LUAR LEBIH CEPAT" },
+  ja: { a: "上面図・車軸", b: "車輪速度", c: "作動段階", s0: "プロペラシャフトがピニオンを回す", s1: "ピニオンがリングギアを駆動", s2: "直進：左右同速", s3: "左折：右輪が速い", s4: "右折：左輪が速い", s5: "外側の車輪が速い" },
+  fr: { a: "Vue de dessus · pont", b: "Vitesses des roues", c: "Étape active", s0: "L'ARBRE ENTRAÎNE LE PIGNON", s1: "PIGNON → COURONNE", s2: "LIGNE DROITE : VITESSES ÉGALES", s3: "VIRAGE À GAUCHE", s4: "VIRAGE À DROITE", s5: "ROUE EXTÉRIEURE PLUS RAPIDE" },
+};
+function paintDiff(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DFL[lg] || DFL.en, S = diffState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 1, T.a, fs); frame(1, st >= 2, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = x0 + w / 2, cy = (y0 + y1) / 2 - 2;
+    g.strokeStyle = "#64748b"; g.lineWidth = 4; g.beginPath(); g.moveTo(x0 + 8, cy); g.lineTo(x0 + w - 8, cy); g.stroke();
+    g.fillStyle = "#1f2937"; g.fillRect(x0 + 2, cy - 12, 8, 24); g.fillRect(x0 + w - 10, cy - 12, 8, 24);
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, 16, 0, TAU); g.stroke();
+    g.strokeStyle = "#f472b6"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy + 16); g.lineTo(cx, Math.min(y1 - 4, cy + 30)); g.stroke();
+    g.fillStyle = "#fbbf24"; const sa = S.spiA; [-1, 1].forEach((s) => { g.beginPath(); g.arc(cx + Math.cos(sa) * 0 + s * 0, cy + s * 7, 3, 0, TAU); g.fill(); });
+    fit("L", x0 + 6, y0 + 8, 12, fs2 - 1, true, "center", S.leftRpm > S.rightRpm + 0.01 ? "#fb923c" : C.ink);
+    fit("R", x0 + w - 6, y0 + 8, 12, fs2 - 1, true, "center", S.rightRpm > S.leftRpm + 0.01 ? "#fb923c" : C.ink);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const base = y1 - 14, hmax = y1 - y0 - 30, bw = w * 0.22;
+    [["L", S.leftRpm, x0 + w * 0.22], ["R", S.rightRpm, x0 + w * 0.58]].forEach(([lab, v, x]) => {
+      const hh = hmax * c01(v / 1.4);
+      g.fillStyle = "rgba(148,163,184,.25)"; g.fillRect(x, base - hmax, bw, hmax);
+      g.fillStyle = Math.abs(v - 1) > 0.01 ? "#fb923c" : "#22c55e"; g.fillRect(x, base - hh, bw, hh);
+      fit(lab, x + bw / 2, base + 10, bw, fs2 - 1, true, "center", C.ink);
+      fit(Math.round(v * 100) + "%", x + bw / 2, base - hh - 3, bw + 8, fs2 - 1.5, true, "center", C.ink);
+    });
+  }
+  const col = ["#38bdf8", "#f472b6", "#22c55e", "#fb923c", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintDiff.cols = [0.38, 0.34, 0.28];
+export const makeDiffHud = () => makeHud("automotiveDifferential", "diff-hud", "🚲", "Hide / show diagram", paintDiff);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -7637,5 +7844,8 @@ export const HUD_REGISTRY = {
   overheadCrane: makeCraneHud,
   sortingConveyor: makeSortHud,
   rotaryPackaging: makePackHud,
+  fourStrokeEngine: makeEngineHud,
+  manualTransmission: makeTransHud,
+  automotiveDifferential: makeDiffHud,
 };
 

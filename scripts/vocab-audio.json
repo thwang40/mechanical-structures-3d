@@ -11308,5 +11308,230 @@
   "file": "bumper-ex2.mp3",
   "text": "The car's rear bumper was scratched in the car park.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "combustion-word.mp3",
+  "text": "combustion",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "combustion-ex1.mp3",
+  "text": "The power stroke begins when combustion pushes the piston down.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "combustion-ex2.mp3",
+  "text": "Better combustion means the engine uses less fuel for the same power.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "crankcase-word.mp3",
+  "text": "crankcase",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crankcase-ex1.mp3",
+  "text": "Oil drains back into the crankcase after lubricating the bearings.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crankcase-ex2.mp3",
+  "text": "A cracked crankcase can leak oil onto the road.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "valvetrain-word.mp3",
+  "text": "valvetrain",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "valvetrain-ex1.mp3",
+  "text": "The valvetrain opens the intake valve exactly when the piston starts to move down.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "valvetrain-ex2.mp3",
+  "text": "A ticking noise from the valvetrain can mean the valve clearance needs adjusting.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tappet-word.mp3",
+  "text": "tappet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tappet-ex1.mp3",
+  "text": "Each cam lobe presses a bucket tappet to open its valve.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tappet-ex2.mp3",
+  "text": "Hydraulic tappets adjust themselves, so they rarely need servicing.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "crankpin-word.mp3",
+  "text": "crankpin",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crankpin-ex1.mp3",
+  "text": "The big end of the connecting rod turns around the crankpin.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crankpin-ex2.mp3",
+  "text": "Worn crankpins cause knocking and loss of oil pressure.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "synchronizer-word.mp3",
+  "text": "synchronizer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "synchronizer-ex1.mp3",
+  "text": "The synchronizer matches speeds so the gear engages without grinding.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "synchronizer-ex2.mp3",
+  "text": "Worn synchronizers make second gear hard to select.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "synchromesh-word.mp3",
+  "text": "synchromesh",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "synchromesh-ex1.mp3",
+  "text": "Synchromesh gearboxes let drivers change gear without double-clutching.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "synchromesh-ex2.mp3",
+  "text": "Older trucks without synchromesh needed careful timing when shifting.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "layshaft-word.mp3",
+  "text": "layshaft",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "layshaft-ex1.mp3",
+  "text": "The input gear turns the layshaft, which drives the gears on the output shaft.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "layshaft-ex2.mp3",
+  "text": "A bearing on the layshaft had worn and made a whining sound.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gearshift-word.mp3",
+  "text": "gearshift",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gearshift-ex1.mp3",
+  "text": "Move the gearshift into first before releasing the clutch.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gearshift-ex2.mp3",
+  "text": "The gearshift felt loose because a linkage bushing had worn out.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bellhousing-word.mp3",
+  "text": "bellhousing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bellhousing-ex1.mp3",
+  "text": "The bellhousing bolts the gearbox to the back of the engine.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bellhousing-ex2.mp3",
+  "text": "The starter motor is mounted on the side of the bellhousing.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hypoid-word.mp3",
+  "text": "hypoid",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hypoid-ex1.mp3",
+  "text": "A hypoid pinion meshes with the ring gear below its centre.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hypoid-ex2.mp3",
+  "text": "Hypoid axles need special gear oil that can handle sliding contact.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "spider-word.mp3",
+  "text": "spider",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spider-ex1.mp3",
+  "text": "When the car turns, the spider gears rotate on the cross-pin.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spider-ex2.mp3",
+  "text": "The spider of the universal joint has four arms with needle bearings.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "axle-word.mp3",
+  "text": "axle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "axle-ex1.mp3",
+  "text": "Each half-shaft in the axle drives one wheel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "axle-ex2.mp3",
+  "text": "The trailer axle bent after hitting a deep pothole.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "driveshaft-word.mp3",
+  "text": "driveshaft",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "driveshaft-ex1.mp3",
+  "text": "The driveshaft carries rotation from the gearbox to the differential.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "driveshaft-ex2.mp3",
+  "text": "A worn universal joint made the driveshaft vibrate at high speed.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cornering-word.mp3",
+  "text": "cornering",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cornering-ex1.mp3",
+  "text": "During cornering, the outer wheel turns faster than the inner wheel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cornering-ex2.mp3",
+  "text": "Good cornering depends on tyre grip and a balanced suspension.",
+  "voice": "en-US-GuyNeural"
  }
 ]
