@@ -700,12 +700,12 @@ export function buildPlanetaryGearbox() {
   const bossH = own(K, "bearings", new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 48, 1, true, 0, Math.PI), housingLt), brG); bossH.rotation.x = Math.PI / 2; bossH.position.z = 0.06;
 
   const lb = [
-    mkLabel29(K.root, "MOTOR DRIVES THE INPUT SHAFT", "#f97316", 0.0, 0.30, 0.05, 0.2),
-    mkLabel29(K.root, "SUN GEAR SPINS FAST", "#fbbf24", 0.0, 0.25, 0.05, 0.2),
-    mkLabel29(K.root, "PLANETS SPIN ON NEEDLE BEARINGS", "#38bdf8", 0.0, 0.30, 0.05, 0.2),
-    mkLabel29(K.root, "RING GEAR STAYS FIXED", "#f43f5e", 0.0, 0.30, 0.05, 0.2),
-    mkLabel29(K.root, "CARRIER ORBITS · 4:1 REDUCTION", "#a855f7", 0.0, 0.30, 0.05, 0.2),
-    mkLabel29(K.root, "OUTPUT SHAFT · HIGH TORQUE", "#22c55e", 0.0, 0.30, 0.05, 0.2),
+    mkLabel29(K.root, "MOTOR DRIVES THE INPUT SHAFT", "#f97316", 0.0, 0.22, 0.05, 0.2),
+    mkLabel29(K.root, "SUN GEAR SPINS FAST", "#fbbf24", 0.0, 0.22, 0.05, 0.2),
+    mkLabel29(K.root, "PLANETS SPIN ON NEEDLE BEARINGS", "#38bdf8", 0.0, 0.22, 0.05, 0.2),
+    mkLabel29(K.root, "RING GEAR STAYS FIXED", "#f43f5e", 0.0, 0.22, 0.05, 0.2),
+    mkLabel29(K.root, "CARRIER ORBITS · 4:1 REDUCTION", "#a855f7", 0.0, 0.22, 0.05, 0.2),
+    mkLabel29(K.root, "OUTPUT SHAFT · HIGH TORQUE", "#22c55e", 0.0, 0.22, 0.05, 0.2),
   ];
   const hud = makePlanetaryHud();
   const CAMS = [
