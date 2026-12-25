@@ -272,11 +272,11 @@ export function buildFiberLaserCutter() {
   for (let i = 0; i < 12; i++) { const f = glow(exG, new THREE.SphereGeometry(0.008, 8, 6), 0x94a3b8, 0); fumes.push(f); }
 
   const lb = [
-    mkLabel28(K.root, "SOURCE ON · GANTRY POSITIONS", "#f97316", -0.2, 0.4, 0.1, 0.2),
-    mkLabel28(K.root, "HEIGHT SENSOR SETS THE GAP", "#38bdf8", -0.2, 0.36, 0.12, 0.2),
-    mkLabel28(K.root, "ASSIST GAS · BEAM PIERCES", "#f43f5e", -0.2, 0.36, 0.12, 0.2),
-    mkLabel28(K.root, "CUTTING · SLAG BLOWN DOWN", "#fb923c", -0.22, 0.36, 0.12, 0.2),
-    mkLabel28(K.root, "LASER OFF · HEAD LIFTS", "#a855f7", -0.2, 0.38, 0.12, 0.2),
+    mkLabel28(K.root, "SOURCE ON · GANTRY POSITIONS", "#f97316", -0.2, 0.28, 0.1, 0.2),
+    mkLabel28(K.root, "HEIGHT SENSOR SETS THE GAP", "#38bdf8", -0.22, 0.22, 0.12, 0.2),
+    mkLabel28(K.root, "ASSIST GAS · BEAM PIERCES", "#f43f5e", 0.1, 0.12, 0.16, 0.2),
+    mkLabel28(K.root, "CUTTING · SLAG BLOWN DOWN", "#fb923c", -0.24, 0.2, 0.12, 0.2),
+    mkLabel28(K.root, "LASER OFF · HEAD LIFTS", "#a855f7", -0.22, 0.22, 0.12, 0.2),
     mkLabel28(K.root, "FUMES DRAWN TO EXTRACTOR", "#22c55e", -0.2, 0.26, 0.0, 0.2),
   ];
 
@@ -515,20 +515,20 @@ export function buildWireEdm() {
   const bin = own(K, "takeup", new THREE.Mesh(box(0.08, 0.04, 0.06), K.mat("takeup", "dark")), tuG); bin.position.set(-0.45, -0.345, 0.115);
 
   const lb = [
-    mkLabel28(K.root, "WIRE FED & TENSIONED", "#fbbf24", -0.3, 0.36, 0.1, 0.2),
+    mkLabel28(K.root, "WIRE FED & TENSIONED", "#fbbf24", -0.3, 0.26, 0.1, 0.2),
     mkLabel28(K.root, "THREADED THROUGH GUIDES", "#38bdf8", 0.12, 0.3, 0.1, 0.2),
     mkLabel28(K.root, "DIELECTRIC FLUSHING JETS", "#0ea5e9", 0.2, 0.32, 0.1, 0.2),
-    mkLabel28(K.root, "PULSED SPARKS ERODE METAL", "#bfdbfe", 0.2, 0.3, 0.12, 0.2),
-    mkLabel28(K.root, "CNC TABLE FOLLOWS THE PATH", "#a855f7", -0.2, 0.36, 0.14, 0.2),
-    mkLabel28(K.root, "SLUG FREE · WIRE COLLECTED", "#22c55e", -0.2, 0.36, 0.14, 0.2),
+    mkLabel28(K.root, "PULSED SPARKS ERODE METAL", "#bfdbfe", -0.2, 0.3, 0.12, 0.2),
+    mkLabel28(K.root, "CNC TABLE FOLLOWS THE PATH", "#a855f7", -0.22, 0.22, 0.14, 0.2),
+    mkLabel28(K.root, "SLUG FREE · WIRE COLLECTED", "#22c55e", -0.22, 0.22, 0.14, 0.2),
   ];
 
   const hud = makeWireEdmHud();
   const CAMS = [
     [[-0.08, -0.04, 0.0], 0.58, [0.36, 0.26, 0.89]],
-    [[0.08, 0.02, 0.0], 0.42, [0.3, 0.18, 0.94]],
-    [[0.08, -0.04, 0.0], 0.4, [0.26, 0.14, 0.95]],
-    [[0.08, -0.08, 0.0], 0.32, [0.22, 0.2, 0.95]],
+    [[0.04, 0.0, 0.0], 0.5, [0.3, 0.18, 0.94]],
+    [[0.04, -0.04, 0.0], 0.5, [0.26, 0.14, 0.95]],
+    [[0.02, -0.06, 0.0], 0.46, [0.22, 0.2, 0.95]],
     [[0.02, -0.08, 0.0], 0.44, [0.2, 0.6, 0.78]],
     [[-0.08, -0.06, 0.0], 0.58, [-0.34, 0.26, 0.9]],
   ];
@@ -619,19 +619,22 @@ export function buildIndustrial3dPrinter() {
   const plateMat = new THREE.MeshPhysicalMaterial({ color: 0x8b95a3, metalness: 0.9, roughness: 0.35 });
   const powderMat = new THREE.MeshPhysicalMaterial({ color: 0x8d95a3, metalness: 0.55, roughness: 0.9 });
   const powderTop = new THREE.MeshPhysicalMaterial({ color: 0xa3abb8, metalness: 0.5, roughness: 0.95 });
-  const partMat = new THREE.MeshPhysicalMaterial({ color: 0x9aa3b0, metalness: 1, roughness: 0.35 });
+  const partMat = new THREE.MeshPhysicalMaterial({ color: 0xb87333, metalness: 0.85, roughness: 0.38 });
   const opticShell = new THREE.MeshPhysicalMaterial({ color: 0x1f2937, metalness: 0.4, roughness: 0.4, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
   const mirrorMat = new THREE.MeshPhysicalMaterial({ color: 0xfbbf24, metalness: 1, roughness: 0.08 });
   const lensMat = new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, roughness: 0.05, transparent: true, opacity: 0.7, clearcoat: 1 });
-  const bladeMat = new THREE.MeshPhysicalMaterial({ color: 0x334155, roughness: 0.6 });
+  const bladeMat = new THREE.MeshPhysicalMaterial({ color: 0xea580c, roughness: 0.55 });
   const servoMat = new THREE.MeshPhysicalMaterial({ color: 0x111827, metalness: 0.4, roughness: 0.45 });
 
   const BED_Y = -0.1; // powder bed surface
 
   // ── 1. frame: machine frame, cutaway sealed build chamber, control panel ──
   const frG = K.group("frame"); rootG.add(frG);
-  const lowerCab = own(K, "frame", new THREE.Mesh(rbox(0.78, 0.26, 0.46, 0.008), frameMat), frG); lowerCab.position.set(0.0, -0.26, 0);
-  const cabDoor = own(K, "frame", new THREE.Mesh(box(0.3, 0.2, 0.004), new THREE.MeshPhysicalMaterial({ color: 0xc7cdd6, roughness: 0.45 })), frG); cabDoor.position.set(-0.18, -0.26, 0.232);
+  const lowerCab = own(K, "frame", new THREE.Mesh(rbox(0.78, 0.26, 0.46, 0.008), new THREE.MeshPhysicalMaterial({ color: 0xd9dee5, metalness: 0.15, roughness: 0.4, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide })), frG); lowerCab.position.set(0.0, -0.26, 0);
+  // cabinet frame edges so the cutaway base still reads as a welded enclosure
+  [[-0.39, -0.13], [0.39, -0.13], [-0.39, -0.39], [0.39, -0.39]].forEach(([x, y]) => { const e = own(K, "frame", new THREE.Mesh(box(0.012, 0.012, 0.46), frameDark), frG); e.position.set(x, y, 0); });
+  [-0.39, -0.13].forEach((y) => { const e = own(K, "frame", new THREE.Mesh(box(0.78, 0.01, 0.01), frameDark), frG); e.position.set(0, y, 0.23); });
+  const cabDoor = own(K, "frame", new THREE.Mesh(box(0.3, 0.2, 0.004), new THREE.MeshPhysicalMaterial({ color: 0xc7cdd6, roughness: 0.45, transparent: true, opacity: 0.12, depthWrite: false })), frG); cabDoor.position.set(-0.18, -0.26, 0.232);
   const doorHandle = own(K, "frame", new THREE.Mesh(box(0.008, 0.05, 0.008), frameDark), frG); doorHandle.position.set(-0.06, -0.26, 0.237);
   const stripe = own(K, "frame", new THREE.Mesh(box(0.782, 0.02, 0.462), accent), frG); stripe.position.set(0, -0.15, 0);
   [-0.34, 0.34].forEach((x) => [-0.19, 0.19].forEach((z) => { const f = own(K, "frame", new THREE.Mesh(cyl(0.022, 0.014, 16), K.mat("frame", "dark")), frG); f.position.set(x, -0.398, z); }));
@@ -695,7 +698,7 @@ export function buildIndustrial3dPrinter() {
   // ── 4. powder: powder bed surfaces (feed, build, overflow) ──
   const pwG = K.group("powder"); rootG.add(pwG);
   // cylinder walls under the bed plate
-  const cylWallMat = new THREE.MeshPhysicalMaterial({ color: 0x6b7280, metalness: 0.8, roughness: 0.4, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide });
+  const cylWallMat = new THREE.MeshPhysicalMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.35, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide });
   const feedWall = own(K, "powder", new THREE.Mesh(box(0.14, 0.22, 0.2), cylWallMat), pwG); feedWall.position.set(-0.24, -0.215, 0);
   const buildWall = own(K, "powder", new THREE.Mesh(box(0.2, 0.22, 0.2), cylWallMat), pwG); buildWall.position.set(0.0, -0.215, 0);
   const overWall = own(K, "powder", new THREE.Mesh(box(0.1, 0.16, 0.2), cylWallMat), pwG); overWall.position.set(0.2, -0.185, 0);
