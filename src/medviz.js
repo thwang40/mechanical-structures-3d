@@ -6122,6 +6122,213 @@ export const makeBagpipeHud = () => makeHud("bagpipe", "bagpipe-hud", "🎶", "H
 
 
 // ═══════════════════════════════════════════════════════════════════════════════
+// v46: cncSpindleAtc, cncLatheChuck & surfaceGrinder (Industrial Machinery Batch 1)
+// ═══════════════════════════════════════════════════════════════════════════════
+function stagePanel26(g, cols, H, small, st, col, label, fs2, fit) {
+  const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
+  g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
+  g.beginPath(); g.roundRect(x0, small ? 30 : 36, w, small ? 24 : 28, 6); g.fill(); g.stroke();
+  fit(label, cx, small ? 46 : 54, w - 6, fs2 - 0.8, true, "center", col);
+  for (let i = 0; i < 6; i++) {
+    const dx = x0 + (i + 0.5) * (w / 6), dy = small ? 66 : 78;
+    g.beginPath(); g.arc(dx, dy, small ? 3 : 3.6, 0, TAU);
+    g.fillStyle = i === st ? col : "rgba(148,163,184,.35)"; g.fill();
+  }
+}
+
+export const CNCSPINDLE_T = 36, CNCSPINDLE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function cncSpindleState(tc) {
+  const ph = stepIdx(CNCSPINDLE_STEPS, tc), u = (tc - CNCSPINDLE_STEPS[ph][0]) / 6;
+  let rpm = 0, drawbar = 0, armRot = 0, armDown = 0, holderDrop = 0, carry = 0, magRot = 0, cutting = 0;
+  if (ph === 0) { rpm = 8000 * sm(u * 1.5); cutting = sm(u); }
+  if (ph === 1) { rpm = 8000 * (1 - sm(u)); }
+  if (ph === 2) { drawbar = sm(u); }
+  if (ph === 3) {
+    drawbar = 1; carry = 1;
+    armRot = Math.PI * 0.0 + sm(Math.min(1, u * 4)) * (Math.PI / 2) * 0; // arm starts aligned spindle↔magazine
+    armDown = u < 0.25 ? sm(u * 4) : u < 0.75 ? 1 : 1 - sm((u - 0.75) * 4);
+    armRot = u < 0.25 ? 0 : u < 0.75 ? Math.PI * sm((u - 0.25) * 2) : Math.PI;
+    holderDrop = armDown * 0.05;
+  }
+  if (ph === 4) { drawbar = 1 - sm(u); armRot = Math.PI * (1 - sm(u)); }
+  if (ph === 5) { rpm = 8000 * sm(u); cutting = sm(u); magRot = sm(u) * (TAU / 10); }
+  const unclamp = drawbar;
+  const clampForce = 1 - drawbar;
+  return { ph, u, rpm, drawbar, unclamp, clampForce, armRot, armDown, holderDrop, carry, magRot, cutting, spin: tc * (rpm / 8000) * 14 };
+}
+const CNCSPINDLEL = {
+  en: { a: "Drawbar & Belleville Clamp Force", b: "ATC Arm & Magazine", c: "Active Stage", f: "clamp", s0: "SPINDLE CUTS", s1: "SPINDLE STOPS", s2: "DRAWBAR UNCLAMPS", s3: "ARM SWAPS TOOLS", s4: "SPRINGS RE-CLAMP", s5: "MAGAZINE INDEXES" },
+  "zh-TW": { a: "拉桿與碟形彈簧夾持力", b: "換刀臂與刀倉", c: "運作階段", f: "夾持", s0: "主軸切削", s1: "主軸停止", s2: "拉桿鬆刀", s3: "換刀臂換刀", s4: "彈簧重新夾緊", s5: "刀倉分度" },
+  id: { a: "Gaya Jepit Drawbar & Pegas Cakram", b: "Lengan ATC & Magasin", c: "Tahap Aktif", f: "jepit", s0: "SPINDLE MEMOTONG", s1: "SPINDLE BERHENTI", s2: "DRAWBAR MELEPAS", s3: "LENGAN MENUKAR PAHAT", s4: "PEGAS MENJEPIT LAGI", s5: "MAGASIN BERPUTAR" },
+  ja: { a: "ドローバーと皿ばねのクランプ力", b: "ATC アームとマガジン", c: "作動段階", f: "クランプ", s0: "主軸が切削", s1: "主軸が停止", s2: "ドローバーがアンクランプ", s3: "アームが工具交換", s4: "皿ばねが再クランプ", s5: "マガジンが割出し" },
+  fr: { a: "Force de serrage (tirant et rondelles)", b: "Bras ATC et magasin", c: "Étape active", f: "serrage", s0: "LA BROCHE USINE", s1: "LA BROCHE S’ARRÊTE", s2: "LE TIRANT DESSERRE", s3: "LE BRAS CHANGE L’OUTIL", s4: "LES RONDELLES RESSERRENT", s5: "LE MAGASIN INDEXE" },
+};
+function paintCncSpindle(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CNCSPINDLEL[lg] || CNCSPINDLEL.en, S = cncSpindleState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 2 || st === 4 || st === 1, T.a, fs); frame(1, st === 3 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    // spindle section: drawbar, disc springs, collet
+    const cx = x0 + w * 0.3, top = y0 + 6, bot = y1 - 8;
+    g.strokeStyle = C.mute; g.lineWidth = 1.2; g.strokeRect(cx - 16, top, 32, bot - top);
+    const dy = S.drawbar * 5;
+    g.fillStyle = "#e2e8f0"; g.fillRect(cx - 2.5, top + 4 + dy, 5, (bot - top) * 0.72);
+    for (let i = 0; i < 8; i++) {
+      const yy = top + 10 + i * ((bot - top) * 0.3 / 8) * (1 - S.drawbar * 0.2);
+      g.strokeStyle = "#94a3b8"; g.lineWidth = 1.6; g.beginPath();
+      const tilt = 3 * (1 - S.drawbar * 0.5);
+      if (i % 2) { g.moveTo(cx - 12, yy); g.lineTo(cx + 12, yy + tilt); } else { g.moveTo(cx - 12, yy + tilt); g.lineTo(cx + 12, yy); }
+      g.stroke();
+    }
+    const open = S.unclamp;
+    g.strokeStyle = open > 0.5 ? "#fb7185" : "#22c55e"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(cx - 5 - open * 3, bot - 16); g.lineTo(cx - 3, bot - 4); g.moveTo(cx + 5 + open * 3, bot - 16); g.lineTo(cx + 3, bot - 4); g.stroke();
+    g.fillStyle = "#d4a72c"; g.beginPath(); g.arc(cx, bot - 12 + S.holderDrop * 60, 3, 0, TAU); g.fill();
+    // clamp force bar
+    const bx = x0 + w * 0.62, bw = w * 0.14, by0 = y0 + 8, by1 = y1 - 16;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.strokeRect(bx, by0, bw, by1 - by0);
+    g.fillStyle = "#22c55eaa"; const fh = (by1 - by0) * S.clampForce; g.fillRect(bx + 1, by1 - fh, bw - 2, fh);
+    fit(T.f, bx + bw / 2, y1 - 6, bw + 22, fs2 - 1.8, false, "center", C.mute);
+    fit(Math.round(S.rpm) + " rpm", x0 + w - 4, y0 + 12, w * 0.26, fs2 - 0.8, true, "right", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cy = (y0 + y1) / 2 + 2, sx = x0 + w * 0.24, mx = x0 + w * 0.76, ax = (sx + mx) / 2;
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 2; g.beginPath(); g.arc(sx, cy, 9, 0, TAU); g.stroke();
+    g.save(); g.translate(mx, cy); g.rotate(S.magRot);
+    g.strokeStyle = "#a855f7"; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, 14, 0, TAU); g.stroke();
+    for (let i = 0; i < 10; i++) { const an = (i / 10) * TAU; g.fillStyle = i === 0 ? "#f97316" : "#94a3b8"; g.beginPath(); g.arc(Math.cos(an) * 14, Math.sin(an) * 14, 2.2, 0, TAU); g.fill(); }
+    g.restore();
+    g.save(); g.translate(ax, cy); g.rotate(S.armRot);
+    g.strokeStyle = "#f97316"; g.lineWidth = 3; g.beginPath(); g.moveTo(-(mx - sx) / 2 + 4, 0); g.lineTo((mx - sx) / 2 - 4, 0); g.stroke();
+    g.restore();
+    g.fillStyle = "#f97316"; g.beginPath(); g.arc(ax, cy, 3, 0, TAU); g.fill();
+    fit(st === 3 ? "180°" : "", ax, y0 + 10, w * 0.3, fs2 - 0.6, true, "center", "#f97316");
+  }
+  const col = ["#38bdf8", "#94a3b8", "#f59e0b", "#f97316", "#22c55e", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintCncSpindle.cols = [0.38, 0.34, 0.28];
+export const makeCncSpindleHud = () => makeHud("cncSpindleAtc", "cncspindle-hud", "🏭", "Hide / show diagram", paintCncSpindle);
+
+export const CNCLATHE_T = 36, CNCLATHE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function cncLatheState(tc) {
+  const ph = stepIdx(CNCLATHE_STEPS, tc), u = (tc - CNCLATHE_STEPS[ph][0]) / 6;
+  let spinRate = 0, grip = 0.15, scroll = 0, cut = 0, cutting = 0, turretBack = 0, turretRot = 0, locked = 1;
+  if (ph === 0) { spinRate = sm(u); grip = 0.15; }
+  if (ph === 1) { spinRate = 1; grip = 0.15 + 0.85 * sm(u); scroll = sm(u); }
+  if (ph === 2) { spinRate = 1; grip = 1; cut = sm(u); cutting = u < 0.95 ? 1 : 0; }
+  if (ph === 3) { spinRate = 1; grip = 1; cut = 1; turretBack = u < 0.5 ? sm(u * 2) : 1 - sm((u - 0.5) * 2); locked = turretBack > 0.3 ? 0 : 1; turretRot = (Math.PI / 3) * sm(u); }
+  if (ph === 4) { spinRate = 1; grip = 1; cut = 1; turretRot = Math.PI / 3; cutting = 0.6; }
+  if (ph === 5) { spinRate = 1 - sm(u); grip = 1 - 0.85 * sm(u); scroll = 1 - sm(u); cut = 1; turretRot = Math.PI / 3; }
+  return { ph, u, spinRate, grip, scroll, cut, cutting, turretBack, turretRot, locked, spin: tc * spinRate * 6, rpm: Math.round(spinRate * 2400) };
+}
+const CNCLATHEL = {
+  en: { a: "Scroll Plate & 3 Jaws (front)", b: "Turret Index & Lock", c: "Active Stage", s0: "CHUCK ROTATES", s1: "JAWS GRIP TOGETHER", s2: "TOOL TURNS THE BAR", s3: "TURRET INDEXES", s4: "NEXT TOOL CUTS", s5: "JAWS OPEN" },
+  "zh-TW": { a: "平面螺紋盤與三爪（正面）", b: "刀塔分度與鎖緊", c: "運作階段", s0: "卡盤旋轉", s1: "三爪同步夾緊", s2: "刀具車削棒料", s3: "刀塔分度", s4: "下一把刀切削", s5: "夾爪打開" },
+  id: { a: "Pelat Spiral & 3 Rahang (depan)", b: "Indeks & Kunci Turret", c: "Tahap Aktif", s0: "CEKAM BERPUTAR", s1: "RAHANG MENJEPIT BERSAMA", s2: "PAHAT MEMBUBUT BATANG", s3: "TURRET BERINDEKS", s4: "PAHAT BERIKUTNYA", s5: "RAHANG MEMBUKA" },
+  ja: { a: "スクロールと三つ爪（正面）", b: "タレットの割出しとロック", c: "作動段階", s0: "チャックが回転", s1: "三つ爪が同時に締まる", s2: "バイトが棒材を削る", s3: "タレットが割出し", s4: "次の工具で切削", s5: "爪が開く" },
+  fr: { a: "Spirale et 3 mors (vue de face)", b: "Indexation et blocage tourelle", c: "Étape active", s0: "LE MANDRIN TOURNE", s1: "LES MORS SERRENT ENSEMBLE", s2: "L’OUTIL TOURNE LA BARRE", s3: "LA TOURELLE S’INDEXE", s4: "L’OUTIL SUIVANT COUPE", s5: "LES MORS S’OUVRENT" },
+};
+function paintCncLathe(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CNCLATHEL[lg] || CNCLATHEL.en, S = cncLatheState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 1 || st === 5, T.a, fs); frame(1, st >= 2 && st <= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = (x0 + x0 + w) / 2, cy = (y0 + y1) / 2, R = Math.min(w, y1 - y0) * 0.42;
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+    g.save(); g.translate(cx, cy); g.rotate(S.spin * 0.3 + S.scroll * 0.6);
+    g.strokeStyle = "#d6a94e"; g.lineWidth = 1.2; g.beginPath();
+    for (let i = 0; i <= 90; i++) { const f = i / 90, an = f * TAU * 3, r = R * (0.22 + f * 0.68); i ? g.lineTo(Math.cos(an) * r, Math.sin(an) * r) : g.moveTo(Math.cos(an) * r, Math.sin(an) * r); }
+    g.stroke(); g.restore();
+    const jr = R * (0.2 + (1 - S.grip) * 0.42);
+    for (let i = 0; i < 3; i++) {
+      const an = (i / 3) * TAU - Math.PI / 2 + S.spin * 0.3;
+      g.save(); g.translate(cx + Math.cos(an) * (jr + R * 0.2), cy + Math.sin(an) * (jr + R * 0.2)); g.rotate(an);
+      g.fillStyle = "#e2e8f0"; g.fillRect(-R * 0.2, -R * 0.13, R * 0.4, R * 0.26); g.restore();
+    }
+    g.fillStyle = "#d6a94e"; g.beginPath(); g.arc(cx, cy, Math.max(3, jr * 0.8), 0, TAU); g.fill();
+    fit(S.rpm + " rpm", x0 + w - 4, y0 + 10, w * 0.4, fs2 - 1, true, "right", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = (x0 + x0 + w) / 2, cy = (y0 + y1) / 2 + 2, R = Math.min(w, y1 - y0) * 0.34;
+    g.save(); g.translate(cx, cy); g.rotate(S.turretRot);
+    g.fillStyle = "#334155"; g.beginPath(); for (let i = 0; i < 6; i++) { const an = (i / 6) * TAU; i ? g.lineTo(Math.cos(an) * R, Math.sin(an) * R) : g.moveTo(Math.cos(an) * R, Math.sin(an) * R); } g.closePath(); g.fill();
+    for (let i = 0; i < 6; i++) { const an = (i / 6) * TAU + Math.PI / 6; g.fillStyle = i === 0 ? "#fbbf24" : "#94a3b8"; g.fillRect(Math.cos(an) * (R + 3) - 3, Math.sin(an) * (R + 3) - 3, 6, 6); }
+    g.restore();
+    const lc = S.locked ? "#22c55e" : "#fb7185";
+    g.strokeStyle = lc; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R + 11 + S.turretBack * 3, 0, TAU); g.stroke();
+    fit(S.locked ? "LOCKED" : "UNLOCKED", cx, y1 - 6, w - 8, fs2 - 1.2, true, "center", lc);
+  }
+  const col = ["#38bdf8", "#f59e0b", "#fbbf24", "#a855f7", "#22c55e", "#fb7185"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintCncLathe.cols = [0.36, 0.36, 0.28];
+export const makeCncLatheHud = () => makeHud("cncLatheChuck", "cnclathe-hud", "🏭", "Hide / show diagram", paintCncLathe);
+
+export const GRINDER_T = 36, GRINDER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function grinderState(tc) {
+  const ph = stepIdx(GRINDER_STEPS, tc), u = (tc - GRINDER_STEPS[ph][0]) / 6;
+  const wheelRot = tc * 9;
+  let tableX = 0, down = 0, film = 0.3, grind = 0, dress = 0, removed = 0;
+  const recip = (k) => Math.sin(k * Math.PI * 2) * 0.16;
+  if (ph === 0) { film = 0.3 + 0.7 * sm(u); }
+  if (ph === 1) { film = 1; tableX = recip(u * 2); }
+  if (ph === 2) { film = 1; tableX = recip(u * 2); down = 0.6 * sm(u); grind = sm(u); removed = 0.3 * sm(u); }
+  if (ph === 3) { film = 1; tableX = recip(u * 2); down = 0.6; grind = 1; removed = 0.3 + 0.3 * u; }
+  if (ph === 4) { film = 1; tableX = 0.12 * (0.5 - 0.5 * Math.cos(u * Math.PI * 2)) + 0.02; down = 0.6 + 0.1 * sm(u); dress = 1; removed = 0.6; }
+  if (ph === 5) { film = 1; tableX = recip(u * 2) * (1 - sm(Math.max(0, u - 0.6) / 0.4)); down = 0.7 * (1 - sm(u)); grind = 1 - sm(u); removed = 1; }
+  return { ph, u, wheelRot, tableX, down, film, grind, dress, removed, rpm: 2800 };
+}
+const GRINDERL = {
+  en: { a: "Table Travel (Hydraulic)", b: "Wheel Down-feed & Oil Film", c: "Active Stage", s0: "WHEEL STARTS", s1: "TABLE RECIPROCATES", s2: "WHEEL FEEDS DOWN", s3: "HYDROSTATIC BEARINGS", s4: "DIAMOND DRESSING", s5: "SURFACE FINISHED" },
+  "zh-TW": { a: "工作台行程（液壓）", b: "砂輪進給與油膜", c: "運作階段", s0: "砂輪啟動", s1: "工作台往復", s2: "砂輪向下進給", s3: "動靜壓軸承", s4: "金剛石修整", s5: "表面完成" },
+  id: { a: "Gerak Meja (Hidrolik)", b: "Pemakanan Roda & Lapisan Oli", c: "Tahap Aktif", s0: "RODA MULAI", s1: "MEJA BOLAK-BALIK", s2: "RODA TURUN", s3: "BANTALAN HIDROSTATIK", s4: "PENGASAHAN INTAN", s5: "PERMUKAAN SELESAI" },
+  ja: { a: "テーブルの行程（油圧）", b: "砥石の切込みと油膜", c: "作動段階", s0: "砥石が始動", s1: "テーブルが往復", s2: "砥石が下降", s3: "ハイブリッド軸受", s4: "ダイヤモンドで目直し", s5: "仕上げ完了" },
+  fr: { a: "Course de la table (hydraulique)", b: "Descente de meule et film d’huile", c: "Étape active", s0: "LA MEULE DÉMARRE", s1: "LA TABLE VA ET VIENT", s2: "LA MEULE DESCEND", s3: "PALIERS HYDROSTATIQUES", s4: "DRESSAGE AU DIAMANT", s5: "SURFACE FINIE" },
+};
+function paintGrinder(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = GRINDERL[lg] || GRINDERL.en, S = grinderState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 1 || st === 0, T.a, fs); frame(1, st >= 2, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const gx0 = x0 + 8, gx1 = x0 + w - 8, mid = (y0 + y1) / 2 + 4;
+    g.strokeStyle = C.grid; g.beginPath(); g.moveTo(gx0, mid); g.lineTo(gx1, mid); g.stroke();
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 80; i++) { const f = i / 80; const yy = mid - Math.sin(f * Math.PI * 4) * (y1 - y0) * 0.28; i ? g.lineTo(gx0 + f * (gx1 - gx0), yy) : g.moveTo(gx0 + f * (gx1 - gx0), yy); }
+    g.stroke();
+    const fx = gx0 + ((tc % 6) / 6) * (gx1 - gx0);
+    const px = (gx0 + gx1) / 2 + (S.tableX / 0.16) * (gx1 - gx0) * 0.42;
+    g.fillStyle = "#38bdf8"; g.fillRect(px - 12, y1 - 12, 24, 6);
+    g.fillStyle = "#94a3b8"; g.fillRect(px - 5, y1 - 17, 10, 5);
+    void fx;
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = x0 + w * 0.32, cy = y0 + (y1 - y0) * 0.38 + S.down * 8, R = Math.min(w, y1 - y0) * 0.24;
+    g.save(); g.translate(cx, cy); g.rotate(S.wheelRot * 0.2);
+    g.fillStyle = "#d8cfc0"; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+    g.strokeStyle = "#78716c"; g.lineWidth = 1; for (let i = 0; i < 6; i++) { const an = (i / 6) * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(an) * R, Math.sin(an) * R); g.stroke(); }
+    g.restore();
+    g.fillStyle = "#94a3b8"; g.fillRect(x0 + 8, y1 - 12 - S.removed * 2, w * 0.5, 6);
+    if (S.dress) { g.fillStyle = "#e0f2fe"; g.beginPath(); g.moveTo(cx + R + 2, cy + R - 2); g.lineTo(cx + R + 8, cy + R + 6); g.lineTo(cx + R - 2, cy + R + 6); g.closePath(); g.fill(); }
+    // oil film ring (bearing)
+    const bx = x0 + w * 0.76, by = (y0 + y1) / 2;
+    g.strokeStyle = "#b8860b"; g.lineWidth = 3; g.beginPath(); g.arc(bx, by, 11, 0, TAU); g.stroke();
+    g.strokeStyle = "rgba(56,189,248," + (0.25 + 0.7 * S.film).toFixed(2) + ")"; g.lineWidth = 2.5; g.beginPath(); g.arc(bx, by, 7.5, 0, TAU); g.stroke();
+    g.fillStyle = "#cbd5e1"; g.beginPath(); g.arc(bx, by, 5, 0, TAU); g.fill();
+  }
+  const col = ["#38bdf8", "#f59e0b", "#fb7185", "#0ea5e9", "#e0f2fe", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintGrinder.cols = [0.36, 0.36, 0.28];
+export const makeGrinderHud = () => makeHud("surfaceGrinder", "grinder-hud", "🏭", "Hide / show diagram", paintGrinder);
+
+// ═══════════════════════════════════════════════════════════════════════════════
 // v45: timpani, marimba & metronome
 // ═══════════════════════════════════════════════════════════════════════════════
 export const TIMPANI_T = 36, TIMPANI_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
@@ -6415,4 +6622,8 @@ export const HUD_REGISTRY = {
   timpani: makeTimpaniHud,
   marimba: makeMarimbaHud,
   metronome: makeMetronomeHud,
+  cncSpindleAtc: makeCncSpindleHud,
+  cncLatheChuck: makeCncLatheHud,
+  surfaceGrinder: makeGrinderHud,
 };
+

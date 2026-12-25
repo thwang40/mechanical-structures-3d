@@ -10003,5 +10003,215 @@
   "file": "inverted-ex2.mp3",
   "text": "The photo was printed inverted by mistake.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "drawbar-word.mp3",
+  "text": "drawbar",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drawbar-ex1.mp3",
+  "text": "A stack of disc springs pulls the drawbar upward, so the collet pulls the holder firmly into the taper.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drawbar-ex2.mp3",
+  "text": "The technician checked the drawbar force before running the spindle.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "belleville-word.mp3",
+  "text": "Belleville",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "belleville-ex1.mp3",
+  "text": "A stack of disc springs, called Belleville springs, pulls the drawbar upward.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "belleville-ex2.mp3",
+  "text": "Belleville washers keep the bolted joint tight even when it vibrates.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stud-word.mp3",
+  "text": "stud",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stud-ex1.mp3",
+  "text": "A knob on top of the holder, called the pull stud, is gripped by a collet.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stud-ex2.mp3",
+  "text": "The jacket was decorated with silver studs.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gripper-word.mp3",
+  "text": "gripper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gripper-ex1.mp3",
+  "text": "The arm with a gripper at each end swaps the tool in the spindle with a tool from the magazine.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gripper-ex2.mp3",
+  "text": "The robot's gripper picked up the glass bottle without breaking it.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "scroll-word.mp3",
+  "text": "scroll",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scroll-ex1.mp3",
+  "text": "Inside the chuck body is a scroll plate, a disc with a spiral groove on its front face.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scroll-ex2.mp3",
+  "text": "Scroll down to read the rest of the article.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "lathe-word.mp3",
+  "text": "lathe",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lathe-ex1.mp3",
+  "text": "A CNC lathe shapes a workpiece by spinning it while a cutting tool moves along it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lathe-ex2.mp3",
+  "text": "He learned to turn wooden bowls on a lathe.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "headstock-word.mp3",
+  "text": "headstock",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "headstock-ex1.mp3",
+  "text": "The headstock motor turns the spindle, and the chuck mounted on the spindle nose rotates together with the jaws.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "headstock-ex2.mp3",
+  "text": "The guitar's headstock has six tuning pegs.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tailstock-word.mp3",
+  "text": "tailstock",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tailstock-ex1.mp3",
+  "text": "The slanted base with guideways that carries the carriage and turret, and the tailstock that can support long parts.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tailstock-ex2.mp3",
+  "text": "Move the tailstock closer before turning the long shaft.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "curvic-word.mp3",
+  "text": "Curvic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "curvic-ex1.mp3",
+  "text": "The turret unlocks from its toothed coupling, called a Curvic coupling, moves forward, turns to the next station, moves back and locks again.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "curvic-ex2.mp3",
+  "text": "A Curvic coupling keeps the turret rigid during heavy cuts.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "abrasive-word.mp3",
+  "text": "abrasive",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "abrasive-ex1.mp3",
+  "text": "A surface grinder produces very flat, smooth surfaces on metal parts by passing them under a spinning abrasive wheel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "abrasive-ex2.mp3",
+  "text": "His abrasive tone upset the rest of the team.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "grinder-word.mp3",
+  "text": "grinder",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grinder-ex1.mp3",
+  "text": "A surface grinder produces very flat, smooth surfaces on metal parts by passing them under a spinning abrasive wheel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grinder-ex2.mp3",
+  "text": "Add fresh beans to the coffee grinder.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dresser-word.mp3",
+  "text": "dresser",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dresser-ex1.mp3",
+  "text": "As the abrasive grains become dull, a diamond dresser is passed across the wheel to break away worn grains.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dresser-ex2.mp3",
+  "text": "She keeps her socks in the top drawer of the dresser.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "coolant-word.mp3",
+  "text": "coolant",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "coolant-ex1.mp3",
+  "text": "Coolant is usually sprayed onto the wheel and workpiece to carry away heat and grinding dust.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "coolant-ex2.mp3",
+  "text": "The mechanic topped up the coolant in the radiator.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "workpiece-word.mp3",
+  "text": "workpiece",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "workpiece-ex1.mp3",
+  "text": "The end mill in the tool holder cuts the metal workpiece on the table.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "workpiece-ex2.mp3",
+  "text": "Clamp the workpiece securely before you start drilling.",
+  "voice": "en-US-GuyNeural"
  }
 ]
