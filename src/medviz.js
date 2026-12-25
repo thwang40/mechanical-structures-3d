@@ -7135,6 +7135,166 @@ paintPlanetary.cols = [0.32, 0.4, 0.28];
 export const makePlanetaryHud = () => makeHud("planetaryGearbox", "planetary-hud", "🏭", "Hide / show diagram", paintPlanetary);
 
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// v50: screwCompressor, axialPistonPump & centrifugalPump (Industrial Machinery Batch 5)
+// ═══════════════════════════════════════════════════════════════════════════════
+export const SCREW_T = 36, SCREW_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function screwState(tc) {
+  const ph = stepIdx(SCREW_STEPS, tc), u = (tc - SCREW_STEPS[ph][0]) / 6;
+  const base = 1.6; // rev/s of male rotor at full speed
+  let rev, speed;
+  if (ph === 0) { rev = base * 3 * u * u; speed = base * u; }
+  else { rev = base * 3 + (tc - 6) * base; speed = base; }
+  if (ph === 5) { const tt = tc - 30; rev = base * 3 + 24 * base + base * (tt - tt * tt / 12); speed = base * (1 - tt / 6); }
+  const unload = ph === 0 ? 0.15 : ph === 5 ? 1 - 0.85 * sm(u) : 1;
+  const press = ph < 2 ? 0.2 * speed / base : ph === 2 ? 0.2 + 0.3 * u : ph === 3 ? 0.5 + 0.45 * sm(u) : ph === 4 ? 0.95 : 0.95 - 0.6 * sm(u);
+  return { ph, u, theta: rev * TAU * 0.5, speed, unload, press, rpm: Math.round(speed * 1800) };
+}
+
+export const PISTONPUMP_T = 36, PISTONPUMP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function pistonPumpState(tc) {
+  const ph = stepIdx(PISTONPUMP_STEPS, tc), u = (tc - PISTONPUMP_STEPS[ph][0]) / 6;
+  const w = 2.2; // rad/s
+  let theta;
+  if (ph === 0) theta = w * 3 * u * u;
+  else theta = w * 3 + (tc - 6) * w;
+  if (ph === 5) { const tt = tc - 30; theta = w * 3 + 24 * w + w * (tt - tt * tt / 12); }
+  let beta = 0.3;
+  if (ph === 4) beta = 0.3 - 0.2 * sm(Math.min(1, u * 1.4)) + (u > 0.7 ? 0.2 * sm((u - 0.7) / 0.3) : 0);
+  // spool: step 5 shifts right (extend), then left (retract), then centre
+  let spool = 0;
+  if (ph === 5) spool = u < 0.4 ? sm(u / 0.15) : u < 0.8 ? 1 - 2 * sm((u - 0.4) / 0.15) : -1 + sm((u - 0.8) / 0.2);
+  let cyl = 0;
+  if (ph === 5) cyl = u < 0.4 ? sm(u / 0.4) : u < 0.8 ? 1 - 2 * sm((u - 0.4) / 0.4) : -1 + sm((u - 0.8) / 0.2);
+  const flow = Math.abs(Math.tan(beta) / Math.tan(0.3));
+  return { ph, u, theta, beta, spool, cyl, flow, rpm: ph === 0 ? Math.round(1450 * u) : ph === 5 ? Math.round(1450 * (1 - u)) : 1450 };
+}
+
+export const CENTRIF_T = 36, CENTRIF_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function centrifState(tc) {
+  const ph = stepIdx(CENTRIF_STEPS, tc), u = (tc - CENTRIF_STEPS[ph][0]) / 6;
+  const w = 3.0;
+  let theta, speed;
+  if (ph === 0) { theta = w * 3 * u * u; speed = u; }
+  else { theta = w * 3 + (tc - 6) * w; speed = 1; }
+  if (ph === 5) { const tt = tc - 30; theta = w * 3 + 24 * w + w * (tt - tt * tt / 12); speed = 1 - tt / 6; }
+  return { ph, u, theta, speed, rpm: Math.round(speed * 2900), head: Math.round(speed * speed * 32 * 10) / 10, flowQ: Math.round(speed * 120) };
+}
+
+const SCREWL = {
+  en: { a: "Rotor Speed & Discharge Pressure", b: "Rotors in Mesh (5 lobes · 6 flutes)", c: "Active Stage", s0: "MOTOR DRIVES MALE ROTOR", s1: "AIR ENTERS · UNLOADER OPENS", s2: "LOBES & FLUTES TRAP AIR", s3: "AIR COMPRESSED ALONG HELIX", s4: "OIL SEPARATED IN TANK", s5: "CLEAN AIR · AFTERCOOLER" },
+  "zh-TW": { a: "轉子轉速與排氣壓力", b: "轉子嚙合（5 齒・6 槽）", c: "運作階段", s0: "馬達驅動陽轉子", s1: "空氣進入・卸載閥打開", s2: "齒與槽咬合困住空氣", s3: "空氣沿螺旋被壓縮", s4: "油氣在桶內分離", s5: "乾淨空氣・後冷卻器" },
+  id: { a: "Kecepatan Rotor & Tekanan Keluar", b: "Rotor Bertaut (5 cuping · 6 alur)", c: "Tahap Aktif", s0: "MOTOR MEMUTAR ROTOR JANTAN", s1: "UDARA MASUK · KATUP BUKA", s2: "CUPING & ALUR MENJEBAK UDARA", s3: "UDARA DIMAMPATKAN", s4: "OLI DIPISAHKAN DI TANGKI", s5: "UDARA BERSIH · PENDINGIN" },
+  ja: { a: "ローター速度と吐出圧力", b: "ローターのかみ合い（5葉・6溝）", c: "作動段階", s0: "モーターが雄ローターを駆動", s1: "空気流入・アンローダ開", s2: "葉と溝が空気を閉じ込める", s3: "らせんに沿って圧縮", s4: "タンクでオイル分離", s5: "清浄空気・アフタークーラー" },
+  fr: { a: "Vitesse des rotors et pression", b: "Rotors en prise (5 lobes · 6 cannelures)", c: "Étape active", s0: "LE MOTEUR ENTRAÎNE LE ROTOR MÂLE", s1: "L’AIR ENTRE · SOUPAPE OUVERTE", s2: "LOBES ET CANNELURES EMPRISONNENT", s3: "AIR COMPRIMÉ LE LONG DE L’HÉLICE", s4: "HUILE SÉPARÉE DANS LE RÉSERVOIR", s5: "AIR PROPRE · RÉFRIGÉRANT" },
+};
+function paintScrew(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SCREWL[lg] || SCREWL.en, S = screwState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 3 || st === 5, T.a, fs); frame(1, st === 1 || st === 2 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const by = y1 - 14, bh = y1 - y0 - 26, bw = w * 0.26;
+    [[x0 + w * 0.16, S.rpm / 3200, "#f59e0b", S.rpm + " rpm"], [x0 + w * 0.58, S.press, "#22c55e", (S.press * 8).toFixed(1) + " bar"]].forEach(([x, k, col, v]) => {
+      g.fillStyle = "rgba(148,163,184,.25)"; g.fillRect(x, by - bh, bw, bh);
+      g.fillStyle = col; g.fillRect(x, by - bh * Math.max(0, Math.min(1, k)), bw, bh * Math.max(0, Math.min(1, k)));
+      fit(v, x + bw / 2, by + 11, bw + 16, fs2 - 1.4, true, "center", col);
+    });
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2, R = Math.min(w * 0.24, (y1 - y0) * 0.42);
+    const cxM = x0 + w * 0.5 - R * 0.78, cxF = x0 + w * 0.5 + R * 0.78;
+    const lobed = (cx, n, rot, col, amp, dir) => {
+      g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath();
+      for (let i = 0; i <= 120; i++) { const t = (i / 120) * TAU; const rr = R * (1 - amp + amp * Math.pow(Math.max(0, Math.cos(n * (t - rot))), 0.7)); const x = cx + Math.cos(t) * rr, y = cy + Math.sin(t) * rr; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(rot) * R * 0.5, cy + Math.sin(rot) * R * 0.5); g.stroke();
+    };
+    lobed(cxM, 5, S.theta, "#d9a441", 0.32);
+    lobed(cxF, 6, -S.theta * 5 / 6 + Math.PI / 6, "#cbd5e1", 0.25);
+    fit("5", cxM, y1 - 2, 14, fs2 - 1, true, "center", "#d9a441");
+    fit("6", cxF, y1 - 2, 14, fs2 - 1, true, "center", "#cbd5e1");
+  }
+  const col = ["#f97316", "#38bdf8", "#fbbf24", "#f43f5e", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintScrew.cols = [0.32, 0.4, 0.28];
+export const makeScrewHud = () => makeHud("screwCompressor", "screw-hud", "🏭", "Hide / show diagram", paintScrew);
+
+const PISTONL = {
+  en: { a: "Swashplate Angle & Flow", b: "Pistons · Valve Plate · 4/3 Spool", c: "Active Stage", s0: "SHAFT TURNS THE BARREL", s1: "SLIPPERS FOLLOW SWASHPLATE", s2: "PISTONS DRAW OIL IN", s3: "PISTONS PUSH OIL OUT", s4: "SERVO TILTS SWASHPLATE", s5: "4/3 VALVE REVERSES FLOW" },
+  "zh-TW": { a: "斜盤傾角與流量", b: "柱塞・配流盤・4/3 閥芯", c: "運作階段", s0: "驅動軸帶動缸體", s1: "滑靴貼著斜盤滑動", s2: "柱塞吸入液壓油", s3: "柱塞推出高壓油", s4: "伺服活塞傾斜斜盤", s5: "4/3 閥改變流向" },
+  id: { a: "Sudut Pelat Miring & Aliran", b: "Piston · Pelat Katup · Spul 4/3", c: "Tahap Aktif", s0: "POROS MEMUTAR BLOK SILINDER", s1: "SEPATU MENGIKUTI PELAT MIRING", s2: "PISTON MENGHISAP OLI", s3: "PISTON MENDORONG OLI", s4: "SERVO MEMIRINGKAN PELAT", s5: "KATUP 4/3 MEMBALIK ALIRAN" },
+  ja: { a: "斜板角と流量", b: "ピストン・弁板・4/3 スプール", c: "作動段階", s0: "軸がシリンダブロックを回す", s1: "シューが斜板に沿う", s2: "ピストンが油を吸う", s3: "ピストンが油を押し出す", s4: "サーボが斜板を傾ける", s5: "4/3 弁が流れを逆転" },
+  fr: { a: "Angle du plateau et débit", b: "Pistons · glace · tiroir 4/3", c: "Étape active", s0: "L’ARBRE ENTRAÎNE LE BARILLET", s1: "PATINS SUIVENT LE PLATEAU", s2: "LES PISTONS ASPIRENT L’HUILE", s3: "LES PISTONS REFOULENT L’HUILE", s4: "LE SERVO INCLINE LE PLATEAU", s5: "LA VALVE 4/3 INVERSE LE FLUX" },
+};
+function paintPistonPump(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PISTONL[lg] || PISTONL.en, S = pistonPumpState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 4, T.a, fs); frame(1, st === 1 || st === 2 || st === 3 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    // swashplate side view
+    const cx = x0 + w * 0.42, cy = (y0 + y1) / 2 + 4, L = Math.min(w * 0.36, (y1 - y0) * 0.42);
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - L - 8, cy); g.lineTo(cx + L + 8, cy); g.stroke();
+    g.save(); g.translate(cx, cy); g.rotate(-S.beta * 2.2); g.strokeStyle = st === 4 ? "#a855f7" : "#94a3b8"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -L); g.lineTo(0, L); g.stroke(); g.restore();
+    g.strokeStyle = "#e2e8f0"; g.lineWidth = 3;
+    [-1, 1].forEach((s) => { const yy = cy + s * L * 0.7; const xs = cx - (yy - cy) * Math.tan(S.beta * 2.2) * 0 + Math.tan(S.beta * 2.2) * (yy - cy) * -1; g.beginPath(); g.moveTo(xs, yy); g.lineTo(cx + L + 14, yy); g.stroke(); });
+    fit(Math.round(S.beta * 180 / Math.PI) + "°", x0 + w - 2, y0 + 11, w * 0.3, fs2 - 0.5, true, "right", "#a855f7");
+    fit(Math.round(S.flow * 100) + "% Q", x0 + w - 2, y1 - 3, w * 0.4, fs2 - 1, true, "right", "#22c55e");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = x0 + w * 0.3, cy = (y0 + y1) / 2, R = Math.min(w * 0.26, (y1 - y0) * 0.4);
+    g.strokeStyle = "#b08d57"; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R * 1.25, 0, TAU); g.stroke();
+    // kidney ports
+    g.lineWidth = 4; g.strokeStyle = "#38bdf8"; g.beginPath(); g.arc(cx, cy, R, Math.PI * 0.58, Math.PI * 1.42); g.stroke();
+    g.strokeStyle = "#f97316"; g.beginPath(); g.arc(cx, cy, R, -Math.PI * 0.42, Math.PI * 0.42); g.stroke();
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU + S.theta; const px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R; const side = Math.cos(a) >= 0; g.fillStyle = side ? "#fdba74" : "#7dd3fc"; g.beginPath(); g.arc(px, py, 3, 0, TAU); g.fill(); }
+    // 4/3 spool symbol
+    const sx = x0 + w * 0.74, sw = w * 0.22, sh = (y1 - y0) * 0.3, sy = cy - sh / 2;
+    for (let k = -1; k <= 1; k++) { g.strokeStyle = Math.round(S.spool) === k ? "#22c55e" : C.mute; g.lineWidth = Math.round(S.spool) === k ? 1.8 : 1; g.strokeRect(sx + k * sw, sy, sw, sh); }
+    fit("4/3", sx, y1 - 3, sw * 1.5, fs2 - 1, true, "center", "#22c55e");
+  }
+  const col = ["#f97316", "#fbbf24", "#38bdf8", "#f43f5e", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintPistonPump.cols = [0.32, 0.4, 0.28];
+export const makePistonPumpHud = () => makeHud("axialPistonPump", "pistonpump-hud", "🏭", "Hide / show diagram", paintPistonPump);
+
+const CENTRIFL = {
+  en: { a: "Speed, Flow & Head", b: "Impeller & Volute (top view)", c: "Active Stage", s0: "MOTOR TURNS THE IMPELLER", s1: "WATER ENTERS THE EYE", s2: "VANES FLING WATER OUT", s3: "VOLUTE BUILDS PRESSURE", s4: "MECHANICAL SEAL SEALS", s5: "WATER LEAVES DISCHARGE" },
+  "zh-TW": { a: "轉速、流量與揚程", b: "葉輪與蝸殼（俯視）", c: "運作階段", s0: "馬達帶動葉輪", s1: "水進入葉輪入口", s2: "葉片把水往外甩", s3: "蝸殼把速度轉成壓力", s4: "機械軸封防止漏水", s5: "水從出口流出" },
+  id: { a: "Kecepatan, Aliran & Head", b: "Impeler & Rumah Spiral", c: "Tahap Aktif", s0: "MOTOR MEMUTAR IMPELER", s1: "AIR MASUK KE MATA IMPELER", s2: "SUDU MELEMPAR AIR KELUAR", s3: "RUMAH SPIRAL MENAIKKAN TEKANAN", s4: "SEAL MEKANIS MENUTUP", s5: "AIR KELUAR DARI BUANGAN" },
+  ja: { a: "回転数・流量・揚程", b: "羽根車とボリュート", c: "作動段階", s0: "モーターが羽根車を回す", s1: "水が羽根車入口へ", s2: "羽根が水を外へ飛ばす", s3: "ボリュートで圧力上昇", s4: "メカニカルシールが密封", s5: "水が吐出し口へ" },
+  fr: { a: "Vitesse, débit et hauteur", b: "Roue et volute (vue de dessus)", c: "Étape active", s0: "LE MOTEUR ENTRAÎNE LA ROUE", s1: "L’EAU ENTRE PAR L’OUÏE", s2: "LES AUBES PROJETTENT L’EAU", s3: "LA VOLUTE CRÉE LA PRESSION", s4: "LA GARNITURE ÉTANCHE", s5: "L’EAU SORT AU REFOULEMENT" },
+};
+function paintCentrif(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CENTRIFL[lg] || CENTRIFL.en, S = centrifState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 5, T.a, fs); frame(1, st >= 1 && st <= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const by = y1 - 14, bh = y1 - y0 - 26, bw = w * 0.2;
+    [[x0 + w * 0.08, S.speed, "#f59e0b", S.rpm + ""], [x0 + w * 0.4, S.flowQ / 120, "#38bdf8", S.flowQ + ""], [x0 + w * 0.72, S.head / 32, "#22c55e", S.head + " m"]].forEach(([x, k, col, v]) => {
+      g.fillStyle = "rgba(148,163,184,.25)"; g.fillRect(x, by - bh, bw, bh);
+      g.fillStyle = col; g.fillRect(x, by - bh * Math.max(0, Math.min(1, k)), bw, bh * Math.max(0, Math.min(1, k)));
+      fit(v, x + bw / 2, by + 11, bw + 10, fs2 - 1.6, true, "center", col);
+    });
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = x0 + w * 0.46, cy = (y0 + y1) / 2 + 3, R = Math.min(w * 0.3, (y1 - y0) * 0.34);
+    const tongue = Math.PI * 0.5 + 0.35;
+    g.strokeStyle = st === 3 ? "#f43f5e" : "#3d7565"; g.lineWidth = 2.2; g.beginPath();
+    for (let i = 0; i <= 80; i++) { const aa = tongue - (i / 80) * TAU * 0.985; const r = R * 1.15 + R * 0.6 * (i / 80); const x = cx + Math.cos(aa) * r, y = cy - Math.sin(aa) * r; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.lineTo(cx + R * 1.75, cy - R * 2.0); g.stroke();
+    g.strokeStyle = "#c9973f"; g.lineWidth = 1.4; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+    g.beginPath(); g.arc(cx, cy, R * 0.38, 0, TAU); g.stroke();
+    for (let i = 0; i < 6; i++) { const a0 = (i / 6) * TAU + S.theta; g.beginPath(); for (let k = 0; k <= 8; k++) { const t = k / 8; const r = R * (0.38 + t * 0.62); const aa = a0 - t * t * 1.1; const x = cx + Math.cos(aa) * r, y = cy - Math.sin(aa) * r; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    if (st >= 1) { g.fillStyle = "#38bdf8"; for (let i = 0; i < 5; i++) { const t = ((tc * 0.6 + i / 5) % 1); const ang = t * TAU * 0.8 + 0.5; const r = R * (0.2 + t * 0.8); g.beginPath(); g.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, 1.8, 0, TAU); g.fill(); } }
+  }
+  const col = ["#f97316", "#38bdf8", "#fbbf24", "#f43f5e", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintCentrif.cols = [0.32, 0.4, 0.28];
+export const makeCentrifHud = () => makeHud("centrifugalPump", "centrif-hud", "🏭", "Hide / show diagram", paintCentrif);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -7247,5 +7407,8 @@ export const HUD_REGISTRY = {
   sixAxisRobot: makeSixAxisHud,
   ballScrewLinear: makeBallScrewHud,
   planetaryGearbox: makePlanetaryHud,
+  screwCompressor: makeScrewHud,
+  axialPistonPump: makePistonPumpHud,
+  centrifugalPump: makeCentrifHud,
 };
 

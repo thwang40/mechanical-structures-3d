@@ -10858,5 +10858,230 @@
   "file": "planetary-ex2.mp3",
   "text": "Scientists study planetary atmospheres to learn how planets form.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "asymmetric-word.mp3",
+  "text": "asymmetric",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "asymmetric-ex1.mp3",
+  "text": "As the asymmetric lobes of the male rotor roll into the flutes of the female rotor, pockets of air are trapped.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "asymmetric-ex2.mp3",
+  "text": "The asymmetric design of the handle makes it fit the right hand only.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "coalescing-word.mp3",
+  "text": "coalescing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "coalescing-ex1.mp3",
+  "text": "The remaining mist passes through the coalescing filter cartridge, and the scavenge tube returns the collected oil.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "coalescing-ex2.mp3",
+  "text": "The two small teams are coalescing into one department next month.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "unloader-word.mp3",
+  "text": "unloader",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unloader-ex1.mp3",
+  "text": "Air passes through the intake filter and through the butterfly unloader valve, which opens when the compressor is loaded.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unloader-ex2.mp3",
+  "text": "The unloader hissed as the compressor switched to idle.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "scavenge-word.mp3",
+  "text": "scavenge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scavenge-ex1.mp3",
+  "text": "The remaining mist passes through the coalescing filter cartridge, and the scavenge tube returns the collected oil to the airend.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scavenge-ex2.mp3",
+  "text": "Gulls scavenge for scraps around the fishing harbour.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "aftercooler-word.mp3",
+  "text": "aftercooler",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "aftercooler-ex1.mp3",
+  "text": "The clean compressed air passes the minimum pressure valve and flows through the finned-tube aftercooler.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "aftercooler-ex2.mp3",
+  "text": "Water collected under the aftercooler, so we opened the drain valve.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "swashplate-word.mp3",
+  "text": "swashplate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "swashplate-ex1.mp3",
+  "text": "The retainer plate keeps the slippers pressed against the tilted swashplate.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "swashplate-ex2.mp3",
+  "text": "The helicopter pilot tilts the swashplate to change the blade pitch.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "displacement-word.mp3",
+  "text": "displacement",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "displacement-ex1.mp3",
+  "text": "Changing the tilt angle changes the piston stroke, so the displacement and flow of the pump can be varied.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "displacement-ex2.mp3",
+  "text": "The displacement of local workers by machines caused protests.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slipper-word.mp3",
+  "text": "slipper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slipper-ex1.mp3",
+  "text": "Each piston ends in a ball joint fitted with a bronze slipper.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slipper-ex2.mp3",
+  "text": "Please take off your slippers before stepping on the tatami.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "kidney-word.mp3",
+  "text": "kidney",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kidney-ex1.mp3",
+  "text": "They draw oil in from the suction line through one kidney-shaped port of the valve plate.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kidney-ex2.mp3",
+  "text": "Drinking enough water helps your kidneys work well.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cavitation-word.mp3",
+  "text": "cavitation",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cavitation-ex1.mp3",
+  "text": "If the suction pressure is too low, vapour bubbles form and collapse inside the pump; this cavitation damages the impeller.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cavitation-ex2.mp3",
+  "text": "Cavitation left small pits on the surface of the propeller.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cutwater-word.mp3",
+  "text": "cutwater",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cutwater-ex1.mp3",
+  "text": "The water enters the spiral volute chamber, which grows wider as it goes around the impeller toward the cutwater.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cutwater-ex2.mp3",
+  "text": "The cutwater of the bow split the waves cleanly.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "isolator-word.mp3",
+  "text": "isolator",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "isolator-ex1.mp3",
+  "text": "The welded steel skid frame that carries the motor, airend, separator and aftercooler, standing on rubber vibration isolators.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "isolator-ex2.mp3",
+  "text": "The technician switched off the electrical isolator before opening the panel.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "vibration-word.mp3",
+  "text": "vibration",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vibration-ex1.mp3",
+  "text": "The welded steel skid frame that carries the motor, airend, separator and aftercooler, standing on rubber vibration isolators.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vibration-ex2.mp3",
+  "text": "I felt the vibration of the train through the floor.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "velocity-word.mp3",
+  "text": "velocity",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "velocity-ex1.mp3",
+  "text": "The discharge flange is smaller than the suction flange so the outlet velocity is higher.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "velocity-ex2.mp3",
+  "text": "The ball left the bat at a velocity of 150 km/h.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "trunnion-word.mp3",
+  "text": "trunnion",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trunnion-ex1.mp3",
+  "text": "The swashplate that tilts on trunnions in its cradle, and the retainer plate that holds the slippers against it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trunnion-ex2.mp3",
+  "text": "The old cannon rested on two trunnions so it could be aimed up and down.",
+  "voice": "en-US-GuyNeural"
  }
 ]
