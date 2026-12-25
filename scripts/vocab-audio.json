@@ -10423,5 +10423,230 @@
   "file": "blank-ex2.mp3",
   "text": "Please fill in the blank with the correct word.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gantry-word.mp3",
+  "text": "gantry",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gantry-ex1.mp3",
+  "text": "The cutting head is carried on a lightweight gantry that moves along the bed on twin linear guideways.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gantry-ex2.mp3",
+  "text": "The motorway sign hangs from a steel gantry above the lanes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slag-word.mp3",
+  "text": "slag",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slag-ex1.mp3",
+  "text": "The beam melts a narrow kerf, and the assist gas blows the molten slag downward, leaving sparks falling under the sheet.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slag-ex2.mp3",
+  "text": "Slag from the furnace is cooled and crushed for use in road building.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "kerf-word.mp3",
+  "text": "kerf",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kerf-ex1.mp3",
+  "text": "The kerf, the narrow slot cut by the beam, is often only a few tenths of a millimetre wide.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kerf-ex2.mp3",
+  "text": "A thin saw blade leaves a narrower kerf and wastes less wood.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slat-word.mp3",
+  "text": "slat",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slat-ex1.mp3",
+  "text": "The sheet lies on a bed of serrated slats, and the fumes are drawn down into an extraction duct.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slat-ex2.mp3",
+  "text": "One slat of the wooden blind was broken.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "fiber-word.mp3",
+  "text": "fiber",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fiber-ex1.mp3",
+  "text": "The laser beam is generated in a fiber laser source cabinet and travels through an armored fiber cable to the cutting head.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fiber-ex2.mp3",
+  "text": "Fruit and vegetables are rich in dietary fiber.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tension-word.mp3",
+  "text": "tension",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tension-ex1.mp3",
+  "text": "Brass wire is unwound from a supply spool and passes over tension rollers that keep it straight and tight.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tension-ex2.mp3",
+  "text": "There was a lot of tension in the room before the exam results were announced.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "diamond-word.mp3",
+  "text": "diamond",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "diamond-ex1.mp3",
+  "text": "It then runs through an upper diamond wire guide, vertically through the workpiece, and through a lower diamond wire guide.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "diamond-ex2.mp3",
+  "text": "She wore a ring with a small diamond.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "brass-word.mp3",
+  "text": "brass",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "brass-ex1.mp3",
+  "text": "A wire EDM machine cuts conductive metal with a thin brass wire that never touches the workpiece.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "brass-ex2.mp3",
+  "text": "The brass section of the orchestra includes trumpets and trombones.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slug-word.mp3",
+  "text": "slug",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slug-ex1.mp3",
+  "text": "When the contour is closed, the cut slug is free.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slug-ex2.mp3",
+  "text": "A slug slowly crossed the wet garden path.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "erode-word.mp3",
+  "text": "erode",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "erode-ex1.mp3",
+  "text": "Each pulse creates a tiny spark across the small gap, and the heat of the spark erodes a tiny bit of metal.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "erode-ex2.mp3",
+  "text": "The river has eroded the banks over hundreds of years.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "powder-word.mp3",
+  "text": "powder",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "powder-ex1.mp3",
+  "text": "An industrial metal 3D printer using selective laser melting (SLM), also called laser powder bed fusion, builds metal parts layer by layer from fine metal powder.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "powder-ex2.mp3",
+  "text": "Mix the cocoa powder with hot milk.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "recoater-word.mp3",
+  "text": "recoater",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "recoater-ex1.mp3",
+  "text": "A motorized recoater blade then sweeps across the bed and spreads a thin, even layer of powder over the build area.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "recoater-ex2.mp3",
+  "text": "The technician replaced the worn recoater blade before the next build.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "galvanometer-word.mp3",
+  "text": "galvanometer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "galvanometer-ex1.mp3",
+  "text": "Above the chamber, a laser beam from a fiber collimator is steered by two galvanometer mirrors, one for X and one for Y.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "galvanometer-ex2.mp3",
+  "text": "The student measured the current with a galvanometer.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "argon-word.mp3",
+  "text": "argon",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "argon-ex1.mp3",
+  "text": "The build takes place in a sealed chamber filled with inert argon gas, which prevents the hot metal from oxidizing.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "argon-ex2.mp3",
+  "text": "Argon is used inside some light bulbs.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "lattice-word.mp3",
+  "text": "lattice",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lattice-ex1.mp3",
+  "text": "SLM can make complex shapes such as internal cooling channels and lattice structures that cannot be machined.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lattice-ex2.mp3",
+  "text": "Roses climbed over the wooden lattice in the garden.",
+  "voice": "en-US-GuyNeural"
  }
 ]

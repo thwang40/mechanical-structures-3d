@@ -6722,6 +6722,211 @@ function paintPressBrake(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintPressBrake.cols = [0.36, 0.36, 0.28];
 export const makePressBrakeHud = () => makeHud("pressBrake", "pressbrake-hud", "🏭", "Hide / show diagram", paintPressBrake);
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// v48: fiberLaserCutter, wireEdm & industrial3dPrinter (Industrial Machinery Batch 3)
+// ═══════════════════════════════════════════════════════════════════════════════
+export const FIBERLASER_T = 36, FIBERLASER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+// outline path of the cut part (a rounded plate with a hole), u in 0..1 -> [x, z] in -1..1
+export function laserPath(u) {
+  u = c01(u);
+  const pts = [[-0.8, -0.6], [0.8, -0.6], [0.8, 0.25], [0.45, 0.6], [-0.8, 0.6]];
+  const seg = [1.6, 0.85, 0.495, 1.25, 1.2]; const L = seg.reduce((a, b) => a + b, 0);
+  let d = u * L;
+  for (let i = 0; i < seg.length; i++) {
+    if (d <= seg[i] || i === seg.length - 1) { const f = Math.min(1, d / seg[i]); const a = pts[i], b = pts[(i + 1) % pts.length]; return [lerp(a[0], b[0], f), lerp(a[1], b[1], f)]; }
+    d -= seg[i];
+  }
+  return pts[0];
+}
+export function fiberLaserState(tc) {
+  const ph = stepIdx(FIBERLASER_STEPS, tc), u = (tc - FIBERLASER_STEPS[ph][0]) / 6;
+  let power = 0, beam = 0, height = 0, gas = 0, pierce = 0, cut = 0, lift = 0, fumes = 0, move = 0;
+  if (ph === 0) { power = sm(u * 1.5); beam = power; move = sm(u); }
+  if (ph === 1) { power = 1; beam = 0.25; height = sm(u); move = 1; }
+  if (ph === 2) { power = 1; gas = sm(u * 2); beam = sm(Math.max(0, u - 0.2) * 2); pierce = sm(Math.max(0, u - 0.3) / 0.7); height = 1; move = 1; }
+  if (ph === 3) { power = 1; gas = 1; beam = 1; pierce = 1; cut = sm(u); height = 1; move = 1; }
+  if (ph === 4) { power = 1 - sm(u); gas = 1 - sm(u * 1.5); beam = 0; pierce = 1; cut = 1; lift = sm(u); height = 1 - sm(u); move = 1; }
+  if (ph === 5) { pierce = 1; cut = 1; lift = 1; fumes = 1; move = 1 - sm(u) * 0.6; }
+  return { ph, u, power, beam, height, gas, pierce, cut, lift, fumes, move, kw: Math.round(power * 6 * 10) / 10 };
+}
+const FIBERLASERL = {
+  en: { a: "Laser Power & Assist Gas", b: "Gantry Path & Cut Outline", c: "Active Stage", s0: "SOURCE ON · GANTRY POSITIONS", s1: "HEIGHT SENSOR SETS GAP", s2: "GAS ON · BEAM PIERCES", s3: "CUTTING THE OUTLINE", s4: "LASER OFF · HEAD LIFTS", s5: "FUMES EXTRACTED" },
+  "zh-TW": { a: "雷射功率與輔助氣體", b: "龍門路徑與切割輪廓", c: "運作階段", s0: "光源啟動・龍門定位", s1: "調高感測設定間隙", s2: "氣體開啟・光束穿孔", s3: "沿輪廓切割", s4: "雷射關閉・切割頭上升", s5: "抽除煙塵" },
+  id: { a: "Daya Laser & Gas Bantu", b: "Jalur Gantry & Garis Potong", c: "Tahap Aktif", s0: "SUMBER MENYALA · GANTRY MEMPOSISI", s1: "SENSOR TINGGI MENGATUR JARAK", s2: "GAS MENYALA · SINAR MENEMBUS", s3: "MEMOTONG GARIS LUAR", s4: "LASER MATI · KEPALA NAIK", s5: "ASAP DIHISAP" },
+  ja: { a: "レーザー出力とアシストガス", b: "ガントリー経路と切断輪郭", c: "作動段階", s0: "発振器オン・ガントリー位置決め", s1: "高さセンサーが隙間を設定", s2: "ガス供給・ビームがピアス", s3: "輪郭に沿って切断", s4: "レーザー停止・ヘッド上昇", s5: "ヒュームを吸引" },
+  fr: { a: "Puissance laser et gaz d’assistance", b: "Trajet du portique et contour", c: "Étape active", s0: "SOURCE EN MARCHE · POSITIONNEMENT", s1: "LE CAPTEUR RÈGLE L’ÉCART", s2: "GAZ OUVERT · PERÇAGE", s3: "DÉCOUPE DU CONTOUR", s4: "LASER COUPÉ · TÊTE RELEVÉE", s5: "FUMÉES ASPIRÉES" },
+};
+function paintFiberLaser(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = FIBERLASERL[lg] || FIBERLASERL.en, S = fiberLaserState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 2 || st === 4, T.a, fs); frame(1, st === 1 || st === 3 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const bx = x0 + 8, bw = w * 0.42, by = y1 - 14, bh = y1 - y0 - 26;
+    g.fillStyle = "rgba(148,163,184,.25)"; g.fillRect(bx, by - bh, bw, bh);
+    g.fillStyle = "#f97316"; g.fillRect(bx, by - bh * S.power, bw, bh * S.power);
+    fit(S.kw.toFixed(1) + " kW", bx + bw / 2, by - 4, bw - 2, fs2 - 1.2, true, "center", S.power > 0.5 ? "#fff7ed" : C.mute);
+    // gas flow bars
+    const gx = bx + bw + 10, gw = x0 + w - 6 - gx;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.strokeRect(gx, by - bh, gw, bh);
+    g.fillStyle = "rgba(56,189,248,.7)"; g.fillRect(gx, by - bh * S.gas, gw, bh * S.gas);
+    fit("N₂/O₂", gx + gw / 2, by - 4, gw - 2, fs2 - 1.6, true, "center", S.gas > 0.5 ? "#f0f9ff" : C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = (x0 + x0 + w) / 2, cy = (y0 + y1) / 2 + 3, sx = (w - 16) / 2.2, sy = (y1 - y0 - 10) / 1.6;
+    g.fillStyle = "rgba(148,163,184,.22)"; g.fillRect(cx - sx, cy - sy * 0.7, sx * 2, sy * 1.4);
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.setLineDash([2, 2]); g.beginPath();
+    for (let i = 0; i <= 60; i++) { const [px, pz] = laserPath(i / 60); const X = cx + px * sx, Y = cy + pz * sy; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+    g.stroke(); g.setLineDash([]);
+    if (S.pierce > 0.5) { g.strokeStyle = "#fb923c"; g.lineWidth = 2; g.beginPath();
+      const n = Math.max(1, Math.round(60 * S.cut));
+      for (let i = 0; i <= n; i++) { const [px, pz] = laserPath((i / 60)); const X = cx + px * sx, Y = cy + pz * sy; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+      g.stroke(); }
+    const [hx, hz] = st === 0 ? [lerp(0, -0.8, S.move), lerp(-0.1, -0.6, S.move)] : laserPath(S.cut);
+    g.fillStyle = S.beam > 0.5 ? "#f43f5e" : "#38bdf8"; g.beginPath(); g.arc(cx + hx * sx, cy + hz * sy, 3, 0, TAU); g.fill();
+    fit(Math.round(S.cut * 100) + "%", x0 + w - 3, y0 + 11, w * 0.3, fs2 - 1.2, true, "right", "#fb923c");
+  }
+  const col = ["#f97316", "#38bdf8", "#f43f5e", "#fb923c", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintFiberLaser.cols = [0.34, 0.38, 0.28];
+export const makeFiberLaserHud = () => makeHud("fiberLaserCutter", "fiberlaser-hud", "🏭", "Hide / show diagram", paintFiberLaser);
+
+export const WIREEDM_T = 36, WIREEDM_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function wireEdmState(tc) {
+  const ph = stepIdx(WIREEDM_STEPS, tc), u = (tc - WIREEDM_STEPS[ph][0]) / 6;
+  let feed = 0, threaded = 0, flush = 0, spark = 0, cut = 0, done = 0;
+  if (ph === 0) { feed = sm(u); }
+  if (ph === 1) { feed = 1; threaded = sm(u); }
+  if (ph === 2) { feed = 1; threaded = 1; flush = sm(u); }
+  if (ph === 3) { feed = 1; threaded = 1; flush = 1; spark = sm(u * 3); cut = 0.5 * sm(u); }
+  if (ph === 4) { feed = 1; threaded = 1; flush = 1; spark = 1; cut = 0.5 + 0.5 * sm(u); }
+  if (ph === 5) { feed = 1 - sm(u) * 0.8; threaded = 1; flush = 1 - sm(u); spark = 1 - sm(u * 2); cut = 1; done = sm(u); }
+  return { ph, u, feed, threaded, flush, spark, cut, done, tension: 8 + 4 * feed, speed: Math.round(feed * 10) };
+}
+const WIREEDML = {
+  en: { a: "Wire Feed & Tension", b: "Spark Gap & Cut Path", c: "Active Stage", s0: "WIRE FED & TENSIONED", s1: "THREADED THROUGH GUIDES", s2: "DIELECTRIC FLUSHING", s3: "PULSED SPARKS ERODE", s4: "CNC PATH CUTS CONTOUR", s5: "SLUG FREE · WIRE COLLECTED" },
+  "zh-TW": { a: "走絲與張力", b: "放電間隙與切割路徑", c: "運作階段", s0: "送絲並施加張力", s1: "穿過上下導絲器", s2: "去離子水沖液", s3: "脈衝火花蝕除", s4: "CNC 路徑切割輪廓", s5: "廢料分離・捲絲回收" },
+  id: { a: "Umpan & Tegangan Kawat", b: "Celah Bunga Api & Jalur Potong", c: "Tahap Aktif", s0: "KAWAT DIUMPAN & DIREGANGKAN", s1: "DIMASUKKAN LEWAT PEMANDU", s2: "PEMBILASAN DIELEKTRIK", s3: "BUNGA API BERPULSA MENGIKIS", s4: "JALUR CNC MEMOTONG KONTUR", s5: "POTONGAN LEPAS · KAWAT DIGULUNG" },
+  ja: { a: "ワイヤ送りと張力", b: "放電ギャップと切断経路", c: "作動段階", s0: "ワイヤ送りと張力付与", s1: "上下ガイドに通す", s2: "加工液を噴流", s3: "パルス放電で除去", s4: "CNC 経路で輪郭切断", s5: "抜きかす分離・ワイヤ回収" },
+  fr: { a: "Défilement et tension du fil", b: "Écart d’étincelle et trajet", c: "Étape active", s0: "FIL DÉVIDÉ ET TENDU", s1: "FIL ENFILÉ DANS LES GUIDES", s2: "ARROSAGE DIÉLECTRIQUE", s3: "ÉTINCELLES PULSÉES ÉRODENT", s4: "LE TRAJET CNC DÉCOUPE", s5: "CHUTE LIBÉRÉE · FIL RÉCUPÉRÉ" },
+};
+function paintWireEdm(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = WIREEDML[lg] || WIREEDML.en, S = wireEdmState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 1 || st === 5, T.a, fs); frame(1, st === 2 || st === 3 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cy = (y0 + y1) / 2 + 3, sx = x0 + w * 0.2, tx = x0 + w * 0.8, R = Math.min(w * 0.12, (y1 - y0) * 0.22);
+    [sx, tx].forEach((x, i) => {
+      g.save(); g.translate(x, cy); g.rotate(tc * (1.5 + i) * S.feed * (i ? 1 : -1));
+      g.strokeStyle = "#d6a94e"; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+      g.lineWidth = 1; for (let k = 0; k < 4; k++) { const an = (k / 4) * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(an) * R, Math.sin(an) * R); g.stroke(); }
+      g.restore();
+    });
+    g.strokeStyle = "#fbbf24"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(sx, cy - R); g.lineTo(x0 + w * 0.5, cy - R - 6); g.lineTo(x0 + w * 0.5, cy + R + 4); g.lineTo(tx, cy + R); g.stroke();
+    // tension rollers
+    g.fillStyle = "#94a3b8"; [0.38, 0.62].forEach((f) => { g.beginPath(); g.arc(x0 + w * f, cy - R - 6 + (f > 0.5 ? 0 : 0), 3, 0, TAU); g.fill(); });
+    fit(S.tension.toFixed(0) + " N", x0 + w - 3, y0 + 11, w * 0.3, fs2 - 1.2, true, "right", "#fbbf24");
+    fit(S.speed + " m/min", x0 + 3, y0 + 11, w * 0.36, fs2 - 1.4, true, "left", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = (x0 + x0 + w) / 2, cy = (y0 + y1) / 2 + 3, s = Math.min(w * 0.3, (y1 - y0) * 0.34);
+    g.fillStyle = "rgba(148,163,184,.3)"; g.fillRect(cx - s * 1.3, cy - s, s * 2.6, s * 2);
+    // contour: start hole at left, cut around a square slug
+    const path = [[-1.3, 0], [-0.6, 0], [-0.6, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6], [-0.6, 0]];
+    const segL = [0.7, 0.6, 1.2, 1.2, 1.2, 0.6]; const tot = segL.reduce((p, q) => p + q, 0);
+    const at = (uu) => { let d = c01(uu) * tot; for (let i = 0; i < segL.length; i++) { if (d <= segL[i] || i === segL.length - 1) { const f = Math.min(1, d / segL[i]); return [lerp(path[i][0], path[i + 1][0], f), lerp(path[i][1], path[i + 1][1], f)]; } d -= segL[i]; } return path[0]; };
+    g.strokeStyle = C.mute; g.setLineDash([2, 2]); g.lineWidth = 1; g.beginPath(); path.forEach(([px, py], i) => { const X = cx + px * s, Y = cy + py * s; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke(); g.setLineDash([]);
+    if (S.cut > 0) { g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath(); const n = 50; for (let i = 0; i <= n * S.cut; i++) { const [px, py] = at(i / n); const X = cx + px * s, Y = cy + py * s; i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.stroke(); }
+    const [wx, wy] = at(S.cut);
+    const WX = cx + wx * s, WY = cy + wy * s;
+    g.fillStyle = "#fbbf24"; g.beginPath(); g.arc(WX, WY, 2.2, 0, TAU); g.fill();
+    if (S.spark > 0.1) { g.strokeStyle = "rgba(191,219,254," + (0.5 + 0.5 * Math.abs(Math.sin(tc * 20))).toFixed(2) + ")"; g.lineWidth = 1; for (let k = 0; k < 5; k++) { const an = tc * 9 + k * 1.26; g.beginPath(); g.moveTo(WX + Math.cos(an) * 3, WY + Math.sin(an) * 3); g.lineTo(WX + Math.cos(an) * 6.5, WY + Math.sin(an) * 6.5); g.stroke(); } }
+    if (S.flush > 0.1) { g.fillStyle = "rgba(56,189,248," + (0.5 * S.flush).toFixed(2) + ")"; g.fillRect(WX - 5, y0 + 3, 10, Math.max(0, WY - y0 - 8)); g.fillRect(WX - 5, WY + 5, 10, Math.max(0, y1 - WY - 8)); }
+    fit("Ø0.25", x0 + w - 3, y0 + 11, w * 0.3, fs2 - 1.4, true, "right", "#fbbf24");
+  }
+  const col = ["#fbbf24", "#38bdf8", "#0ea5e9", "#bfdbfe", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintWireEdm.cols = [0.36, 0.36, 0.28];
+export const makeWireEdmHud = () => makeHud("wireEdm", "wireedm-hud", "🏭", "Hide / show diagram", paintWireEdm);
+
+export const METAL3DP_T = 36, METAL3DP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function metal3dpState(tc) {
+  const ph = stepIdx(METAL3DP_STEPS, tc), u = (tc - METAL3DP_STEPS[ph][0]) / 6;
+  let feed = 0, reco = 0, scan = 0, lower = 0, gas = 1, layers = 0;
+  if (ph === 0) { feed = sm(u); layers = 0; }
+  if (ph === 1) { feed = 1; reco = sm(u); }
+  if (ph === 2) { feed = 1; reco = 1; scan = sm(u); }
+  if (ph === 3) { feed = 1; reco = 1; scan = 1; lower = sm(u); }
+  if (ph === 4) { feed = 1; reco = 1 - sm(u); scan = 1; lower = 1; }
+  if (ph === 5) { feed = 1; scan = 1; lower = 1; layers = sm(u); }
+  return { ph, u, feed, reco, scan, lower, gas, layers, o2: (0.08 + 0.02 * (1 - gas)).toFixed(2) };
+}
+const METAL3DPL = {
+  en: { a: "Pistons & Recoater", b: "Galvo Scan of the Layer", c: "Active Stage", s0: "FEED PISTON RAISES POWDER", s1: "RECOATER SPREADS LAYER", s2: "LASER MELTS THE SECTION", s3: "BUILD PISTON LOWERS", s4: "RECOATER RETURNS", s5: "LAYER BY LAYER · PART GROWS" },
+  "zh-TW": { a: "活塞與刮刀鋪粉", b: "振鏡掃描該層截面", c: "運作階段", s0: "供粉活塞上升送粉", s1: "刮刀鋪平粉層", s2: "雷射熔化截面", s3: "成型活塞下降", s4: "刮刀返回", s5: "逐層堆疊・零件成長" },
+  id: { a: "Piston & Pelapis Serbuk", b: "Pemindaian Galvo Lapisan", c: "Tahap Aktif", s0: "PISTON SUPLAI MENAIKKAN SERBUK", s1: "PELAPIS MENYEBAR LAPISAN", s2: "LASER MELELEHKAN PENAMPANG", s3: "PISTON BANGUN TURUN", s4: "PELAPIS KEMBALI", s5: "LAPIS DEMI LAPIS · BENDA TUMBUH" },
+  ja: { a: "ピストンとリコータ", b: "ガルバノによる層の走査", c: "作動段階", s0: "供給ピストンが粉末を上げる", s1: "リコータが層を敷く", s2: "レーザーが断面を溶融", s3: "造形ピストンが下降", s4: "リコータが戻る", s5: "一層ずつ・部品が成長" },
+  fr: { a: "Pistons et racleur", b: "Balayage galvo de la couche", c: "Étape active", s0: "LE PISTON D’ALIMENTATION MONTE", s1: "LE RACLEUR ÉTALE LA COUCHE", s2: "LE LASER FOND LA SECTION", s3: "LE PISTON DE FABRICATION DESCEND", s4: "LE RACLEUR REVIENT", s5: "COUCHE PAR COUCHE · LA PIÈCE GRANDIT" },
+};
+function paintMetal3dp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = METAL3DPL[lg] || METAL3DPL.en, S = metal3dpState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 1 || st === 3 || st === 4, T.a, fs); frame(1, st === 2 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const top = y0 + (y1 - y0) * 0.38, bot = y1 - 6;
+    const fw = w * 0.2, bw = w * 0.3, ow = w * 0.12;
+    const fx = x0 + 6, bx = fx + fw + 6, ox = bx + bw + 6;
+    // feed cylinder
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.strokeRect(fx, top, fw, bot - top);
+    const fp = bot - (bot - top) * (0.55 + 0.12 * S.feed);
+    g.fillStyle = "#94a3b8"; g.fillRect(fx + 1, fp, fw - 2, 4);
+    g.fillStyle = "rgba(203,213,225,.75)"; g.fillRect(fx + 1, top - 3 * S.feed, fw - 2, Math.max(0, fp - top + 3 * S.feed));
+    // build cylinder
+    g.strokeRect(bx, top, bw, bot - top);
+    const bp = top + 6 + (bot - top - 12) * 0.35 * S.lower + (bot - top) * 0.12 * S.layers;
+    g.fillStyle = "#94a3b8"; g.fillRect(bx + 1, bp, bw - 2, 4);
+    g.fillStyle = "rgba(203,213,225,.75)"; g.fillRect(bx + 1, top, bw - 2, Math.max(0, bp - top));
+    const ph2 = Math.min(bp - top, 4 + 10 * S.layers + 3);
+    g.fillStyle = "#cbd5e1"; g.fillRect(bx + bw * 0.3, bp - ph2, bw * 0.4, ph2);
+    // overflow
+    g.strokeRect(ox, top, ow, bot - top); g.fillStyle = "rgba(203,213,225,.6)"; g.fillRect(ox + 1, bot - 6 - 4 * S.reco, ow - 2, 5 + 4 * S.reco);
+    // recoater
+    const rx = lerp(fx + fw * 0.5, ox + ow * 0.5, S.reco);
+    g.fillStyle = "#f59e0b"; g.fillRect(rx - 2, top - 12, 4, 12);
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0 + 4, top - 12); g.lineTo(x0 + w - 4, top - 12); g.stroke();
+    fit("O₂ " + S.o2 + "%", x0 + w - 3, y0 + 11, w * 0.36, fs2 - 1.4, true, "right", "#22c55e");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = (x0 + x0 + w) / 2, cy = (y0 + y1) / 2 + 4, R = Math.min(w * 0.3, (y1 - y0) * 0.34);
+    g.fillStyle = "rgba(203,213,225,.25)"; g.beginPath(); g.arc(cx, cy, R * 1.15, 0, TAU); g.fill();
+    // gear outline with teeth, scanned progressively
+    const N = 12, pts = [];
+    for (let i = 0; i < N; i++) { const a0 = (i / N) * TAU; [[0.78, 0.0], [1.0, 0.12], [1.0, 0.38], [0.78, 0.5]].forEach(([rr, f]) => { const an = a0 + f * TAU / N; pts.push([cx + Math.cos(an) * R * rr, cy + Math.sin(an) * R * rr]); }); }
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.setLineDash([2, 2]); g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.arc(cx, cy, R * 0.3, 0, TAU); g.stroke();
+    const prog = st >= 5 ? 1 : S.scan;
+    if (prog > 0) {
+      g.strokeStyle = "#fb923c"; g.lineWidth = 1.8; g.beginPath(); const n = Math.max(1, Math.round(pts.length * prog));
+      for (let i = 0; i < n; i++) { const [x, y] = pts[i]; i ? g.lineTo(x, y) : g.moveTo(x, y); } if (prog >= 1) g.closePath(); g.stroke();
+      const [lx, ly] = pts[Math.min(pts.length - 1, n - 1)];
+      if (st === 2) { g.strokeStyle = "rgba(244,63,94,.8)"; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, y0 + 4); g.lineTo(lx, ly); g.stroke(); g.fillStyle = "#fff"; g.beginPath(); g.arc(lx, ly, 2, 0, TAU); g.fill(); }
+    }
+    fit(Math.round(prog * 100) + "%", x0 + w - 3, y0 + 11, w * 0.3, fs2 - 1.2, true, "right", "#fb923c");
+  }
+  const col = ["#cbd5e1", "#f59e0b", "#f43f5e", "#38bdf8", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintMetal3dp.cols = [0.38, 0.34, 0.28];
+export const makeMetal3dpHud = () => makeHud("industrial3dPrinter", "metal3dp-hud", "🏭", "Hide / show diagram", paintMetal3dp);
+
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -6828,5 +7033,8 @@ export const HUD_REGISTRY = {
   injectionMolder: makeMolderHud,
   crankPress: makeCrankPressHud,
   pressBrake: makePressBrakeHud,
+  fiberLaserCutter: makeFiberLaserHud,
+  wireEdm: makeWireEdmHud,
+  industrial3dPrinter: makeMetal3dpHud,
 };
 
