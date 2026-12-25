@@ -10648,5 +10648,215 @@
   "file": "lattice-ex2.mp3",
   "text": "Roses climbed over the wooden lattice in the garden.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "preload-word.mp3",
+  "text": "preload",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "preload-ex1.mp3",
+  "text": "Two preloaded nuts remove backlash.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "preload-ex2.mp3",
+  "text": "The bearings are preloaded so the spindle stays rigid under cutting forces.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "coaxial-word.mp3",
+  "text": "coaxial",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "coaxial-ex1.mp3",
+  "text": "A planetary gear reducer lowers the speed of a servo motor and multiplies its torque in a compact, coaxial package.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "coaxial-ex2.mp3",
+  "text": "The cable is coaxial, with a central conductor surrounded by a shield.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "payload-word.mp3",
+  "text": "payload",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "payload-ex1.mp3",
+  "text": "Industrial robots are usually named by payload and reach.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "payload-ex2.mp3",
+  "text": "The drone's payload includes a camera and a small sensor.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "eccentric-word.mp3",
+  "text": "eccentric",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "eccentric-ex1.mp3",
+  "text": "The eccentric crank wobbles the cycloidal discs against the ring pins.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "eccentric-ex2.mp3",
+  "text": "Our landlord is a bit eccentric, but he always fixes things quickly.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stiffness-word.mp3",
+  "text": "stiffness",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stiffness-ex1.mp3",
+  "text": "Preload is an internal force applied in advance to remove play and increase stiffness.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stiffness-ex2.mp3",
+  "text": "After the long flight I felt stiffness in my neck.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dowel-word.mp3",
+  "text": "dowel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dowel-ex1.mp3",
+  "text": "The tool flange has a bolt circle and a dowel hole so grippers can be exchanged and located precisely.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dowel-ex2.mp3",
+  "text": "The carpenter joined the two boards with glue and wooden dowels.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "orbit-word.mp3",
+  "text": "orbit",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "orbit-ex1.mp3",
+  "text": "Because the ring is fixed, it forces the planets to orbit.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "orbit-ex2.mp3",
+  "text": "The satellite orbits the Earth once every 90 minutes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "axial-word.mp3",
+  "text": "axial",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "axial-ex1.mp3",
+  "text": "The fixed end carries the axial thrust, while the supported end lets the screw expand with temperature.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "axial-ex2.mp3",
+  "text": "The pump shaft is supported against axial movement by a thrust bearing.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "flange-word.mp3",
+  "text": "flange",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flange-ex1.mp3",
+  "text": "The wrist pitches at J5 and the tool flange rolls at J6.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flange-ex2.mp3",
+  "text": "The pipe sections are joined by bolted flanges.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bevel-word.mp3",
+  "text": "bevel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bevel-ex1.mp3",
+  "text": "These three wrist axes meet at one point, forming a spherical wrist driven by bevel gears.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bevel-ex2.mp3",
+  "text": "The carpenter cut a bevel along the edge of the shelf.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "fixture-word.mp3",
+  "text": "fixture",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fixture-ex1.mp3",
+  "text": "A parallel pneumatic two-finger gripper picks a machined workpiece from one fixture station and places it on another.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fixture-ex2.mp3",
+  "text": "The bathroom fixtures were replaced during the renovation.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "reducer-word.mp3",
+  "text": "reducer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reducer-ex1.mp3",
+  "text": "The waist joint J1 turns the whole arm on a slewing ring driven by an RV cycloidal reducer.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reducer-ex2.mp3",
+  "text": "We need a reducer to connect the 25 mm pipe to the 20 mm valve.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "wrist-word.mp3",
+  "text": "wrist",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wrist-ex1.mp3",
+  "text": "The forearm rolls about its own axis at J4, the wrist pitches at J5 and the tool flange rolls at J6.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wrist-ex2.mp3",
+  "text": "She wore a silver bracelet on her left wrist.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "planetary-word.mp3",
+  "text": "planetary",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "planetary-ex1.mp3",
+  "text": "Three planets share the load, so a planetary gearbox can transmit more torque than a simple gear pair of the same size.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "planetary-ex2.mp3",
+  "text": "Scientists study planetary atmospheres to learn how planets form.",
+  "voice": "en-US-GuyNeural"
  }
 ]

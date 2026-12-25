@@ -6927,6 +6927,214 @@ paintMetal3dp.cols = [0.38, 0.34, 0.28];
 export const makeMetal3dpHud = () => makeHud("industrial3dPrinter", "metal3dp-hud", "🏭", "Hide / show diagram", paintMetal3dp);
 
 
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// v49: sixAxisRobot, ballScrewLinear & planetaryGearbox (Industrial Machinery Batch 4)
+// ═══════════════════════════════════════════════════════════════════════════════
+export const ROBOT_T = 36, ROBOT_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+// planar 2-link IK in the yaw frame: target (x, y) relative to shoulder, returns [a2, a3] (from +Y toward +X)
+export function robotIK(x, y) {
+  const L2 = 0.25, L3 = 0.2;
+  let d = Math.hypot(x, y); d = Math.min(d, L2 + L3 - 0.002); d = Math.max(d, Math.abs(L2 - L3) + 0.002);
+  const phi = Math.atan2(x, y);
+  const ca = Math.max(-1, Math.min(1, (L2 * L2 + d * d - L3 * L3) / (2 * L2 * d)));
+  const a2 = phi - Math.acos(ca);
+  const a3 = Math.atan2(x - L2 * Math.sin(a2), y - L2 * Math.cos(a2));
+  return [a2, a3];
+}
+const RB_SH_Y = -0.162 + 0.15;
+const RB_TIP = 0.128; // wrist origin to workpiece centre along tool axis
+function rbWristTarget(st, lift) {
+  // station positions
+  const r = Math.hypot(st[0], st[1]);
+  const wpC = -0.24 + 0.01 + 0.018;
+  return [r, wpC + RB_TIP + lift - RB_SH_Y];
+}
+const RB_A = [0.33, 0.12], RB_B = [0.47, -0.12];
+const RB_YAW_A = Math.atan2(-RB_A[1], RB_A[0]), RB_YAW_B = Math.atan2(-RB_B[1], RB_B[0]);
+const RB_HOME = [-0.3, 0.9];
+export function robotState(tc) {
+  const ph = stepIdx(ROBOT_STEPS, tc), u = (tc - ROBOT_STEPS[ph][0]) / 6;
+  const pickHigh = robotIK(...rbWristTarget(RB_A, 0.09)), pickLow = robotIK(...rbWristTarget(RB_A, 0.0));
+  const placeHigh = robotIK(...rbWristTarget(RB_B, 0.09)), placeLow = robotIK(...rbWristTarget(RB_B, 0.0));
+  let yaw = 0, a2 = RB_HOME[0], a3 = RB_HOME[1], grip = 1, carry = 0, atB = 0, j4 = 0, j6 = 0, lift = 0;
+  const mix = (A, B, k) => [lerp(A[0], B[0], k), lerp(A[1], B[1], k)];
+  if (ph === 0) { yaw = lerp(0, RB_YAW_A, sm(u)); [a2, a3] = mix(RB_HOME, pickHigh, sm(u)); }
+  if (ph === 1) { yaw = RB_YAW_A; [a2, a3] = mix(pickHigh, pickLow, sm(u)); }
+  if (ph === 2) { yaw = RB_YAW_A; const k = sm(Math.max(0, u - 0.35) / 0.65); [a2, a3] = mix(pickLow, pickHigh, k); grip = 1 - sm(Math.min(1, u / 0.35)); carry = u > 0.3 ? 1 : 0; }
+  if (ph === 3) { const k = sm(u); yaw = lerp(RB_YAW_A, RB_YAW_B, k); [a2, a3] = mix(pickHigh, placeHigh, k); grip = 0; carry = 1; j4 = Math.sin(k * Math.PI) * 0.6; j6 = k * Math.PI; }
+  if (ph === 4) { yaw = RB_YAW_B; const k = sm(Math.min(1, u / 0.55)); [a2, a3] = mix(placeHigh, placeLow, k); const rel = sm(Math.max(0, u - 0.55) / 0.3); grip = rel; carry = rel > 0.5 ? 0 : 1; atB = rel > 0.5 ? 1 : 0; j6 = Math.PI; if (u > 0.85) { [a2, a3] = mix(placeLow, placeHigh, sm((u - 0.85) / 0.15)); } }
+  if (ph === 5) { const k = sm(u); yaw = lerp(RB_YAW_B, 0, k); [a2, a3] = mix(u < 0.0 ? placeHigh : placeHigh, RB_HOME, k); grip = 1; atB = 1; j6 = Math.PI * (1 - k); }
+  const j5 = Math.PI - a3; // tool points straight down
+  return { ph, u, yaw, a2, a3, j4, j5, j6, grip, carry, atB, lift };
+}
+
+export const BALLSCREW_T = 36, BALLSCREW_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function ballScrewState(tc) {
+  const ph = stepIdx(BALLSCREW_STEPS, tc), u = (tc - BALLSCREW_STEPS[ph][0]) / 6;
+  const X0 = -0.17, X1 = 0.17, LEAD = 0.02;
+  let x = X0, rpm = 0, dir = 1;
+  if (ph === 0) { rpm = 600 * sm(u); x = X0; }
+  if (ph === 1) { rpm = 600; x = lerp(X0, -0.05, sm(u)); }
+  if (ph === 2) { rpm = 600; x = lerp(-0.05, 0.06, u); }
+  if (ph === 3) { rpm = 600; x = lerp(0.06, X1, sm(u)); }
+  if (ph === 4) { rpm = 600 * (1 - 2 * sm(u)); x = X1 - 0.01 * Math.sin(Math.PI * u) * 0; dir = rpm >= 0 ? 1 : -1; }
+  if (ph === 5) { rpm = -600; x = lerp(X1, X0, sm(u)); dir = -1; }
+  // integrate rotation approximately proportional to travel plus idle spin
+  let rot = ((x - X0) / LEAD) * TAU;
+  if (ph === 0) rot = sm(u) * 0; 
+  const idle = ph === 0 ? u * 6 : 0;
+  rot += idle;
+  if (ph === 4) rot = ((X1 - X0) / LEAD) * TAU + (u - sm(u) * 0) * 0;
+  const ballPhase = (rot / TAU) * 0.5 + tc * 0.15;
+  return { ph, u, x, rpm, dir, rot: rot + (ph >= 1 ? 0 : 0), ballPhase, pos: (x - X0) / (X1 - X0) };
+}
+
+export const PLANETARY_T = 36, PLANETARY_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function planetaryState(tc) {
+  const ph = stepIdx(PLANETARY_STEPS, tc), u = (tc - PLANETARY_STEPS[ph][0]) / 6;
+  // continuous input angle: speed ramps in step 0, constant after, slows at end
+  let speed; // rev per second factor
+  const base = 1.2;
+  let sun;
+  if (ph === 0) { sun = base * 3 * u * u; speed = base * u; }
+  else { sun = base * 3 + (tc - 6) * base; speed = base; }
+  if (ph === 5) { const tt = tc - 30; sun = base * 3 + 24 * base + base * (tt - tt * tt / 12); speed = base * (1 - tt / 6); }
+  const ang = sun * TAU * 0.5;
+  const ratio = 4;
+  return { ph, u, sun: ang, carrier: ang / ratio, rpmIn: Math.round(speed * 1500), rpmOut: Math.round(speed * 1500 / ratio), torqueOut: Math.round(speed * 4 * 10) / 10 };
+}
+
+const SIXAXISL = {
+  en: { a: "Joint Angles J1–J6", b: "Gripper Path · Pick & Place", c: "Active Stage", s0: "J1 WAIST TURNS TO PICK", s1: "J2 · J3 LOWER THE ARM", s2: "GRIPPER CLOSES · LIFTS", s3: "J1 SWINGS · WRIST ORIENTS", s4: "PLACES PART · GRIPPER OPENS", s5: "ARM RETURNS HOME" },
+  "zh-TW": { a: "關節角度 J1–J6", b: "夾爪路徑・取放工件", c: "運作階段", s0: "J1 腰部轉向取料位", s1: "J2・J3 降下手臂", s2: "夾爪閉合・抬起", s3: "J1 擺動・手腕定向", s4: "放置工件・夾爪打開", s5: "手臂回到原點" },
+  id: { a: "Sudut Sendi J1–J6", b: "Jalur Gripper · Ambil & Letak", c: "Tahap Aktif", s0: "PINGGANG J1 BERPUTAR", s1: "J2 · J3 MENURUNKAN LENGAN", s2: "GRIPPER MENUTUP · MENGANGKAT", s3: "J1 BERAYUN · PERGELANGAN", s4: "MELETAKKAN · GRIPPER MEMBUKA", s5: "LENGAN KEMBALI KE AWAL" },
+  ja: { a: "関節角度 J1–J6", b: "グリッパー経路・ピック＆プレース", c: "作動段階", s0: "J1 旋回軸が取出し位置へ", s1: "J2・J3 がアームを下げる", s2: "グリッパー閉・持ち上げ", s3: "J1 旋回・手首が姿勢決め", s4: "部品を置きグリッパー開", s5: "アームが原点へ戻る" },
+  fr: { a: "Angles des axes J1–J6", b: "Trajet de la pince · prise et dépose", c: "Étape active", s0: "L’AXE J1 TOURNE VERS LA PRISE", s1: "J2 · J3 ABAISSENT LE BRAS", s2: "LA PINCE SE FERME · LEVAGE", s3: "J1 PIVOTE · POIGNET ORIENTÉ", s4: "DÉPOSE · LA PINCE S’OUVRE", s5: "LE BRAS REVIENT À L’ORIGINE" },
+};
+function paintSixAxis(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SIXAXISL[lg] || SIXAXISL.en, S = robotState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 3, T.a, fs); frame(1, st === 1 || st === 2 || st === 4 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const vals = [S.yaw, S.a2, S.a3 - S.a2, S.j4, S.j5, S.j6];
+    const bh = (y1 - y0 - 6) / 6;
+    vals.forEach((v, i) => {
+      const y = y0 + 3 + i * bh + bh / 2, cx = x0 + w * 0.55, half = w * 0.36;
+      g.fillStyle = "rgba(148,163,184,.25)"; g.fillRect(cx - half, y - 2.5, half * 2, 5);
+      const k = Math.max(-1, Math.min(1, v / Math.PI));
+      g.fillStyle = ["#f97316", "#38bdf8", "#a855f7", "#fbbf24", "#f43f5e", "#22c55e"][i];
+      g.fillRect(Math.min(cx, cx + k * half), y - 2.5, Math.abs(k * half), 5);
+      fit("J" + (i + 1), x0 + 1, y + 3, w * 0.16, fs2 - 1, true, "left", C.ink);
+      fit(Math.round(v * 180 / Math.PI) + "°", x0 + w, y + 3, w * 0.2, fs2 - 1.5, false, "right", C.mute);
+    });
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    // top view: robot base, two stations, path arc
+    const cx = x0 + w * 0.28, cy = (y0 + y1) / 2, sc = Math.min(w * 0.62, (y1 - y0) * 0.9) / 0.62;
+    g.fillStyle = "rgba(148,163,184,.25)"; g.beginPath(); g.arc(cx, cy, 0.08 * sc, 0, TAU); g.fill();
+    const stA = [cx + RB_A[0] * sc, cy + RB_A[1] * sc], stB = [cx + RB_B[0] * sc, cy + RB_B[1] * sc];
+    g.strokeStyle = C.mute; g.setLineDash([2, 2]); g.lineWidth = 1; g.beginPath(); g.moveTo(stA[0], stA[1]);
+    const rA = Math.hypot(RB_A[0], RB_A[1]);
+    for (let i = 0; i <= 20; i++) { const yw = lerp(RB_YAW_A, RB_YAW_B, i / 20); g.lineTo(cx + Math.cos(yw) * rA * sc, cy - Math.sin(yw) * rA * sc); }
+    g.lineTo(stB[0], stB[1]); g.stroke(); g.setLineDash([]);
+    [[stA, "#f59e0b", "A"], [stB, "#22c55e", "B"]].forEach(([p, col, n]) => { g.strokeStyle = col; g.lineWidth = 1.5; g.strokeRect(p[0] - 6, p[1] - 5, 12, 10); fit(n, p[0], p[1] + 3, 10, fs2 - 1.5, true, "center", col); });
+    const rr = S.carry > 0.5 ? rA : (S.atB > 0.5 ? Math.hypot(RB_B[0], RB_B[1]) : rA);
+    const gx = cx + Math.cos(S.yaw) * rr * sc * (st === 0 || st === 5 ? 0.8 : 1), gy = cy - Math.sin(S.yaw) * rr * sc * (st === 0 || st === 5 ? 0.8 : 1);
+    g.strokeStyle = "#f97316"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(gx, gy); g.stroke();
+    g.fillStyle = S.grip < 0.5 ? "#f43f5e" : "#38bdf8"; g.beginPath(); g.arc(gx, gy, 3.5, 0, TAU); g.fill();
+    fit(S.grip < 0.5 ? (lg === "zh-TW" ? "夾緊" : "GRIP") : (lg === "zh-TW" ? "張開" : "OPEN"), x0 + w - 2, y1 - 3, w * 0.3, fs2 - 1.2, true, "right", S.grip < 0.5 ? "#f43f5e" : "#38bdf8");
+  }
+  const col = ["#f97316", "#38bdf8", "#f43f5e", "#a855f7", "#fbbf24", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintSixAxis.cols = [0.34, 0.38, 0.28];
+export const makeSixAxisHud = () => makeHud("sixAxisRobot", "sixaxis-hud", "🏭", "Hide / show diagram", paintSixAxis);
+
+const BALLSCREWL = {
+  en: { a: "Servo Speed & Table Position", b: "Ball Circulation in Nut", c: "Active Stage", s0: "SERVO STARTS · SCREW TURNS", s1: "BALLS ROLL IN GROOVE", s2: "BALLS RETURN VIA TUBES", s3: "CARRIAGE GLIDES ON RAILS", s4: "END STOP · REVERSES", s5: "TABLE RETURNS" },
+  "zh-TW": { a: "伺服轉速與工作台位置", b: "螺帽內鋼珠循環", c: "運作階段", s0: "伺服啟動・螺桿旋轉", s1: "鋼珠在溝槽中滾動", s2: "鋼珠經迴流管返回", s3: "滑塊沿滑軌滑動", s4: "到達末端・反轉", s5: "工作台返回" },
+  id: { a: "Kecepatan Servo & Posisi Meja", b: "Sirkulasi Bola di Mur", c: "Tahap Aktif", s0: "SERVO MULAI · SEKRUP BERPUTAR", s1: "BOLA MENGGELINDING DI ALUR", s2: "BOLA KEMBALI LEWAT TABUNG", s3: "KERETA MELUNCUR DI REL", s4: "UJUNG · BERBALIK ARAH", s5: "MEJA KEMBALI" },
+  ja: { a: "サーボ速度とテーブル位置", b: "ナット内のボール循環", c: "作動段階", s0: "サーボ始動・ねじ回転", s1: "ボールが溝を転がる", s2: "ボールがチューブで戻る", s3: "キャリッジがレール上を移動", s4: "ストローク端・反転", s5: "テーブルが戻る" },
+  fr: { a: "Vitesse servo et position de table", b: "Circulation des billes dans l’écrou", c: "Étape active", s0: "SERVO DÉMARRE · VIS TOURNE", s1: "BILLES ROULENT DANS LA GORGE", s2: "RETOUR PAR LES TUBES", s3: "CHARIOT GLISSE SUR LES RAILS", s4: "FIN DE COURSE · INVERSION", s5: "LA TABLE REVIENT" },
+};
+function paintBallScrew(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = BALLSCREWL[lg] || BALLSCREWL.en, S = ballScrewState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 4 || st === 5, T.a, fs); frame(1, st === 1 || st === 2 || st === 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const mid = (y0 + y1) / 2 - 4;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + 4, mid); g.lineTo(x0 + w - 4, mid); g.stroke();
+    const bh = (y1 - y0) * 0.32, k = S.rpm / 600;
+    g.fillStyle = k >= 0 ? "#f97316" : "#38bdf8"; g.fillRect(x0 + w * 0.12, Math.min(mid, mid - k * bh), w * 0.2, Math.abs(k * bh));
+    fit(Math.round(S.rpm) + " rpm", x0 + w * 0.22, y1 - 3, w * 0.4, fs2 - 1.2, true, "center", C.mute);
+    // position track
+    const tx = x0 + w * 0.46, tw = w * 0.5, ty = mid;
+    g.fillStyle = "rgba(148,163,184,.3)"; g.fillRect(tx, ty - 3, tw, 6);
+    g.fillStyle = "#a855f7"; g.fillRect(tx, ty - 7, 3, 14); g.fillRect(tx + tw - 3, ty - 7, 3, 14);
+    g.fillStyle = "#fbbf24"; g.fillRect(tx + S.pos * (tw - 8), ty - 6, 8, 12);
+    fit(Math.round(S.pos * 340) + " mm", tx + tw / 2, y1 - 3, tw, fs2 - 1.2, true, "center", C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = (x0 + x0 + w) / 2, cy = (y0 + y1) / 2 + 6, rx = w * 0.36, ry = (y1 - y0) * 0.26;
+    // screw side view with helical groove lines
+    g.fillStyle = "rgba(203,213,225,.55)"; g.fillRect(x0 + 4, cy - ry * 0.45, w - 8, ry * 0.9);
+    g.strokeStyle = "#64748b"; g.lineWidth = 1.2;
+    for (let i = -1; i < 9; i++) { const xx = x0 + 6 + ((i + ((S.rot / TAU) % 1)) / 8) * (w - 12); g.beginPath(); g.moveTo(xx, cy - ry * 0.45); g.lineTo(xx + 6, cy + ry * 0.45); g.stroke(); }
+    // nut outline
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 1.5; g.strokeRect(cx - rx * 0.55, cy - ry * 1.0, rx * 1.1, ry * 2.0);
+    // return tube S on top
+    g.strokeStyle = "#f43f5e"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - rx * 0.35, cy - ry * 0.6); g.bezierCurveTo(cx - rx * 0.5, cy - ry * 1.9, cx + rx * 0.5, cy - ry * 1.9, cx + rx * 0.35, cy - ry * 0.6); g.stroke();
+    for (let i = 0; i < 10; i++) { const u = ((i / 10) + S.ballPhase * 0.3) % 1; const xx = cx - rx * 0.45 + u * rx * 0.9; g.fillStyle = "#e0f2fe"; g.beginPath(); g.arc(xx, cy + ry * 0.5, 2.2, 0, TAU); g.fill(); }
+    for (let i = 0; i < 4; i++) { const u = ((i / 4) + S.ballPhase * 0.3) % 1; const xx = cx - rx * 0.35 + u * rx * 0.7, yy = cy - ry * 1.35 - Math.sin(u * Math.PI) * ry * 0.25; g.fillStyle = "#fda4af"; g.beginPath(); g.arc(xx, yy, 2, 0, TAU); g.fill(); }
+  }
+  const col = ["#f97316", "#38bdf8", "#f43f5e", "#a855f7", "#fbbf24", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintBallScrew.cols = [0.36, 0.36, 0.28];
+export const makeBallScrewHud = () => makeHud("ballScrewLinear", "ballscrew-hud", "🏭", "Hide / show diagram", paintBallScrew);
+
+const PLANETARYL = {
+  en: { a: "Speed: Input vs Output", b: "Planetary Gear Set (Zs 18 · Zp 18 · Zr 54)", c: "Active Stage", s0: "MOTOR DRIVES INPUT", s1: "SUN GEAR SPINS FAST", s2: "PLANETS SPIN & ORBIT", s3: "RING GEAR FIXED", s4: "CARRIER TURNS AT 1/4", s5: "OUTPUT · HIGH TORQUE" },
+  "zh-TW": { a: "轉速：輸入與輸出", b: "行星齒輪組（Zs 18・Zp 18・Zr 54）", c: "運作階段", s0: "馬達驅動輸入軸", s1: "太陽齒輪快速旋轉", s2: "行星齒輪自轉並公轉", s3: "內齒環固定不動", s4: "行星架以 1/4 轉速轉動", s5: "輸出軸・高扭矩" },
+  id: { a: "Kecepatan: Input vs Output", b: "Roda Gigi Planet (Zs 18 · Zp 18 · Zr 54)", c: "Tahap Aktif", s0: "MOTOR MENGGERAKKAN INPUT", s1: "RODA GIGI MATAHARI CEPAT", s2: "PLANET BERPUTAR & MENGORBIT", s3: "RODA GIGI CINCIN DIAM", s4: "PEMBAWA BERPUTAR 1/4", s5: "OUTPUT · TORSI TINGGI" },
+  ja: { a: "速度：入力と出力", b: "遊星歯車組（Zs 18・Zp 18・Zr 54）", c: "作動段階", s0: "モーターが入力軸を駆動", s1: "太陽歯車が高速回転", s2: "遊星歯車が自転し公転", s3: "内歯車は固定", s4: "キャリアは 1/4 で回転", s5: "出力軸・高トルク" },
+  fr: { a: "Vitesse : entrée et sortie", b: "Train planétaire (Zs 18 · Zp 18 · Zr 54)", c: "Étape active", s0: "LE MOTEUR ENTRAÎNE L’ENTRÉE", s1: "LE PLANÉTAIRE TOURNE VITE", s2: "SATELLITES TOURNENT ET ORBITENT", s3: "COURONNE FIXE", s4: "PORTE-SATELLITES À 1/4", s5: "SORTIE · COUPLE ÉLEVÉ" },
+};
+function paintPlanetary(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PLANETARYL[lg] || PLANETARYL.en, S = planetaryState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 4 || st === 5, T.a, fs); frame(1, st === 1 || st === 2 || st === 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const by = y1 - 14, bh = y1 - y0 - 26, bw = w * 0.26;
+    [[x0 + w * 0.16, S.rpmIn / 1800, "#f59e0b", S.rpmIn, "in"], [x0 + w * 0.58, S.rpmOut / 1800, "#22c55e", S.rpmOut, "out"]].forEach(([x, k, col, v]) => {
+      g.fillStyle = "rgba(148,163,184,.25)"; g.fillRect(x, by - bh, bw, bh);
+      g.fillStyle = col; g.fillRect(x, by - bh * k, bw, bh * k);
+      fit(v + " rpm", x + bw / 2, by + 11, bw + 14, fs2 - 1.4, true, "center", col);
+    });
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = (x0 + x0 + w) / 2, cy = (y0 + y1) / 2, R = Math.min(w, y1 - y0) * 0.42;
+    const gearC = (x, y, r, col, rot, teeth) => {
+      g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(rot) * r * 0.8, y + Math.sin(rot) * r * 0.8); g.stroke();
+      for (let i = 0; i < teeth; i++) { const t = rot + (i / teeth) * TAU; g.beginPath(); g.moveTo(x + Math.cos(t) * r, y + Math.sin(t) * r); g.lineTo(x + Math.cos(t) * (r + 2.5), y + Math.sin(t) * (r + 2.5)); g.stroke(); }
+    };
+    g.strokeStyle = st === 3 ? "#f43f5e" : "#94a3b8"; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+    const thC = S.carrier, thP = thC - (S.sun - thC);
+    g.strokeStyle = "rgba(37,99,235,.8)"; g.lineWidth = 2;
+    for (let k = 0; k < 3; k++) { const a = (k / 3) * TAU + Math.PI / 2 + thC; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * R * 0.5, cy + Math.sin(a) * R * 0.5); g.stroke(); }
+    for (let k = 0; k < 3; k++) { const a = (k / 3) * TAU + Math.PI / 2 + thC; gearC(cx + Math.cos(a) * R * 0.5, cy + Math.sin(a) * R * 0.5, R * 0.25, "#cbd5e1", thP, 8); }
+    gearC(cx, cy, R * 0.25, "#f59e0b", S.sun, 8);
+    fit("4:1", x0 + w - 2, y0 + 10, w * 0.25, fs2 - 1, true, "right", "#a855f7");
+  }
+  const col = ["#f97316", "#fbbf24", "#38bdf8", "#f43f5e", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintPlanetary.cols = [0.32, 0.4, 0.28];
+export const makePlanetaryHud = () => makeHud("planetaryGearbox", "planetary-hud", "🏭", "Hide / show diagram", paintPlanetary);
+
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -7036,5 +7244,8 @@ export const HUD_REGISTRY = {
   fiberLaserCutter: makeFiberLaserHud,
   wireEdm: makeWireEdmHud,
   industrial3dPrinter: makeMetal3dpHud,
+  sixAxisRobot: makeSixAxisHud,
+  ballScrewLinear: makeBallScrewHud,
+  planetaryGearbox: makePlanetaryHud,
 };
 
