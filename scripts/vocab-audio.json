@@ -12208,5 +12208,230 @@
   "file": "circlip-ex2.mp3",
   "text": "Use circlip pliers to remove the ring.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pantograph-word.mp3",
+  "text": "pantograph",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pantograph-ex1.mp3",
+  "text": "The pantograph stands on three ribbed porcelain insulators on the roof.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pantograph-ex2.mp3",
+  "text": "The pantograph folded down when the train entered the depot.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "catenary-word.mp3",
+  "text": "catenary",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "catenary-ex1.mp3",
+  "text": "The collector head rests just above them, well below the overhead catenary.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "catenary-ex2.mp3",
+  "text": "The cable hangs in a catenary between the two towers.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dropper-word.mp3",
+  "text": "dropper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dropper-ex1.mp3",
+  "text": "Above the train, the copper contact wire is hung from the messenger cable by vertical droppers.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dropper-ex2.mp3",
+  "text": "Add the medicine with a dropper, one drop at a time.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "shunt-word.mp3",
+  "text": "shunt",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shunt-ex1.mp3",
+  "text": "Braided copper shunt jumpers carry current across the moving joints of the head, the knee and the main shaft.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shunt-ex2.mp3",
+  "text": "The freight cars were shunted onto a side track.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "porcelain-word.mp3",
+  "text": "porcelain",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "porcelain-ex1.mp3",
+  "text": "Three brown porcelain insulators stand on the roof.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "porcelain-ex2.mp3",
+  "text": "The museum displays a blue porcelain vase.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bogie-word.mp3",
+  "text": "bogie",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bogie-ex1.mp3",
+  "text": "A railway bogie is the wheeled frame under each end of a carriage.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bogie-ex2.mp3",
+  "text": "The bogie turned smoothly as the train entered the curve.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "wheelset-word.mp3",
+  "text": "wheelset",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wheelset-ex1.mp3",
+  "text": "Each wheelset is a solid axle with two steel wheels whose treads are slightly conical.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wheelset-ex2.mp3",
+  "text": "The workshop replaced a worn wheelset.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "distributor-word.mp3",
+  "text": "distributor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "distributor-ex1.mp3",
+  "text": "The distributor valve connects the brake cylinder to the atmosphere, so the calipers stay away from the brake discs.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "distributor-ex2.mp3",
+  "text": "Our distributor in Jakarta delivers parts within two days.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "auxiliary-word.mp3",
+  "text": "auxiliary",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "auxiliary-ex1.mp3",
+  "text": "Each distributor valve senses that the pipe pressure is now lower than the pressure in its auxiliary reservoir.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "auxiliary-ex2.mp3",
+  "text": "The hospital uses an auxiliary generator during power cuts.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rigging-word.mp3",
+  "text": "rigging",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rigging-ex1.mp3",
+  "text": "The push rod moves the brake rigging, and the calipers squeeze the ventilated brake discs on the axles.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rigging-ex2.mp3",
+  "text": "The sailors checked the rigging before leaving port.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "turnout-word.mp3",
+  "text": "turnout",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "turnout-ex1.mp3",
+  "text": "A turnout lets a train move from one track to another.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "turnout-ex2.mp3",
+  "text": "Voter turnout was higher than expected.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sleeper-word.mp3",
+  "text": "sleeper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sleeper-ex1.mp3",
+  "text": "Two stock rails are fixed to sleepers on the ballast.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sleeper-ex2.mp3",
+  "text": "The baby is a light sleeper.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stretcher-word.mp3",
+  "text": "stretcher",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stretcher-ex1.mp3",
+  "text": "Stretcher bars join the two blades, so they always move together on slide chairs.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stretcher-ex2.mp3",
+  "text": "The paramedics carried the patient on a stretcher.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "diverge-word.mp3",
+  "text": "diverge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "diverge-ex1.mp3",
+  "text": "The wheel flanges are guided onto the diverging route.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "diverge-ex2.mp3",
+  "text": "The two paths diverge at the old oak tree.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "throw-word.mp3",
+  "text": "throw",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "throw-ex1.mp3",
+  "text": "At the end of the throw, the other switch blade is closed against its stock rail.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "throw-ex2.mp3",
+  "text": "Throw the ball to me.",
+  "voice": "en-US-GuyNeural"
  }
 ]

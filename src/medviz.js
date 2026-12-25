@@ -7856,6 +7856,9 @@ export const HUD_REGISTRY = {
   turbochargerWastegate: makeTurboHud,
   dualClutchDct: makeDctHud,
   cvConstantVelocityJoint: makeCvjHud,
+  highSpeedPantograph: makePantoHud,
+  trainBogieAirBrake: makeBogieHud,
+  railwayPointMachine: makePointHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -8443,3 +8446,177 @@ function paintCvj(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintCvj.cols = [0.38, 0.36, 0.26];
 export const makeCvjHud = () => makeHud("cvConstantVelocityJoint", "cvj-hud", "🚲", "Hide / show diagram", paintCvj);
+
+// ═══════════════ v63 Transportation Batch 5: high-speed pantograph, bogie & fail-safe air brake, turnout point machine ═══════════════
+
+export const PG_T = 36, PG_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function pgState(tc) {
+  const ph = stepIdx(PG_STEPS, tc), u = (tc - PG_STEPS[ph][0]) / 6;
+  let lift = 0, press = 0, wire = 0, cur = 0;
+  if (ph === 0) { lift = 0; }
+  else if (ph === 1) { lift = 0.55 * sm(u); }
+  else if (ph === 2) { lift = 0.55 + 0.3 * sm(u); }
+  else if (ph === 3) { lift = 0.85 + 0.15 * sm(u); press = sm(u); }
+  else if (ph === 4) { const w = Math.sin(u * TAU); wire = 0.012 * w; lift = 1 + 0.025 * w; press = 0.75 + 0.2 * Math.sin(u * TAU + 1); }
+  else { lift = 1; press = 0.8; cur = sm(Math.min(1, u * 2)); }
+  const alpha = lerp(0.25, 0.98, lift);
+  return { ph, u, lift, press, wire, cur, alpha, tilt: 0 };
+}
+export const BG_T = 36, BG_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function bgState(tc) {
+  const ph = stepIdx(BG_STEPS, tc), u = (tc - BG_STEPS[ph][0]) / 6;
+  let speed = 1, pipe = 1, res = 1, cyl = 0, brk = 0, emerg = 0;
+  if (ph === 0) { speed = 1; }
+  else if (ph === 1) { pipe = 1 - 0.3 * sm(u); speed = 1; }
+  else if (ph === 2) { pipe = 0.7; cyl = 0.6 * sm(u); brk = 0.6 * sm(u); speed = 1 - 0.2 * sm(u); }
+  else if (ph === 3) { pipe = 0.7; cyl = 0.6 + 0.1 * sm(u); brk = 0.6 + 0.1 * sm(u); speed = 0.8 - 0.35 * sm(u); }
+  else if (ph === 4) { pipe = 0.7 - 0.7 * sm(Math.min(1, u * 2)); cyl = 0.7 + 0.3 * sm(u); brk = 1; emerg = 1; speed = 0.45 * (1 - sm(u)); }
+  else { pipe = sm(u); cyl = 1 - sm(u); brk = 1 - sm(u); speed = 0.1 + 0.6 * sm(u); res = 0.8 + 0.2 * sm(u); }
+  return { ph, u, speed, pipe, res, cyl, brk, emerg };
+}
+export const PT_T = 36, PT_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function ptState(tc) {
+  const ph = stepIdx(PT_STEPS, tc), u = (tc - PT_STEPS[ph][0]) / 6;
+  let pos = -1, motor = 0, unlock = 0, detect = 1;
+  if (ph === 0) { pos = -1; }
+  else if (ph === 1) { motor = 0.3 * sm(u); unlock = sm(u); detect = 1 - sm(u); }
+  else if (ph === 2) { motor = 0.3 + u * 3; unlock = 1; pos = -1 + 2 * sm(u); detect = 0; }
+  else if (ph === 3) { motor = 3.3 + 0.3 * (1 - u); unlock = 1; pos = 1; detect = 0; }
+  else if (ph === 4) { motor = 3.6; unlock = 1 - sm(u); pos = 1; detect = 0.3 * sm(u); }
+  else { motor = 3.6; pos = 1; detect = 1; }
+  return { ph, u, pos, motor, unlock, detect };
+}
+const PGL = {
+  en: { a: "Pantograph Lift & Head Height", b: "Contact Force & Current", c: "Active Stage", s0: "LOWERED & LATCHED", s1: "AIR BELLOWS LIFTS ARM", s2: "PARALLEL ROD KEEPS HEAD LEVEL", s3: "CARBON STRIPS TOUCH WIRE", s4: "HEAD SPRINGS TRACK WIRE", s5: "CURRENT VIA BRAIDED SHUNTS" },
+  "zh-TW": { a: "集電弓升降與弓頭高度", b: "接觸壓力與電流", c: "運作階段", s0: "降下並鎖定", s1: "空氣彈簧升起下臂", s2: "平行桿保持弓頭水平", s3: "碳滑板接觸電車線", s4: "弓頭彈簧跟隨線高", s5: "電流經編織分流線" },
+  id: { a: "Angkat Pantograf & Tinggi Kepala", b: "Gaya Kontak & Arus", c: "Tahap Aktif", s0: "DITURUNKAN & DIKUNCI", s1: "BELLOW UDARA MENGANGKAT LENGAN", s2: "BATANG PARALEL MENJAGA KEPALA RATA", s3: "PELAT KARBON MENYENTUH KAWAT", s4: "PEGAS KEPALA MENGIKUTI KAWAT", s5: "ARUS LEWAT KAWAT ANYAM" },
+  ja: { a: "パンタグラフの上昇と舟体の高さ", b: "接触圧力と電流", c: "作動段階", s0: "下降してロック", s1: "空気ばねが下枠を上げる", s2: "平行リンクが舟体を水平に保つ", s3: "すり板がトロリ線に接触", s4: "舟支えばねが線の高さに追従", s5: "編み導線を電流が流れる" },
+  fr: { a: "Levée du pantographe et hauteur de l’archet", b: "Force de contact et courant", c: "Étape active", s0: "ABAISSÉ ET VERROUILLÉ", s1: "LE SOUFFLET SOULÈVE LE BRAS", s2: "LA BIELLE PARALLÈLE GARDE L’ARCHET HORIZONTAL", s3: "LES BANDES CARBONE TOUCHENT LE FIL", s4: "LES RESSORTS SUIVENT LE FIL", s5: "COURANT PAR LES SHUNTS TRESSÉS" },
+};
+function paintPanto(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PGL[lg] || PGL.en, S = pgState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 2, T.a, fs); frame(1, st >= 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const baseY = y1 - 6, topY = y0 + 8, px = x0 + w * 0.42;
+    // wire
+    g.strokeStyle = "#c87533"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, topY + 2); g.lineTo(x0 + w, topY + 2); g.stroke();
+    // roof
+    g.strokeStyle = C.mute; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, baseY); g.lineTo(x0 + w, baseY); g.stroke();
+    const al = S.alpha, Ll = (baseY - topY - 8) / (2 * Math.sin(0.98));
+    const ax = px - Ll * 0.0, ay = baseY - 8;
+    const bx = ax + Ll * Math.cos(al), by = ay - Ll * Math.sin(al);
+    const be = Math.PI - al; const cx = bx + Ll * Math.cos(be), cy = by - Ll * Math.sin(be);
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 3; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+    g.strokeStyle = "#94a3b8"; g.beginPath(); g.moveTo(bx, by); g.lineTo(cx, cy); g.stroke();
+    g.strokeStyle = "#fbbf24"; g.lineWidth = 1.2; g.setLineDash([3, 2]); g.beginPath(); g.moveTo(ax - 8, ay + 4); g.lineTo(ax - 8 + Ll * Math.cos(al), ay + 4 - Ll * Math.sin(al)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#2b2b2e"; g.fillRect(cx - 10, cy - 5, 20, 4);
+    g.fillStyle = "#64748b"; [[-16, 0], [16, 0]].forEach(([dx]) => g.fillRect(ax + dx - 3, baseY - 8, 6, 8));
+    fit("head " + Math.round(S.lift * 100) + "%", x0 + w - 58, y1 - 2, 56, fs2 - 1.5, true, "left", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gx = x0 + 6, gw = w - 44, gy0 = y0 + 4, gy1 = y1 - 6;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy0); g.lineTo(gx, gy1); g.lineTo(gx + gw, gy1); g.stroke();
+    const X = (t) => gx + (t / 36) * gw;
+    [["press", "#f43f5e"], ["cur", "#fbbf24"]].forEach(([k, col]) => {
+      g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath();
+      for (let i = 0; i <= 72; i++) { const t = (i / 72) * 35.999; const s = pgState(t); const v = s[k]; const y = gy1 - v * (gy1 - gy0); i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+      g.stroke();
+    });
+    g.strokeStyle = C.ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(tc), gy0); g.lineTo(X(tc), gy1); g.stroke();
+    fit("F " + Math.round(S.press * 70) + " N", gx + gw + 3, gy0 + 8, 42, fs2 - 1.5, true, "left", "#f43f5e");
+    fit("I " + Math.round(S.cur * 100) + "%", gx + gw + 3, gy0 + 22, 42, fs2 - 1.5, true, "left", "#fbbf24");
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintPanto.cols = [0.38, 0.36, 0.26];
+export const makePantoHud = () => makeHud("highSpeedPantograph", "panto-hud", "🚲", "Hide / show diagram", paintPanto);
+const BGL = {
+  en: { a: "Bogie, Wheels & Brake Discs", b: "Brake-Pipe & Cylinder Pressure", c: "Active Stage", s0: "RUNNING: PIPE CHARGED", s1: "BRAKE-PIPE PRESSURE DROPS", s2: "VALVE SENDS RESERVOIR AIR", s3: "CYLINDER PRESSES CALIPERS", s4: "PIPE BREAK: EMERGENCY BRAKE", s5: "PIPE RECHARGED: RELEASE" },
+  "zh-TW": { a: "轉向架、車輪與煞車碟", b: "煞車管與煞車缸壓力", c: "運作階段", s0: "行駛中：煞車管充氣", s1: "煞車管壓力下降", s2: "分配閥送出副風缸空氣", s3: "煞車缸壓緊卡鉗", s4: "管路斷裂：緊急煞車", s5: "煞車管再充氣：緩解" },
+  id: { a: "Bogie, Roda & Cakram Rem", b: "Tekanan Pipa Rem & Silinder", c: "Tahap Aktif", s0: "BERJALAN: PIPA TERISI", s1: "TEKANAN PIPA REM TURUN", s2: "KATUP MENGIRIM UDARA RESERVOIR", s3: "SILINDER MENEKAN KALIPER", s4: "PIPA PUTUS: REM DARURAT", s5: "PIPA DIISI ULANG: LEPAS" },
+  ja: { a: "台車・車輪とブレーキディスク", b: "ブレーキ管とブレーキシリンダの圧力", c: "作動段階", s0: "走行中：ブレーキ管は充気", s1: "ブレーキ管の圧力が下がる", s2: "制御弁が補助空気だめの空気を送る", s3: "シリンダがキャリパを押す", s4: "管の破断：非常ブレーキ", s5: "再充気：ブレーキ緩め" },
+  fr: { a: "Bogie, roues et disques de frein", b: "Pression de conduite et de cylindre", c: "Étape active", s0: "EN MARCHE : CONDUITE REMPLIE", s1: "LA PRESSION DE CONDUITE BAISSE", s2: "LE DISTRIBUTEUR ENVOIE L’AIR DU RÉSERVOIR", s3: "LE CYLINDRE SERRE LES ÉTRIERS", s4: "RUPTURE : FREINAGE D’URGENCE", s5: "CONDUITE REMPLIE : DESSERRAGE" },
+};
+function paintBogie(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = BGL[lg] || BGL.en, S = bgState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 3, T.a, fs); frame(1, st === 1 || st === 2 || st >= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const railY = y1 - 6, R = Math.min(w * 0.11, (railY - y0) * 0.3);
+    g.strokeStyle = "#8d949b"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, railY); g.lineTo(x0 + w, railY); g.stroke();
+    const wx = [x0 + w * 0.27, x0 + w * 0.73], wy = railY - R;
+    wx.forEach((x) => {
+      g.save(); g.translate(x, wy); g.rotate(tc * 3 * S.speed);
+      g.fillStyle = "#9aa1a8"; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+      g.strokeStyle = "#475569"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-R * 0.8, 0); g.lineTo(R * 0.8, 0); g.moveTo(0, -R * 0.8); g.lineTo(0, R * 0.8); g.stroke();
+      g.fillStyle = S.brk > 0.05 ? "#ef4444" : "#cbd5e1"; g.beginPath(); g.arc(0, 0, R * 0.55, 0, TAU); g.fill();
+      g.restore();
+      // caliper
+      g.fillStyle = "#b23a2e"; g.fillRect(x - 4, wy - R * 0.75 - 5, 8, 6 + 3 * S.brk);
+    });
+    // frame & bolster
+    g.fillStyle = "#3b4a5a"; g.fillRect(wx[0] - R, wy - R - 12, wx[1] - wx[0] + 2 * R, 5);
+    g.fillStyle = "#1f2429"; [-1, 1].forEach((s) => { g.beginPath(); g.ellipse(x0 + w * 0.5 + s * w * 0.0, wy - R - 16, 9, 4, 0, 0, TAU); g.fill(); });
+    g.fillStyle = "#64748b"; g.fillRect(x0 + w * 0.5 - w * 0.2, y0 + 2, w * 0.4, 4);
+    fit("v " + Math.round(S.speed * 100) + "%", x0 + 2, y0 + 10, 44, fs2 - 1.5, true, "left", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gx = x0 + 6, gw = w - 46, gy0 = y0 + 4, gy1 = y1 - 6;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy0); g.lineTo(gx, gy1); g.lineTo(gx + gw, gy1); g.stroke();
+    const X = (t) => gx + (t / 36) * gw;
+    [["pipe", "#38bdf8"], ["cyl", "#f43f5e"]].forEach(([k, col]) => {
+      g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath();
+      for (let i = 0; i <= 72; i++) { const t = (i / 72) * 35.999; const s = bgState(t); const v = s[k]; const y = gy1 - v * (gy1 - gy0); i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+      g.stroke();
+    });
+    g.strokeStyle = C.ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(tc), gy0); g.lineTo(X(tc), gy1); g.stroke();
+    fit("pipe " + (S.pipe * 5).toFixed(1), gx + gw + 3, gy0 + 8, 44, fs2 - 1.5, true, "left", "#38bdf8");
+    fit("cyl " + (S.cyl * 3.8).toFixed(1), gx + gw + 3, gy0 + 22, 44, fs2 - 1.5, true, "left", "#f43f5e");
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintBogie.cols = [0.38, 0.36, 0.26];
+export const makeBogieHud = () => makeHud("trainBogieAirBrake", "bogie-hud", "🚲", "Hide / show diagram", paintBogie);
+const PTL = {
+  en: { a: "Switch Blades: Normal ↔ Diverging", b: "Motor, Lock & Detection", c: "Active Stage", s0: "NORMAL: BLADE LOCKED", s1: "MOTOR STARTS, LOCK RELEASES", s2: "THROW BAR MOVES BLADES", s3: "OTHER BLADE CLOSES", s4: "CLAMP LOCK HOLDS BLADE", s5: "DETECTION CONFIRMS ROUTE" },
+  "zh-TW": { a: "尖軌：定位↔反位", b: "馬達、鎖閉與表示", c: "運作階段", s0: "定位：尖軌鎖閉", s1: "馬達啟動，解鎖", s2: "動作桿移動尖軌", s3: "另一尖軌密貼", s4: "鎖閉裝置固定尖軌", s5: "表示桿確認進路" },
+  id: { a: "Lidah Wesel: Lurus ↔ Belok", b: "Motor, Kunci & Deteksi", c: "Tahap Aktif", s0: "LURUS: LIDAH TERKUNCI", s1: "MOTOR MULAI, KUNCI LEPAS", s2: "BATANG PENGGERAK MEMINDAH LIDAH", s3: "LIDAH LAIN MENUTUP", s4: "KUNCI MENAHAN LIDAH", s5: "BATANG DETEKSI KONFIRMASI" },
+  ja: { a: "トングレール：定位↔反位", b: "モーター・鎖錠・表示", c: "作動段階", s0: "定位：トングレール鎖錠", s1: "モーター始動、鎖錠解除", s2: "転換ロッドがトングレールを動かす", s3: "反対側のトングレールが密着", s4: "鎖錠装置が固定", s5: "表示桿が進路を確認" },
+  fr: { a: "Aiguilles : voie directe ↔ déviée", b: "Moteur, verrou et contrôle", c: "Étape active", s0: "DIRECTE : AIGUILLE VERROUILLÉE", s1: "MOTEUR DÉMARRE, DÉVERROUILLAGE", s2: "LA TRINGLE DÉPLACE LES AIGUILLES", s3: "L’AUTRE AIGUILLE SE FERME", s4: "LE VERROU BLOQUE L’AIGUILLE", s5: "LES TRINGLES CONFIRMENT LA VOIE" },
+};
+function paintPoint(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PTL[lg] || PTL.en, S = ptState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 2 || st === 3, T.a, fs); frame(1, st === 1 || st >= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const yA = y0 + (y1 - y0) * 0.32, yB = y0 + (y1 - y0) * 0.68, gap = (yB - yA);
+    // stock rails
+    g.strokeStyle = "#8d949b"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(x0, yA); g.lineTo(x0 + w, yA); g.stroke();
+    g.beginPath(); g.moveTo(x0, yB); g.lineTo(x0 + w, yB); g.stroke();
+    // switch blades: heel at right, toe at left; pos -1 → upper blade closed (toe touches upper rail)
+    const off = (S.pos + 1) / 2; // 0 normal, 1 diverging
+    g.strokeStyle = "#e2e8f0"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x0 + w, yA + 4); g.lineTo(x0 + w * 0.12, yA + 4 + off * gap * 0.22); g.stroke();
+    g.beginPath(); g.moveTo(x0 + w, yB - 4); g.lineTo(x0 + w * 0.12, yB - 4 - (1 - off) * gap * 0.22); g.stroke();
+    // stretcher bar
+    g.strokeStyle = "#fbbf24"; g.lineWidth = 2; const sx = x0 + w * 0.3; g.beginPath(); g.moveTo(sx, yA + 5 + off * gap * 0.17); g.lineTo(sx, yB - 5 - (1 - off) * gap * 0.17); g.stroke();
+    fit(S.pos < 0 ? "normal" : S.pos > 0.99 ? "diverging" : "moving", x0 + 2, y1 - 1, 60, fs2 - 1.5, true, "left", "#a3e635");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const rows = [["motor", Math.min(1, Math.abs(S.motor) > 0 && st >= 1 && st <= 3 ? 1 : 0), "#38bdf8"], ["unlock", S.unlock, "#f43f5e"], ["detect", S.detect, "#a3e635"]];
+    rows.forEach(([nm, v, col], i) => {
+      const y = y0 + 8 + i * ((y1 - y0 - 10) / 3);
+      fit(nm, x0 + 2, y + 4, 40, fs2 - 1.5, false, "left", col);
+      g.fillStyle = "rgba(148,163,184,.25)"; g.fillRect(x0 + 44, y - 3, w - 50, 7);
+      g.fillStyle = col; g.fillRect(x0 + 44, y - 3, (w - 50) * Math.max(0, Math.min(1, v)), 7);
+    });
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintPoint.cols = [0.38, 0.36, 0.26];
+export const makePointHud = () => makeHud("railwayPointMachine", "point-hud", "🚲", "Hide / show diagram", paintPoint);
