@@ -11983,5 +11983,230 @@
   "file": "jockey-ex2.mp3",
   "text": "The jockey rode the horse to victory.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "turbocharger-word.mp3",
+  "text": "turbocharger",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "turbocharger-ex1.mp3",
+  "text": "The turbocharger uses the energy left in the hot exhaust gas to push more air into the engine.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "turbocharger-ex2.mp3",
+  "text": "A turbocharger lets a small engine produce the power of a larger one.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "wastegate-word.mp3",
+  "text": "wastegate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wastegate-ex1.mp3",
+  "text": "The wastegate opens a bypass port so some exhaust gas flows past the turbine.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wastegate-ex2.mp3",
+  "text": "A stuck wastegate can cause too much boost.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "turbine-word.mp3",
+  "text": "turbine",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "turbine-ex1.mp3",
+  "text": "The exhaust gas pushes the curved blades of the turbine wheel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "turbine-ex2.mp3",
+  "text": "Wind turbines turn moving air into electricity.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "boost-word.mp3",
+  "text": "boost",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "boost-ex1.mp3",
+  "text": "The compressed intake air, called boost, flows to the engine intake.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "boost-ex2.mp3",
+  "text": "A good night's sleep can boost your energy.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "journal-word.mp3",
+  "text": "journal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "journal-ex1.mp3",
+  "text": "Floating journal bearings support the common shaft on thin films of engine oil.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "journal-ex2.mp3",
+  "text": "She writes in her journal every evening.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "preselection-word.mp3",
+  "text": "preselection",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "preselection-ex1.mp3",
+  "text": "Preselection of the next gear lets the transmission shift without a gap in the drive.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "preselection-ex2.mp3",
+  "text": "The preselection of candidates took place before the interview.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "fork-word.mp3",
+  "text": "fork",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fork-ex1.mp3",
+  "text": "A shift fork slides the synchroniser sleeve to lock second gear to its shaft.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fork-ex2.mp3",
+  "text": "He picked up his fork and started eating.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "drum-word.mp3",
+  "text": "drum",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drum-ex1.mp3",
+  "text": "The outer drum of clutch K1 is splined to the solid inner input shaft.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "drum-ex2.mp3",
+  "text": "She plays the drums in a band.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dual-word.mp3",
+  "text": "dual",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dual-ex1.mp3",
+  "text": "A dual-clutch transmission uses two clutches and two input shafts.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dual-ex2.mp3",
+  "text": "The laptop has dual speakers.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "upshift-word.mp3",
+  "text": "upshift",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "upshift-ex1.mp3",
+  "text": "For the next upshift, K2 opens while K1 closes again.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "upshift-ex2.mp3",
+  "text": "A smooth upshift keeps the engine in its best speed range.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cage-word.mp3",
+  "text": "cage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cage-ex1.mp3",
+  "text": "The spherical cage keeps the centres of the six balls in one plane.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cage-ex2.mp3",
+  "text": "The bird sang inside its cage.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "boot-word.mp3",
+  "text": "boot",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "boot-ex1.mp3",
+  "text": "The ribbed rubber boot keeps the grease around the balls and grooves.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "boot-ex2.mp3",
+  "text": "He wore leather boots for the hike.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tripod-word.mp3",
+  "text": "tripod",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tripod-ex1.mp3",
+  "text": "A tripod with three rollers can slide inside the inner joint housing.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tripod-ex2.mp3",
+  "text": "The photographer set the camera on a tripod.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stub-word.mp3",
+  "text": "stub",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stub-ex1.mp3",
+  "text": "The stub axle is made in one piece with the outer bell and turns the wheel hub.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stub-ex2.mp3",
+  "text": "Keep the stub of your ticket as proof.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "circlip-word.mp3",
+  "text": "circlip",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "circlip-ex1.mp3",
+  "text": "The splined end of the half-shaft fits into the inner race and is held by a circlip.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "circlip-ex2.mp3",
+  "text": "Use circlip pliers to remove the ring.",
+  "voice": "en-US-GuyNeural"
  }
 ]

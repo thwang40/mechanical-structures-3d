@@ -7853,6 +7853,9 @@ export const HUD_REGISTRY = {
   evPermanentMagnetMotor: makeEvmHud,
   scooterCvt: makeCvtHud,
   bicycleDerailleur: makeDerHud,
+  turbochargerWastegate: makeTurboHud,
+  dualClutchDct: makeDctHud,
+  cvConstantVelocityJoint: makeCvjHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -8249,3 +8252,194 @@ function paintDer(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintDer.cols = [0.38, 0.36, 0.26];
 export const makeDerHud = () => makeHud("bicycleDerailleur", "der-hud", "🚲", "Hide / show diagram", paintDer);
+
+// ═══════════════ v62 Transportation Batch 4: turbocharger & wastegate, dual-clutch transmission, Rzeppa CV joint ═══════════════
+
+export const TB_T = 36, TB_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function tbState(tc) {
+  const ph = stepIdx(TB_STEPS, tc), u = (tc - TB_STEPS[ph][0]) / 6;
+  let speed = 0.2, exh = 0.5, air = 0.4, oil = 0.6, boost = 0.1, wg = 0;
+  if (ph === 0) { speed = 0.2 + 0.15 * sm(u); exh = 0.5 + 0.3 * sm(u); air = 0.4; boost = 0.1; }
+  else if (ph === 1) { speed = 0.35 + 0.3 * sm(u); exh = 0.8 + 0.2 * sm(u); air = 0.6; boost = 0.1 + 0.2 * sm(u); }
+  else if (ph === 2) { speed = 0.65 + 0.2 * sm(u); exh = 1; air = 0.8; boost = 0.3 + 0.2 * sm(u); oil = 1; }
+  else if (ph === 3) { speed = 0.85 + 0.15 * sm(u); exh = 1; air = 1; boost = 0.5 + 0.35 * sm(u); oil = 1; }
+  else if (ph === 4) { speed = 1; exh = 1; air = 1; boost = 0.85 + 0.15 * sm(u); wg = 0.25 * sm(u); oil = 1; }
+  else { speed = 1 - 0.1 * sm(u); exh = 1; air = 0.95; boost = 1 - 0.08 * Math.sin(u * TAU); wg = 0.25 + 0.75 * sm(u); oil = 1; }
+  return { ph, u, speed, exh, air, oil, boost, wg };
+}
+export const DCT_T = 36, DCT_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function dctState(tc) {
+  const ph = stepIdx(DCT_STEPS, tc), u = (tc - DCT_STEPS[ph][0]) / 6;
+  let k1 = 1, k2 = 0, gear = 1, selOdd = 1, selEven = 0, torque = 1;
+  if (ph === 0) { k1 = 1; k2 = 0; gear = 1; selOdd = 1; selEven = 0; }
+  else if (ph === 1) { k1 = 1; k2 = 0; gear = 1; selOdd = 1; selEven = sm(u); }
+  else if (ph === 2) { k1 = 1 - sm(u); k2 = sm(u); gear = u < 0.5 ? 1 : 2; selOdd = 1; selEven = 1; torque = 1 - 0.15 * Math.sin(Math.PI * u); }
+  else if (ph === 3) { k1 = 0; k2 = 1; gear = 2; selEven = 1; selOdd = -sm(u); }
+  else if (ph === 4) { k2 = 1 - sm(u); k1 = sm(u); gear = u < 0.5 ? 2 : 3; selEven = 1; selOdd = -1; torque = 1 - 0.15 * Math.sin(Math.PI * u); }
+  else { k1 = 1; k2 = 0; gear = 3; selOdd = -1; selEven = 1; }
+  return { ph, u, k1, k2, gear, selOdd, selEven, torque };
+}
+export const CVJ_T = 36, CVJ_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function cvjState(tc) {
+  const ph = stepIdx(CVJ_STEPS, tc), u = (tc - CVJ_STEPS[ph][0]) / 6;
+  let angle = 0, speed = 1, plane = 0, boot = 0;
+  if (ph === 0) { angle = 0; }
+  else if (ph === 1) { angle = 0.42 * sm(u); }
+  else if (ph === 2) { angle = 0.42; plane = sm(u); }
+  else if (ph === 3) { angle = 0.42 - 0.84 * sm(u); plane = 1; }
+  else if (ph === 4) { angle = -0.42 + 0.2 * Math.sin(u * TAU); plane = 1; speed = 1; }
+  else { angle = -0.22 + 0.22 * sm(u); plane = 0.6; boot = 1; }
+  return { ph, u, angle, speed, plane, boot };
+}
+const TBL = {
+  en: { a: "Exhaust & Boost Flow", b: "Boost Pressure & Wastegate", c: "Active Stage", s0: "EXHAUST ENTERS TURBINE SCROLL", s1: "TURBINE WHEEL SPINS", s2: "SHAFT DRIVES COMPRESSOR", s3: "IMPELLER MAKES BOOST", s4: "BOOST PUSHES DIAPHRAGM", s5: "WASTEGATE BYPASSES EXHAUST" },
+  "zh-TW": { a: "排氣與增壓氣流", b: "增壓壓力與洩壓閥", c: "運作階段", s0: "排氣進入渦輪蝸殼", s1: "渦輪葉輪旋轉", s2: "轉軸帶動壓縮機", s3: "壓縮葉輪產生增壓", s4: "增壓推動膜片", s5: "洩壓閥讓排氣旁通" },
+  id: { a: "Aliran Knalpot & Boost", b: "Tekanan Boost & Wastegate", c: "Tahap Aktif", s0: "GAS BUANG MASUK RUMAH TURBIN", s1: "RODA TURBIN BERPUTAR", s2: "POROS MEMUTAR KOMPRESOR", s3: "IMPELER MEMBUAT BOOST", s4: "BOOST MENDORONG DIAFRAGMA", s5: "WASTEGATE MEM-BYPASS GAS BUANG" },
+  ja: { a: "排気と過給の流れ", b: "過給圧とウェイストゲート", c: "作動段階", s0: "排気がタービンスクロールへ", s1: "タービンホイールが回転", s2: "シャフトがコンプレッサーを駆動", s3: "インペラーが過給圧を作る", s4: "過給圧がダイヤフラムを押す", s5: "ウェイストゲートが排気を逃がす" },
+  fr: { a: "Flux d’échappement et suralimentation", b: "Pression de suralimentation et wastegate", c: "Étape active", s0: "L’ÉCHAPPEMENT ENTRE DANS LA VOLUTE", s1: "LA ROUE DE TURBINE TOURNE", s2: "L’ARBRE ENTRAÎNE LE COMPRESSEUR", s3: "LA ROUE COMPRESSEUR SURALIMENTE", s4: "LA PRESSION POUSSE LA MEMBRANE", s5: "LA WASTEGATE DÉRIVE L’ÉCHAPPEMENT" },
+};
+function paintTurbo(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TBL[lg] || TBL.en, S = tbState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st >= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2 + 2, R = Math.min(w * 0.17, (y1 - y0) * 0.4);
+    const tx = x0 + w * 0.25, cx = x0 + w * 0.75;
+    // turbine scroll
+    g.strokeStyle = "#a16207"; g.lineWidth = 3; g.beginPath(); g.arc(tx, cy, R * 1.25, 0.4, TAU - 0.2); g.stroke();
+    g.save(); g.translate(tx, cy); g.rotate(tc * 6 * S.speed);
+    g.fillStyle = "#b9a37a"; g.beginPath(); g.arc(0, 0, R * 0.8, 0, TAU); g.fill();
+    for (let k = 0; k < 9; k++) { g.save(); g.rotate((k / 9) * TAU); g.strokeStyle = "#78350f"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(R * 0.2, 0); g.quadraticCurveTo(R * 0.5, R * 0.2, R * 0.78, R * 0.1); g.stroke(); g.restore(); }
+    g.restore();
+    // compressor
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R * 1.25, 0.4, TAU - 0.2); g.stroke();
+    g.save(); g.translate(cx, cy); g.rotate(tc * 6 * S.speed);
+    g.fillStyle = "#e2e8f0"; g.beginPath(); g.arc(0, 0, R * 0.8, 0, TAU); g.fill();
+    for (let k = 0; k < 6; k++) { g.save(); g.rotate((k / 6) * TAU); g.strokeStyle = "#475569"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(R * 0.15, 0); g.quadraticCurveTo(R * 0.5, -R * 0.2, R * 0.78, -R * 0.12); g.stroke(); g.restore(); }
+    g.restore();
+    // shaft
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 3; g.beginPath(); g.moveTo(tx + R * 0.8, cy); g.lineTo(cx - R * 0.8, cy); g.stroke();
+    // flows
+    g.fillStyle = "#f97316"; for (let k = 0; k < 3; k++) { const u = ((tc * 0.6 * S.exh + k / 3) % 1); g.beginPath(); g.arc(tx - R * 1.5 + u * R * 0.5, cy + R * 1.3 - u * R * 0.5, 2, 0, TAU); g.fill(); }
+    g.fillStyle = "#38bdf8"; for (let k = 0; k < 3; k++) { const u = ((tc * 0.6 * S.air + k / 3) % 1); g.beginPath(); g.arc(cx + R * 1.1 + u * R * 0.5, cy - R * 1.0 - u * R * 0.4, 2, 0, TAU); g.fill(); }
+    fit("turbine", tx - 16, y1 - 2, 36, fs2 - 1.5, false, "left", "#f97316");
+    fit("compressor", cx - 22, y1 - 2, 46, fs2 - 1.5, false, "left", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gx = x0 + 6, gw = w - 40, gy0 = y0 + 4, gy1 = y1 - 6;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy0); g.lineTo(gx, gy1); g.lineTo(gx + gw, gy1); g.stroke();
+    const X = (t) => gx + (t / 36) * gw;
+    [["boost", "#38bdf8"], ["wg", "#f43f5e"]].forEach(([k, col]) => {
+      g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath();
+      for (let i = 0; i <= 72; i++) { const t = (i / 72) * 35.999; const s = tbState(t); const v = k === "boost" ? s.boost : s.wg; const y = gy1 - v * (gy1 - gy0); i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+      g.stroke();
+    });
+    g.strokeStyle = C.ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(tc), gy0); g.lineTo(X(tc), gy1); g.stroke();
+    fit("boost " + Math.round(S.boost * 100) + "%", gx + gw + 3, gy0 + 8, 38, fs2 - 1.5, true, "left", "#38bdf8");
+    fit("wg " + Math.round(S.wg * 100) + "%", gx + gw + 3, gy0 + 22, 38, fs2 - 1.5, true, "left", "#f43f5e");
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintTurbo.cols = [0.38, 0.36, 0.26];
+export const makeTurboHud = () => makeHud("turbochargerWastegate", "turbo-hud", "🚲", "Hide / show diagram", paintTurbo);
+const DCTL = {
+  en: { a: "Clutch K1 / K2 & Power Path", b: "Gear & Pre-selection", c: "Active Stage", s0: "K1 DRIVES 1ST (ODD SHAFT)", s1: "2ND PRE-SELECTED (EVEN SHAFT)", s2: "K1 → K2: SHIFT TO 2ND", s3: "3RD PRE-SELECTED (ODD SHAFT)", s4: "K2 → K1: SHIFT TO 3RD", s5: "OUTPUT SHAFTS → DIFFERENTIAL" },
+  "zh-TW": { a: "離合器 K1／K2 與動力路徑", b: "檔位與預選", c: "運作階段", s0: "K1 驅動 1 檔（奇數軸）", s1: "預選 2 檔（偶數軸）", s2: "K1→K2：換入 2 檔", s3: "預選 3 檔（奇數軸）", s4: "K2→K1：換入 3 檔", s5: "輸出軸→差速器" },
+  id: { a: "Kopling K1 / K2 & Jalur Daya", b: "Gigi & Pra-pemilihan", c: "Tahap Aktif", s0: "K1 MENGGERAKKAN GIGI 1", s1: "GIGI 2 DIPILIH DULU", s2: "K1 → K2: PINDAH KE GIGI 2", s3: "GIGI 3 DIPILIH DULU", s4: "K2 → K1: PINDAH KE GIGI 3", s5: "POROS OUTPUT → DIFERENSIAL" },
+  ja: { a: "クラッチK1／K2と動力経路", b: "ギアと事前選択", c: "作動段階", s0: "K1が1速を駆動（奇数軸）", s1: "2速を事前選択（偶数軸）", s2: "K1→K2：2速へ変速", s3: "3速を事前選択（奇数軸）", s4: "K2→K1：3速へ変速", s5: "出力軸→デファレンシャル" },
+  fr: { a: "Embrayages K1 / K2 et chemin de puissance", b: "Rapport et présélection", c: "Étape active", s0: "K1 ENTRAÎNE LA 1re (ARBRE IMPAIR)", s1: "2e PRÉSÉLECTIONNÉE (ARBRE PAIR)", s2: "K1 → K2 : PASSAGE EN 2e", s3: "3e PRÉSÉLECTIONNÉE (ARBRE IMPAIR)", s4: "K2 → K1 : PASSAGE EN 3e", s5: "ARBRES DE SORTIE → DIFFÉRENTIEL" },
+};
+function paintDct(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DCTL[lg] || DCTL.en, S = dctState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, true, T.a, fs); frame(1, st === 1 || st === 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2;
+    // engine -> two clutches -> two shafts -> output
+    const ex = x0 + 8;
+    g.fillStyle = "#64748b"; g.fillRect(ex, cy - 14, 8, 28);
+    fit("engine", ex - 2, y1 - 2, 34, fs2 - 2, false, "left", C.mute);
+    const kx = x0 + w * 0.3;
+    [["K1", S.k1, cy - 13, "#60a5fa"], ["K2", S.k2, cy + 13, "#f59e0b"]].forEach(([nm, v, y, col]) => {
+      g.strokeStyle = col; g.lineWidth = 1.5; g.strokeRect(kx, y - 8, 26, 16);
+      g.fillStyle = col; g.globalAlpha = 0.25 + 0.7 * v; g.fillRect(kx + 2 + (1 - v) * 3, y - 6, 22 - (1 - v) * 6, 12); g.globalAlpha = 1;
+      fit(nm, kx + 7, y + 3, 16, fs2 - 1, true, "left", "#0f172a");
+      g.strokeStyle = v > 0.5 ? col : C.grid; g.lineWidth = v > 0.5 ? 3 : 1.2;
+      g.beginPath(); g.moveTo(ex + 8, cy); g.lineTo(kx, y); g.stroke();
+      g.beginPath(); g.moveTo(kx + 26, y); g.lineTo(x0 + w * 0.62, y); g.stroke();
+    });
+    // gears on shafts
+    const gx = x0 + w * 0.64;
+    [1, 2, 3].forEach((n, i) => {
+      const y = cy - 18 + i * 18;
+      const on = Math.round(S.gear) === n;
+      g.fillStyle = on ? "#22c55e" : "#94a3b8"; g.fillRect(gx + i * 12, y - 5, 9, 10);
+      fit(String(n), gx + i * 12 + 2, y + 3, 8, fs2 - 2, true, "left", "#0f172a");
+    });
+    g.strokeStyle = "#a855f7"; g.lineWidth = 2; g.beginPath(); g.moveTo(gx + 40, cy); g.lineTo(x0 + w - 12, cy); g.stroke();
+    g.strokeStyle = "#a855f7"; g.beginPath(); g.arc(x0 + w - 8, cy, 6, 0, TAU); g.stroke();
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const labels = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+    const bw = (w - 8) / 6;
+    labels.forEach((nm, i) => {
+      const n = i + 1, x = x0 + 4 + i * bw;
+      const active = Math.round(S.gear) === n;
+      const pre = (st === 1 && n === 2) || (st === 3 && n === 3) || (st >= 4 && n === 3 && !active) || (st === 5 && n === 4);
+      g.fillStyle = active ? "#22c55e" : pre ? "#fbbf24" : (n % 2 ? "#93c5fd" : "#fcd34d");
+      g.fillRect(x + 2, y0 + 10, bw - 4, (y1 - y0) * 0.45);
+      fit(nm, x + 2, y1 - 8, bw - 2, fs2 - 1.5, active, "left", C.ink);
+    });
+    fit("K1 " + Math.round(S.k1 * 100) + "%   K2 " + Math.round(S.k2 * 100) + "%", x0 + 4, y1 - 0, w - 8, fs2 - 1, false, "left", C.mute);
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintDct.cols = [0.4, 0.34, 0.26];
+export const makeDctHud = () => makeHud("dualClutchDct", "dct-hud", "🚲", "Hide / show diagram", paintDct);
+const CVJL = {
+  en: { a: "Joint Angle & Ball Plane", b: "Input vs Output Speed", c: "Active Stage", s0: "STRAIGHT AHEAD · IN LINE", s1: "STEERING ARTICULATES JOINT", s2: "BALLS IN BISECTING PLANE", s3: "SUSPENSION CHANGES ANGLE", s4: "OUTPUT SPEED = INPUT SPEED", s5: "BOOT FLEXES, GREASE SEALED" },
+  "zh-TW": { a: "接頭角度與鋼珠平面", b: "輸入與輸出轉速", c: "運作階段", s0: "直線行駛・兩軸同線", s1: "轉向使接頭彎折", s2: "鋼珠位於等分平面", s3: "懸吊行程改變角度", s4: "輸出轉速＝輸入轉速", s5: "防塵套彎曲、潤滑脂密封" },
+  id: { a: "Sudut Joint & Bidang Bola", b: "Kecepatan Input vs Output", c: "Tahap Aktif", s0: "LURUS · SEJAJAR", s1: "KEMUDI MEMBENGKOKKAN JOINT", s2: "BOLA DI BIDANG BAGI", s3: "SUSPENSI MENGUBAH SUDUT", s4: "KECEPATAN OUTPUT = INPUT", s5: "BOOT MELENTUR, GEMUK TERTUTUP" },
+  ja: { a: "ジョイント角とボールの平面", b: "入力と出力の回転数", c: "作動段階", s0: "直進・一直線", s1: "操舵でジョイントが曲がる", s2: "ボールは二等分面上", s3: "サスペンションで角度変化", s4: "出力回転数＝入力回転数", s5: "ブーツが曲がりグリスを保持" },
+  fr: { a: "Angle du joint et plan des billes", b: "Vitesse entrée / sortie", c: "Étape active", s0: "EN LIGNE DROITE · ALIGNÉ", s1: "LE BRAQUAGE ARTICULE LE JOINT", s2: "BILLES DANS LE PLAN BISECTEUR", s3: "LA SUSPENSION CHANGE L’ANGLE", s4: "VITESSE SORTIE = ENTRÉE", s5: "LE SOUFFLET PLIE, GRAISSE RETENUE" },
+};
+function paintCvj(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CVJL[lg] || CVJL.en, S = cvjState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st >= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = x0 + w * 0.48, cy = (y0 + y1) / 2 + 2, L = w * 0.4;
+    const beta = S.angle;
+    // input shaft
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 5; g.beginPath(); g.moveTo(cx - L, cy); g.lineTo(cx - 8, cy); g.stroke();
+    // output stub
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 5; g.beginPath(); g.moveTo(cx + 8 * Math.cos(beta), cy + 8 * Math.sin(beta)); g.lineTo(cx + L * Math.cos(beta), cy + L * Math.sin(beta)); g.stroke();
+    // bell
+    g.strokeStyle = "#64748b"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 16, 0, TAU); g.stroke();
+    // bisecting plane
+    const pb = beta / 2 + Math.PI / 2;
+    g.strokeStyle = S.plane > 0.2 ? "#22d3ee" : "#64748b"; g.lineWidth = 1.5; g.setLineDash([3, 2]);
+    g.beginPath(); g.moveTo(cx - Math.cos(pb) * 22, cy - Math.sin(pb) * 22); g.lineTo(cx + Math.cos(pb) * 22, cy + Math.sin(pb) * 22); g.stroke(); g.setLineDash([]);
+    // balls on the plane
+    [-1, 1].forEach((s) => { g.fillStyle = "#f8fafc"; g.strokeStyle = "#334155"; g.lineWidth = 1; g.beginPath(); g.arc(cx + s * Math.cos(pb) * 12, cy + s * Math.sin(pb) * 12, 3.5, 0, TAU); g.fill(); g.stroke(); });
+    fit(Math.round(Math.abs(beta) * 180 / Math.PI) + "°", cx - 8, y0 + 8, 30, fs2, true, "left", "#f59e0b");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gx = x0 + 8, gw = w - 14, gy0 = y0 + 6, gy1 = y1 - 14, mid = (gy0 + gy1) / 2;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, mid); g.lineTo(gx + gw, mid); g.stroke();
+    // CV: output speed ripple is zero; a Hooke joint would ripple — show both
+    g.strokeStyle = "#22c55e"; g.lineWidth = 2; g.beginPath(); g.moveTo(gx, mid - (gy1 - gy0) * 0.28); g.lineTo(gx + gw, mid - (gy1 - gy0) * 0.28); g.stroke();
+    g.strokeStyle = "#f43f5e"; g.lineWidth = 1.4; g.setLineDash([3, 2]); g.beginPath();
+    const amp = Math.abs(S.angle);
+    for (let i = 0; i <= 60; i++) { const u = i / 60; const y = mid + (gy1 - gy0) * 0.25 + Math.sin(u * TAU * 2 + tc) * (gy1 - gy0) * 0.18 * amp / 0.42; i ? g.lineTo(gx + u * gw, y) : g.moveTo(gx + u * gw, y); }
+    g.stroke(); g.setLineDash([]);
+    fit("CV joint", gx, gy1 + 9, 40, fs2 - 1.5, true, "left", "#22c55e");
+    fit("Hooke joint", gx + gw * 0.5, gy1 + 9, 50, fs2 - 1.5, false, "left", "#f43f5e");
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintCvj.cols = [0.38, 0.36, 0.26];
+export const makeCvjHud = () => makeHud("cvConstantVelocityJoint", "cvj-hud", "🚲", "Hide / show diagram", paintCvj);
