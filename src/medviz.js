@@ -6522,6 +6522,206 @@ paintMetronome.cols = [0.34, 0.38, 0.28];
 export const makeMetronomeHud = () => makeHud("metronome", "metronome-hud", "⏱️", "Hide / show diagram", paintMetronome);
 
 
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// v47: injectionMolder, crankPress & pressBrake (Industrial Machinery Batch 2)
+// ═══════════════════════════════════════════════════════════════════════════════
+export const MOLDER_T = 36, MOLDER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function molderState(tc) {
+  const ph = stepIdx(MOLDER_STEPS, tc), u = (tc - MOLDER_STEPS[ph][0]) / 6;
+  let clamp = 0, screwBack = 0, shot = 0, fill = 0, eject = 0, ejectDrop = 0, rpm = 0, heat = 1, feeding = 0, hold = 0;
+  if (ph === 0) { rpm = 120 * sm(u * 2); screwBack = sm(u); shot = sm(u); feeding = 1; }
+  if (ph === 1) { screwBack = 1; shot = 1; clamp = sm(u); }
+  if (ph === 2) { clamp = 1; screwBack = 1 - sm(u); shot = 1 - sm(u); fill = sm(u); }
+  if (ph === 3) { clamp = 1; fill = 1; hold = 1; rpm = 120 * sm(Math.max(0, u - 0.4) * 2.5); screwBack = sm(Math.max(0, u - 0.4) / 0.6); shot = screwBack; feeding = u > 0.4 ? 1 : 0; }
+  if (ph === 4) { clamp = 1 - sm(u); fill = 1; screwBack = 1; shot = 1; }
+  if (ph === 5) { fill = 1; screwBack = 1; shot = 1; eject = u < 0.5 ? sm(u * 2) : 1 - sm((u - 0.5) * 2); ejectDrop = sm(Math.max(0, u - 0.25) / 0.6); }
+  return { ph, u, clamp, screwBack, shot, fill, eject, ejectDrop, rpm, heat, feeding, hold, screwRot: tc * 5 };
+}
+const MOLDERL = {
+  en: { a: "Screw Position & Shot", b: "Toggle Clamp & Mold", c: "Active Stage", s0: "PLASTICIZING", s1: "MOLD CLOSES", s2: "INJECTION", s3: "HOLD & COOL", s4: "MOLD OPENS", s5: "EJECTION" },
+  "zh-TW": { a: "螺桿位置與射出量", b: "肘節鎖模與模具", c: "運作階段", s0: "熔膠計量", s1: "模具閉合", s2: "射出充填", s3: "保壓冷卻", s4: "模具開啟", s5: "頂出成品" },
+  id: { a: "Posisi Sekrup & Takaran", b: "Penjepit Toggle & Cetakan", c: "Tahap Aktif", s0: "PLASTISASI", s1: "CETAKAN MENUTUP", s2: "INJEKSI", s3: "TAHAN & DINGINKAN", s4: "CETAKAN MEMBUKA", s5: "EJEKSI" },
+  ja: { a: "スクリュー位置と計量", b: "トグル型締めと金型", c: "作動段階", s0: "可塑化・計量", s1: "型閉じ", s2: "射出", s3: "保圧・冷却", s4: "型開き", s5: "突き出し" },
+  fr: { a: "Position de la vis et dose", b: "Fermeture à genouillère et moule", c: "Étape active", s0: "PLASTIFICATION", s1: "LE MOULE SE FERME", s2: "INJECTION", s3: "MAINTIEN ET REFROIDISSEMENT", s4: "LE MOULE S’OUVRE", s5: "ÉJECTION" },
+};
+function paintMolder(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = MOLDERL[lg] || MOLDERL.en, S = molderState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 2 || st === 3, T.a, fs); frame(1, st === 1 || st === 4 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cy = (y0 + y1) / 2 + 3, bx0 = x0 + 8, bx1 = x0 + w * 0.78;
+    g.strokeStyle = C.mute; g.lineWidth = 1.2; g.strokeRect(bx0, cy - 9, bx1 - bx0, 18);
+    g.beginPath(); g.moveTo(bx0, cy - 9); g.lineTo(bx0 - 5, cy - 2); g.lineTo(bx0 - 5, cy + 2); g.lineTo(bx0, cy + 9); g.stroke();
+    // heater bands
+    g.fillStyle = "rgba(239,68,68,.55)"; for (let i = 0; i < 3; i++) { const hx = bx0 + 8 + i * (bx1 - bx0) * 0.28; g.fillRect(hx, cy - 12, (bx1 - bx0) * 0.16, 3); g.fillRect(hx, cy + 9, (bx1 - bx0) * 0.16, 3); }
+    const sx = bx0 + 6 + S.screwBack * (bx1 - bx0) * 0.22;
+    const shotW = Math.max(0, sx - bx0);
+    g.fillStyle = "rgba(251,146,60," + (0.25 + 0.6 * S.shot).toFixed(2) + ")"; g.fillRect(bx0, cy - 7, shotW, 14);
+    g.strokeStyle = "#d6a94e"; g.lineWidth = 1.4; g.beginPath();
+    for (let i = 0; i <= 40; i++) { const f = i / 40; const xx = sx + f * (bx1 - sx); const yy = cy + Math.sin(f * 22 + S.screwRot) * 6; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+    g.stroke();
+    g.fillStyle = "#e2e8f0"; g.fillRect(sx, cy - 1.5, bx1 - sx, 3);
+    fit(Math.round(S.rpm) + " rpm", x0 + w - 3, y1 - 5, w * 0.24, fs2 - 1.2, true, "right", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cy = (y0 + y1) / 2 + 3, tail = x0 + 8, fixed = x0 + w - 10;
+    g.fillStyle = "#94a3b8"; g.fillRect(tail - 3, cy - 16, 4, 32); g.fillRect(fixed, cy - 16, 4, 32);
+    const mv = fixed - 8 - 14 * S.clamp - 12 * (1 - S.clamp) - 0;
+    const mvx = fixed - 22 + 12 * S.clamp;
+    g.fillStyle = "#cbd5e1"; g.fillRect(mvx - 4, cy - 14, 4, 28);
+    g.fillStyle = S.fill > 0.05 ? "#fb923c" : "#64748b"; g.fillRect(mvx, cy - 9, Math.max(1, fixed - 4 - mvx - 5), 18);
+    g.fillStyle = "#94a3b8"; g.fillRect(fixed - 5, cy - 11, 5, 22);
+    // toggle links
+    const kx = (tail + mvx - 4) / 2, ky = cy - (4 + (1 - S.clamp) * 10);
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(tail + 1, cy - 8); g.lineTo(kx, ky); g.lineTo(mvx - 4, cy - 8); g.stroke();
+    g.beginPath(); g.moveTo(tail + 1, cy + 8); g.lineTo(kx, cy + (cy - ky)); g.lineTo(mvx - 4, cy + 8); g.stroke();
+    void mv;
+    if (st === 5) { g.fillStyle = "#22c55e"; g.fillRect(mvx + 1 + S.ejectDrop * 6, cy - 6 + S.ejectDrop * 14, 3, 12); }
+  }
+  const col = ["#38bdf8", "#f59e0b", "#fb923c", "#ef4444", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintMolder.cols = [0.38, 0.34, 0.28];
+export const makeMolderHud = () => makeHud("injectionMolder", "molder-hud", "🏭", "Hide / show diagram", paintMolder);
+
+export const CRANKPRESS_T = 36, CRANKPRESS_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function crankPressState(tc) {
+  const ph = stepIdx(CRANKPRESS_STEPS, tc), u = (tc - CRANKPRESS_STEPS[ph][0]) / 6;
+  const flyRot = tc * 7;
+  let theta = 0, clutch = 0, punch = 0, feed = 0;
+  if (ph === 1) { clutch = sm(u * 2); theta = TAU * sm(u) * 0.5; }
+  if (ph === 2) { clutch = 1; theta = TAU * 0.5 + TAU * 0.5 * sm(u); }
+  if (ph === 3) { clutch = 1; theta = TAU; punch = 1; feed = 0; }
+  if (ph === 4) { clutch = 1; theta = TAU + TAU * sm(u); feed = sm(u); }
+  if (ph === 5) { clutch = 1 - sm(u); theta = TAU * 2; feed = 1; punch = 1 - sm(u); }
+  if (ph === 2) punch = sm(Math.max(0, u - 0.7) / 0.3);
+  if (ph === 3) feed = 0;
+  // blanks punched so far: one per stroke; the strip advances by one pitch on the up-stroke
+  let holesMade = 0, slugFall = 0;
+  if (ph === 2) { slugFall = 0; }
+  if (ph === 3) { holesMade = 1; slugFall = sm(u * 1.5); }
+  if (ph === 4) { holesMade = 1; slugFall = 1; }
+  if (ph === 5) { holesMade = 1; slugFall = 1; }
+  return { ph, u, flyRot, flySpeed: 1, theta, clutch, punch, feed, holesMade, slugFall, punched: punch > 0.5, spm: clutch > 0.5 && ph !== 5 ? 60 : 0 };
+}
+const CRANKPRESSL = {
+  en: { a: "Flywheel & Clutch-Brake", b: "Crank Angle & Ram Stroke", c: "Active Stage", s0: "FLYWHEEL STORES ENERGY", s1: "CLUTCH ENGAGES", s2: "RAM STROKES DOWN", s3: "PUNCH BLANKS SHEET", s4: "RAM RETURNS UP", s5: "BRAKE STOPS AT TOP" },
+  "zh-TW": { a: "飛輪與離合器煞車", b: "曲軸角度與滑塊行程", c: "運作階段", s0: "飛輪儲存能量", s1: "離合器接合", s2: "滑塊向下行程", s3: "沖頭沖切板材", s4: "滑塊回到上死點", s5: "煞車停在上死點" },
+  id: { a: "Roda Gila & Kopling-Rem", b: "Sudut Engkol & Langkah Ram", c: "Tahap Aktif", s0: "RODA GILA MENYIMPAN ENERGI", s1: "KOPLING TERHUBUNG", s2: "RAM TURUN", s3: "PUNCH MEMOTONG PELAT", s4: "RAM KEMBALI NAIK", s5: "REM BERHENTI DI ATAS" },
+  ja: { a: "フライホイールとクラッチ・ブレーキ", b: "クランク角とスライド行程", c: "作動段階", s0: "フライホイールが蓄勢", s1: "クラッチがつながる", s2: "スライドが下降", s3: "パンチが板を打ち抜く", s4: "スライドが上昇", s5: "ブレーキが上死点で停止" },
+  fr: { a: "Volant et embrayage-frein", b: "Angle de manivelle et course", c: "Étape active", s0: "LE VOLANT STOCKE L’ÉNERGIE", s1: "L’EMBRAYAGE S’ENGAGE", s2: "LE COULISSEAU DESCEND", s3: "LE POINÇON DÉCOUPE", s4: "LE COULISSEAU REMONTE", s5: "LE FREIN ARRÊTE EN HAUT" },
+};
+function paintCrankPress(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CRANKPRESSL[lg] || CRANKPRESSL.en, S = crankPressState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 1 || st === 5, T.a, fs); frame(1, st === 2 || st === 3 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = x0 + w * 0.32, cy = (y0 + y1) / 2 + 3, R = Math.min(w * 0.24, (y1 - y0) * 0.36);
+    g.save(); g.translate(cx, cy); g.rotate(S.flyRot * 0.3);
+    g.strokeStyle = "#d9a441"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    g.lineWidth = 1.2; for (let i = 0; i < 5; i++) { const an = (i / 5) * TAU; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(an) * R, Math.sin(an) * R); g.stroke(); }
+    g.restore();
+    // clutch / brake discs
+    const dx = x0 + w * 0.74;
+    g.fillStyle = S.clutch > 0.5 ? "#22c55e" : "rgba(34,197,94,.25)"; g.beginPath(); g.arc(dx, cy - 9, 7, 0, TAU); g.fill();
+    g.fillStyle = S.clutch > 0.5 ? "rgba(239,68,68,.25)" : "#ef4444"; g.beginPath(); g.arc(dx, cy + 9, 7, 0, TAU); g.fill();
+    fit("C", dx, cy - 6, 12, fs2 - 1.5, true, "center", "#0f172a");
+    fit("B", dx, cy + 12, 12, fs2 - 1.5, true, "center", "#0f172a");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = x0 + w * 0.36, cy = y0 + (y1 - y0) * 0.3, R = Math.min(w * 0.16, (y1 - y0) * 0.18);
+    const th = S.theta;
+    const px = cx + Math.sin(th) * R, py = cy - Math.cos(th) * R;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(px, py); g.stroke();
+    const L = (y1 - y0) * 0.42;
+    const wy = py + Math.sqrt(Math.max(1, L * L - (px - cx) * (px - cx)));
+    g.strokeStyle = "#d6a94e"; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.lineTo(cx, wy); g.stroke();
+    g.fillStyle = "#94a3b8"; g.fillRect(cx - 10, wy, 20, 7);
+    g.fillStyle = "#cbd5e1"; g.fillRect(cx - 3, wy + 7, 6, 6);
+    g.fillStyle = "#64748b"; g.fillRect(cx - 14, y1 - 6, 28, 3);
+    if (S.punch > 0.5) { g.fillStyle = "#fb7185"; g.fillRect(cx - 3, y1 - 10, 6, 3); }
+    fit(Math.round(((th % TAU) / TAU) * 360) + "°", x0 + w - 4, y0 + 12, w * 0.3, fs2 - 0.6, true, "right", "#38bdf8");
+  }
+  const col = ["#f59e0b", "#22c55e", "#38bdf8", "#fb7185", "#a855f7", "#ef4444"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintCrankPress.cols = [0.36, 0.36, 0.28];
+export const makeCrankPressHud = () => makeHud("crankPress", "crankpress-hud", "🏭", "Hide / show diagram", paintCrankPress);
+
+export const PRESSBRAKE_T = 36, PRESSBRAKE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function pressBrakeState(tc) {
+  const ph = stepIdx(PRESSBRAKE_STEPS, tc), u = (tc - PRESSBRAKE_STEPS[ph][0]) / 6;
+  let down = 0, bend = 0, gauge = 0, remove = 0;
+  if (ph === 0) { gauge = sm(u); }
+  if (ph === 1) { gauge = 1; down = 0.55 * sm(u); }
+  if (ph === 2) { gauge = 1; down = 0.55 + 0.45 * sm(u); bend = sm(u); }
+  if (ph === 3) { gauge = 1; down = 1; bend = 1; }
+  if (ph === 4) { gauge = 1; down = 1 - sm(u); bend = 1 - 0.08 * sm(u); }
+  if (ph === 5) { gauge = 1 - sm(u) * 0.3; bend = 0.92; remove = sm(u); }
+  return { ph, u, down, bend, gauge, remove, angle: Math.round(180 - bend * 90), sync: 0.01 };
+}
+const PRESSBRAKEL = {
+  en: { a: "Ram Depth & Bend Angle", b: "Left / Right Cylinder Sync", c: "Active Stage", s0: "BACKGAUGE POSITIONS", s1: "FAST APPROACH", s2: "BENDING", s3: "SYNC AT BOTTOM", s4: "RAM RETURNS", s5: "PART REMOVED" },
+  "zh-TW": { a: "滑塊深度與折彎角度", b: "左右油缸同步", c: "運作階段", s0: "後擋料定位", s1: "快速下降", s2: "折彎成形", s3: "下死點同步", s4: "滑塊回升", s5: "取出成品" },
+  id: { a: "Kedalaman Ram & Sudut Tekuk", b: "Sinkron Silinder Kiri/Kanan", c: "Tahap Aktif", s0: "BACKGAUGE MEMPOSISIKAN", s1: "TURUN CEPAT", s2: "PENEKUKAN", s3: "SINKRON DI BAWAH", s4: "RAM KEMBALI", s5: "BENDA DIAMBIL" },
+  ja: { a: "ラム深さと曲げ角度", b: "左右シリンダの同期", c: "作動段階", s0: "バックゲージ位置決め", s1: "高速接近", s2: "曲げ加工", s3: "下死点で同期", s4: "ラムが上昇", s5: "製品を取り出す" },
+  fr: { a: "Profondeur et angle de pliage", b: "Synchro vérins gauche/droit", c: "Étape active", s0: "LA BUTÉE POSITIONNE", s1: "DESCENTE RAPIDE", s2: "PLIAGE", s3: "SYNCHRO EN BAS", s4: "LE COULISSEAU REMONTE", s5: "PIÈCE RETIRÉE" },
+};
+function paintPressBrake(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PRESSBRAKEL[lg] || PRESSBRAKEL.en, S = pressBrakeState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 2 || st === 4 || st === 5, T.a, fs); frame(1, st === 1 || st === 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    const cx = x0 + w * 0.42, dy = y1 - 12;
+    // V die
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 22, dy - 12); g.lineTo(cx, dy); g.lineTo(cx + 22, dy - 12); g.stroke();
+    g.strokeRect(cx - 24, dy - 12, 48, 14);
+    // sheet
+    const ang = S.bend * 0.7;
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2.2; g.beginPath();
+    const tipY = dy - 2 - S.bend * 0;
+    g.moveTo(cx - Math.cos(ang) * 26, dy - 13 + 11 * (1 - S.bend) - Math.sin(ang) * 26 + (S.bend > 0 ? 0 : 0));
+    g.lineTo(cx, dy - 2 + (1 - Math.min(1, S.down * 1.6)) * 0);
+    g.lineTo(cx + Math.cos(ang) * 26, dy - 13 + 11 * (1 - S.bend) - Math.sin(ang) * 26);
+    g.stroke();
+    // punch
+    const py = dy - 16 - (1 - S.down) * (y1 - y0) * 0.42;
+    g.fillStyle = "#e2e8f0"; g.beginPath(); g.moveTo(cx - 5, py - 16); g.lineTo(cx + 5, py - 16); g.lineTo(cx + 5, py - 5); g.lineTo(cx, py); g.lineTo(cx - 5, py - 5); g.closePath(); g.fill();
+    // backgauge
+    g.fillStyle = "#f97316"; g.fillRect(cx + 26 + (1 - S.gauge) * 8, dy - 18, 4, 8);
+    fit(S.angle + "°", x0 + w - 4, y0 + 12, w * 0.3, fs2 - 0.4, true, "right", "#fbbf24");
+    void tipY;
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.strokeRect(x0, y0, w, y1 - y0);
+    [0.3, 0.7].forEach((f, i) => {
+      const cx = x0 + w * f, top = y0 + 8, bot = y1 - 14;
+      g.strokeStyle = C.mute; g.lineWidth = 1.2; g.strokeRect(cx - 8, top, 16, (bot - top) * 0.7);
+      const pistonY = top + 4 + S.down * ((bot - top) * 0.7 - 12);
+      g.fillStyle = "rgba(56,189,248,.55)"; g.fillRect(cx - 7, top + 1, 14, Math.max(1, pistonY - top));
+      g.fillStyle = "#f59e0b"; g.fillRect(cx - 7, pistonY, 14, 4);
+      g.fillStyle = "#e2e8f0"; g.fillRect(cx - 2, pistonY + 4, 4, bot - pistonY - 4);
+      fit(i === 0 ? "L" : "R", cx, y1 - 4, 14, fs2 - 1.2, true, "center", C.mute);
+    });
+    g.strokeStyle = "#22c55e"; g.lineWidth = 1.5; g.setLineDash([3, 2]);
+    const lvl = y0 + 12 + S.down * ((y1 - 14 - y0 - 8) * 0.7 - 12);
+    g.beginPath(); g.moveTo(x0 + w * 0.3 + 9, lvl); g.lineTo(x0 + w * 0.7 - 9, lvl); g.stroke(); g.setLineDash([]);
+    fit("Δ 0.01 mm", (x0 + x0 + w) / 2, y0 + 10, w * 0.4, fs2 - 1.4, true, "center", "#22c55e");
+  }
+  const col = ["#a855f7", "#38bdf8", "#fb7185", "#22c55e", "#f59e0b", "#fbbf24"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintPressBrake.cols = [0.36, 0.36, 0.28];
+export const makePressBrakeHud = () => makeHud("pressBrake", "pressbrake-hud", "🏭", "Hide / show diagram", paintPressBrake);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -6625,5 +6825,8 @@ export const HUD_REGISTRY = {
   cncSpindleAtc: makeCncSpindleHud,
   cncLatheChuck: makeCncLatheHud,
   surfaceGrinder: makeGrinderHud,
+  injectionMolder: makeMolderHud,
+  crankPress: makeCrankPressHud,
+  pressBrake: makePressBrakeHud,
 };
 

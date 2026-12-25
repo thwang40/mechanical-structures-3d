@@ -10213,5 +10213,215 @@
   "file": "workpiece-ex2.mp3",
   "text": "Clamp the workpiece securely before you start drilling.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pellet-word.mp3",
+  "text": "pellet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pellet-ex1.mp3",
+  "text": "Plastic pellets fall from the hopper into the barrel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pellet-ex2.mp3",
+  "text": "The stove burns wood pellets instead of logs.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "barrel-word.mp3",
+  "text": "barrel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "barrel-ex1.mp3",
+  "text": "Plastic pellets fall from the hopper into the barrel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "barrel-ex2.mp3",
+  "text": "The wine is aged in oak barrels for two years.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "plasticize-word.mp3",
+  "text": "plasticize",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plasticize-ex1.mp3",
+  "text": "At the same time the screw starts turning again to plasticize the next shot.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "plasticize-ex2.mp3",
+  "text": "The extruder must plasticize the resin evenly before it reaches the die.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "molten-word.mp3",
+  "text": "molten",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "molten-ex1.mp3",
+  "text": "The molten plastic collects in front of the screw, pushing the screw backward.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "molten-ex2.mp3",
+  "text": "Molten steel is poured into molds at the foundry.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "injection-word.mp3",
+  "text": "injection",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "injection-ex1.mp3",
+  "text": "The screw then stops turning and moves forward like a piston, injecting the melt through the nozzle into the mold cavity.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "injection-ex2.mp3",
+  "text": "The nurse gave him a flu injection.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "mold-word.mp3",
+  "text": "mold",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "mold-ex1.mp3",
+  "text": "An injection molding machine melts plastic pellets and injects the melt into a mold.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "mold-ex2.mp3",
+  "text": "Parents help mold their children's character.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ejector-word.mp3",
+  "text": "ejector",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ejector-ex1.mp3",
+  "text": "Finally the toggle folds, the mold opens, and ejector pins push the finished part out.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ejector-ex2.mp3",
+  "text": "The ejector seat throws the pilot clear of the aircraft.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "platen-word.mp3",
+  "text": "platen",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "platen-ex1.mp3",
+  "text": "The toggle links straighten like a knee locking straight, pressing the moving platen against the fixed platen.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "platen-ex2.mp3",
+  "text": "The paper is pressed against the platen of the old typewriter.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "flywheel-word.mp3",
+  "text": "flywheel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flywheel-ex1.mp3",
+  "text": "An electric motor drives a heavy flywheel through belts, and the flywheel keeps spinning and stores kinetic energy.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flywheel-ex2.mp3",
+  "text": "The flywheel keeps the engine turning smoothly between power strokes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bolster-word.mp3",
+  "text": "bolster",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bolster-ex1.mp3",
+  "text": "The C-shaped frame that carries the crankshaft and guides, the bed with the bolster, and the drive motor.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bolster-ex2.mp3",
+  "text": "The new evidence bolstered her argument.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "kinetic-word.mp3",
+  "text": "kinetic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kinetic-ex1.mp3",
+  "text": "The flywheel spins continuously and stores kinetic energy, while the clutch is disengaged and the brake holds the crankshaft.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kinetic-ex2.mp3",
+  "text": "Kinetic art uses movement as part of the artwork.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "synchronization-word.mp3",
+  "text": "synchronization",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "synchronization-ex1.mp3",
+  "text": "Synchronization keeps the two ends of the ram within a few hundredths of a millimetre of each other.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "synchronization-ex2.mp3",
+  "text": "Lip synchronization is important when dubbing a film.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "backgauge-word.mp3",
+  "text": "backgauge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "backgauge-ex1.mp3",
+  "text": "A CNC backgauge behind the die positions the sheet so the bend is made at the right distance from its edge.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "backgauge-ex2.mp3",
+  "text": "Set the backgauge before you start the bending cycle.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "blank-word.mp3",
+  "text": "blank",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "blank-ex1.mp3",
+  "text": "Near the bottom of the stroke the punch presses the sheet metal into the lower die and cuts out a blank.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "blank-ex2.mp3",
+  "text": "Please fill in the blank with the correct word.",
+  "voice": "en-US-GuyNeural"
  }
 ]
