@@ -522,12 +522,12 @@ export function buildFourStrokeEngine() {
   K.flow({ pts: [[0, DECK - 0.005, -0.01], [-0.03, DECK - 0.04, -0.01], [-0.04, DECK - 0.09, -0.01], [0.0, DECK - 0.11, -0.01], [0.04, DECK - 0.09, -0.01], [0.03, DECK - 0.04, -0.01]], c0: 0xfbbf24, c1: 0xef4444, n: 18, speed: 0.22, size: 0.011, parent: rootG, active: () => (flowState.ph === 2 ? 1 : 0) });
 
   const lb = [
-    mkLabel32(K.root, "1 · INTAKE: PISTON DOWN, INTAKE VALVE OPENS", "#38bdf8", 0.0, 0.56, 0.05, 0.2),
-    mkLabel32(K.root, "2 · COMPRESSION: BOTH VALVES CLOSED", "#a3e635", 0.0, 0.58, 0.05, 0.2),
-    mkLabel32(K.root, "3 · POWER: SPARK IGNITES THE MIXTURE", "#fb923c", 0.0, 0.58, 0.05, 0.2),
-    mkLabel32(K.root, "4 · EXHAUST: EXHAUST VALVE OPENS", "#9ca3af", 0.0, 0.58, 0.05, 0.2),
-    mkLabel32(K.root, "5 · TIMING BELT: CAM TURNS AT HALF CRANK SPEED", "#f472b6", 0.0, 0.58, 0.05, 0.2),
-    mkLabel32(K.root, "6 · FOUR STROKES = TWO CRANK TURNS", "#22c55e", 0.0, 0.58, 0.05, 0.2),
+    mkLabel32(K.root, "1 · INTAKE: PISTON DOWN, INTAKE VALVE OPENS", "#38bdf8", 0.0, 0.80, 0.05, 0.2),
+    mkLabel32(K.root, "2 · COMPRESSION: BOTH VALVES CLOSED", "#a3e635", 0.0, 0.80, 0.05, 0.2),
+    mkLabel32(K.root, "3 · POWER: SPARK IGNITES THE MIXTURE", "#fb923c", 0.0, 0.80, 0.05, 0.2),
+    mkLabel32(K.root, "4 · EXHAUST: EXHAUST VALVE OPENS", "#9ca3af", 0.0, 0.80, 0.05, 0.2),
+    mkLabel32(K.root, "5 · TIMING BELT: CAM TURNS AT HALF CRANK SPEED", "#f472b6", 0.0, 0.80, 0.05, 0.2),
+    mkLabel32(K.root, "6 · FOUR STROKES = TWO CRANK TURNS", "#22c55e", 0.0, 0.80, 0.05, 0.2),
   ];
   const hud = makeEngineHud();
   const CAMS = [
