@@ -7295,6 +7295,230 @@ function paintCentrif(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintCentrif.cols = [0.32, 0.4, 0.28];
 export const makeCentrifHud = () => makeHud("centrifugalPump", "centrif-hud", "🏭", "Hide / show diagram", paintCentrif);
 
+
+// v51: overheadCrane, sortingConveyor & rotaryPackaging (Industrial Machinery Batch 6)
+// ═════════════════════════════════════════════════════════════════════════
+export const CRANE_T = 36, CRANE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function craneState(tc) {
+  const ph = stepIdx(CRANE_STEPS, tc), u = (tc - CRANE_STEPS[ph][0]) / 6;
+  let bz = -0.26, tx = -0.16, drop = 0, brake = 0;
+  if (ph === 0) bz = lerp(-0.26, 0.12, sm(u));
+  else if (ph < 5) bz = 0.12;
+  else bz = lerp(0.12, -0.18, sm(u));
+  if (ph === 0) tx = -0.16;
+  else if (ph === 1) tx = lerp(-0.16, 0.1, sm(u));
+  else tx = 0.1;
+  if (ph === 2) drop = 0.06 * sm(u);
+  else if (ph === 3) drop = lerp(0.06, 1, sm(u));
+  else if (ph === 4) drop = 1 - sm(u);
+  // brake: 1 = released
+  if (ph === 2) brake = sm(u / 0.3);
+  else if (ph === 3) brake = 1;
+  else if (ph === 4) brake = 1 - sm((u - 0.85) / 0.15);
+  const attached = ph === 4 || ph === 5 || (ph === 3 && u > 0.97);
+  const hookY = -0.02 - drop * 0.2;
+  return { ph, u, bz, tx, drop, brake, attached, hookY, drum: -drop * 9, loadH: attached ? -drop * 0.2 : -0.2 };
+}
+
+export const SORT_T = 36, SORT_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+// carton routing: 0 = chute A (pusher), 1 = chute B (diverter arm), 2 = straight
+const SORT_ROUTE = [0, 1, 2, 0, 1, 2];
+export function sortState(tc) {
+  const ph = stepIdx(SORT_STEPS, tc), u = (tc - SORT_STEPS[ph][0]) / 6;
+  const v = 0.075; // m/s belt speed (model units)
+  const belt = tc * v;
+  const AX = -0.06, BX = 0.18, X_IN = -0.5, X_END = 0.56;
+  const spacing = 0.2;
+  const cartons = [];
+  let push = 0, divert = 0, scan = 0, photo = 0;
+  for (let i = 0; i < 6; i++) {
+    // position along belt before diversion
+    let s = -0.62 + ((belt + i * spacing) % (spacing * 6));
+    const route = SORT_ROUTE[i];
+    let x = s, z = 0, y = 0, rot = 0, on = s > -0.56 && s < 0.8;
+    if (Math.abs(s - (-0.3)) < 0.04) scan = 1;
+    if (Math.abs(s - (-0.19)) < 0.035) photo = 1;
+    if (route === 0 && s > AX - 0.035) {
+      const d = s - (AX - 0.035);
+      const lat = Math.min(0.3, d * 1.1);
+      z = lat; x = AX - 0.035 + Math.min(d, 0.05);
+      if (lat > 0.1) { const dd = lat - 0.1; y = -dd * 0.42; }
+      rot = -Math.min(0.5, d) * 0.6;
+      if (lat >= 0.3) on = false;
+      if (d < 0.2 && d > -0.02) push = Math.max(push, Math.sin(Math.PI * c01((d + 0.02) / 0.22)));
+    } else if (route === 1 && s > BX - 0.05) {
+      const d = s - (BX - 0.05);
+      const lat = Math.min(0.3, d * 1.0);
+      z = -lat; x = BX - 0.05 + Math.min(d, 0.06);
+      if (lat > 0.1) { const dd = lat - 0.1; y = -dd * 0.42; }
+      rot = Math.min(0.5, d) * 0.6;
+      if (lat >= 0.3) on = false;
+      if (d < 0.22 && d > -0.03) divert = Math.max(divert, Math.sin(Math.PI * c01((d + 0.03) / 0.25)));
+    } else if (s > 0.53) {
+      const d = s - 0.53; x = 0.53 + d * 0.8; y = -d * 0.4;
+      if (d > 0.24) on = false;
+    }
+    cartons.push({ x, y, z, rot, on, route });
+  }
+  return { ph, u, belt, cartons, push, divert, scan, photo, speed: ph === 0 ? Math.min(1, u * 2) : 1 };
+}
+
+export const PACK_T = 36, PACK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+// Geneva wheel angle for crank angle alpha (alpha = 0 at mid-index), 6 slots
+export function genevaAngle31(alpha) {
+  const n = 6, beta = Math.PI / 2 - Math.PI / n, step = TAU / n;
+  const rev = Math.floor((alpha + Math.PI) / TAU);
+  let th = alpha - rev * TAU; // -PI..PI within this revolution
+  const rc = Math.sin(Math.PI / n);
+  let psi;
+  if (th <= -beta) psi = -Math.PI / n;
+  else if (th >= beta) psi = Math.PI / n;
+  else psi = Math.atan2(rc * Math.sin(th), 1 - rc * Math.cos(th));
+  return { wheel: rev * step + psi + Math.PI / n, rev, th, engaged: Math.abs(th) < beta };
+}
+export function packState(tc) {
+  const ph = stepIdx(PACK_STEPS, tc), u = (tc - PACK_STEPS[ph][0]) / 6;
+  // crank: one revolution per 6 s; the index (pin engaged) is centred at the start of each step, dwell fills the middle
+  const alpha = (tc / 6) * TAU;
+  const G = genevaAngle31(alpha);
+  const dwell = !G.engaged;
+  const STEP = TAU / 6;
+  // station angle (world) of station j: PI/2 + j*60deg ; gripper k local angle k*60deg
+  const pouches = [];
+  for (let k = 0; k < 6; k++) {
+    const wa = k * STEP - G.wheel + Math.PI / 6;
+    let st = Math.round((wa - Math.PI / 2) / STEP) % 6; st = (st + 6) % 6; // 0 = station 1
+    // progress of this gripper through the machine: station index reached
+    let open = 0, fill = 0, sealed = false, present = true;
+    if (st === 0) present = dwell ? G.th > 0 || true : true;
+    if (st === 1) open = dwell ? sm(c01((Math.abs(G.th) - Math.PI / 3) / (Math.PI * 0.5))) : 1;
+    if (st === 2) { open = 1; fill = dwell ? c01((Math.abs(G.th) - Math.PI / 3) / (Math.PI * 0.55)) : 1; }
+    if (st === 3) { open = 0.3; fill = 1; sealed = dwell && Math.abs(G.th) > Math.PI * 0.75; }
+    if (st === 4) { fill = 1; sealed = true; }
+    if (st === 5) { fill = 1; sealed = true; present = !(dwell && Math.abs(G.th) > Math.PI * 0.7); }
+    pouches.push({ present, open, fill, sealed, st });
+  }
+  // continuous station activity pulses (for jaws / cups), based on dwell
+  const dw = dwell ? c01((Math.abs(G.th) - Math.PI / 3) / (Math.PI * 2 / 3)) : 0;
+  const act = dwell ? Math.sin(Math.PI * dw) : 0;
+  // pick arm: swings from magazine to station 1 during dwell
+  const pick = dwell ? Math.sin(Math.PI * dw) : 0;
+  return { ph, u, crank: alpha, wheel: G.wheel, engaged: G.engaged, dwell, dw, act, pouches, auger: tc * 5, pick, pickCarry: dwell && dw < 0.6, th: G.th, idx: Math.round(G.wheel / STEP) };
+}
+
+const CRANEL = {
+  en: { a: "Hook Height & Brake", b: "4-Part Reeving", c: "Active Stage", rel: "RELEASED", eng: "ENGAGED", s0: "BRIDGE TRAVELS ON RUNWAY", s1: "TROLLEY CROSSES BRIDGE", s2: "BRAKE RELEASES · DRUM TURNS", s3: "4-PART REEVING LOWERS HOOK", s4: "HOOK LIFTS THE LOAD", s5: "BRAKE HOLDS · CRANE TRAVELS" },
+  "zh-TW": { a: "吊鉤高度與煞車", b: "四倍率鋼索繞法", c: "運作階段", rel: "釋放", eng: "煞住", s0: "橋架在跑道軌上行駛", s1: "小車橫越橋架", s2: "煞車釋放・捲筒轉動", s3: "四倍率鋼索放下吊鉤", s4: "吊鉤吊起負載", s5: "煞車保持・天車移動" },
+  id: { a: "Tinggi Kait & Rem", b: "Reeving 4 Bagian", c: "Tahap Aktif", rel: "LEPAS", eng: "MENGEREM", s0: "JEMBATAN DI REL RUNWAY", s1: "TROLI MELINTASI JEMBATAN", s2: "REM LEPAS · DRUM BERPUTAR", s3: "REEVING 4 BAGIAN MENURUNKAN KAIT", s4: "KAIT MENGANGKAT BEBAN", s5: "REM MENAHAN · CRANE BERGERAK" },
+  ja: { a: "フック高さとブレーキ", b: "4本掛けロープ", c: "作動段階", rel: "解放", eng: "作動", s0: "ブリッジがランウェイを走行", s1: "トロリがブリッジを横切る", s2: "ブレーキ解放・ドラム回転", s3: "4本掛けでフック下降", s4: "フックが荷を持ち上げる", s5: "ブレーキ保持・クレーン移動" },
+  fr: { a: "Hauteur du crochet et frein", b: "Mouflage à 4 brins", c: "Étape active", rel: "DESSERRÉ", eng: "SERRÉ", s0: "LE PONT ROULE SUR LES RAILS", s1: "LE CHARIOT TRAVERSE LE PONT", s2: "FREIN DESSERRÉ · TAMBOUR", s3: "MOUFLAGE DESCEND LE CROCHET", s4: "LE CROCHET LÈVE LA CHARGE", s5: "FREIN SERRÉ · PONT EN MARCHE" },
+};
+function paintCrane(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CRANEL[lg] || CRANEL.en, S = craneState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st === 1 || st === 5, T.a, fs); frame(1, st >= 2 && st <= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const bx = x0 + w * 0.25, bw = w * 0.16, top = y0 + 4, bot = y1 - 14;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.strokeRect(bx, top, bw, bot - top);
+    const hy = top + S.drop * (bot - top - 10);
+    g.strokeStyle = "#94a3b8"; g.beginPath(); g.moveTo(bx + bw / 2, top); g.lineTo(bx + bw / 2, hy); g.stroke();
+    g.fillStyle = "#e0a526"; g.fillRect(bx + bw / 2 - 5, hy, 10, 6);
+    if (S.attached) { g.fillStyle = "#8b95a3"; g.fillRect(bx + bw / 2 - 9, hy + 6, 18, 8); }
+    const dx = x0 + w * 0.62, dw = w * 0.3;
+    g.fillStyle = S.brake > 0.5 ? "#22c55e" : "#ef4444"; g.fillRect(dx, top + 6, dw, 16);
+    fit(S.brake > 0.5 ? T.rel : T.eng, dx + dw / 2, top + 14, dw - 4, fs2 - 1, true, "center", "#ffffff");
+    fit(Math.round((1 - S.drop) * 6) + " m", dx + dw / 2, top + 36, dw, fs2, true, "center", C.ink);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = x0 + w * 0.5, topY = y0 + 8, hookY = topY + 14 + S.drop * (y1 - topY - 36);
+    g.fillStyle = "#6b7280"; g.fillRect(cx - w * 0.28, topY - 5, w * 0.56, 8);
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 1.4;
+    [-15, -5, 5, 15].forEach((dx) => { g.beginPath(); g.moveTo(cx + dx * 0.8, topY + 3); g.lineTo(cx + dx * 0.8, hookY); g.stroke(); });
+    [-10, 10].forEach((dx) => { g.beginPath(); g.arc(cx + dx * 0.8, hookY, 5, 0, Math.PI); g.stroke(); });
+    g.beginPath(); g.arc(cx, topY + 3, 5, Math.PI, TAU); g.stroke();
+    g.strokeStyle = "#e0a526"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, hookY + 5); g.lineTo(cx, hookY + 12); g.arc(cx + 4, hookY + 12, 4, Math.PI, Math.PI * 0.1, true); g.stroke();
+    fit("4×", x0 + w - 10, y1 - 4, 20, fs2, true, "center", "#fbbf24");
+  }
+  const col = ["#f97316", "#38bdf8", "#fbbf24", "#f43f5e", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintCrane.cols = [0.32, 0.4, 0.28];
+export const makeCraneHud = () => makeHud("overheadCrane", "crane-hud", "🏭", "Hide / show diagram", paintCrane);
+
+const SORTL = {
+  en: { a: "Top View · Sorting", b: "Diverter Actuation", c: "Active Stage", s0: "MOTOR DRIVES THE BELT", s1: "SCANNER READS BARCODE", s2: "PHOTOELECTRIC SENSOR", s3: "PUSHER TO CHUTE A", s4: "DIVERTER ARM TO CHUTE B", s5: "OTHER CARTONS STRAIGHT" },
+  "zh-TW": { a: "俯視・分揀", b: "分流器動作", c: "運作階段", s0: "馬達驅動皮帶", s1: "掃描器讀取條碼", s2: "光電感測器觸發", s3: "推桿推向滑道 A", s4: "擺臂導向滑道 B", s5: "其他紙箱直行" },
+  id: { a: "Tampak Atas · Sortir", b: "Gerak Pembelok", c: "Tahap Aktif", s0: "MOTOR MENGERAKKAN SABUK", s1: "PEMINDAI MEMBACA BARCODE", s2: "SENSOR FOTOELEKTRIK", s3: "PENDORONG KE SALURAN A", s4: "LENGAN KE SALURAN B", s5: "KARTON LAIN LURUS" },
+  ja: { a: "上面図・仕分け", b: "分岐装置の動作", c: "作動段階", s0: "モーターがベルトを駆動", s1: "スキャナーがバーコード読取", s2: "光電センサー作動", s3: "プッシャーでシュートAへ", s4: "アームでシュートBへ", s5: "他の箱はそのまま直進" },
+  fr: { a: "Vue de dessus · tri", b: "Action des déviateurs", c: "Étape active", s0: "LE MOTEUR ENTRAÎNE LA BANDE", s1: "LECTURE DU CODE-BARRES", s2: "CAPTEUR PHOTOÉLECTRIQUE", s3: "POUSSOIR VERS GOULOTTE A", s4: "BRAS VERS GOULOTTE B", s5: "AUTRES CARTONS TOUT DROIT" },
+};
+function paintSort(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SORTL[lg] || SORTL.en, S = sortState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 2, T.a, fs); frame(1, st >= 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2, bh = Math.min(16, (y1 - y0) * 0.22), xa = x0 + 2, xb = x0 + w - 2;
+    const mx = (x) => xa + ((x + 0.56) / 1.2) * (xb - xa);
+    g.fillStyle = "#1f3b2d"; g.fillRect(xa, cy - bh / 2, xb - xa, bh);
+    g.fillStyle = "#94a3b8";
+    g.fillRect(mx(-0.06) - 8, cy + bh / 2, 16, (y1 - cy - bh / 2) - 8);
+    g.fillRect(mx(0.18) - 8, cy - bh / 2 - ((cy - bh / 2) - y0 - 8), 16, (cy - bh / 2) - y0 - 8);
+    g.fillRect(xb - 6, cy - 8, 6, 16);
+    fit("A", mx(-0.06), y1 - 4, 14, fs2 - 1, true, "center", "#f43f5e");
+    fit("B", mx(0.18), y0 + 4, 14, fs2 - 1, true, "center", "#a855f7");
+    g.strokeStyle = "#ef4444"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(mx(-0.3), cy - bh / 2 - 2); g.lineTo(mx(-0.3), cy + bh / 2 + 2); g.stroke();
+    S.cartons.forEach((c) => { if (!c.on) return; g.fillStyle = ["#3b82f6", "#ef4444", "#22c55e"][c.route]; g.fillRect(mx(c.x) - 4, cy - c.z * 60 - 3.5, 8, 7); });
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const by = y1 - 14, bhh = y1 - y0 - 26, bw = w * 0.24;
+    [[x0 + w * 0.2, S.push, "#f43f5e", "A"], [x0 + w * 0.58, S.divert, "#a855f7", "B"]].forEach(([x, k, col, lab]) => {
+      g.fillStyle = "rgba(148,163,184,.25)"; g.fillRect(x, by - bhh, bw, bhh);
+      g.fillStyle = col; g.fillRect(x, by - bhh * c01(k), bw, bhh * c01(k));
+      fit(lab, x + bw / 2, by + 10, bw, fs2 - 1, true, "center", col);
+    });
+  }
+  const col = ["#f97316", "#38bdf8", "#fbbf24", "#f43f5e", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintSort.cols = [0.4, 0.32, 0.28];
+export const makeSortHud = () => makeHud("sortingConveyor", "sort-hud", "🏭", "Hide / show diagram", paintSort);
+
+const PACKL = {
+  en: { a: "Geneva Wheel · Crank Angle", b: "6 Stations (top view)", c: "Active Stage", dw: "DWELL", ix: "INDEX", s0: "GENEVA: DWELL & INDEX", s1: "VACUUM ARM PICKS POUCH", s2: "SUCTION CUPS OPEN POUCH", s3: "AUGER DOSES PRODUCT", s4: "HEATED JAWS SEAL TOP", s5: "SEALED POUCHES OUT" },
+  "zh-TW": { a: "馬爾他槽輪・曲柄角", b: "六工位（俯視）", c: "運作階段", dw: "停留", ix: "分度", s0: "槽輪：停留與分度", s1: "真空手臂取袋", s2: "吸盤撐開袋口", s3: "螺桿計量充填", s4: "加熱顎板封口", s5: "封好的袋子出料" },
+  id: { a: "Roda Geneva · Sudut Engkol", b: "6 Stasiun (atas)", c: "Tahap Aktif", dw: "JEDA", ix: "INDEKS", s0: "GENEVA: JEDA & INDEKS", s1: "LENGAN VAKUM AMBIL KANTONG", s2: "CANGKIR HISAP BUKA KANTONG", s3: "AUGER MENAKAR PRODUK", s4: "RAHANG PANAS MENYEGEL", s5: "KANTONG TERSEGEL KELUAR" },
+  ja: { a: "ゼネバ歯車・クランク角", b: "6ステーション（上面）", c: "作動段階", dw: "停留", ix: "割り出し", s0: "ゼネバ：停留と割り出し", s1: "真空アームが袋を取る", s2: "吸着カップが袋を開く", s3: "オーガーで計量充填", s4: "加熱ジョーでシール", s5: "シール済み袋を排出" },
+  fr: { a: "Croix de Malte · angle", b: "6 postes (vue de dessus)", c: "Étape active", dw: "ARRÊT", ix: "INDEXAGE", s0: "GENÈVE : ARRÊT ET INDEXAGE", s1: "LE BRAS PREND UN SACHET", s2: "LES VENTOUSES OUVRENT", s3: "LA VIS DOSE LE PRODUIT", s4: "MÂCHOIRES CHAUFFANTES", s5: "SACHETS SCELLÉS EN SORTIE" },
+};
+function paintPack(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = PACKL[lg] || PACKL.en, S = packState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0, T.a, fs); frame(1, st >= 1, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2 - 2, R = Math.min(w * 0.2, (y1 - y0) * 0.36);
+    const gx = x0 + w * 0.62, kx = gx - R * 1.85;
+    g.save(); g.translate(gx, cy); g.rotate(-S.wheel);
+    g.strokeStyle = "#d9a441"; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    for (let k = 0; k < 6; k++) { const an = (k / 6) * TAU; g.beginPath(); g.moveTo(Math.cos(an) * R * 0.35, Math.sin(an) * R * 0.35); g.lineTo(Math.cos(an) * R, Math.sin(an) * R); g.stroke(); }
+    g.restore();
+    g.strokeStyle = "#b87333"; g.beginPath(); g.arc(kx, cy, R * 0.8, 0, TAU); g.stroke();
+    const pa = -S.crank; const px = kx + Math.cos(pa) * R * 0.85, py = cy + Math.sin(pa) * R * 0.85;
+    g.strokeStyle = "#e2e8f0"; g.beginPath(); g.moveTo(kx, cy); g.lineTo(px, py); g.stroke();
+    g.fillStyle = "#f8fafc"; g.beginPath(); g.arc(px, py, 2.5, 0, TAU); g.fill();
+    fit(S.dwell ? T.dw : T.ix, x0 + w * 0.5, y1 - 3, w - 8, fs2 - 1, true, "center", S.dwell ? "#22c55e" : "#f97316");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = x0 + w / 2, cy = (y0 + y1) / 2, R = Math.min(w * 0.3, (y1 - y0) * 0.36);
+    g.strokeStyle = C.mute; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+    for (let j = 0; j < 6; j++) { const an = Math.PI / 2 + (j / 6) * TAU; const sx = cx + Math.cos(an) * (R + 8), sy = cy + Math.sin(an) * (R + 8); fit(String(j + 1), sx, sy, 12, fs2 - 1, true, "center", "#fbbf24"); }
+    S.pouches.forEach((p, k) => { const an = k * TAU / 6 - S.wheel + Math.PI / 6; const x = cx + Math.cos(an) * R * 0.8, y = cy + Math.sin(an) * R * 0.8; g.fillStyle = p.present ? (p.sealed ? "#22c55e" : "#e2e8f0") : "rgba(148,163,184,.3)"; g.fillRect(x - 4, y - 3, 8, 6); });
+  }
+  const col = ["#f97316", "#38bdf8", "#fbbf24", "#f43f5e", "#a855f7", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintPack.cols = [0.34, 0.38, 0.28];
+export const makePackHud = () => makeHud("rotaryPackaging", "pack-hud", "🏭", "Hide / show diagram", paintPack);
+
 export const HUD_REGISTRY = {
   xrayMachine: makeXrayHud,
   ultrasoundMachine: makeUltrasoundHud,
@@ -7410,5 +7634,8 @@ export const HUD_REGISTRY = {
   screwCompressor: makeScrewHud,
   axialPistonPump: makePistonPumpHud,
   centrifugalPump: makeCentrifHud,
+  overheadCrane: makeCraneHud,
+  sortingConveyor: makeSortHud,
+  rotaryPackaging: makePackHud,
 };
 

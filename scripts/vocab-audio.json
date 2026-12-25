@@ -11083,5 +11083,230 @@
   "file": "trunnion-ex2.mp3",
   "text": "The old cannon rested on two trunnions so it could be aimed up and down.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "reeving-word.mp3",
+  "text": "reeving",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reeving-ex1.mp3",
+  "text": "The drum pays out wire rope, and the rope runs down to one sheave of the hook block in a four-part reeving.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reeving-ex2.mp3",
+  "text": "The sailor checked the reeving of the rope through the blocks before hoisting the sail.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "festoon-word.mp3",
+  "text": "festoon",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "festoon-ex1.mp3",
+  "text": "A festoon cable track supplies power to the moving bridge and trolley.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "festoon-ex2.mp3",
+  "text": "The hall was festooned with paper lanterns for the festival.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "runway-word.mp3",
+  "text": "runway",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "runway-ex1.mp3",
+  "text": "The bridge travels along elevated runway rails on structural columns.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "runway-ex2.mp3",
+  "text": "The plane waited on the runway before take-off.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "girder-word.mp3",
+  "text": "girder",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "girder-ex1.mp3",
+  "text": "The hoist trolley travels across the bridge on the two box girders.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "girder-ex2.mp3",
+  "text": "Workers lifted the steel girder into place with a crane.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "diverter-word.mp3",
+  "text": "diverter",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "diverter-ex1.mp3",
+  "text": "A pivoting pneumatic diverter arm swings across the belt to deflect other cartons onto chute B.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "diverter-ex2.mp3",
+  "text": "The diverter sends rainwater from the roof into the storage tank.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "photoelectric-word.mp3",
+  "text": "photoelectric",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "photoelectric-ex1.mp3",
+  "text": "A through-beam photoelectric sensor detects each carton as it breaks the light beam.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "photoelectric-ex2.mp3",
+  "text": "The photoelectric door opens automatically when someone walks up to it.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "geneva-word.mp3",
+  "text": "geneva",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "geneva-ex1.mp3",
+  "text": "The crank pin enters a slot of the six-slot Geneva wheel, also called a Maltese cross, and turns it by 60 degrees.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "geneva-ex2.mp3",
+  "text": "Geneva is famous for its lake and international organizations.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dwell-word.mp3",
+  "text": "dwell",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dwell-ex1.mp3",
+  "text": "The locking disc then holds the wheel still during the dwell.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dwell-ex2.mp3",
+  "text": "Many birds dwell in the trees along the river.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "auger-word.mp3",
+  "text": "auger",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "auger-ex1.mp3",
+  "text": "An auger doses granular product into it, heated jaws seal the top.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "auger-ex2.mp3",
+  "text": "The farmer used an auger to drill holes for the fence posts.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "indexer-word.mp3",
+  "text": "indexer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "indexer-ex1.mp3",
+  "text": "Under the table, a drive motor turns a crank through a gearbox to drive the Geneva indexer.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "indexer-ex2.mp3",
+  "text": "The rotary indexer stops the table at exactly the same position every time.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "carton-word.mp3",
+  "text": "carton",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "carton-ex1.mp3",
+  "text": "As cartons travel along the belt, they pass under a barcode scanner gantry.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "carton-ex2.mp3",
+  "text": "Please put the empty milk carton in the recycling bin.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hoist-word.mp3",
+  "text": "hoist",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hoist-ex1.mp3",
+  "text": "On the trolley, an electric hoist motor drives a grooved wire-rope drum through a helical gearbox.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hoist-ex2.mp3",
+  "text": "The crew hoisted the flag at sunrise.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "trolley-word.mp3",
+  "text": "trolley",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trolley-ex1.mp3",
+  "text": "The hoist trolley travels across the bridge on the two box girders.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trolley-ex2.mp3",
+  "text": "She pushed the shopping trolley to the checkout.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "chute-word.mp3",
+  "text": "chute",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chute-ex1.mp3",
+  "text": "Unmatched cartons continue straight to the end chute.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chute-ex2.mp3",
+  "text": "The children slid down the water chute into the pool.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bumper-word.mp3",
+  "text": "bumper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bumper-ex1.mp3",
+  "text": "Rubber bumpers stop the crane at the ends of the runway.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bumper-ex2.mp3",
+  "text": "The car's rear bumper was scratched in the car park.",
+  "voice": "en-US-GuyNeural"
  }
 ]
