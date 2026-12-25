@@ -11533,5 +11533,230 @@
   "file": "cornering-ex2.mp3",
   "text": "Good cornering depends on tyre grip and a balanced suspension.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "caliper-word.mp3",
+  "text": "caliper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "caliper-ex1.mp3",
+  "text": "The caliper pistons push the pads against both faces of the rotor.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "caliper-ex2.mp3",
+  "text": "The machinist measured the shaft with a caliper.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "modulator-word.mp3",
+  "text": "modulator",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "modulator-ex1.mp3",
+  "text": "The ABS modulator reduces brake pressure when a wheel is about to lock.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "modulator-ex2.mp3",
+  "text": "A radio modulator changes a carrier wave to carry sound.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "accumulator-word.mp3",
+  "text": "accumulator",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "accumulator-ex1.mp3",
+  "text": "The released brake fluid is stored briefly in a low-pressure accumulator.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "accumulator-ex2.mp3",
+  "text": "Hydraulic accumulators store energy for sudden heavy loads.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pushrod-word.mp3",
+  "text": "pushrod",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pushrod-ex1.mp3",
+  "text": "The pushrod moves the piston inside the master cylinder.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pushrod-ex2.mp3",
+  "text": "In some engines a pushrod carries motion from the camshaft to the rocker arm.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ventilated-word.mp3",
+  "text": "ventilated",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ventilated-ex1.mp3",
+  "text": "Air flows through the vanes of a ventilated brake rotor to carry heat away.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ventilated-ex2.mp3",
+  "text": "The ventilated cabinet keeps the electronics cool.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "steering-word.mp3",
+  "text": "steering",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "steering-ex1.mp3",
+  "text": "Rack-and-pinion steering turns the steering wheel's rotation into sideways movement.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "steering-ex2.mp3",
+  "text": "Power steering makes it easier to turn the wheel at low speed.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tie-rod-word.mp3",
+  "text": "tie-rod",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tie-rod-ex1.mp3",
+  "text": "The tie-rods pass the rack's movement to the steering knuckles.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tie-rod-ex2.mp3",
+  "text": "Steel tie-rods hold the walls of the old building together.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "brushless-word.mp3",
+  "text": "brushless",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "brushless-ex1.mp3",
+  "text": "A brushless motor drives the EPS assist through a worm gear.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "brushless-ex2.mp3",
+  "text": "Brushless motors are quiet and last a long time.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "intermediate-word.mp3",
+  "text": "intermediate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "intermediate-ex1.mp3",
+  "text": "The intermediate shaft connects the steering column to the pinion.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "intermediate-ex2.mp3",
+  "text": "Intermediate learners can read short articles in English.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "yoke-word.mp3",
+  "text": "yoke",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "yoke-ex1.mp3",
+  "text": "A spring-loaded yoke presses the rack against the pinion.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "yoke-ex2.mp3",
+  "text": "Each universal joint has two yokes joined by a cross-shaped spider.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bushing-word.mp3",
+  "text": "bushing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bushing-ex1.mp3",
+  "text": "The lower A-arm pivots on two rubber bushings.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bushing-ex2.mp3",
+  "text": "Worn bushings can make the suspension knock over bumps.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bump-word.mp3",
+  "text": "bump",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bump-ex1.mp3",
+  "text": "When the wheel rolls over a bump, the strut moves up and the spring compresses.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bump-ex2.mp3",
+  "text": "The rubber bump stop cushions the suspension at full compression.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "anti-roll-word.mp3",
+  "text": "anti-roll",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "anti-roll-ex1.mp3",
+  "text": "The anti-roll bar twists when the left and right suspension move differently.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "anti-roll-ex2.mp3",
+  "text": "An anti-roll bar connects the left and right sides of the suspension.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "progressive-word.mp3",
+  "text": "progressive",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "progressive-ex1.mp3",
+  "text": "A progressive spring is soft on small bumps and firm on big ones.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "progressive-ex2.mp3",
+  "text": "The rubber bump stop compresses progressively.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sway-word.mp3",
+  "text": "sway",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sway-ex1.mp3",
+  "text": "A sway bar reduces how much the car leans in a corner.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sway-ex2.mp3",
+  "text": "Tall trees sway in strong winds.",
+  "voice": "en-US-GuyNeural"
  }
 ]

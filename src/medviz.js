@@ -7847,5 +7847,220 @@ export const HUD_REGISTRY = {
   fourStrokeEngine: makeEngineHud,
   manualTransmission: makeTransHud,
   automotiveDifferential: makeDiffHud,
+  discBrakeAbs: makeBrakeHud,
+  rackPinionEps: makeSteerHud,
+  macphersonStrut: makeStrutHud,
 };
 
+// ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
+
+export const BRAKE_T = 36, BRAKE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function brakeState(tc) {
+  const ph = stepIdx(BRAKE_STEPS, tc), u = (tc - BRAKE_STEPS[ph][0]) / 6;
+  const pulse = (f) => 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * f);
+  let pedal = 0, press = 0, clamp = 0, speed = 1, absMode = 0, inlet = 1, outlet = 0, pump = 0, lock = 0;
+  if (ph === 0) { pedal = sm(u / 0.8); press = pedal * 0.35; clamp = press * 0.4; speed = 1; }
+  else if (ph === 1) { pedal = 1; press = 0.35 + 0.65 * sm(u / 0.7); clamp = 0.14 + 0.86 * sm(u / 0.7); speed = 1 - 0.08 * u; }
+  else if (ph === 2) { pedal = 1; press = 1; clamp = 1; speed = 0.92 - 0.32 * u; }
+  else if (ph === 3) { pedal = 1; press = 1; clamp = 1; speed = Math.max(0.02, 0.6 - 0.75 * u); lock = speed < 0.08 ? 1 : 0; absMode = u > 0.75 ? 1 : 0; }
+  else if (ph === 4) { pedal = 1; absMode = 1; const d = u < 0.5 ? 1 - 0.75 * sm(u / 0.5) : 0.25; press = d; clamp = d; inlet = 0; outlet = u < 0.55 ? 1 : 0; pump = 1; speed = 0.05 + 0.4 * sm(u); }
+  else { pedal = 1; absMode = 1; pump = 1; const w = pulse(3); press = 0.35 + 0.5 * w; clamp = press; inlet = w > 0.5 ? 1 : 0; outlet = w > 0.5 ? 0 : 0.6; speed = 0.45 + 0.15 * u; }
+  return { ph, u, pedal, press, clamp, speed, absMode, inlet, outlet, pump, lock };
+}
+
+export const STEER_T = 36, STEER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function steerState(tc) {
+  const ph = stepIdx(STEER_STEPS, tc), u = (tc - STEER_STEPS[ph][0]) / 6;
+  const tri = (x) => { const v = ((x % 1) + 1) % 1; return v < 0.5 ? v * 4 - 1 : 3 - v * 4; };
+  let wheel = 0; // steering-wheel angle, rad (positive = left turn)
+  if (ph === 0) wheel = 1.25 * sm(u);
+  else if (ph === 1) wheel = 1.25;
+  else if (ph === 2) wheel = 1.25 + 0.35 * sm(u);
+  else if (ph === 3) wheel = 1.6;
+  else if (ph === 4) wheel = 1.6 - 1.6 * sm(u);
+  else wheel = 1.5 * tri(u * 0.5 + 0.0) * (u < 0.0 ? 1 : 1) * Math.sin(u * Math.PI * 2) / Math.max(0.3, Math.abs(Math.sin(u * Math.PI * 2))) * Math.abs(Math.sin(u * Math.PI * 2));
+  if (ph === 5) wheel = 1.5 * Math.sin(u * Math.PI * 2);
+  // driver torque follows the change of wheel angle (effort), torsion bar twist ∝ torque
+  let torque = 0;
+  if (ph === 0) torque = 0.9 * Math.sin(Math.PI * c01(u));
+  else if (ph === 1) torque = 0.25;
+  else if (ph === 2) torque = 0.35 + 0.55 * sm(u);
+  else if (ph === 3) torque = 0.9 - 0.45 * sm(u / 0.6);
+  else if (ph === 4) torque = -0.5 * Math.sin(Math.PI * u);
+  else torque = 0.8 * Math.cos(u * Math.PI * 2);
+  const assist = ph >= 3 || ph === 2 ? Math.abs(torque) * (ph === 2 ? 0.6 * sm(u) : 1) : Math.abs(torque) * 0.15;
+  const twist = torque * 0.12; // rad of torsion-bar twist
+  const rack = wheel / 1.6; // -1..1 rack travel
+  const road = rack * 0.5; // road-wheel steer angle
+  return { ph, u, wheel, torque, assist, twist, rack, road };
+}
+
+export const STRUT_T = 36, STRUT_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function strutState(tc) {
+  const ph = stepIdx(STRUT_STEPS, tc), u = (tc - STRUT_STEPS[ph][0]) / 6;
+  // travel: + = compression (bump), − = rebound (droop); units: fraction of full travel
+  let travel = 0, roll = 0;
+  if (ph === 0) travel = 0.02 * Math.sin(u * Math.PI * 4);
+  else if (ph === 1) travel = 0.75 * sm(u / 0.6) - 0.1 * sm((u - 0.7) / 0.3);
+  else if (ph === 2) travel = 0.65 - 0.1 * u;
+  else if (ph === 3) travel = 0.55 + 0.45 * sm(u / 0.7);
+  else if (ph === 4) travel = 1.0 - 1.55 * sm(u / 0.8);
+  else { travel = -0.55 * Math.cos(u * Math.PI * 2) * Math.exp(-u * 1.2) * (u < 0.5 ? 1 : 1) ; travel = 0.45 * Math.sin(u * Math.PI * 4) * (1 - 0.8 * u); roll = Math.sin(u * Math.PI * 2); }
+  const vel = 0; // filled by caller via finite difference if needed
+  return { ph, u, travel, roll, bump: travel > 0.92 ? 1 : 0, vel };
+}
+
+const BRKL = {
+  en: { a: "Hydraulic Circuit", b: "Wheel Speed & Pressure", c: "Active Stage", s0: "PEDAL PRESSED", s1: "PISTONS CLAMP PADS", s2: "FRICTION BRAKES ROTOR", s3: "WHEEL LOCKS · ABS DETECTS", s4: "ABS RELEASES PRESSURE", s5: "ABS PULSES PRESSURE" },
+  "zh-TW": { a: "液壓迴路", b: "輪速與壓力", c: "運作階段", s0: "踩下煞車踏板", s1: "活塞夾緊來令片", s2: "摩擦力制動碟盤", s3: "車輪鎖死・ABS 偵測", s4: "ABS 釋放壓力", s5: "ABS 脈衝調壓" },
+  id: { a: "Sirkuit Hidrolik", b: "Kecepatan Roda & Tekanan", c: "Tahap Aktif", s0: "PEDAL DIINJAK", s1: "PISTON MENJEPIT KAMPAS", s2: "GESEKAN MENGEREM CAKRAM", s3: "RODA TERKUNCI · ABS MENDETEKSI", s4: "ABS MELEPAS TEKANAN", s5: "ABS MEMBERI TEKANAN BERDENYUT" },
+  ja: { a: "油圧回路", b: "車輪速度と圧力", c: "作動段階", s0: "ブレーキペダルを踏む", s1: "ピストンがパッドを挟む", s2: "摩擦でローターを制動", s3: "車輪ロック・ABS検知", s4: "ABSが圧力を解放", s5: "ABSが圧力を脈動制御" },
+  fr: { a: "Circuit hydraulique", b: "Vitesse de roue et pression", c: "Étape active", s0: "PÉDALE ENFONCÉE", s1: "LES PISTONS SERRENT LES PLAQUETTES", s2: "LE FROTTEMENT FREINE LE DISQUE", s3: "ROUE BLOQUÉE · L’ABS DÉTECTE", s4: "L’ABS RELÂCHE LA PRESSION", s5: "L’ABS MODULE LA PRESSION" },
+};
+function paintBrake(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = BRKL[lg] || BRKL.en, S = brakeState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 2, T.a, fs); frame(1, st >= 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2, R = Math.min(w * 0.2, (y1 - y0) * 0.34);
+    const rcx = x0 + w * 0.66;
+    // rotor
+    g.save(); g.translate(rcx, cy); g.rotate(tc * 2.2 * S.speed);
+    g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+    g.fillStyle = "#475569"; g.beginPath(); g.arc(0, 0, R * 0.42, 0, TAU); g.fill();
+    g.strokeStyle = "#334155"; g.lineWidth = 1.2;
+    for (let k = 0; k < 8; k++) { const an = (k / 8) * TAU; g.beginPath(); g.moveTo(Math.cos(an) * R * 0.5, Math.sin(an) * R * 0.5); g.lineTo(Math.cos(an) * R * 0.95, Math.sin(an) * R * 0.95); g.stroke(); }
+    g.restore();
+    // caliper + pads
+    const gap = (1 - S.clamp) * 4;
+    g.fillStyle = "#dc2626"; g.beginPath(); g.roundRect(rcx - R * 0.55, cy - R - 9, R * 1.1, 7, 2); g.fill();
+    g.fillStyle = S.clamp > 0.2 ? "#f97316" : "#78350f";
+    g.fillRect(rcx - R * 0.45, cy - R - 2 - gap * 0 + 0, R * 0.9, 3);
+    g.fillStyle = "#1e293b"; g.fillRect(rcx - R * 0.3, cy - R - 8, R * 0.18, 5); g.fillRect(rcx + R * 0.12, cy - R - 8, R * 0.18, 5);
+    // master cylinder + ABS block on the left
+    const mx = x0 + 2, my = y0 + 4;
+    g.fillStyle = "#cbd5e1"; g.fillRect(mx, my, w * 0.22, 8);
+    g.fillStyle = "#334155"; g.fillRect(mx + w * 0.22 * (0.2 + 0.5 * S.pedal), my + 1, 3, 6);
+    g.fillStyle = "#475569"; g.fillRect(mx, cy + 2, w * 0.24, 14);
+    g.fillStyle = S.inlet ? "#22c55e" : "#64748b"; g.fillRect(mx + 2, cy + 4, 5, 5);
+    g.fillStyle = S.outlet ? "#f43f5e" : "#64748b"; g.fillRect(mx + 9, cy + 4, 5, 5);
+    if (S.pump) { g.fillStyle = "#fbbf24"; g.beginPath(); g.arc(mx + w * 0.2, cy + 18, 3, 0, TAU); g.fill(); }
+    // line
+    g.strokeStyle = S.press > 0.1 ? "#f97316" : "#94a3b8"; g.lineWidth = 1.5 + 2 * S.press;
+    g.beginPath(); g.moveTo(mx + w * 0.11, my + 8); g.lineTo(mx + w * 0.11, cy + 2); g.moveTo(mx + w * 0.24, cy + 9); g.lineTo(rcx, cy + 9); g.lineTo(rcx, cy - R + 2); g.stroke();
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gx = x0 + 16, gw = w - 20, gy0 = y0 + 4, gy1 = y1 - 12;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy0); g.lineTo(gx, gy1); g.lineTo(gx + gw, gy1); g.stroke();
+    const N = 60, pts = [];
+    for (let i = 0; i <= N; i++) { const t = (i / N) * 36; const s = brakeState(Math.min(35.999, t)); pts.push([t, s.speed, s.press]); }
+    const X = (t) => gx + (t / 36) * gw, Y = (v) => gy1 - v * (gy1 - gy0);
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.6; g.beginPath(); pts.forEach(([t, s], i) => (i ? g.lineTo(X(t), Y(s)) : g.moveTo(X(t), Y(s)))); g.stroke();
+    g.strokeStyle = "#f97316"; g.lineWidth = 1.4; g.beginPath(); pts.forEach(([t, s, p], i) => (i ? g.lineTo(X(t), Y(p)) : g.moveTo(X(t), Y(p)))); g.stroke();
+    for (let k = 1; k < 6; k++) { g.strokeStyle = C.mute + "66"; g.lineWidth = 0.8; g.beginPath(); g.moveTo(X(k * 6), gy0); g.lineTo(X(k * 6), gy1); g.stroke(); }
+    g.strokeStyle = C.ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(tc), gy0); g.lineTo(X(tc), gy1); g.stroke();
+    g.fillStyle = "#38bdf8"; g.fillRect(gx, gy1 + 3, 6, 3); fit("wheel", gx + 9, gy1 + 8, 30, fs2 - 1.5, false, "left", C.mute);
+    g.fillStyle = "#f97316"; g.fillRect(gx + gw * 0.45, gy1 + 3, 6, 3); fit("pressure", gx + gw * 0.45 + 9, gy1 + 8, 40, fs2 - 1.5, false, "left", C.mute);
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#22c55e"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintBrake.cols = [0.36, 0.38, 0.26];
+export const makeBrakeHud = () => makeHud("discBrakeAbs", "brake-hud", "🚲", "Hide / show diagram", paintBrake);
+
+const STRL = {
+  en: { a: "Top View · Rack & Wheels", b: "Driver Torque & EPS Assist", c: "Active Stage", s0: "DRIVER TURNS WHEEL", s1: "COLUMN & U-JOINTS", s2: "TORSION BAR TWISTS", s3: "EPS MOTOR ASSISTS", s4: "PINION MOVES RACK", s5: "TIE RODS STEER WHEELS" },
+  "zh-TW": { a: "俯視・齒條與車輪", b: "駕駛扭力與 EPS 輔助", c: "運作階段", s0: "駕駛轉動方向盤", s1: "轉向柱與萬向接頭", s2: "扭力桿扭轉", s3: "EPS 馬達輔助", s4: "小齒輪推動齒條", s5: "拉桿帶動車輪轉向" },
+  id: { a: "Tampak Atas · Rak & Roda", b: "Torsi Pengemudi & Bantuan EPS", c: "Tahap Aktif", s0: "PENGEMUDI MEMUTAR SETIR", s1: "KOLOM & SAMBUNGAN UNIVERSAL", s2: "BATANG TORSI TERPUNTIR", s3: "MOTOR EPS MEMBANTU", s4: "PINION MENGGESER RAK", s5: "TIE ROD MEMBELOKKAN RODA" },
+  ja: { a: "上面図・ラックと車輪", b: "操舵トルクとEPSアシスト", c: "作動段階", s0: "ハンドルを回す", s1: "コラムとユニバーサルジョイント", s2: "トーションバーがねじれる", s3: "EPSモーターがアシスト", s4: "ピニオンがラックを動かす", s5: "タイロッドが車輪を操舵" },
+  fr: { a: "Vue de dessus · crémaillère", b: "Couple conducteur et assistance EPS", c: "Étape active", s0: "LE CONDUCTEUR TOURNE LE VOLANT", s1: "COLONNE ET CARDANS", s2: "LA BARRE DE TORSION SE TORD", s3: "LE MOTEUR EPS ASSISTE", s4: "LE PIGNON DÉPLACE LA CRÉMAILLÈRE", s5: "LES BIELLETTES BRAQUENT LES ROUES" },
+};
+function paintSteer(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = STRL[lg] || STRL.en, S = steerState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st === 0 || st >= 4, T.a, fs); frame(1, st >= 1 && st <= 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2 + 4, rw = w * 0.34;
+    // rack
+    g.fillStyle = "#94a3b8"; g.fillRect(x0 + w * 0.2, cy - 3, w * 0.6, 6);
+    g.fillStyle = "#475569"; g.fillRect(x0 + w * 0.5 + S.rack * w * 0.06 - 3, cy - 6, 6, 12);
+    // steering wheel symbol
+    g.save(); g.translate(x0 + w * 0.5, y0 + 9); g.rotate(S.wheel);
+    g.strokeStyle = "#1e293b"; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 7, 0, TAU); g.stroke();
+    g.beginPath(); g.moveTo(-7, 0); g.lineTo(7, 0); g.moveTo(0, 0); g.lineTo(0, 7); g.stroke(); g.restore();
+    // wheels
+    [-1, 1].forEach((s) => {
+      const wx = x0 + w * (s < 0 ? 0.1 : 0.9);
+      g.save(); g.translate(wx, cy); g.rotate(-S.road * (s < 0 ? 1.15 : 0.88));
+      g.fillStyle = "#1f2937"; g.beginPath(); g.roundRect(-4, -rw * 0.32, 8, rw * 0.64, 3); g.fill(); g.restore();
+      g.strokeStyle = "#cbd5e1"; g.lineWidth = 2;
+      const ix = x0 + w * 0.5 + s * w * 0.3 + S.rack * w * 0.06;
+      g.beginPath(); g.moveTo(ix, cy); g.lineTo(wx + s * -2, cy + 2); g.stroke();
+    });
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const bw = Math.min(18, w * 0.2), base = y1 - 14, top = y0 + 8, hmax = base - top;
+    const d = Math.min(1, Math.abs(S.torque)), as = Math.min(1, S.assist);
+    [[x0 + w * 0.28, d, "#38bdf8", "driver"], [x0 + w * 0.68, as, "#22c55e", "EPS"]].forEach(([x, v, col, lab]) => {
+      g.fillStyle = C.mute + "33"; g.fillRect(x - bw / 2, top, bw, hmax);
+      g.fillStyle = col; g.fillRect(x - bw / 2, base - v * hmax, bw, v * hmax);
+      fit(Math.round(v * 100) + "%", x, base - v * hmax - 5, bw + 14, fs2 - 1, true, "center", C.ink);
+      fit(lab, x, base + 8, bw + 18, fs2 - 1, false, "center", C.mute);
+    });
+    // torsion twist indicator
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + w * 0.5, top + 4); g.lineTo(x0 + w * 0.5 + S.twist * 60, base - 4); g.stroke();
+  }
+  const col = ["#38bdf8", "#a3e635", "#f59e0b", "#22c55e", "#fb923c", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintSteer.cols = [0.38, 0.36, 0.26];
+export const makeSteerHud = () => makeHud("rackPinionEps", "steer-hud", "🚲", "Hide / show diagram", paintSteer);
+
+const SUSL = {
+  en: { a: "Strut Travel", b: "Spring & Damper Force", c: "Active Stage", s0: "SMOOTH ROAD · STATIC", s1: "BUMP: SPRING COMPRESSES", s2: "DAMPER CONTROLS OIL FLOW", s3: "FULL BUMP: BUMP STOP", s4: "REBOUND: SPRING EXTENDS", s5: "CORNERING: SWAY BAR" },
+  "zh-TW": { a: "避震器行程", b: "彈簧與阻尼力", c: "運作階段", s0: "平路・靜止高度", s1: "遇凸起：彈簧壓縮", s2: "避震器控制油液流動", s3: "最大壓縮：緩衝塊", s4: "回彈：彈簧伸長", s5: "過彎：防傾桿作用" },
+  id: { a: "Langkah Strut", b: "Gaya Pegas & Peredam", c: "Tahap Aktif", s0: "JALAN RATA · STATIS", s1: "GUNDUKAN: PEGAS TERTEKAN", s2: "PEREDAM MENGATUR ALIRAN OLI", s3: "TEKANAN PENUH: BUMP STOP", s4: "PANTULAN: PEGAS MEMANJANG", s5: "MENIKUNG: STABILIZER" },
+  ja: { a: "ストラットの動き", b: "ばねと減衰力", c: "作動段階", s0: "平坦路・静止", s1: "段差：ばねが縮む", s2: "ダンパーが油の流れを制御", s3: "最大圧縮：バンプストッパー", s4: "伸び行程：ばねが伸びる", s5: "コーナリング：スタビライザー" },
+  fr: { a: "Course de la jambe", b: "Force ressort et amortisseur", c: "Étape active", s0: "ROUTE PLATE · STATIQUE", s1: "BOSSE : LE RESSORT SE COMPRIME", s2: "L’AMORTISSEUR FREINE L’HUILE", s3: "BUTÉE DE CHOC", s4: "DÉTENTE : LE RESSORT S’ALLONGE", s5: "VIRAGE : BARRE STABILISATRICE" },
+};
+function paintStrut(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SUSL[lg] || SUSL.en, S = strutState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, true, T.a, fs); frame(1, st === 2 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = (x0 + b - 7) / 2, top = y0 + 4, bot = y1 - 6, mid = (top + bot) / 2;
+    const tr = S.travel * (bot - top) * 0.16;
+    g.strokeStyle = C.mute; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 22, top); g.lineTo(cx + 22, top); g.stroke();
+    // spring zigzag
+    const sTop = top + 8, sBot = mid + 10 - tr, n = 7;
+    g.strokeStyle = "#2563eb"; g.lineWidth = 1.8; g.beginPath(); g.moveTo(cx, sTop);
+    for (let i = 0; i <= n * 2; i++) { const y = sTop + ((sBot - sTop) * i) / (n * 2); g.lineTo(cx + (i === 0 || i === n * 2 ? 0 : i % 2 ? 12 : -12), y); }
+    g.stroke();
+    // damper
+    g.fillStyle = "#475569"; g.fillRect(cx - 5, mid - 4 - tr * 0.2, 10, bot - mid - 8);
+    g.strokeStyle = "#e2e8f0"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx, top + 2); g.lineTo(cx, mid - 2 - tr * 0.2); g.stroke();
+    if (S.bump) { g.fillStyle = "#f43f5e"; g.fillRect(cx - 7, top + 4, 14, 5); }
+    // wheel
+    g.fillStyle = "#1f2937"; g.beginPath(); g.roundRect(cx + 16, bot - 26 - tr, 9, 24, 3); g.fill();
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 26, bot - 4); g.lineTo(cx + 14, bot - 12 - tr); g.stroke();
+    fit((S.travel >= 0 ? "+" : "") + Math.round(S.travel * 100) + "%", cx - 26, top + 12, 26, fs2 - 1, true, "center", S.travel >= 0 ? "#f97316" : "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gx = x0 + 4, gw = w - 8, gy1 = y1 - 12, gy0 = y0 + 6, mid = (gy0 + gy1) / 2;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, mid); g.lineTo(gx + gw, mid); g.stroke();
+    const N = 60; let prev = strutState(0).travel;
+    g.strokeStyle = "#2563eb"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= N; i++) { const t = (i / N) * 36; const s = strutState(Math.min(35.999, t)).travel; const x = gx + (i / N) * gw, y = mid - s * (gy1 - gy0) * 0.45; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    g.strokeStyle = "#f97316"; g.lineWidth = 1.3; g.beginPath();
+    for (let i = 0; i <= N; i++) { const t = (i / N) * 36, t2 = Math.min(35.999, t + 0.3); const v = (strutState(t2).travel - strutState(Math.min(35.999, t)).travel) / 0.3; const x = gx + (i / N) * gw, y = mid - Math.max(-1, Math.min(1, v * 0.6)) * (gy1 - gy0) * 0.45; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    g.strokeStyle = C.ink; g.lineWidth = 1.2; const mx = gx + (tc / 36) * gw; g.beginPath(); g.moveTo(mx, gy0); g.lineTo(mx, gy1); g.stroke();
+    g.fillStyle = "#2563eb"; g.fillRect(gx, gy1 + 3, 6, 3); fit("travel", gx + 9, gy1 + 8, 30, fs2 - 1.5, false, "left", C.mute);
+    g.fillStyle = "#f97316"; g.fillRect(gx + gw * 0.5, gy1 + 3, 6, 3); fit("damping", gx + gw * 0.5 + 9, gy1 + 8, 40, fs2 - 1.5, false, "left", C.mute);
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintStrut.cols = [0.34, 0.4, 0.26];
+export const makeStrutHud = () => makeHud("macphersonStrut", "strut-hud", "🚲", "Hide / show diagram", paintStrut);
