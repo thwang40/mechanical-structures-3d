@@ -7850,6 +7850,9 @@ export const HUD_REGISTRY = {
   discBrakeAbs: makeBrakeHud,
   rackPinionEps: makeSteerHud,
   macphersonStrut: makeStrutHud,
+  evPermanentMagnetMotor: makeEvmHud,
+  scooterCvt: makeCvtHud,
+  bicycleDerailleur: makeDerHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -8064,3 +8067,185 @@ function paintStrut(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintStrut.cols = [0.34, 0.4, 0.26];
 export const makeStrutHud = () => makeHud("macphersonStrut", "strut-hud", "🚲", "Hide / show diagram", paintStrut);
+
+// ═══════════════ v61 Transportation Batch 3: EV PMSM & reducer, scooter CVT, bicycle rear derailleur & freehub ═══════════════
+
+export const EVM_T = 36, EVM_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function evmState(tc) {
+  const ph = stepIdx(EVM_STEPS, tc), u = (tc - EVM_STEPS[ph][0]) / 6;
+  let speed = 0, field = 0, torque = 0, regen = 0, diff = 0, freq = 0;
+  if (ph === 0) { speed = 0.15 * sm(u); field = 0.3 + 0.4 * sm(u); torque = 0.3 * sm(u); freq = 0.2 * sm(u); }
+  else if (ph === 1) { speed = 0.15 + 0.35 * sm(u); field = 0.8; torque = 0.5; freq = 0.2 + 0.35 * sm(u); }
+  else if (ph === 2) { speed = 0.5 + 0.4 * sm(u); field = 1; torque = 0.8; freq = 0.55 + 0.4 * sm(u); }
+  else if (ph === 3) { speed = 0.9; field = 1; torque = 0.7; freq = 0.95; }
+  else if (ph === 4) { speed = 0.9 + 0.1 * u; field = 1; torque = 0.75; freq = 1; }
+  else { speed = 1 - 0.5 * sm(u); field = 0.9; torque = -0.6 * Math.sin(Math.PI * u) - 0.1; regen = u > 0.15 && u < 0.9 ? 1 : 0; diff = Math.sin(u * Math.PI * 2); freq = speed; }
+  return { ph, u, speed, field, torque, regen, diff, freq };
+}
+
+export const CVT_T = 36, CVT_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function cvtState(tc) {
+  const ph = stepIdx(CVT_STEPS, tc), u = (tc - CVT_STEPS[ph][0]) / 6;
+  let engine = 0.25, ratio = 0, clutch = 0, wheel = 0, rollers = 0, cam = 0;
+  if (ph === 0) { engine = 0.25; ratio = 0; clutch = 0; wheel = 0; rollers = 0.05; }
+  else if (ph === 1) { engine = 0.25 + 0.55 * sm(u); rollers = 0.05 + 0.35 * sm(u); ratio = 0.05 * sm(u); clutch = sm((u - 0.4) / 0.6) * 0.6; wheel = clutch * 0.3; }
+  else if (ph === 2) { engine = 0.8 + 0.1 * u; rollers = 0.4 + 0.35 * sm(u); ratio = 0.05 + 0.4 * sm(u); clutch = 1; wheel = 0.3 + 0.25 * u; }
+  else if (ph === 3) { engine = 0.9 + 0.1 * u; rollers = 0.75 + 0.25 * sm(u); ratio = 0.45 + 0.55 * sm(u); clutch = 1; wheel = 0.55 + 0.45 * sm(u); }
+  else if (ph === 4) { engine = 0.95; rollers = 0.8; ratio = 1 - 0.35 * sm(u / 0.7); cam = Math.sin(Math.PI * c01(u)); clutch = 1; wheel = 1 - 0.3 * sm(u / 0.7); }
+  else { engine = 0.9; rollers = 0.85; ratio = 0.65 + 0.3 * sm(u); cam = 0.2; clutch = 1; wheel = 0.7 + 0.3 * sm(u); }
+  return { ph, u, engine, ratio, clutch, wheel, rollers, cam };
+}
+
+export const DER_T = 36, DER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function derState(tc) {
+  const ph = stepIdx(DER_STEPS, tc), u = (tc - DER_STEPS[ph][0]) / 6;
+  let gear = 2, pedal = 1, wheel = 1, coast = 0, cable = 0.3, tension = 0;
+  if (ph === 0) { gear = 2; pedal = 1; wheel = 1; cable = 0.3; }
+  else if (ph === 1) { gear = 2; pedal = 0; coast = 1; wheel = 1; cable = 0.3; }
+  else if (ph === 2) { gear = 2; pedal = 1; cable = 0.3 + 0.25 * sm(u); }
+  else if (ph === 3) { gear = 2 + 1 * sm(u); pedal = 1; cable = 0.55 + 0.1 * sm(u); }
+  else if (ph === 4) { gear = 3 + 2 * sm(u); pedal = 1; cable = 0.65 + 0.2 * sm(u); tension = Math.sin(Math.PI * u); }
+  else { gear = u < 0.5 ? 5 - 3 * sm(u / 0.5) : 2; pedal = 1; cable = u < 0.5 ? 0.85 - 0.55 * sm(u / 0.5) : 0.3; tension = u < 0.5 ? Math.sin(Math.PI * u * 2) : 0; }
+  return { ph, u, gear, pedal, wheel, coast, cable, tension };
+}
+const EVML = {
+  en: { a: "3-Phase Currents & Field", b: "Motor → Wheels Speed", c: "Active Stage", s0: "INVERTER MAKES 3-PHASE AC", s1: "ROTATING MAGNETIC FIELD", s2: "IPM ROTOR SPINS IN SYNC", s3: "RESOLVER READS ROTOR ANGLE", s4: "2-STAGE GEARS REDUCE SPEED", s5: "DIFFERENTIAL & REGENERATION" },
+  "zh-TW": { a: "三相電流與磁場", b: "馬達→車輪轉速", c: "運作階段", s0: "逆變器產生三相交流電", s1: "產生旋轉磁場", s2: "IPM 轉子同步旋轉", s3: "解角器讀取轉子角度", s4: "兩級齒輪減速", s5: "差速器與動能回收" },
+  id: { a: "Arus 3 Fasa & Medan", b: "Kecepatan Motor → Roda", c: "Tahap Aktif", s0: "INVERTER MEMBUAT AC 3 FASA", s1: "MEDAN MAGNET BERPUTAR", s2: "ROTOR IPM BERPUTAR SINKRON", s3: "RESOLVER MEMBACA SUDUT ROTOR", s4: "GIGI 2 TINGKAT MEREDUKSI", s5: "DIFERENSIAL & REGENERASI" },
+  ja: { a: "三相電流と磁界", b: "モーター→車輪の回転数", c: "作動段階", s0: "インバーターが三相交流を作る", s1: "回転磁界が発生", s2: "IPMローターが同期回転", s3: "レゾルバが回転子角度を検出", s4: "2段ギアで減速", s5: "デファレンシャルと回生" },
+  fr: { a: "Courants triphasés et champ", b: "Vitesse moteur → roues", c: "Étape active", s0: "L’ONDULEUR PRODUIT DU TRIPHASÉ", s1: "CHAMP MAGNÉTIQUE TOURNANT", s2: "LE ROTOR IPM TOURNE EN SYNCHRONISME", s3: "LE RÉSOLVEUR LIT L’ANGLE DU ROTOR", s4: "RÉDUCTION À 2 ÉTAGES", s5: "DIFFÉRENTIEL ET RÉCUPÉRATION" },
+};
+function paintEvm(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = EVML[lg] || EVML.en, S = evmState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 2, T.a, fs); frame(1, st >= 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gx = x0 + 2, gw = w * 0.56, gy0 = y0 + 2, gy1 = y1 - 4, mid = (gy0 + gy1) / 2, amp = (gy1 - gy0) * 0.42;
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, mid); g.lineTo(gx + gw, mid); g.stroke();
+    ["#f43f5e", "#22c55e", "#3b82f6"].forEach((col, k) => {
+      g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath();
+      for (let i = 0; i <= 60; i++) { const x = gx + (i / 60) * gw; const y = mid - Math.sin((i / 60) * TAU * 1.5 - tc * 3 - (k * TAU) / 3) * amp * Math.max(0.15, S.field); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    });
+    const cx = x0 + w * 0.8, cy = (y0 + y1) / 2, R = Math.min(w * 0.17, (y1 - y0) * 0.42);
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+    const fa = tc * 2.5 * Math.max(0.1, S.freq) * (S.regen ? -1 : 1);
+    for (let k = 0; k < 6; k++) { const an = (k / 6) * TAU + fa; g.fillStyle = ["#f43f5e", "#22c55e", "#3b82f6"][k % 3]; g.beginPath(); g.arc(cx + Math.cos(an) * R, cy + Math.sin(an) * R, 2.4, 0, TAU); g.fill(); }
+    g.save(); g.translate(cx, cy); g.rotate(fa);
+    for (let k = 0; k < 4; k++) { g.save(); g.rotate((k / 4) * TAU); g.fillStyle = k % 2 ? "#2563eb" : "#dc2626"; g.fillRect(R * 0.3, -2, R * 0.32, 4); g.restore(); }
+    g.strokeStyle = "#fbbf24"; g.lineWidth = 2; g.beginPath(); g.moveTo(-R * 0.7, 0); g.lineTo(R * 0.7, 0); g.stroke();
+    g.restore();
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const rows = [["motor", S.speed * 12000, "#f97316"], ["wheels", (S.speed * 12000) / 9.1, "#38bdf8"]];
+    rows.forEach(([nm, v, col], i) => {
+      const y = y0 + 8 + i * ((y1 - y0) / 2.3);
+      fit(nm, x0, y, 40, fs2 - 1, false, "left", C.mute);
+      g.fillStyle = C.grid; g.fillRect(x0 + 38, y - 7, w - 80, 8);
+      g.fillStyle = col; g.fillRect(x0 + 38, y - 7, (w - 80) * Math.min(1, v / 12000), 8);
+      fit(Math.round(v) + " rpm", x0 + w - 40, y, 40, fs2 - 1, true, "left", C.ink);
+    });
+    fit((S.regen ? "regen " : "torque ") + Math.round(Math.abs(S.torque) * 100) + "%", x0, y1 - 2, w, fs2 - 1, true, "left", S.regen ? "#22c55e" : "#f97316");
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintEvm.cols = [0.38, 0.36, 0.26];
+export const makeEvmHud = () => makeHud("evPermanentMagnetMotor", "evm-hud", "🚲", "Hide / show diagram", paintEvm);
+const CVTL = {
+  en: { a: "Belt Position on Pulleys", b: "Ratio vs Engine Speed", c: "Active Stage", s0: "IDLE · CLUTCH OPEN", s1: "ROLLERS FLY OUTWARD", s2: "BELT CLIMBS FRONT PULLEY", s3: "REAR PULLEY OPENS · HIGH GEAR", s4: "TORQUE CAM ON HILL", s5: "CLUTCH DRIVES FINAL GEARS" },
+  "zh-TW": { a: "皮帶在普利盤上的位置", b: "齒比與引擎轉速", c: "運作階段", s0: "怠速・離合器分離", s1: "滾子向外飛出", s2: "皮帶爬上前普利盤", s3: "後普利盤打開・高速比", s4: "爬坡時扭力凸輪作用", s5: "離合器驅動最終齒輪" },
+  id: { a: "Posisi Sabuk pada Puli", b: "Rasio vs Kecepatan Mesin", c: "Tahap Aktif", s0: "IDLE · KOPLING TERBUKA", s1: "ROLLER TERLEMPAR KELUAR", s2: "SABUK NAIK DI PULI DEPAN", s3: "PULI BELAKANG MEMBUKA", s4: "KAM TORSI DI TANJAKAN", s5: "KOPLING MEMUTAR GIGI AKHIR" },
+  ja: { a: "プーリー上のベルト位置", b: "変速比とエンジン回転数", c: "作動段階", s0: "アイドリング・クラッチ切断", s1: "ローラーが外側へ飛ぶ", s2: "ベルトが前プーリーを上がる", s3: "後プーリーが開く・高速側", s4: "坂道でトルクカム作動", s5: "クラッチが最終ギアを駆動" },
+  fr: { a: "Position de la courroie", b: "Rapport selon régime moteur", c: "Étape active", s0: "RALENTI · EMBRAYAGE OUVERT", s1: "LES GALETS S’ÉCARTENT", s2: "LA COURROIE MONTE À L’AVANT", s3: "POULIE ARRIÈRE OUVERTE", s4: "CAME DE COUPLE EN CÔTE", s5: "L’EMBRAYAGE ENTRAÎNE LA RÉDUCTION" },
+};
+function paintCvt(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CVTL[lg] || CVTL.en, S = cvtState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st >= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2 + 4, fx = x0 + w * 0.24, rx = x0 + w * 0.76, R = Math.min(w * 0.2, (y1 - y0) * 0.42);
+    const rf = lerp(0.42, 0.95, S.ratio) * R, rr = lerp(0.95, 0.45, S.ratio) * R;
+    [[fx, rf, S.engine], [rx, rr, S.engine * rf / rr]].forEach(([cx, r, sp]) => {
+      g.save(); g.translate(cx, cy); g.rotate(tc * 3 * sp);
+      g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+      g.fillStyle = "#1f2937"; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill();
+      g.strokeStyle = "#e5e7eb"; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 0); g.lineTo(R * 0.9, 0); g.stroke();
+      g.restore();
+    });
+    g.strokeStyle = "#111827"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(fx, cy - rf); g.lineTo(rx, cy - rr); g.moveTo(fx, cy + rf); g.lineTo(rx, cy + rr); g.stroke();
+    fit("front", fx - 14, y0 + 6, 30, fs2 - 1.5, false, "left", C.mute);
+    fit("rear", rx - 10, y0 + 6, 30, fs2 - 1.5, false, "left", C.mute);
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gx = x0 + 14, gw = w - 18, gy0 = y0 + 4, gy1 = y1 - 12;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy0); g.lineTo(gx, gy1); g.lineTo(gx + gw, gy1); g.stroke();
+    const X = (t) => gx + (t / 36) * gw;
+    [["ratio", "#f97316"], ["engine", "#38bdf8"]].forEach(([k, col]) => {
+      g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath();
+      for (let i = 0; i <= 72; i++) { const t = (i / 72) * 35.999; const s = cvtState(t); const v = k === "ratio" ? s.ratio : s.engine; const y = gy1 - v * (gy1 - gy0); i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+      g.stroke();
+    });
+    g.strokeStyle = C.ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(tc), gy0); g.lineTo(X(tc), gy1); g.stroke();
+    g.fillStyle = "#f97316"; g.fillRect(gx, gy1 + 3, 6, 3); fit("ratio", gx + 9, gy1 + 8, 30, fs2 - 1.5, false, "left", C.mute);
+    g.fillStyle = "#38bdf8"; g.fillRect(gx + gw * 0.45, gy1 + 3, 6, 3); fit("engine", gx + gw * 0.45 + 9, gy1 + 8, 40, fs2 - 1.5, false, "left", C.mute);
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintCvt.cols = [0.38, 0.36, 0.26];
+export const makeCvtHud = () => makeHud("scooterCvt", "cvt-hud", "🚲", "Hide / show diagram", paintCvt);
+const DERL = {
+  en: { a: "Cassette & Chain Line", b: "Freehub Pawls & Gear", c: "Active Stage", s0: "PEDALLING · PAWLS LOCKED", s1: "COASTING · PAWLS CLICK", s2: "SHIFTER PULLS CABLE", s3: "PARALLELOGRAM SHIFTS CAGE", s4: "CHAIN CLIMBS SPROCKET", s5: "TENSION PULLEY TAKES SLACK" },
+  "zh-TW": { a: "飛輪片與鏈線", b: "棘輪爪與檔位", c: "運作階段", s0: "踩踏・棘爪鎖定", s1: "滑行・棘爪喀喀跳過", s2: "變速把手拉動鋼索", s3: "平行四邊形移動導鏈架", s4: "鏈條爬上下一個飛輪片", s5: "張力導輪收緊鏈條" },
+  id: { a: "Kaset & Garis Rantai", b: "Pawl Freehub & Gigi", c: "Tahap Aktif", s0: "MENGOCAYUH · PAWL TERKUNCI", s1: "MELUNCUR · PAWL BERBUNYI KLIK", s2: "SHIFTER MENARIK KABEL", s3: "JAJAR GENJANG MENGGESER SANGKAR", s4: "RANTAI NAIK KE SPROKET", s5: "PULI PENEGANG MENGAMBIL KEKENDORAN" },
+  ja: { a: "カセットとチェーンライン", b: "フリーハブの爪とギア", c: "作動段階", s0: "ペダルを漕ぐ・爪がロック", s1: "惰性走行・爪がカチカチ", s2: "シフターがケーブルを引く", s3: "パンタグラフがケージを横移動", s4: "チェーンが次のスプロケットへ", s5: "テンションプーリーがたるみを取る" },
+  fr: { a: "Cassette et ligne de chaîne", b: "Cliets du corps de roue libre", c: "Étape active", s0: "PÉDALAGE · CLIQUETS ENGAGÉS", s1: "ROUE LIBRE · CLIQUETS CLIQUETTENT", s2: "LA MANETTE TIRE LE CÂBLE", s3: "LE PARALLÉLOGRAMME DÉPLACE LA CHAPE", s4: "LA CHAÎNE MONTE SUR LE PIGNON", s5: "LE GALET TENDEUR REPREND LE MOU" },
+};
+function paintDer(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DERL[lg] || DERL.en, S = derState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st >= 2, T.a, fs); frame(1, st <= 1, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    // side view of 8 sprockets as vertical bars of increasing radius, chain line on active one
+    const teeth = [11, 13, 15, 17, 20, 23, 26, 30];
+    const bx0 = x0 + 4, bw = (w * 0.5) / 8;
+    const base = y1 - 4;
+    teeth.forEach((n, i) => {
+      const h = (n / 30) * (y1 - y0 - 14);
+      const active = Math.abs(S.gear - i) < 0.5;
+      g.fillStyle = active ? "#f59e0b" : "#94a3b8";
+      g.fillRect(bx0 + i * bw + 1, base - h, bw - 2, h);
+    });
+    fit("small", bx0, y0 + 6, 30, fs2 - 2, false, "left", C.mute);
+    fit("large", bx0 + w * 0.5 - 26, y0 + 6, 30, fs2 - 2, false, "left", C.mute);
+    // rear view: derailleur cage under cassette, shifted laterally
+    const cx = x0 + w * 0.76, top = y0 + 8;
+    for (let i = 0; i < 8; i++) { const x = cx - 16 + i * 4; g.strokeStyle = Math.abs(S.gear - i) < 0.5 ? "#f59e0b" : "#94a3b8"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + 10 + i * 2.2); g.stroke(); }
+    const dx = cx - 16 + S.gear * 4;
+    g.strokeStyle = "#111827"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(dx, top + 22); g.lineTo(dx, top + 34); g.stroke();
+    g.fillStyle = "#1f2937"; g.beginPath(); g.arc(dx, top + 24, 4, 0, TAU); g.fill(); g.beginPath(); g.arc(dx, top + 36, 4, 0, TAU); g.fill();
+    g.strokeStyle = "#f97316"; g.lineWidth = 1.2 + 2 * S.cable; g.beginPath(); g.moveTo(cx + 22, top + 30); g.lineTo(dx + 6, top + 30); g.stroke();
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = x0 + w * 0.3, cy = (y0 + y1) / 2 + 2, R = Math.min(w * 0.24, (y1 - y0) * 0.4);
+    g.save(); g.translate(cx, cy); g.rotate(tc * (S.coast ? 1.6 : 1.2));
+    g.strokeStyle = "#64748b"; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
+    for (let k = 0; k < 24; k++) { const an = (k / 24) * TAU; g.strokeStyle = "#475569"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(Math.cos(an) * R * 0.82, Math.sin(an) * R * 0.82); g.lineTo(Math.cos(an) * R, Math.sin(an) * R); g.stroke(); }
+    g.restore();
+    g.save(); g.translate(cx, cy); g.rotate(tc * 1.2);
+    for (let k = 0; k < 3; k++) { g.save(); g.rotate((k / 3) * TAU); g.fillStyle = S.coast ? "#fbbf24" : "#d4a24a"; g.beginPath(); g.moveTo(R * 0.45, -2); g.lineTo(R * 0.8, S.coast ? 1 : -4); g.lineTo(R * 0.8, 3); g.lineTo(R * 0.45, 3); g.closePath(); g.fill(); g.restore(); }
+    g.fillStyle = "#cbd5e1"; g.beginPath(); g.arc(0, 0, R * 0.4, 0, TAU); g.fill();
+    g.restore();
+    const tx = x0 + w * 0.6;
+    fit(S.coast ? "coasting" : "drive", tx, cy - 10, w * 0.38, fs2, true, "left", S.coast ? "#fbbf24" : "#22c55e");
+    fit("gear " + (Math.round(S.gear) + 1) + "/8", tx, cy + 4, w * 0.38, fs2, true, "left", C.ink);
+    fit("cable " + Math.round(S.cable * 100) + "%", tx, cy + 18, w * 0.38, fs2 - 1, false, "left", "#f97316");
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintDer.cols = [0.38, 0.36, 0.26];
+export const makeDerHud = () => makeHud("bicycleDerailleur", "der-hud", "🚲", "Hide / show diagram", paintDer);

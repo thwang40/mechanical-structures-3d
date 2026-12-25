@@ -1,7 +1,7 @@
 // v17: refresh only xrayMachine & ultrasoundMachine entries in scripts/pt-id-jobs.json (keeps every other job and its voice untouched)
 import { readFileSync, writeFileSync } from "node:fs";
 import { MECHS } from "../src/i18n.js";
-for (let i = 2; i <= 33; i++) await import("../src/i18n" + i + ".js");
+for (let i = 2; i <= 34; i++) await import("../src/i18n" + i + ".js");
 const { narrSlots, flatSegments, splitSentences } = await import("../src/narrseg.js");
 const { stepText } = await import("../src/speechText.js");
 const IDS = (process.env.PT_MECHS || "xrayMachine,ultrasoundMachine").split(",");

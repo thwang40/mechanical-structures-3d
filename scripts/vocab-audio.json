@@ -11758,5 +11758,230 @@
   "file": "sway-ex2.mp3",
   "text": "Tall trees sway in strong winds.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hairpin-word.mp3",
+  "text": "hairpin",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hairpin-ex1.mp3",
+  "text": "Each copper hairpin is welded to its neighbour to form the stator winding.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hairpin-ex2.mp3",
+  "text": "The mountain road has a sharp hairpin bend near the top.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "resolver-word.mp3",
+  "text": "resolver",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "resolver-ex1.mp3",
+  "text": "The resolver reports the rotor angle to the inverter.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "resolver-ex2.mp3",
+  "text": "Servo motors often use a resolver instead of an encoder.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "reluctance-word.mp3",
+  "text": "reluctance",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reluctance-ex1.mp3",
+  "text": "The rotor adds reluctance torque because iron is pulled toward the stator field.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reluctance-ex2.mp3",
+  "text": "He agreed to the change with some reluctance.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "winding-word.mp3",
+  "text": "winding",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "winding-ex1.mp3",
+  "text": "Three-phase currents flow through the copper hairpin windings.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "winding-ex2.mp3",
+  "text": "We drove up a winding road to the village.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "synchronous-word.mp3",
+  "text": "synchronous",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "synchronous-ex1.mp3",
+  "text": "The rotor of a synchronous motor spins at exactly the same speed as the rotating field.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "synchronous-ex2.mp3",
+  "text": "The two machines run in synchronous mode.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "variator-word.mp3",
+  "text": "variator",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "variator-ex1.mp3",
+  "text": "The crankshaft turns the front variator.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "variator-ex2.mp3",
+  "text": "Roller weights inside the variator move outward as speed rises.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "roller-word.mp3",
+  "text": "roller",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "roller-ex1.mp3",
+  "text": "Centrifugal force throws the roller weights outward along their tracks.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "roller-ex2.mp3",
+  "text": "The conveyor moves boxes on steel rollers.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ramp-word.mp3",
+  "text": "ramp",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ramp-ex1.mp3",
+  "text": "The rollers climb the ramps and push the movable face forward.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ramp-ex2.mp3",
+  "text": "A ramp lets wheelchairs enter the building.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pulley-word.mp3",
+  "text": "pulley",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pulley-ex1.mp3",
+  "text": "At idle the belt rides low in the front pulley.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pulley-ex2.mp3",
+  "text": "The crane lifts loads with a pulley and a cable.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "shoe-word.mp3",
+  "text": "shoe",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shoe-ex1.mp3",
+  "text": "The clutch shoes stay pulled in while the engine idles.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shoe-ex2.mp3",
+  "text": "Brake shoes press against the inside of the drum.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "derailleur-word.mp3",
+  "text": "derailleur",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "derailleur-ex1.mp3",
+  "text": "The rear derailleur hangs from a hanger bolted to the rear dropout.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "derailleur-ex2.mp3",
+  "text": "He adjusted the derailleur so every shift was smooth.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cassette-word.mp3",
+  "text": "cassette",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cassette-ex1.mp3",
+  "text": "The cassette is a stack of sprockets of different sizes.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cassette-ex2.mp3",
+  "text": "Old cassette tapes can stretch over time.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "freehub-word.mp3",
+  "text": "freehub",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "freehub-ex1.mp3",
+  "text": "The cassette turns the freehub body, and its pawls catch the ratchet ring.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "freehub-ex2.mp3",
+  "text": "A worn freehub can slip when you pedal hard.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "parallelogram-word.mp3",
+  "text": "parallelogram",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "parallelogram-ex1.mp3",
+  "text": "The cable pulls the parallelogram linkage, and its two plates stay parallel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "parallelogram-ex2.mp3",
+  "text": "Opposite sides of a parallelogram are equal in length.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "jockey-word.mp3",
+  "text": "jockey",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "jockey-ex1.mp3",
+  "text": "The upper jockey pulley guides the chain onto the next sprocket.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "jockey-ex2.mp3",
+  "text": "The jockey rode the horse to victory.",
+  "voice": "en-US-GuyNeural"
  }
 ]
