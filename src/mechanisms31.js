@@ -409,6 +409,9 @@ export function buildOverheadCrane() {
     [[0.0, -0.02, 0.0], 0.95, [0.5, 0.3, 0.81]],
   ];
   const HOOK_TOP = UP_Y - 0.2; // hook block centre when fully raised (placeholder, set below)
+  // v51.1: phones — the wide overview steps (1, 2, 6) leave the step label too small to read; enlarge those labels only, without moving the camera so the crane stays fully in frame
+  const lbBase = lb.map((l) => l.scale.clone());
+  const MOB_LB = [2.3, 2.1, 1, 1, 1, 2.3];
   return {
     K, closeup: "hookblock", closeDir: [0.2, 0.1, 2.2], steps: CRANE_STEPS, hud: hud.el,
     stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
@@ -460,6 +463,10 @@ export function buildOverheadCrane() {
       placeUnit(festToTrolley, [-RX - 0.07, RAIL_TOP - 0.012, S.bz - 0.06], [S.tx - 0.08, T_DECK + 0.01, S.bz - GZ - 0.04]);
       setEm(brakeMat, [0.4, 0.1, 0.0], S.brake > 0.5 ? 0 : 0.25);
       fadeLb31(lb, ph);
+      {
+        const mob = typeof window !== "undefined" && window.innerWidth <= 860;
+        lb.forEach((l, i) => { const k = mob ? MOB_LB[i] : 1; l.scale.set(lbBase[i].x * k, lbBase[i].y * k, 1); });
+      }
       hud.draw(p);
     },
   };
