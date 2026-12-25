@@ -12433,5 +12433,230 @@
   "file": "throw-ex2.mp3",
   "text": "Throw the ball to me.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "turbofan-word.mp3",
+  "text": "turbofan",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "turbofan-ex1.mp3",
+  "text": "A high-bypass turbofan is the jet engine used by most airliners.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "turbofan-ex2.mp3",
+  "text": "The turbofan is quieter than an older pure jet engine.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "nacelle-word.mp3",
+  "text": "nacelle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nacelle-ex1.mp3",
+  "text": "Air enters through the rounded intake lip of the aerodynamic nacelle.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "nacelle-ex2.mp3",
+  "text": "Engineers opened the nacelle to inspect the engine.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "combustor-word.mp3",
+  "text": "combustor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "combustor-ex1.mp3",
+  "text": "In the annular combustion chamber, fuel nozzles spray fuel into the compressed air.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "combustor-ex2.mp3",
+  "text": "The combustor must survive very high temperatures.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "spinner-word.mp3",
+  "text": "spinner",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spinner-ex1.mp3",
+  "text": "The conical spinner guides the air smoothly onto the blade roots.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spinner-ex2.mp3",
+  "text": "She bought a spinner for her fishing line.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "vane-word.mp3",
+  "text": "vane",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vane-ex1.mp3",
+  "text": "Rotor blades speed the air up and stator vanes turn that speed into pressure.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "vane-ex2.mp3",
+  "text": "The weather vane on the roof points north.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gimbal-word.mp3",
+  "text": "gimbal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gimbal-ex1.mp3",
+  "text": "Around the mast, a spherical gimbal sleeve lets the swashplate assembly slide up and down.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gimbal-ex2.mp3",
+  "text": "The camera gimbal kept the video steady.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "scissor-word.mp3",
+  "text": "scissor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scissor-ex1.mp3",
+  "text": "Scissor links from the mast drive the upper plate so it turns with the rotor.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scissor-ex2.mp3",
+  "text": "Cut the paper with a pair of scissors.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "mast-word.mp3",
+  "text": "mast",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "mast-ex1.mp3",
+  "text": "The main gearbox on the cabin deck turns the vertical hollow rotor mast.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "mast-ex2.mp3",
+  "text": "The sailors raised the sail on the mast.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "collective-word.mp3",
+  "text": "collective",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "collective-ex1.mp3",
+  "text": "When all three servos move together, the plate slides up or down, which is collective pitch.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "collective-ex2.mp3",
+  "text": "Cleaning the park was a collective effort.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cyclic-word.mp3",
+  "text": "cyclic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cyclic-ex1.mp3",
+  "text": "When they move differently, the plate tilts, which is cyclic pitch.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cyclic-ex2.mp3",
+  "text": "The machine repeats a cyclic motion every second.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "propeller-word.mp3",
+  "text": "propeller",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "propeller-ex1.mp3",
+  "text": "A controllable-pitch propeller lets a ship change its speed and direction without changing the speed or direction of the engine.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "propeller-ex2.mp3",
+  "text": "The boat's propeller was damaged by a rope.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stern-word.mp3",
+  "text": "stern",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stern-ex1.mp3",
+  "text": "At the stern, the stern tube with its seals and the thrust bearing support the hollow steel propeller shaft.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stern-ex2.mp3",
+  "text": "The teacher gave the class a stern warning.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "crosshead-word.mp3",
+  "text": "crosshead",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crosshead-ex1.mp3",
+  "text": "Inside the cutaway bronze hub, the rod moves a hydraulic servo piston and a sliding crosshead yoke.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crosshead-ex2.mp3",
+  "text": "The crosshead slides between two guides.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "astern-word.mp3",
+  "text": "astern",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "astern-ex1.mp3",
+  "text": "The blades pass through zero and reach full astern pitch.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "astern-ex2.mp3",
+  "text": "The lighthouse was two miles astern.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "skew-word.mp3",
+  "text": "skew",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "skew-ex1.mp3",
+  "text": "The sculpted skewed blades are bolted to the blade carriers by their root flanges.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "skew-ex2.mp3",
+  "text": "A few very high scores can skew the average.",
+  "voice": "en-US-GuyNeural"
  }
 ]

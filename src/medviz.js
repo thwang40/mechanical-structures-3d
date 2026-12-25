@@ -7859,6 +7859,9 @@ export const HUD_REGISTRY = {
   highSpeedPantograph: makePantoHud,
   trainBogieAirBrake: makeBogieHud,
   railwayPointMachine: makePointHud,
+  turbofanJetEngine: makeTfjHud,
+  helicopterSwashplate: makeHeliHud,
+  controllablePitchPropeller: makeCppHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -8620,3 +8623,186 @@ function paintPoint(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintPoint.cols = [0.38, 0.36, 0.26];
 export const makePointHud = () => makeHud("railwayPointMachine", "point-hud", "🚲", "Hide / show diagram", paintPoint);
+
+// ═══════════════ v64 Transportation Batch 6: high-bypass turbofan, helicopter swashplate, controllable-pitch propeller ═══════════════
+
+export const TFJ_T = 36, TFJ_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function tfjState(tc) {
+  const ph = stepIdx(TFJ_STEPS, tc), u = (tc - TFJ_STEPS[ph][0]) / 6;
+  let n1 = 0.25, n2 = 0.3, fuel = 0.35, air = 0.4, bpr = 0;
+  if (ph === 0) { n1 = 0.25 + 0.1 * u; n2 = 0.3 + 0.1 * u; fuel = 0.35; air = 0.45; }
+  else if (ph === 1) { n1 = 0.35 + 0.15 * sm(u); n2 = 0.4 + 0.15 * sm(u); fuel = 0.4; air = 0.6; }
+  else if (ph === 2) { n1 = 0.5 + 0.15 * sm(u); n2 = 0.55 + 0.2 * sm(u); fuel = 0.45; air = 0.7; }
+  else if (ph === 3) { n1 = 0.65 + 0.1 * sm(u); n2 = 0.75 + 0.1 * sm(u); fuel = 0.45 + 0.55 * sm(u); air = 0.8; }
+  else if (ph === 4) { n1 = 0.75 + 0.15 * sm(u); n2 = 0.85 + 0.1 * sm(u); fuel = 1; air = 0.9; }
+  else { n1 = 0.9 + 0.1 * sm(u); n2 = 0.95 + 0.05 * sm(u); fuel = 1; air = 1; }
+  bpr = 0.75 + 0.1 * n1;
+  return { ph, u, n1, n2, fuel, air, bpr, thrust: air * (0.3 + 0.7 * n1) };
+}
+export const HELI_T = 36, HELI_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function heliState(tc) {
+  const ph = stepIdx(HELI_STEPS, tc), u = (tc - HELI_STEPS[ph][0]) / 6;
+  let coll = 0.15, cyc = 0, tilt = 0, flap = 0;
+  if (ph === 0) { coll = 0.15; }
+  else if (ph === 1) { coll = 0.15 + 0.7 * sm(u); }
+  else if (ph === 2) { coll = 0.85; }
+  else if (ph === 3) { coll = 0.85; cyc = sm(u); tilt = sm(u); }
+  else if (ph === 4) { coll = 0.85; cyc = 1; tilt = 1; flap = sm(u); }
+  else { coll = 0.8; cyc = 1; tilt = 1; flap = 1; }
+  return { ph, u, coll, cyc, tilt, flap, lift: 0.2 + 0.8 * coll };
+}
+export const CPP_T = 36, CPP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function cppState(tc) {
+  const ph = stepIdx(CPP_STEPS, tc), u = (tc - CPP_STEPS[ph][0]) / 6;
+  let pitch = 1, oil = 0, rpm = 1;
+  if (ph === 0) { pitch = 1; }
+  else if (ph === 1) { pitch = 1; oil = sm(Math.min(1, u * 2)); }
+  else if (ph === 2) { oil = 1; pitch = 1 - 0.5 * sm(u); }
+  else if (ph === 3) { oil = 1 - 0.5 * sm(u); pitch = 0.5 - 0.5 * sm(u); }
+  else if (ph === 4) { oil = 0.5; pitch = -sm(u); }
+  else { oil = 0.5 * (1 - sm(u)); pitch = -1 + 2 * sm(u); }
+  return { ph, u, pitch, oil, rpm, thrust: pitch };
+}
+const TFJL = {
+  en: { a: "Airflow Through Fan & Core", b: "Spool Speeds & Thrust", c: "Active Stage", s0: "AIR DRAWN IN", s1: "FAN SPLITS THE FLOW", s2: "COMPRESSORS SQUEEZE AIR", s3: "FUEL BURNS", s4: "TURBINES DRIVE SPOOLS", s5: "BYPASS + CORE THRUST" },
+  "zh-TW": { a: "氣流通過風扇與核心", b: "轉軸轉速與推力", c: "運作階段", s0: "吸入空氣", s1: "風扇分流", s2: "壓縮機壓縮空氣", s3: "燃油燃燒", s4: "渦輪驅動轉軸", s5: "旁通＋核心推力" },
+  id: { a: "Aliran Udara Lewat Kipas & Inti", b: "Kecepatan Spul & Daya Dorong", c: "Tahap Aktif", s0: "UDARA DIHISAP", s1: "KIPAS MEMBAGI ALIRAN", s2: "KOMPRESOR MEMAMPATKAN UDARA", s3: "BAHAN BAKAR TERBAKAR", s4: "TURBIN MEMUTAR SPUL", s5: "DORONGAN BYPASS + INTI" },
+  ja: { a: "ファンとコアを通る空気の流れ", b: "スプール回転数と推力", c: "動作段階", s0: "空気を吸い込む", s1: "ファンが流れを分ける", s2: "圧縮機が空気を圧縮", s3: "燃料が燃焼", s4: "タービンがスプールを駆動", s5: "バイパス＋コア推力" },
+  fr: { a: "Flux d’air par la soufflante et le cœur", b: "Régimes des arbres et poussée", c: "Étape active", s0: "ASPIRATION DE L’AIR", s1: "LA SOUFFLANTE DIVISE LE FLUX", s2: "LES COMPRESSEURS COMPRIMENT", s3: "COMBUSTION DU CARBURANT", s4: "LES TURBINES ENTRAÎNENT LES ARBRES", s5: "POUSSÉE FLUX FROID + CŒUR" },
+};
+function paintTfj(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TFJL[lg] || TFJL.en, S = tfjState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 2, T.a, fs); frame(1, st >= 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2, R = (y1 - y0) / 2 - 4, rc = R * 0.48;
+    const xa = x0 + 4, xb = x0 + w - 4;
+    // nacelle outline
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(xa + 6, cy - R); g.lineTo(xb - 14, cy - R * 0.86); g.stroke();
+    g.beginPath(); g.moveTo(xa + 6, cy + R); g.lineTo(xb - 14, cy + R * 0.86); g.stroke();
+    g.beginPath(); g.ellipse(xa + 6, cy, 4, R, 0, 0, TAU); g.stroke();
+    // core cowl
+    g.strokeStyle = "#94a3b8"; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(xa + w * 0.2, cy - rc); g.lineTo(xb - 22, cy - rc * 0.8); g.stroke();
+    g.beginPath(); g.moveTo(xa + w * 0.2, cy + rc); g.lineTo(xb - 22, cy + rc * 0.8); g.stroke();
+    // fan
+    g.strokeStyle = "#e2e8f0"; g.lineWidth = 3; g.beginPath(); g.moveTo(xa + w * 0.16, cy - R * 0.92); g.lineTo(xa + w * 0.16, cy + R * 0.92); g.stroke();
+    // compressors
+    g.fillStyle = "#7dd3fc"; g.fillRect(xa + w * 0.28, cy - rc * 0.9, w * 0.2, rc * 1.8);
+    // combustor glow
+    g.fillStyle = S.fuel > 0.5 ? "#fb923c" : "#9a5a2a"; g.fillRect(xa + w * 0.5, cy - rc * 0.85, w * 0.1, rc * 1.7);
+    // turbines
+    g.fillStyle = "#d6a15a"; g.fillRect(xa + w * 0.62, cy - rc * 0.9, w * 0.16, rc * 1.8);
+    // shafts
+    g.strokeStyle = "#4b5563"; g.lineWidth = 2; g.beginPath(); g.moveTo(xa + w * 0.14, cy); g.lineTo(xb - 24, cy); g.stroke();
+    // flow arrows
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.5;
+    [-1, 1].forEach((s) => { const y = cy + s * (R + rc) / 2; g.beginPath(); g.moveTo(xa + w * 0.2, y); g.lineTo(xb - 6, y); g.lineTo(xb - 11, y - 3); g.moveTo(xb - 6, y); g.lineTo(xb - 11, y + 3); g.stroke(); });
+    fit("bypass " + Math.round(S.bpr * 100) + "%", x0 + 2, y1 - 1, 70, fs2 - 1.5, true, "left", "#38bdf8");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const rows = [["N1", S.n1, "#38bdf8"], ["N2", S.n2, "#a3e635"], ["fuel", S.fuel, "#fb923c"], ["thrust", S.thrust, "#f43f5e"]];
+    rows.forEach(([nm, v, col], i) => {
+      const y = y0 + 6 + i * ((y1 - y0 - 8) / 4);
+      fit(nm, x0 + 2, y + 4, 36, fs2 - 1.5, false, "left", col);
+      g.fillStyle = "rgba(148,163,184,.25)"; g.fillRect(x0 + 40, y - 3, w - 46, 7);
+      g.fillStyle = col; g.fillRect(x0 + 40, y - 3, (w - 46) * Math.max(0, Math.min(1, v)), 7);
+    });
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintTfj.cols = [0.4, 0.34, 0.26];
+export const makeTfjHud = () => makeHud("turbofanJetEngine", "tfj-hud", "🚲", "Hide / show diagram", paintTfj);
+
+const HELIL = {
+  en: { a: "Swashplate: Collective & Cyclic", b: "Blade Pitch Around One Turn", c: "Active Stage", s0: "NEUTRAL, LEVEL PLATE", s1: "COLLECTIVE LIFTS PLATE", s2: "ALL BLADES PITCH UP", s3: "CYCLIC TILTS PLATE", s4: "PITCH VARIES PER TURN", s5: "TILTED DISC PULLS FORWARD" },
+  "zh-TW": { a: "傾斜盤：總距與週期距", b: "一圈中的槳葉槳距", c: "運作階段", s0: "中立、盤面水平", s1: "總距升起傾斜盤", s2: "所有槳葉增大槳距", s3: "週期距傾斜盤面", s4: "每轉一圈槳距變化", s5: "傾斜的旋翼面向前拉" },
+  id: { a: "Pelat Swash: Kolektif & Siklik", b: "Pitch Bilah dalam Satu Putaran", c: "Tahap Aktif", s0: "NETRAL, PELAT RATA", s1: "KOLEKTIF MENGANGKAT PELAT", s2: "SEMUA BILAH NAIK PITCH", s3: "SIKLIK MEMIRINGKAN PELAT", s4: "PITCH BERUBAH TIAP PUTARAN", s5: "CAKRAM MIRING MENARIK MAJU" },
+  ja: { a: "スワッシュプレート：コレクティブとサイクリック", b: "1回転中のブレードピッチ", c: "動作段階", s0: "中立・プレート水平", s1: "コレクティブでプレート上昇", s2: "全ブレードのピッチ増加", s3: "サイクリックでプレート傾斜", s4: "1回転ごとにピッチ変化", s5: "傾いた回転面が前へ引く" },
+  fr: { a: "Plateau cyclique : collectif et cyclique", b: "Pas des pales sur un tour", c: "Étape active", s0: "NEUTRE, PLATEAU HORIZONTAL", s1: "LE COLLECTIF LÈVE LE PLATEAU", s2: "TOUTES LES PALES PRENNENT DU PAS", s3: "LE CYCLIQUE INCLINE LE PLATEAU", s4: "LE PAS VARIE À CHAQUE TOUR", s5: "LE DISQUE INCLINÉ TIRE EN AVANT" },
+};
+function paintHeli(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = HELIL[lg] || HELIL.en, S = heliState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st >= 4, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cx = x0 + w * 0.5, base = y1 - 4, top = y0 + 6;
+    // mast
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, base); g.lineTo(cx, top); g.stroke();
+    // gearbox
+    g.fillStyle = "#5f6b78"; g.fillRect(cx - 22, base - 10, 44, 10);
+    const py = base - 22 - S.coll * 16, tl = S.tilt * 0.28;
+    const plate = (dy, col, len) => { g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.moveTo(cx - len, py + dy + tl * len); g.lineTo(cx + len, py + dy - tl * len); g.stroke(); };
+    plate(4, "#d97706", 30); plate(-2, "#2563eb", 28);
+    // servos
+    [-1, 1].forEach((s) => { g.strokeStyle = "#2f6f4f"; g.lineWidth = 5; g.beginPath(); g.moveTo(cx + s * 34, base - 10); g.lineTo(cx + s * 34, base - 24); g.stroke(); g.strokeStyle = "#d1d5db"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + s * 34, base - 24); g.lineTo(cx + s * 30, py + 4 + (s < 0 ? tl * 30 : -tl * 30)); g.stroke(); });
+    // blades
+    const bp = 0.05 + 0.28 * S.coll;
+    g.strokeStyle = "#9ca3af"; g.lineWidth = 3;
+    [-1, 1].forEach((s) => { const yy = top + 4; g.save(); g.translate(cx + s * 26, yy); g.rotate(s * -(bp + s * S.cyc * 0.2) * 0.8); g.beginPath(); g.moveTo(-16, 0); g.lineTo(16, 0); g.stroke(); g.restore(); });
+    fit("coll " + Math.round(S.coll * 100) + "%", x0 + 2, y0 + 8, 56, fs2 - 1.5, true, "left", "#a3e635");
+    fit("cyc " + Math.round(S.cyc * 100) + "%", x0 + w - 50, y0 + 8, 50, fs2 - 1.5, true, "left", "#f43f5e");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gx = x0 + 6, gw = w - 40, gy0 = y0 + 4, gy1 = y1 - 6;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy0); g.lineTo(gx, gy1); g.lineTo(gx + gw, gy1); g.stroke();
+    const pitchAt = (psi) => 0.05 + 0.28 * S.coll + S.cyc * 0.2 * Math.cos(psi - 0.3);
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 60; i++) { const psi = (i / 60) * TAU; const v = pitchAt(psi) / 0.6; const x = gx + (i / 60) * gw, y = gy1 - v * (gy1 - gy0); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    const psi = (tc * 2.4) % TAU; g.fillStyle = "#fbbf24"; g.beginPath(); g.arc(gx + (psi / TAU) * gw, gy1 - (pitchAt(psi) / 0.6) * (gy1 - gy0), 3, 0, TAU); g.fill();
+    fit(Math.round((pitchAt(psi) * 180) / Math.PI) + "°", gx + gw + 3, gy0 + 10, 36, fs2 - 1.5, true, "left", "#fbbf24");
+    fit("lift " + Math.round(S.lift * 100) + "%", gx + gw + 3, gy0 + 24, 38, fs2 - 1.5, true, "left", "#a3e635");
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintHeli.cols = [0.38, 0.36, 0.26];
+export const makeHeliHud = () => makeHud("helicopterSwashplate", "heli-hud", "🚲", "Hide / show diagram", paintHeli);
+
+const CPPL = {
+  en: { a: "Hub Servo, Crosshead & Crank Pin", b: "Blade Pitch & Thrust", c: "Active Stage", s0: "FULL AHEAD PITCH", s1: "OD BOX SENDS OIL", s2: "PISTON SLIDES AFT", s3: "ZERO PITCH (FEATHER)", s4: "ASTERN PITCH", s5: "BACK TO AHEAD PITCH" },
+  "zh-TW": { a: "轂內伺服、十字頭與曲柄銷", b: "槳葉螺距與推力", c: "運作階段", s0: "全速前進螺距", s1: "配油箱送油", s2: "活塞向後滑動", s3: "零螺距（順槳）", s4: "倒俥螺距", s5: "回到前進螺距" },
+  id: { a: "Servo Hub, Crosshead & Pin Engkol", b: "Pitch Bilah & Daya Dorong", c: "Tahap Aktif", s0: "PITCH MAJU PENUH", s1: "KOTAK OD MENGIRIM OLI", s2: "PISTON BERGESER KE BELAKANG", s3: "PITCH NOL (FEATHER)", s4: "PITCH MUNDUR", s5: "KEMBALI KE PITCH MAJU" },
+  ja: { a: "ハブサーボ・クロスヘッド・クランクピン", b: "ブレードピッチと推力", c: "動作段階", s0: "前進全速ピッチ", s1: "OD箱が油を送る", s2: "ピストンが後方へ移動", s3: "ピッチゼロ（フェザー）", s4: "後進ピッチ", s5: "前進ピッチへ戻る" },
+  fr: { a: "Servo du moyeu, croisillon et maneton", b: "Pas des pales et poussée", c: "Étape active", s0: "PAS AVANT TOUTE", s1: "LA BOÎTE OD ENVOIE L’HUILE", s2: "LE PISTON RECULE", s3: "PAS NUL (DRAPEAU)", s4: "PAS ARRIÈRE", s5: "RETOUR AU PAS AVANT" },
+};
+function paintCpp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CPPL[lg] || CPPL.en, S = cppState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st <= 3, T.a, fs); frame(1, st >= 3, T.b, fs); frame(2, false, T.c, fs);
+  { const [a, b] = cols[0], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const cy = (y0 + y1) / 2 + 2, hx = x0 + w * 0.62, hw = w * 0.3, hh = (y1 - y0) * 0.34;
+    // shaft
+    g.fillStyle = "#94a3b8"; g.fillRect(x0 + 2, cy - 5, hx - hw - x0, 10);
+    // hub
+    g.strokeStyle = "#c6a15b"; g.lineWidth = 2; g.beginPath(); g.roundRect(hx - hw, cy - hh, hw * 2, hh * 2, 8); g.stroke();
+    const travel = -S.pitch * hw * 0.3;
+    // rod & piston
+    g.strokeStyle = "#e5e7eb"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + 2, cy); g.lineTo(hx + travel, cy); g.stroke();
+    g.fillStyle = "#64748b"; g.fillRect(hx - hw * 0.55 + travel, cy - hh * 0.8, 6, hh * 1.6);
+    g.fillStyle = "#cbd5e1"; g.fillRect(hx + travel - 4, cy - hh * 0.45, 12, hh * 0.9);
+    // blades: pitch angle shown
+    const ang = -S.pitch * 0.6;
+    [-1, 1].forEach((s) => { g.save(); g.translate(hx, cy + s * hh); g.rotate(s < 0 ? ang : ang); g.fillStyle = "#c6a15b"; g.fillRect(-4, s < 0 ? -hh * 1.3 : 0, 8, hh * 1.3); g.restore(); });
+    fit(S.pitch > 0.15 ? "ahead" : S.pitch < -0.15 ? "astern" : "zero", x0 + 2, y1 - 1, 50, fs2 - 1.5, true, "left", "#fbbf24");
+  }
+  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14, y0 = small ? 22 : 25, y1 = H - (small ? 18 : 20);
+    const gx = x0 + 6, gw = w - 46, gy0 = y0 + 4, gy1 = y1 - 6, mid = (gy0 + gy1) / 2;
+    g.strokeStyle = C.mute; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, gy0); g.lineTo(gx, gy1); g.lineTo(gx + gw, gy1); g.stroke();
+    g.setLineDash([3, 3]); g.beginPath(); g.moveTo(gx, mid); g.lineTo(gx + gw, mid); g.stroke(); g.setLineDash([]);
+    const X = (t) => gx + (t / 36) * gw;
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 72; i++) { const t = (i / 72) * 35.999; const v = cppState(t).pitch; const y = mid - v * (mid - gy0); i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+    g.stroke();
+    g.strokeStyle = C.ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(tc), gy0); g.lineTo(X(tc), gy1); g.stroke();
+    fit("pitch " + Math.round(S.pitch * 100) + "%", gx + gw + 3, gy0 + 10, 44, fs2 - 1.5, true, "left", "#38bdf8");
+    fit("oil " + Math.round(S.oil * 100) + "%", gx + gw + 3, gy0 + 24, 44, fs2 - 1.5, true, "left", "#f59e0b");
+  }
+  const col = ["#38bdf8", "#a3e635", "#fb923c", "#f43f5e", "#fbbf24", "#a855f7"][st];
+  stagePanel26(g, cols, H, small, st, col, [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintCpp.cols = [0.38, 0.36, 0.26];
+export const makeCppHud = () => makeHud("controllablePitchPropeller", "cpp-hud", "🚲", "Hide / show diagram", paintCpp);
