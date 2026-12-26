@@ -610,17 +610,74 @@ export function buildSeatbeltRetractor() {
   K.add("pawl", extrude(ps, 0.006).translate(0, 0, -0.003), "red", pwG, "pw"); K.add("pawl", cyl(0.003, 0.012, 10).rotateX(Math.PI / 2), "steel", pw).position.set(0.075, CY - 0.05, 0.068);
   const pd = K.group("pendulum"); const pdG = new THREE.Group(); pdG.position.set(0.08, 0.07, 0.068); pd.add(pdG); K.add("pendulum", cyl(0.0018, 0.04, 8).translate(0, -0.02, 0), "steel", pdG); K.add("pendulum", new THREE.SphereGeometry(0.011, 20, 14), "brass", pdG, "b").position.y = -0.042;
   K.add("pendulum", cyl(0.016, 0.01, 24, 0.022, true), "dark", pd).position.set(0.08, 0.02, 0.068);
+  // ── v78 realistic ELR details: stamped U-frame with flanges, anchor bolt, bearings, flanged spool, spring cassette, toothed ratchet + pawl spring, vehicle pendulum cup & webbing-acceleration clutch ──
+  {
+    const steelF = "steel";
+    // frame: folded top flanges & stiffening ribs on both side plates, rear tie bar, anchor tongue with bolt hole + bolt
+    for (const z of [-0.06, 0.06]) {
+      const s = Math.sign(z);
+      K.add("frame", box(0.19, 0.006, 0.016), steelF, fr, "flg").position.set(0, 0.207, z + s * 0.006);
+      K.add("frame", box(0.006, 0.19, 0.012), steelF, fr, "flg").position.set(-0.097, 0.11, z + s * 0.004);
+      for (const x of [-0.06, 0.06]) K.add("frame", box(0.012, 0.15, 0.0025), steelF, fr, "rib").position.set(x, 0.11, z + s * 0.0042);
+      // spindle bearing bushings pressed into each side plate
+      K.add("frame", new THREE.TorusGeometry(0.016, 0.0035, 8, 24), "brass", fr, "brg").position.set(0, CY, z + s * 0.004);
+      // side-plate mounting screws for the mechanism covers
+      for (const [x, y] of [[-0.08, 0.19], [0.08, 0.19]]) K.add("frame", cyl(0.0035, 0.003, 10).rotateX(Math.PI / 2), "dark", fr, "scr").position.set(x, y, z + s * 0.0045);
+    }
+    K.add("frame", box(0.012, 0.018, 0.126), steelF, fr, "tie").position.set(-0.088, 0.19, 0);
+    K.add("frame", box(0.05, 0.07, 0.006), steelF, fr, "anch").position.set(0, -0.028, -0.077);
+    K.add("frame", new THREE.TorusGeometry(0.011, 0.0035, 8, 24), steelF, fr, "hole").position.set(0, -0.046, -0.074);
+    K.add("frame", cyl(0.009, 0.008, 6).rotateX(Math.PI / 2), "dark", fr, "bolt").position.set(0, -0.046, -0.069);
+    K.add("frame", cyl(0.014, 0.002, 20).rotateX(Math.PI / 2), steelF, fr, "wash").position.set(0, -0.046, -0.0735);
+    // webbing guide slot bar across the top front
+    K.add("frame", cyl(0.004, 0.12, 12).rotateX(Math.PI / 2), "black", fr).position.set(0.03, 0.2, 0);
+    for (const z of [-0.056, 0.056]) K.add("frame", box(0.012, 0.014, 0.004), steelF, fr, "gb").position.set(0.03, 0.2, z);
+    // spool: flanged drum with rivets, webbing slot bar, shaft collars
+    for (const z of [-0.05, 0.05]) for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; K.add("spool", cyl(0.0028, 0.002, 8).rotateX(Math.PI / 2), "steel", sG, "riv").position.set(Math.cos(a) * 0.06, Math.sin(a) * 0.06, z + Math.sign(z) * 0.003); }
+    K.add("spool", cyl(0.004, 0.096, 10).rotateX(Math.PI / 2), "steel", sG, "slot").position.set(0, -0.016, 0);
+    for (const z of [-0.064, 0.064]) K.add("spool", cyl(0.015, 0.006, 16).rotateX(Math.PI / 2), "brass", sG, "col").position.z = z;
+    // webbing: stitched edges and a folded sewn end loop
+    for (const z of [-0.0435, 0.0435]) K.add("webbing", box(0.0036, 0.17, 0.003), "white", strap, "st").position.set(0, 0, z);
+    // clockspring cassette: moulded cover with rim, centre arbor, outer spring anchor, cover screws
+    const csBack = K.add("clockSpring", cyl(0.064, 0.003, 48).rotateX(Math.PI / 2), "black", cs, "cb"); csBack.position.set(0, CY, -0.0825);
+    K.add("clockSpring", new THREE.TorusGeometry(0.062, 0.003, 8, 48), "black", cs, "rim").position.set(0, CY, -0.075);
+    K.add("clockSpring", cyl(0.009, 0.014, 14).rotateX(Math.PI / 2), "steel", csG, "arb").position.z = 0;
+    K.add("clockSpring", box(0.006, 0.012, 0.008), "steel", cs, "anc").position.set(0.058, CY, -0.075);
+    for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.5; K.add("clockSpring", cyl(0.003, 0.003, 10).rotateX(Math.PI / 2), "steel", cs, "scr").position.set(Math.cos(a) * 0.058, CY + Math.sin(a) * 0.058, -0.0855); }
+    // ratchet: hub boss & retaining circlip on the toothed locking wheel
+    K.add("ratchet", cyl(0.018, 0.008, 20).rotateX(Math.PI / 2), "steel", rG, "hub").position.z = 0.004;
+    K.add("ratchet", new THREE.TorusGeometry(0.013, 0.0015, 6, 20), "dark", rG, "clip").position.z = 0.0085;
+    // locking pawl: pivot boss on the frame, return torsion spring, engagement tip
+    K.add("pawl", cyl(0.006, 0.006, 12).rotateX(Math.PI / 2), "dark", pw, "boss").position.set(0.075, CY - 0.05, 0.0625);
+    K.add("pawl", helix(0.0065, 0.006, 3, 0.0009).rotateX(Math.PI / 2), "steel", pw, "spr").position.set(0.075, CY - 0.05, 0.074);
+    K.add("pawl", box(0.004, 0.012, 0.0015), "steel", pw, "sprl").position.set(0.084, CY - 0.05, 0.077);
+    // vehicle-deceleration sensor: weighted pendulum standing in a conical cup, sensor housing bracket, actuating lever to the pawl
+    K.add("pendulum", cyl(0.024, 0.003, 24), "dark", pd, "cupb").position.set(0.08, 0.014, 0.068);
+    K.add("pendulum", box(0.05, 0.004, 0.03), "steel", pd, "brk").position.set(0.078, 0.011, 0.066);
+    K.add("pendulum", box(0.006, 0.06, 0.004), "steel", pd, "brk2").position.set(0.098, 0.04, 0.058);
+    K.add("pendulum", cyl(0.0025, 0.006, 10).rotateX(Math.PI / 2), "steel", pd, "pv").position.set(0.08, 0.07, 0.068);
+    K.add("pendulum", box(0.03, 0.003, 0.004), "red", pdG, "lev").position.set(-0.012, -0.002, 0.004);
+    // webbing-acceleration sensor: centrifugal clutch disc on the spool with flyweight pawl & spring, internal-tooth locking ring
+    const clG = new THREE.Group(); clG.position.set(0, CY, 0.079); rG.add(clG);
+    K.add("ratchet", cyl(0.03, 0.003, 32).rotateX(Math.PI / 2), "white", clG, "cld").position.z = 0;
+    const fp = K.add("ratchet", box(0.018, 0.005, 0.003), "brass", clG, "fly"); fp.position.set(0.012, 0.014, 0.003); fp.rotation.z = 0.5;
+    K.add("ratchet", cyl(0.002, 0.005, 8).rotateX(Math.PI / 2), "steel", clG, "fpin").position.set(0.004, 0.02, 0.003);
+    K.add("ratchet", helix(0.003, 0.004, 3, 0.0006).rotateX(Math.PI / 2), "steel", clG, "fspr").position.set(0.004, 0.02, 0.005);
+    K.add("ratchet", new THREE.TorusGeometry(0.036, 0.0025, 8, 40), "dark", rt, "ring").position.set(0, CY, 0.08);
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; const tt = K.add("ratchet", box(0.004, 0.003, 0.004), "dark", rt, "rt"); tt.position.set(Math.cos(a) * 0.0335, CY + Math.sin(a) * 0.0335, 0.08); tt.rotation.z = a; }
+    K.add("ratchet", box(0.012, 0.03, 0.004), "dark", rt, "rb").position.set(0.0, CY - 0.048, 0.08);
+  }
   const st = { pull: 0, ret: 0, brake: 0 };
   K.flow({ pts: [[0.03, 0.24, 0.06], [0.03, 0.32, 0.06]], c0: 0xff6a3a, n: 3, speed: 0.08, size: 0.016, active: () => st.pull });
   K.flow({ pts: [[0.03, 0.32, 0.06], [0.03, 0.24, 0.06]], c0: 0x3a8aff, n: 3, speed: 0.08, size: 0.016, active: () => st.ret });
   K.flow({ pts: [[0.21, 0.06, 0.1], [0.11, 0.06, 0.1]], c0: 0xff3a3a, n: 3, speed: 0.08, size: 0.02, active: () => st.brake });
   const lb = [
-    mkLabel13(K.root, "SMOOTH WEBBING PULL", "#38bdf8", 0.0, 0.31, 0.02, 0.20),
-    mkLabel13(K.root, "CLOCK SPRING COILS", "#38bdf8", -0.14, 0.22, -0.08, 0.20),
-    mkLabel13(K.root, "AUTO SLACK REWIND", "#3ae07a", 0.0, 0.31, 0.02, 0.20),
-    mkLabel13(K.root, "0.85g BRAKE JOLT!", "#ff3a3a", 0.15, 0.09, 0.09, 0.19),
-    mkLabel13(K.root, "PAWL LOCKS RATCHET!", "#ff3a3a", 0.12, 0.22, 0.09, 0.21),
-    mkLabel13(K.root, "SETTLES & UNLOCKS", "#3ae07a", 0.11, 0.22, 0.08, 0.20),
+    mkLabel77(K.root, "SMOOTH WEBBING PULL", "#38bdf8", 0.0, 0.29, 0.02, 0.20),
+    mkLabel77(K.root, "CLOCK SPRING COILS", "#38bdf8", 0.0, 0.29, -0.08, 0.20),
+    mkLabel77(K.root, "AUTO SLACK REWIND", "#3ae07a", 0.0, 0.29, 0.02, 0.20),
+    mkLabel77(K.root, "0.85g BRAKE JOLT!", "#ff3a3a", 0.0, 0.29, 0.09, 0.19),
+    mkLabel77(K.root, "PAWL LOCKS RATCHET!", "#ff3a3a", 0.0, 0.29, 0.09, 0.21),
+    mkLabel77(K.root, "SETTLES & UNLOCKS", "#3ae07a", 0.0, 0.29, 0.08, 0.20),
   ];
   const hud = makeSeatbeltRetractorHud();
   const CAMS = [
@@ -641,7 +698,7 @@ export function buildSeatbeltRetractor() {
       const tilt = S.tilt * 0.62; pdG.rotation.z = tilt; pwG.rotation.z = -tilt * 0.9;
       setEm(K.mat("pendulum", "brass", "b"), [1.0, 0.55, 0.1], ph === 3 ? 0.75 : 0);
       setEm(K.mat("pawl", "red", "pw"), [1.0, 0.2, 0.2], S.locked ? 0.85 : 0);
-      fadeLb13(lb, ph); hud.draw(p);
+      fadeLb13(lb, ph); fitLabels77(lb, ph); hud.draw(p);
     } };
 }
 
@@ -762,6 +819,57 @@ export function buildWaterDispenser() {
   const cupFillMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, roughness: 0.1 });
   const cupFill = new THREE.Mesh(cyl(0.021, 0.052, 18), cupFillMat); cupFill.position.set(0, 0.078, 0.095); spG.add(cupFill);
 
+  // ── v78 realistic details: cabinet frame & feet, bottle receiver collar, drip-tray grate frame, insulated hot tank + vent + thermostat, copper evaporator, compressor mounts, condenser loop, silicone tubing manifold, spigot levers ──
+  {
+    // cabinet: corner frame posts, rubber feet, rear ventilation louvres, top bottle receiver / supply collar with piercing pin
+    for (const [x, z] of [[-0.19, -0.138], [0.19, -0.138], [-0.19, 0.138], [0.19, 0.138]]) K.add("cabinet", box(0.014, 0.54, 0.014), "steel", cabG, "post").position.set(x, 0.29, z);
+    for (const [x, z] of [[-0.16, -0.11], [0.16, -0.11], [-0.16, 0.11], [0.16, 0.11]]) K.add("cabinet", cyl(0.014, 0.008, 14), "black", cabG, "foot").position.set(x, -0.004, z);
+    for (let i = 0; i < 6; i++) K.add("cabinet", box(0.16, 0.004, 0.003), "dark", cabG, "lv").position.set(0.06, 0.06 + i * 0.014, -0.1515);
+    K.add("cabinet", cyl(0.075, 0.03, 36, 0.06), "white", cabG, "collar").position.set(-0.02, 0.59, -0.02);
+    K.add("cabinet", new THREE.TorusGeometry(0.074, 0.005, 8, 40).rotateX(Math.PI / 2), "steel", cabG, "cring").position.set(-0.02, 0.604, -0.02);
+    K.add("cabinet", cyl(0.012, 0.03, 16), "steel", cabG, "pin").position.set(-0.02, 0.585, -0.02);
+    K.add("cabinet", cyl(0.004, 0.02, 10), "dark", cabG, "pintip").position.set(-0.02, 0.608, -0.02);
+    // drip tray: stainless grate frame rails and tray lip
+    for (const z of [0.048, 0.142]) K.add("cabinet", box(0.30, 0.005, 0.006), "steel", cabG, "gr").position.set(0, 0.049, z);
+    K.add("cabinet", box(0.324, 0.008, 0.004), "steel", cabG, "lip").position.set(0, 0.044, 0.151);
+    // float valve: supply collar nut & chamber lid
+    K.add("floatValve", cyl(0.014, 0.01, 6).rotateZ(Math.PI / 2), "brass", fvG, "nut").position.set(-0.19, 0.495, -0.02);
+    K.add("floatValve", box(0.076, 0.005, 0.076), "white", fvG, "lid").position.set(-0.125, 0.463, -0.02);
+    // hot tank: insulation jacket bands, top flange with bolts, steam vent pipe, bimetallic thermostat with terminals
+    for (const y of [0.37, 0.485]) K.add("hotTank", new THREE.TorusGeometry(0.064, 0.003, 8, 36).rotateX(Math.PI / 2), "white", htG, "ins").position.set(0, y, -0.02);
+    K.add("hotTank", cyl(0.07, 0.006, 36), "steel", htG, "tfl").position.set(0, 0.507, -0.02);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; K.add("hotTank", cyl(0.0035, 0.008, 6), "dark", htG, "tb").position.set(Math.cos(a) * 0.064, 0.511, -0.02 + Math.sin(a) * 0.064); }
+    K.add("hotTank", tube([[0.03, 0.512, -0.02], [0.03, 0.545, -0.02], [0.03, 0.55, -0.06], [0.03, 0.50, -0.11]], 0.004), "steel", htG);
+    K.add("hotTank", rbox(0.026, 0.014, 0.022, 0.003), "black", htG, "thm").position.set(-0.03, 0.515, -0.02);
+    for (const x of [-0.038, -0.022]) K.add("hotTank", box(0.003, 0.008, 0.006), "brass", htG, "term").position.set(x, 0.525, -0.02);
+    K.add("hotTank", cyl(0.02, 0.006, 24), "steel", htG, "hfl").position.set(0, 0.345, -0.02);
+    // heat exchanger: end caps and compression fittings
+    for (const y of [0.343, 0.494]) K.add("heatExchanger", cyl(0.039, 0.008, 24), "brass", hxG, "cap").position.set(0.125, y, -0.01);
+    // warm tank: lid flange & clamp band
+    K.add("warmTank", cyl(0.058, 0.006, 28), "steel", wtG, "lid").position.set(-0.105, 0.317, -0.015);
+    K.add("warmTank", new THREE.TorusGeometry(0.056, 0.0025, 8, 32).rotateX(Math.PI / 2), "dark", wtG, "band").position.set(-0.105, 0.25, -0.015);
+    // cold tank: copper evaporator coil (recolour) with copper suction/capillary connections, lid, insulation band
+    K.mat("coldTank", "blue", "ev").color.set(0xd27a45);
+    K.add("coldTank", tube([[0.115, 0.306, 0.045], [0.15, 0.32, 0.02], [0.16, 0.25, -0.05], [0.13, 0.15, -0.068]], 0.0035), "copper", ctG);
+    K.add("coldTank", cyl(0.06, 0.006, 28), "steel", ctG, "lid").position.set(0.115, 0.317, -0.015);
+    // compressor: rubber mounting feet, terminal cover, condenser copper loop & fan guard
+    for (const [dx, dz] of [[-0.035, -0.03], [0.035, -0.03], [0, 0.038]]) { K.add("compressor", cyl(0.008, 0.012, 12), "black", cmpG, "mnt").position.set(0.095 + dx, 0.036, -0.068 + dz); K.add("compressor", cyl(0.004, 0.014, 8), "steel", cmpG, "mb").position.set(0.095 + dx, 0.04, -0.068 + dz); }
+    K.add("compressor", rbox(0.03, 0.026, 0.012, 0.003), "black", cmpG, "tc").position.set(0.095, 0.09, -0.018);
+    K.add("compressor", tube([[0.06, 0.12, -0.068], [0.03, 0.14, -0.09], [0.0, 0.13, -0.098]], 0.003), "copper", cmpG);
+    K.add("compressor", new THREE.TorusGeometry(0.04, 0.0018, 6, 32), "steel", cmpG, "guard").position.set(-0.065, 0.092, -0.066);
+    for (const a of [0, Math.PI / 3, (2 * Math.PI) / 3]) { const gd = K.add("compressor", box(0.08, 0.0018, 0.0018), "steel", cmpG, "guard"); gd.position.set(-0.065, 0.092, -0.066); gd.rotation.z = a; }
+    K.add("compressor", box(0.15, 0.006, 0.04), "dark", cmpG, "cbase").position.set(-0.02, 0.03, -0.09);
+    // spigots: lever handles with pivots, outlet nozzles, silicone tubing manifold from each tank
+    for (let i = 0; i < 3; i++) {
+      const tx = tapXs[i];
+      K.add("spigots", cyl(0.003, 0.04, 10).rotateZ(Math.PI / 2), "steel", spG, "pv").position.set(tx, 0.194, 0.104);
+      K.add("spigots", cyl(0.0085, 0.008, 14), "dark", spG, "noz").position.set(tx, 0.138, 0.095);
+    }
+    K.add("spigots", tube([[0.0, 0.35, 0.03], [-0.03, 0.27, 0.06], [-0.078, 0.21, 0.075], [-0.078, 0.19, 0.08]], 0.005), "clearPlastic", spG);
+    K.add("spigots", tube([[-0.105, 0.20, 0.03], [-0.06, 0.20, 0.06], [0.0, 0.20, 0.07], [0.0, 0.19, 0.08]], 0.005), "clearPlastic", spG);
+    K.add("spigots", tube([[0.115, 0.195, 0.03], [0.10, 0.19, 0.06], [0.078, 0.20, 0.07], [0.078, 0.19, 0.08]], 0.005), "clearPlastic", spG);
+    for (const tx of tapXs) K.add("spigots", cyl(0.0075, 0.006, 12), "steel", spG, "clamp").position.set(tx, 0.191, 0.08);
+  }
   // Animated Kit.flow streams!
   K.flow({ pts: [[-0.175, 0.495, -0.02], [-0.125, 0.485, -0.02], [-0.125, 0.43, -0.02], [-0.04, 0.42, -0.02]], c0: 0x38bdf8, c1: 0x60a5fa, n: 10, speed: 0.18, size: 0.012, active: () => st.intake });
   K.flow({ pts: [[0.03, 0.48, -0.02], [0.125, 0.475, -0.01], [0.125, 0.415, -0.01], [0.125, 0.345, -0.01], [0.02, 0.30, -0.01], [-0.095, 0.295, -0.01]], c0: 0xef4444, c1: 0xf59e0b, n: 16, speed: 0.22, size: 0.012, active: () => st.hx });
@@ -772,12 +880,12 @@ export function buildWaterDispenser() {
 
   // Zero-linger 3D step labels
   const lb = [
-    mkLabel13(K.root, "FLOAT VALVE REFILL", "#38bdf8", -0.125, 0.545, 0.04, 0.22),
-    mkLabel13(K.root, "100°C BOIL STERILIZE", "#ef4444", 0.0, 0.545, 0.04, 0.23),
-    mkLabel13(K.root, "HX COOLS 98→42°C", "#f59e0b", 0.125, 0.51, 0.06, 0.22),
-    mkLabel13(K.root, "BOILED WARM & COLD", "#fbbf24", 0.0, 0.34, 0.06, 0.23),
-    mkLabel13(K.root, "COMPRESSOR CHILL 8°C", "#22d3ee", 0.11, 0.34, 0.06, 0.23),
-    mkLabel13(K.root, "3-TEMP + CHILD LOCK", "#3ae07a", 0.0, 0.245, 0.13, 0.23),
+    mkLabel77(K.root, "FLOAT VALVE REFILL", "#38bdf8", -0.02, 0.68, 0.0, 0.22),
+    mkLabel77(K.root, "100°C BOIL STERILIZE", "#ef4444", 0.0, 0.68, 0.0, 0.23),
+    mkLabel77(K.root, "HX COOLS 98→42°C", "#f59e0b", 0.0, 0.68, 0.0, 0.22),
+    mkLabel77(K.root, "BOILED WARM & COLD", "#fbbf24", 0.0, 0.68, 0.0, 0.23),
+    mkLabel77(K.root, "COMPRESSOR CHILL 8°C", "#22d3ee", 0.0, 0.68, 0.0, 0.23),
+    mkLabel77(K.root, "3-TEMP + CHILD LOCK", "#3ae07a", 0.0, 0.68, 0.06, 0.23),
   ];
 
   const hud = makeWaterDispenserHud();
@@ -851,7 +959,7 @@ export function buildWaterDispenser() {
         cupFill.scale.y = 0.22; cupFill.position.y = 0.059; cupFillMat.color.setHex(0x38bdf8);
       }
 
-      fadeLb13(lb, ph);
+      fadeLb13(lb, ph); fitLabels77(lb, ph);
       hud.draw(p);
     }
   };

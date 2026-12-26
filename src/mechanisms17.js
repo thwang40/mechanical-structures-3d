@@ -23,6 +23,89 @@ const fadeLb17 = (arr, ph) => arr.forEach((l, i) => {
   else l.material.opacity = 0;
 });
 
+// ── v78 auto-sized, viewport-fitted step labels ──
+const LABEL_CAM78 = { cam: null };
+function mkLabel78(parent, text, color, x, y, z, w = 0.24) {
+  const m = document.createElement("canvas").getContext("2d"); m.font = "bold 44px system-ui, sans-serif";
+  const tw = m.measureText(text).width;
+  const cw = Math.ceil(tw + 64), ch = 104;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.84)"; g.strokeStyle = color; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 26); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 44px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, cw / 2, ch / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  const ww = w * (cw / 256) * 0.92;
+  s.scale.set(ww, ww * ch / cw, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {};
+  s.userData.aspect = cw / ch;
+  s.onBeforeRender = (renderer, scene, cam) => { LABEL_CAM78.cam = cam; };
+  parent.add(s); return s;
+}
+const _lv78 = new THREE.Vector3(), _lr78 = new THREE.Vector3(), _lu78 = new THREE.Vector3();
+function fitLabels78(arr, ph) {
+  const cam = LABEL_CAM78.cam;
+  if (!cam || typeof window === "undefined") return;
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
+  if (mob) {
+    const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+  }
+  for (const sel of [".topbar", "#mechbar"]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+  }
+  if (!mob) {
+    for (const sel of ["#sidebar", "#info"]) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+    }
+    const sb = document.getElementById("stepbar");
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+  }
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  _lr78.set(e[0], e[1], e[2]).normalize(); _lu78.set(e[4], e[5], e[6]).normalize();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+  arr.forEach((l, i) => {
+    if (!l.userData.base) l.userData.base = l.position.clone();
+    l.position.copy(l.userData.base);
+    if (i !== ph) return;
+    l.updateWorldMatrix(true, false);
+    l.getWorldPosition(_lv78);
+    const dist = cam.position.distanceTo(_lv78);
+    const wpp = (2 * dist * tanH) / H;
+    const aspect = l.userData.aspect || 2.6;
+    if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
+    l.scale.copy(l.userData.baseScale);
+    let sw = l.scale.x;
+    if (mob) { const want = Math.min(230, (x1 - x0) * 0.62) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
+    const maxW = (x1 - x0 - 6) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const hw = sw / 2, hh = sw / aspect / 2;
+    const p = _lv78.clone().project(cam);
+    const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+    let dx = 0, dy = 0;
+    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
+    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
+    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
+    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (dx || dy) {
+      const wp = l.parent;
+      const a = _lr78.clone().multiplyScalar(dx * wpp).addScaledVector(_lu78, dy * wpp);
+      if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
+      l.position.add(a);
+    }
+  });
+
+}
+
+
 function glowMat(c, o = 0.45) {
   return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 }
@@ -247,13 +330,69 @@ export function buildWindowsLaptop() {
   const wifiGlow = glow(dispG, new THREE.RingGeometry(0.015, 0.032, 20), 0x3ae07a, 0.0);
   wifiGlow.position.set(0, 0.268, 0.008);
 
+  // ── v78 realistic details: CNC aluminium unibody base with side walls, rubber feet, port cutouts, PCB components, VRM capacitors, SO-DIMM/M.2 connectors, vapor chamber & finned radiators, battery BMS, scissor keyboard & glass touchpad, webcam ──
+  {
+    const alu = K.mat("chassis", "steel", "alu"); alu.color.set(0xb9c0ca);
+    // unibody side walls (left/right/front) with port cutout frames
+    for (const sx of [-0.208, 0.208]) own(K, "chassis", new THREE.Mesh(box(0.005, 0.026, 0.28), alu), chassisG).position.set(sx, 0.017, 0);
+    own(K, "chassis", new THREE.Mesh(box(0.42, 0.026, 0.005), alu), chassisG).position.set(0, 0.017, 0.1385);
+    own(K, "chassis", new THREE.Mesh(box(0.42, 0.026, 0.005), alu), chassisG).position.set(0, 0.017, -0.1385);
+    // side port cutouts: USB-C, HDMI, audio jack on left; USB-A, USB-C on right
+    for (const [sx, z, w] of [[-0.2108, -0.08, 0.014], [-0.2108, -0.052, 0.02], [-0.2108, -0.024, 0.008], [0.2108, -0.08, 0.018], [0.2108, -0.052, 0.014]]) own(K, "chassis", new THREE.Mesh(box(0.0012, 0.007, w), K.mat("chassis", "black", "port")), chassisG).position.set(sx, 0.016, z);
+    // rubber feet
+    for (const [x, z] of [[-0.18, -0.11], [0.18, -0.11], [-0.18, 0.11], [0.18, 0.11]]) own(K, "chassis", new THREE.Mesh(rbox(0.036, 0.003, 0.01, 0.0012), K.mat("chassis", "black", "foot")), chassisG).position.set(x, -0.0015, z);
+    // bottom case screws
+    for (const [x, z] of [[-0.19, -0.125], [0.19, -0.125], [-0.19, 0.125], [0.19, 0.125], [0, 0.125], [0, -0.125]]) own(K, "chassis", new THREE.Mesh(cyl(0.0028, 0.001, 8), K.mat("chassis", "dark", "scr")), chassisG).position.set(x, -0.0005, z);
+    // scissor-switch keyboard: individual keycaps with backlight gap
+    const kcMat = K.mat("chassis", "black", "kc");
+    const rows = [[14, -0.062], [14, -0.037], [13, -0.012], [13, 0.013]];
+    for (const [n, z] of rows) for (let i = 0; i < n; i++) { const kw = 0.0215; own(K, "chassis", new THREE.Mesh(rbox(kw - 0.003, 0.003, 0.02, 0.0008), kcMat), chassisG).position.set(-(n * kw) / 2 + kw / 2 + i * kw, 0.0345, z); }
+    own(K, "chassis", new THREE.Mesh(rbox(0.11, 0.0025, 0.02, 0.0008), kcMat), chassisG).position.set(0, 0.0345, 0.036);
+    // glass touchpad with rim
+    own(K, "chassis", new THREE.Mesh(rbox(0.112, 0.0015, 0.07, 0.0006), K.mat("chassis", "dark", "glass")), chassisG).position.set(0, 0.0335, 0.088);
+    // motherboard: dark PCB, standoffs, SMD capacitors, chipset
+    K.mat("motherboard", "green", "pcb").color.set(0x16213a);
+    for (const [x, z] of [[-0.17, -0.11], [0.17, -0.11], [-0.17, 0.015], [0.17, 0.015]]) own(K, "motherboard", new THREE.Mesh(cyl(0.004, 0.004, 10), K.mat("motherboard", "brass", "so")), mbG).position.set(x, 0.0085, z);
+    for (let i = 0; i < 6; i++) own(K, "motherboard", new THREE.Mesh(cyl(0.004, 0.009, 12), K.mat("motherboard", "dark", "cap")), mbG).position.set(-0.085 + i * 0.016, 0.0175, -0.08);
+    for (let i = 0; i < 10; i++) own(K, "motherboard", new THREE.Mesh(box(0.004, 0.002, 0.0025), K.mat("motherboard", "brass", "smd")), mbG).position.set(-0.15 + i * 0.012, 0.014, -0.0);
+    own(K, "motherboard", new THREE.Mesh(box(0.024, 0.003, 0.024), K.mat("motherboard", "dark", "pch")), mbG).position.set(0.15, 0.0145, -0.03);
+    // battery: foil-wrapped cells with printed label bands, BMS board & ribbon to motherboard
+    for (let i = 0; i < 4; i++) own(K, "battery", new THREE.Mesh(box(0.07, 0.0008, 0.03), K.mat("battery", "steel", "lbl")), battG).position.set(-0.132 + i * 0.088, 0.0198, 0.075);
+    own(K, "battery", new THREE.Mesh(box(0.05, 0.003, 0.016), K.mat("battery", "blued", "bms")), battG).position.set(-0.045, 0.015, 0.026);
+    for (let i = 0; i < 3; i++) own(K, "battery", new THREE.Mesh(box(0.006, 0.002, 0.006), K.mat("battery", "dark", "bmsi")), battG).position.set(-0.06 + i * 0.015, 0.0175, 0.026);
+    own(K, "battery", new THREE.Mesh(box(0.018, 0.0012, 0.03), K.mat("battery", "orange", "rib")), battG).position.set(-0.045, 0.0165, 0.004);
+    // NVMe: M.2 socket body, retention screw standoff, controller chip
+    own(K, "nvmeSsd", new THREE.Mesh(box(0.012, 0.006, 0.03), K.mat("nvmeSsd", "black", "m2")), ssdG).position.set(0.07, 0.015, 0.006);
+    own(K, "nvmeSsd", new THREE.Mesh(cyl(0.0035, 0.004, 10), K.mat("nvmeSsd", "brass", "sto")), ssdG).position.set(0.158, 0.014, 0.006);
+    own(K, "nvmeSsd", new THREE.Mesh(cyl(0.0025, 0.0015, 8), K.mat("nvmeSsd", "steel", "scr")), ssdG).position.set(0.158, 0.0195, 0.006);
+    own(K, "nvmeSsd", new THREE.Mesh(box(0.012, 0.0025, 0.012), K.mat("nvmeSsd", "dark", "ctl")), ssdG).position.set(0.083, 0.018, 0.006);
+    // SO-DIMM: slot housings with end latches
+    for (let s = 0; s < 2; s++) { const zOff = -0.002 + s * 0.032; own(K, "ramSlots", new THREE.Mesh(box(0.08, 0.004, 0.004), K.mat("ramSlots", "black", "slot")), ramG).position.set(-0.115, 0.0135, zOff - 0.0145);
+      for (const sx of [-0.156, -0.074]) own(K, "ramSlots", new THREE.Mesh(box(0.005, 0.006, 0.028), K.mat("ramSlots", "steel", "latch")), ramG).position.set(sx, 0.016, zOff); }
+    // CPU/GPU: substrate capacitors around dies
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; own(K, "cpuGpu", new THREE.Mesh(box(0.003, 0.002, 0.002), K.mat("cpuGpu", "brass", "mlcc")), dieG).position.set(-0.042 + Math.cos(a) * 0.018, 0.018, -0.048 + Math.sin(a) * 0.015); }
+    // cooling: flattened copper heat pipes routed to fin stacks, vapor chamber plate, finned exhaust radiators, fan scroll housings
+    own(K, "coolingSystem", new THREE.Mesh(box(0.13, 0.003, 0.07), cuMat), coolG).position.set(0.002, 0.0245, -0.048);
+    for (const sx of [-1, 1]) {
+      const hp = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.1, 0.023, -0.049), new THREE.Vector3(sx * 0.13, 0.023, -0.07), new THREE.Vector3(sx * 0.142, 0.02, -0.11), new THREE.Vector3(sx * 0.142, 0.018, -0.128)]);
+      own(K, "coolingSystem", new THREE.Mesh(new THREE.TubeGeometry(hp, 20, 0.004, 10, false), cuMat), coolG);
+      for (let i = 0; i < 16; i++) own(K, "coolingSystem", new THREE.Mesh(box(0.0015, 0.012, 0.016), K.mat("coolingSystem", "copper", "fin")), coolG).position.set(sx * 0.142 - 0.034 + i * 0.0045, 0.018, -0.128);
+      own(K, "coolingSystem", new THREE.Mesh(new THREE.TorusGeometry(0.041, 0.0025, 6, 32, Math.PI * 1.6).rotateX(Math.PI / 2), K.mat("coolingSystem", "dark", "scroll")), coolG).position.set(sx * 0.142, 0.018, -0.088);
+    }
+    // display: thin bezel frame, webcam module with lens & status LED, lid rubber bumpers
+    own(K, "display", new THREE.Mesh(cyl(0.0035, 0.0015, 14).rotateX(Math.PI / 2), K.mat("display", "black", "cam")), dispG).position.set(0, 0.262, 0.0072);
+    own(K, "display", new THREE.Mesh(cyl(0.0018, 0.0016, 10).rotateX(Math.PI / 2), K.mat("display", "blued", "lens")), dispG).position.set(0, 0.262, 0.0082);
+    own(K, "display", new THREE.Mesh(cyl(0.0012, 0.0016, 8).rotateX(Math.PI / 2), K.mat("display", "white", "led")), dispG).position.set(0.012, 0.262, 0.0076);
+    for (const sx of [-0.19, 0.19]) own(K, "display", new THREE.Mesh(cyl(0.004, 0.0012, 10).rotateX(Math.PI / 2), K.mat("display", "black", "bump")), dispG).position.set(sx, 0.012, 0.0072);
+    for (const sx of [-0.03, 0.03]) own(K, "display", new THREE.Mesh(cyl(0.008, 0.03, 14).rotateZ(Math.PI / 2), K.mat("display", "dark", "hinge2")), dispG).position.set(sx, 0, 0);
+  }
   const lb = [
-    mkLabel17(K.root, "BATTERY & VRM RAIL", "#22c55e", -0.05, 0.12, 0.06, 0.17),
-    mkLabel17(K.root, "M.2 NVMe PCIe SSD", "#a855f7", 0.12, 0.12, 0.01, 0.17),
-    mkLabel17(K.root, "SO-DIMM + x86/dGPU", "#3b82f6", -0.02, 0.12, -0.04, 0.17),
-    mkLabel17(K.root, "COPPER HEAT PIPES", "#f97316", 0.0, 0.12, -0.06, 0.17),
-    mkLabel17(K.root, "DUAL BLOWER EXHAUST", "#38bdf8", 0.0, 0.12, -0.14, 0.17),
-    mkLabel17(K.root, "HIGH-Hz SCREEN & Wi-Fi", "#3ae07a", 0.0, 0.30, -0.16, 0.17),
+    mkLabel78(K.root, "BATTERY & VRM RAIL", "#22c55e", 0.0, 0.40, 0.10, 0.20),
+    mkLabel78(K.root, "M.2 NVMe PCIe SSD", "#a855f7", 0.0, 0.40, 0.10, 0.20),
+    mkLabel78(K.root, "SO-DIMM + x86/dGPU", "#3b82f6", 0.0, 0.40, 0.10, 0.20),
+    mkLabel78(K.root, "COPPER HEAT PIPES", "#f97316", 0.0, 0.40, 0.10, 0.20),
+    mkLabel78(K.root, "DUAL BLOWER EXHAUST", "#38bdf8", 0.0, 0.40, 0.10, 0.20),
+    mkLabel78(K.root, "HIGH-Hz SCREEN & Wi-Fi", "#3ae07a", 0.0, 0.40, -0.16, 0.20),
   ];
 
   const hud = makeWindowsLaptopHud();
@@ -298,7 +437,7 @@ export function buildWindowsLaptop() {
         lastDraw = bucket;
         scr.draw(0.45 + 0.55 * S.dispOn, clamp(S.cpuLoad, 0.25, 0.95));
       }
-      fadeLb17(lb, ph);
+      fadeLb17(lb, ph); fitLabels78(lb, ph);
       hud.draw(p);
     },
   };

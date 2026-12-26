@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Kit, cyl, box, rbox, sm, clamp, TAU } from "./mechanisms.js";
+import { Kit, cyl, box, rbox, sm, clamp, TAU, helix, tube } from "./mechanisms.js";
 import {
   DLP_T, DLP_STEPS, dlpProjectorState, makeDlpProjectorHud,
   LCD_T, LCD_STEPS, lcdProjectorState, makeLcdProjectorHud,
@@ -21,6 +21,89 @@ const fadeLb16 = (arr, ph) => arr.forEach((l, i) => {
   if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18;
   else l.material.opacity = 0;
 });
+
+// ── v78 auto-sized, viewport-fitted step labels ──
+const LABEL_CAM78 = { cam: null };
+function mkLabel78(parent, text, color, x, y, z, w = 0.24) {
+  const m = document.createElement("canvas").getContext("2d"); m.font = "bold 44px system-ui, sans-serif";
+  const tw = m.measureText(text).width;
+  const cw = Math.ceil(tw + 64), ch = 104;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.84)"; g.strokeStyle = color; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 26); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 44px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, cw / 2, ch / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  const ww = w * (cw / 256) * 0.92;
+  s.scale.set(ww, ww * ch / cw, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {};
+  s.userData.aspect = cw / ch;
+  s.onBeforeRender = (renderer, scene, cam) => { LABEL_CAM78.cam = cam; };
+  parent.add(s); return s;
+}
+const _lv78 = new THREE.Vector3(), _lr78 = new THREE.Vector3(), _lu78 = new THREE.Vector3();
+function fitLabels78(arr, ph) {
+  const cam = LABEL_CAM78.cam;
+  if (!cam || typeof window === "undefined") return;
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
+  if (mob) {
+    const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+  }
+  for (const sel of [".topbar", "#mechbar"]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+  }
+  if (!mob) {
+    for (const sel of ["#sidebar", "#info"]) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+    }
+    const sb = document.getElementById("stepbar");
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+  }
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  _lr78.set(e[0], e[1], e[2]).normalize(); _lu78.set(e[4], e[5], e[6]).normalize();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+  arr.forEach((l, i) => {
+    if (!l.userData.base) l.userData.base = l.position.clone();
+    l.position.copy(l.userData.base);
+    if (i !== ph) return;
+    l.updateWorldMatrix(true, false);
+    l.getWorldPosition(_lv78);
+    const dist = cam.position.distanceTo(_lv78);
+    const wpp = (2 * dist * tanH) / H;
+    const aspect = l.userData.aspect || 2.6;
+    if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
+    l.scale.copy(l.userData.baseScale);
+    let sw = l.scale.x;
+    if (mob) { const want = Math.min(230, (x1 - x0) * 0.62) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
+    const maxW = (x1 - x0 - 6) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const hw = sw / 2, hh = sw / aspect / 2;
+    const p = _lv78.clone().project(cam);
+    const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+    let dx = 0, dy = 0;
+    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
+    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
+    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
+    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (dx || dy) {
+      const wp = l.parent;
+      const a = _lr78.clone().multiplyScalar(dx * wpp).addScaledVector(_lu78, dy * wpp);
+      if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
+      l.position.add(a);
+    }
+  });
+
+}
+
 
 function glowMat(c, o = 0.45) {
   return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
@@ -219,6 +302,50 @@ export function buildDlpProjector() {
     const a = (i / 8) * TAU; b.position.set(Math.cos(a) * 0.022, 0, Math.sin(a) * 0.022); b.rotation.y = -a + 0.45;
   }
 
+  // ── v78 realistic details: chassis feet/screws/vents, lamp module housing & leads, integrator rod frame, color-wheel index sensor, TIR prism, DMD ceramic package pins & finned heatsink, lens focus/zoom rings & flange, blower scroll ──
+  {
+    for (const [x, z] of [[-0.23, -0.14], [0.21, -0.14], [-0.23, 0.12], [0.21, 0.12]]) K.add("chassis", cyl(0.014, 0.01, 16), "black", chG, "foot").position.set(x, 0.004, z);
+    for (const [x, z] of [[-0.24, -0.15], [0.22, -0.15], [-0.24, 0.13], [0.22, 0.13]]) K.add("chassis", cyl(0.004, 0.003, 10), "steel", chG, "scr").position.set(x, 0.028, z);
+    for (let i = 0; i < 8; i++) K.add("chassis", box(0.004, 0.05, 0.012), "dark", chG, "rv").position.set(-0.2 + i * 0.018, 0.124, -0.181);
+    K.add("chassis", rbox(0.07, 0.006, 0.03, 0.002), "dark", chG, "keys").position.set(-0.05, 0.229, -0.13);
+    for (let i = 0; i < 3; i++) K.add("chassis", cyl(0.005, 0.004, 12), "steel", chG, "btn").position.set(-0.075 + i * 0.024, 0.233, -0.13);
+    // lamp module: sheet-metal lamp housing cage, ceramic socket & power leads
+    for (const y of [0.07, 0.18]) K.add("lamp", box(0.07, 0.003, 0.11), "dark", lpG, "cage").position.set(-0.215, y, -0.06);
+    K.add("lamp", box(0.003, 0.11, 0.11), "dark", lpG, "cage").position.set(-0.252, 0.125, -0.06);
+    for (const z of [-0.112, -0.008]) K.add("lamp", box(0.07, 0.11, 0.003), "dark", lpG, "cage").position.set(-0.215, 0.125, z);
+    for (const dy of [-0.008, 0.008]) K.add("lamp", tube([[-0.253, 0.125 + dy, -0.06], [-0.262, 0.10 + dy, -0.09], [-0.25, 0.05, -0.14]], 0.0018), "red", lpG);
+    K.add("lamp", new THREE.TorusGeometry(0.052, 0.003, 8, 32).rotateY(Math.PI / 2), "steel", lpG, "rring").position.set(-0.178, 0.125, -0.06);
+    // integrator rod: optical frame rails holding the glass rod, relay lens after the rod
+    for (const y of [0.104, 0.146]) K.add("lightTunnel", box(0.07, 0.003, 0.05), "dark", ltG, "rail").position.set(-0.082, y, -0.06);
+    K.add("lightTunnel", cyl(0.02, 0.006, 24).rotateZ(Math.PI / 2), "glass", ltG, "relay").position.set(-0.03, 0.125, -0.06);
+    K.add("lightTunnel", new THREE.TorusGeometry(0.021, 0.0025, 8, 24).rotateY(Math.PI / 2), "dark", ltG, "rlr").position.set(-0.03, 0.125, -0.06);
+    // color wheel: optical index sensor straddling the wheel rim, motor mount bracket screws
+    K.add("colorWheel", rbox(0.012, 0.012, 0.022, 0.002), "black", cwG, "idx").position.set(0.008, 0.153, -0.06);
+    K.add("colorWheel", box(0.008, 0.02, 0.006), "dark", cwG, "idxb").position.set(0.008, 0.166, -0.075);
+    for (const dy of [-0.018, 0.018]) K.add("colorWheel", cyl(0.0025, 0.003, 8).rotateZ(Math.PI / 2), "steel", cwG, "ms").position.set(-0.027, 0.095 + dy, -0.06);
+    // TIR / relay prism assembly between color wheel and DMD, on a precision mount
+    const tirMat = new THREE.MeshPhysicalMaterial({ color: 0xdff3ff, roughness: 0.03, transparent: true, opacity: 0.42, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
+    const tirShape = new THREE.Shape(); tirShape.moveTo(-0.02, -0.018); tirShape.lineTo(0.022, -0.018); tirShape.lineTo(0.012, 0.02); tirShape.lineTo(-0.02, 0.02); tirShape.closePath();
+    const tirGeo = new THREE.ExtrudeGeometry(tirShape, { depth: 0.036, bevelEnabled: false }); tirGeo.translate(0, 0, -0.018);
+    own(K, "dmdChip", new THREE.Mesh(tirGeo, tirMat), dmdG).position.set(0.062, 0.125, -0.03);
+    K.add("dmdChip", box(0.05, 0.004, 0.044), "dark", dmdG, "tirb").position.set(0.062, 0.101, -0.03);
+    K.add("dmdChip", box(0.004, 0.024, 0.044), "dark", dmdG, "tirb").position.set(0.04, 0.112, -0.03);
+    // DMD: ceramic substrate package with pin grid, socket, finned heatsink with retention clip
+    K.add("dmdChip", rbox(0.092, 0.076, 0.004, 0.002), "white", dmdMount, "cer").position.set(0, 0, -0.015);
+    for (let i = 0; i < 9; i++) for (const sy of [-1, 1]) K.add("dmdChip", box(0.002, 0.006, 0.006), "brass", dmdMount, "pin").position.set(-0.04 + i * 0.01, sy * 0.037, -0.015);
+    for (let i = -3; i <= 3; i++) K.add("dmdChip", box(0.004, 0.054, 0.018), "copper", dmdMount, "fin").position.set(i * 0.0095, 0, -0.036);
+    K.add("dmdChip", box(0.07, 0.004, 0.004), "steel", dmdMount, "clip").position.set(0, 0.03, -0.03);
+    const dmdSock = K.add("dmdChip", box(0.096, 0.08, 0.003), "dark", dmdG, "sock");
+    dmdSock.position.set(0.118 + 0.028, 0.125, -0.06 - 0.028); dmdSock.rotation.y = -Math.PI / 4;
+    // projection lens: mounting flange with screws, separate knurled focus & zoom rings, internal glass elements
+    K.add("projLens", cyl(0.052, 0.006, 28).rotateX(Math.PI / 2), "dark", plG, "fl").position.set(0.118, 0.125, 0.066);
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.78; K.add("projLens", cyl(0.003, 0.004, 8).rotateX(Math.PI / 2), "steel", plG, "fs").position.set(0.118 + Math.cos(a) * 0.048, 0.125 + Math.sin(a) * 0.048, 0.069); }
+    K.add("projLens", cyl(0.049, 0.014, 28).rotateX(Math.PI / 2), "knurl", plG, "focus").position.set(0.118, 0.125, 0.112);
+    K.add("projLens", cyl(0.03, 0.005, 24).rotateX(Math.PI / 2), "glass", plG, "el").position.set(0.118, 0.125, 0.112);
+    // blower: scroll housing wall around the fan
+    K.add("projScreen", new THREE.TorusGeometry(0.046, 0.003, 6, 32, Math.PI * 1.6), "dark", psG, "scroll").position.set(-0.18, 0.058, 0.075);
+    K.add("projScreen", box(0.03, 0.003, 0.03), "dark", psG, "duct").position.set(-0.215, 0.058, 0.1);
+  }
   // Animated glowing light beams
   const beam1 = glow(K.root, cyl(0.022, 0.065, 16).rotateZ(Math.PI / 2), 0xfff8e1, 0.32);
   beam1.position.set(-0.172, 0.125, -0.06);
@@ -243,12 +370,12 @@ export function buildDlpProjector() {
 
   // Zero-linger 3D step labels
   const lb = [
-    mkLabel16(K.root, "PARABOLIC ARC LAMP", "#fbbf24", -0.20, 0.255, -0.06, 0.24),
-    mkLabel16(K.root, "LIGHT TUNNEL ROD", "#e2e8f0", -0.08, 0.255, -0.06, 0.23),
-    mkLabel16(K.root, "RGB COLOR WHEEL", "#f43f5e", 0.01, 0.255, -0.06, 0.23),
-    mkLabel16(K.root, "DMD ±12° MIRRORS", "#38bdf8", 0.12, 0.255, -0.06, 0.24),
-    mkLabel16(K.root, "ZOOM PROJ LENS", "#60a5fa", 0.12, 0.255, 0.13, 0.23),
-    mkLabel16(K.root, "EYE BLENDS FULL RGB", "#3ae07a", 0.12, 0.265, 0.36, 0.25),
+    mkLabel78(K.root, "PARABOLIC ARC LAMP", "#fbbf24", -0.20, 0.255, -0.06, 0.24),
+    mkLabel78(K.root, "LIGHT TUNNEL ROD", "#e2e8f0", -0.08, 0.255, -0.06, 0.23),
+    mkLabel78(K.root, "RGB COLOR WHEEL", "#f43f5e", 0.01, 0.255, -0.06, 0.23),
+    mkLabel78(K.root, "DMD ±12° MIRRORS", "#38bdf8", 0.12, 0.255, -0.06, 0.24),
+    mkLabel78(K.root, "ZOOM PROJ LENS", "#60a5fa", 0.12, 0.255, 0.13, 0.23),
+    mkLabel78(K.root, "EYE BLENDS FULL RGB", "#3ae07a", 0.12, 0.265, 0.36, 0.25),
   ];
 
   const hud = makeDlpProjectorHud();
@@ -324,7 +451,7 @@ export function buildDlpProjector() {
         else scr.draw(true, true, true, 0.18);
       }
 
-      fadeLb16(lb, ph);
+      fadeLb16(lb, ph); fitLabels78(lb, ph);
       hud.draw(p);
     },
   };
@@ -463,6 +590,49 @@ export function buildLcdProjector() {
     const a = (i / 7) * TAU; b.position.set(Math.cos(a) * 0.021, 0, Math.sin(a) * 0.021); b.rotation.y = -a + 0.45;
   }
 
+  // ── v78 realistic details: chassis feet/vents/filter frame, lamp housing, fly-eye lenslets, dichroic & relay mirror adjustment brackets, LCD polarizer frames & flex connectors, X-cube optical baseplate, lens rings, fan guard ──
+  {
+    for (const [x, z] of [[-0.24, -0.16], [0.22, -0.16], [-0.24, 0.12], [0.22, 0.12]]) K.add("chassis", cyl(0.014, 0.01, 16), "black", chG, "foot").position.set(x, 0.004, z);
+    for (let i = 0; i < 8; i++) K.add("chassis", box(0.004, 0.05, 0.012), "dark", chG, "rv").position.set(-0.2 + i * 0.018, 0.124, -0.201);
+    for (const y of [0.052, 0.168]) K.add("chassis", box(0.018, 0.004, 0.126), "dark", chG, "ff").position.set(-0.28, y, -0.09);
+    for (let i = 0; i < 7; i++) K.add("chassis", box(0.003, 0.104, 0.003), "dark", chG, "fm").position.set(-0.287, 0.11, -0.144 + i * 0.018);
+    // lamp: housing cage and reflector rim, ceramic base
+    for (const y of [0.072, 0.178]) K.add("lamp", box(0.06, 0.003, 0.1), "dark", lpG, "cage").position.set(-0.225, y, -0.10);
+    K.add("lamp", box(0.003, 0.106, 0.1), "dark", lpG, "cage").position.set(-0.262, 0.125, -0.10);
+    K.add("lamp", cyl(0.013, 0.02, 16).rotateZ(Math.PI / 2), "white", lpG, "base").position.set(-0.256, 0.125, -0.10);
+    K.add("lamp", new THREE.TorusGeometry(0.05, 0.003, 8, 32).rotateY(Math.PI / 2), "steel", lpG, "rring").position.set(-0.193, 0.125, -0.10);
+    // fly-eye: lenslet grid bumps on both integrator plates
+    for (const fx of [-0.1635, -0.1375]) for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) K.add("lamp", box(0.002, 0.011, 0.011), "glass", lpG, "let").position.set(fx, 0.125 - 0.021 + r * 0.014, -0.10 - 0.021 + c * 0.014);
+    // dichroic mirrors: precision adjustment brackets with springs & screws, floor posts
+    for (const [x, z] of [[-0.08, -0.10], [0.05, -0.10]]) {
+      K.add("dichroicMirrors", box(0.012, 0.07, 0.012), "dark", dmG, "post").position.set(x - 0.012, 0.062, z - 0.012);
+      K.add("dichroicMirrors", box(0.03, 0.004, 0.03), "steel", dmG, "base").position.set(x - 0.012, 0.029, z - 0.012);
+      K.add("dichroicMirrors", helix(0.003, 0.012, 4, 0.0006).rotateX(Math.PI / 2), "steel", dmG, "spr").position.set(x + 0.02, 0.15, z - 0.016);
+      K.add("dichroicMirrors", cyl(0.0025, 0.01, 8).rotateX(Math.PI / 2), "brass", dmG, "adj").position.set(x + 0.024, 0.10, z - 0.016);
+    }
+    // relay mirrors: mounting brackets down to the optical baseplate
+    for (const [x, z] of [[-0.08, 0.04], [0.18, -0.10], [0.18, 0.04]]) {
+      K.add("relayMirrors", box(0.01, 0.066, 0.01), "dark", rmG, "post").position.set(x + 0.012, 0.06, z - 0.012);
+      K.add("relayMirrors", box(0.026, 0.004, 0.026), "steel", rmG, "base").position.set(x + 0.012, 0.029, z - 0.012);
+    }
+    for (const [x, z, ry] of [[0.115, -0.10, 0], [0.18, -0.03, 1]]) { const rg = K.add("relayMirrors", new THREE.TorusGeometry(0.023, 0.0025, 8, 24), "dark", rmG, "lr"); rg.position.set(x, 0.125, z); if (!ry) rg.rotation.y = Math.PI / 2; }
+    // LCD panels: polarizer frames front & rear, flex ribbon connector plugs
+    for (const [x, z, ry] of [[-0.005, 0.04, 0], [0.05, -0.015, Math.PI / 2], [0.105, 0.04, 0]]) {
+      const g = new THREE.Group(); g.position.set(x, 0.125, z); g.rotation.y = ry; lcdG.add(g);
+      for (const dx of [-0.0075, 0.0075]) { K.add("lcdPanels", box(0.002, 0.052, 0.004), "steel", g, "pol").position.set(dx, 0, 0.027); K.add("lcdPanels", box(0.002, 0.052, 0.004), "steel", g, "pol").position.set(dx, 0, -0.027); K.add("lcdPanels", box(0.002, 0.004, 0.058), "steel", g, "pol").position.set(dx, 0.027, 0); K.add("lcdPanels", box(0.002, 0.004, 0.058), "steel", g, "pol").position.set(dx, -0.027, 0); }
+      K.add("lcdPanels", box(0.006, 0.008, 0.028), "white", g, "fpc").position.set(0, 0.064, 0);
+    }
+    // X-cube: optical baseplate with locating pins and clamp
+    K.add("xCubePrism", box(0.2, 0.004, 0.16), "dark", xcG, "obp").position.set(0.04, 0.028, -0.02);
+    for (const [x, z] of [[0.012, 0.078], [0.088, 0.078], [0.012, 0.002], [0.088, 0.002]]) K.add("xCubePrism", cyl(0.0025, 0.008, 8), "steel", xcG, "pin").position.set(x, 0.079, z);
+    K.add("xCubePrism", box(0.084, 0.003, 0.01), "steel", xcG, "clamp").position.set(0.05, 0.161, 0.04);
+    // projection lens: focus ring, flange, rear element
+    K.add("projLens", cyl(0.047, 0.012, 28).rotateX(Math.PI / 2), "knurl", plG, "focus").position.set(0.05, 0.125, 0.098);
+    K.add("projLens", cyl(0.05, 0.006, 28).rotateX(Math.PI / 2), "dark", plG, "fl").position.set(0.05, 0.125, 0.084);
+    K.add("projLens", cyl(0.032, 0.006, 24).rotateX(Math.PI / 2), "glass", plG, "rear").position.set(0.05, 0.125, 0.09);
+    // exhaust fan guard
+    K.add("projScreen", new THREE.TorusGeometry(0.04, 0.0018, 6, 32), "steel", psG, "guard").position.set(-0.20, 0.06, 0.07);
+  }
   // Distinct simultaneous R / G / B + White + Recombined glowing beams!
   const bWhite = glow(K.root, cyl(0.016, 0.138, 14).rotateZ(Math.PI / 2), 0xfff8e1, 0.34);
   bWhite.position.set(-0.149, 0.125, -0.10);
@@ -493,12 +663,12 @@ export function buildLcdProjector() {
 
   // Zero-linger 3D step labels
   const lb = [
-    mkLabel16(K.root, "FLY-EYE WHITE BEAM", "#fbbf24", -0.18, 0.255, -0.10, 0.24),
-    mkLabel16(K.root, "DICHROIC R·G·B SPLIT", "#ec4899", -0.01, 0.255, -0.10, 0.25),
-    mkLabel16(K.root, "RELAY MIRRORS", "#38bdf8", 0.14, 0.255, -0.03, 0.22),
-    mkLabel16(K.root, "3× LCD PIXEL SHUTTERS", "#22c55e", 0.05, 0.255, 0.01, 0.26),
-    mkLabel16(K.root, "X-CUBE RECOMBINE", "#a855f7", 0.05, 0.255, 0.05, 0.24),
-    mkLabel16(K.root, "SIMULTANEOUS RGB", "#3ae07a", 0.05, 0.265, 0.37, 0.25),
+    mkLabel78(K.root, "FLY-EYE WHITE BEAM", "#fbbf24", -0.18, 0.255, -0.10, 0.24),
+    mkLabel78(K.root, "DICHROIC R·G·B SPLIT", "#ec4899", -0.01, 0.255, -0.10, 0.25),
+    mkLabel78(K.root, "RELAY MIRRORS", "#38bdf8", 0.14, 0.255, -0.03, 0.22),
+    mkLabel78(K.root, "3× LCD PIXEL SHUTTERS", "#22c55e", 0.05, 0.255, 0.01, 0.26),
+    mkLabel78(K.root, "X-CUBE RECOMBINE", "#a855f7", 0.05, 0.255, 0.05, 0.24),
+    mkLabel78(K.root, "SIMULTANEOUS RGB", "#3ae07a", 0.05, 0.265, 0.37, 0.25),
   ];
 
   const hud = makeLcdProjectorHud();
@@ -551,7 +721,7 @@ export function buildLcdProjector() {
       bBlue3.material.opacity = ph >= 2 ? 0.42 : 0.06;
       bFullCone.material.opacity = ph >= 4 ? (ph === 5 ? 0.34 : 0.20) : 0.04;
 
-      fadeLb16(lb, ph);
+      fadeLb16(lb, ph); fitLabels78(lb, ph);
       hud.draw(p);
     },
   };
