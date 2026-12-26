@@ -10,6 +10,91 @@ function mkLabel11(parent, text, color, x, y, z, w = 0.28) {
 }
 const fadeLb11 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
+// ── v74 auto-sized, viewport-fitted step labels (same behaviour as v72 mkLabel72 / fitLabels72) ──
+const LABEL_CAM74 = { cam: null };
+function mkLabel74(parent, text, color, x, y, z, w = 0.24) {
+  const m = document.createElement("canvas").getContext("2d"); m.font = "bold 44px system-ui, sans-serif";
+  const tw = m.measureText(text).width;
+  const cw = Math.ceil(tw + 64), ch = 104;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.84)"; g.strokeStyle = color; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 26); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 44px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, cw / 2, ch / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  const ww = w * (cw / 256) * 0.92;
+  s.scale.set(ww, ww * ch / cw, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {};
+  s.userData.aspect = cw / ch;
+  s.onBeforeRender = (renderer, scene, cam) => { LABEL_CAM74.cam = cam; };
+  parent.add(s); return s;
+}
+const _lv74 = new THREE.Vector3(), _lr74 = new THREE.Vector3(), _lu74 = new THREE.Vector3();
+function fitLabels74(arr, ph) {
+  const cam = LABEL_CAM74.cam;
+  if (!cam || typeof window === "undefined") return;
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
+  if (mob) {
+    const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+  }
+  for (const sel of [".topbar", "#mechbar"]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+  }
+  if (!mob) {
+    for (const sel of ["#sidebar", "#info"]) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+    }
+    const sb = document.getElementById("stepbar");
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+  }
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  _lr74.set(e[0], e[1], e[2]).normalize(); _lu74.set(e[4], e[5], e[6]).normalize();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+  arr.forEach((l, i) => {
+    if (!l.userData.base) l.userData.base = l.position.clone();
+    l.position.copy(l.userData.base);
+    if (i !== ph) return;
+    l.updateWorldMatrix(true, false);
+    l.getWorldPosition(_lv74);
+    const dist = cam.position.distanceTo(_lv74);
+    const wpp = (2 * dist * tanH) / H;
+    const aspect = l.userData.aspect || 2.6;
+    if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
+    l.scale.copy(l.userData.baseScale);
+    let sw = l.scale.x;
+    if (mob) { const want = Math.min(230, (x1 - x0) * 0.62) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
+    const maxW = (x1 - x0 - 6) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const hw = sw / 2, hh = sw / aspect / 2;
+    const p = _lv74.clone().project(cam);
+    const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+    let dx = 0, dy = 0;
+    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
+    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
+    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
+    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (dx || dy) {
+      const wp = l.parent;
+      const a = _lr74.clone().multiplyScalar(dx * wpp).addScaledVector(_lu74, dy * wpp);
+      if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
+      l.position.add(a);
+    }
+  });
+}
+
+
+
+
+
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
 function glowMat(c, o = 0.5) { return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); }
@@ -47,24 +132,57 @@ const wavePts = (a, b, amp, n, axis = "y") => { const out = []; for (let i = 0; 
 const spiralPts = (r, y0, y1, turns, n = 40, x0 = 0, z0 = 0, dir = 1) => { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, a = dir * t * turns * TAU; out.push([x0 + Math.cos(a) * r, lerp(y0, y1, t), z0 + Math.sin(a) * r]); } return out; };
 function cutLatheX(pts, seg = 64) { const g = cutLathe(pts, seg); g.rotateZ(-Math.PI / 2); return g; }
 
-// =============== Kitchen range hood ===============
+// =============== Kitchen range hood (v74 realistic stainless canopy hood) ===============
 export function buildRangeHood() {
   const K = new Kit(); const WX = -0.05, WY = 0.36;
+  const screw74 = (id, parent, pos, axis = "y", r = 0.0035) => {
+    const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+    if (axis === "-y") g.rotation.x = Math.PI; else if (axis === "z") g.rotation.x = Math.PI / 2; else if (axis === "-z") g.rotation.x = -Math.PI / 2;
+    K.add(id, lathe([[0, 0], [r * 0.9, 0], [r, r * 0.35], [r, r * 0.7], [r * 0.8, r], [0, r]], 16), "steel", g);
+    K.add(id, box(r * 1.7, r * 0.3, r * 0.25), "dark", g).position.y = r * 0.8;
+  };
   const pan = new THREE.Mesh(cyl(0.12, 0.04, 40, 0.1), new THREE.MeshPhysicalMaterial({ color: 0x2a2c30, metalness: 0.7, roughness: 0.4 })); pan.position.y = 0.02; K.root.add(pan);
+  K.root.add(new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.006, 8, 40).rotateX(Math.PI / 2), pan.material)).position.y = 0.04; // pan rim
+  // ── hood: brushed stainless canopy with folded lower skirt, chimney cover with seam & mounting bracket, LED lights, control panel ──
   const hd = K.group("hood", K.root, true);
   K.add("hood", lathe([[0.37, 0.25], [0.37, 0.29], [0.125, 0.43]], 4).rotateY(Math.PI / 4), "glass", hd, 0xdde4ec);
   K.add("hood", box(0.17, 0.31, 0.17), "glass", hd, 0xdde4ec).position.y = 0.585;
+  const ssM = K.mat("hood", "steel", "ss"); ssM.color.set(0xd2d8e0);
+  K.add("hood", lathe([[0.372, 0.25], [0.372, 0.292], [0.35, 0.292]], 4).rotateY(Math.PI / 4), "steel", hd, "ss"); // folded lower skirt band
+  for (const s of [-1, 1]) K.add("hood", box(0.004, 0.3, 0.004), "steel", hd, "ss").position.set(s * 0.0855, 0.585, 0.0855); // chimney corner seams
+  K.add("hood", box(0.176, 0.012, 0.176), "steel", hd, "ss").position.y = 0.736; // chimney top trim
+  K.add("hood", box(0.2, 0.006, 0.2), "steel", hd, "ss").position.y = 0.432; // canopy-to-chimney collar flange
+  K.add("hood", box(0.19, 0.05, 0.01), "steel", hd, "ss").position.set(0, 0.72, -0.09); // wall mounting bracket
+  for (const s of [-1, 1]) screw74("hood", hd, [s * 0.07, 0.72, -0.096], "-z", 0.004);
+  // LED light housings under the canopy front corners
+  for (const s of [-1, 1]) { K.add("hood", cyl(0.026, 0.006, 28), "steel", hd, "ss").position.set(s * 0.24, 0.262, 0.2);
+    const led = K.add("hood", cyl(0.02, 0.002, 28), "white", hd, "led" + s); led.position.set(s * 0.24, 0.2585, 0.2); const lm = K.mat("hood", "white", "led" + s); lm.emissive.set(0xfff2cc); lm.emissiveIntensity = 0.6; }
+  // control panel with push buttons on the front skirt
+  K.add("hood", rbox(0.16, 0.026, 0.004, 0.004), "dark", hd).position.set(0, 0.271, 0.3715);
+  for (let i = 0; i < 5; i++) K.add("hood", rbox(0.018, 0.014, 0.004, 0.003), "steel", hd, "btn").position.set(-0.056 + i * 0.028, 0.271, 0.3745);
+  K.mat("hood", "steel", "btn").color.set(0x9aa2ac);
+  // ── baffle grease filters: framed stainless baffle cassettes with pull latches ──
   const fl = K.group("filter"); for (let i = 0; i < 13; i++) { const s = K.add("filter", box(0.48, 0.018, 0.03), "steel", fl); s.position.set(0, 0.265, -0.21 + i * 0.035); s.rotation.x = (i % 2 ? 0.6 : -0.6); }
   K.add("filter", box(0.5, 0.012, 0.012), "dark", fl).position.set(0, 0.265, -0.235); K.add("filter", box(0.5, 0.012, 0.012), "dark", fl).position.set(0, 0.265, 0.235);
+  for (const s of [-1, 1]) K.add("filter", box(0.012, 0.014, 0.482), "steel", fl, "frm").position.set(s * 0.246, 0.265, 0); K.mat("filter", "steel", "frm").color.set(0xc4ccd6); // cassette side frames
+  K.add("filter", box(0.5, 0.004, 0.482), "steel", fl, "frm").position.set(0, 0.252, 0); // lower frame lip (thin)
+  for (const s of [-1, 1]) { K.add("filter", box(0.03, 0.004, 0.012), "dark", fl).position.set(s * 0.18, 0.25, 0.215); K.add("filter", new THREE.TorusGeometry(0.008, 0.0018, 6, 16).rotateX(Math.PI / 2), "steel", fl).position.set(s * 0.18, 0.247, 0.222); } // slide latches with pull rings
   const dc = K.group("dripCup"); const cupM = K.mat("dripCup", "clearPlastic", "c"); cupM.opacity = 0.5; cupM.side = THREE.DoubleSide;
   own(K, "dripCup", new THREE.Mesh(cyl(0.03, 0.035, 32, 0.025, true), cupM), dc).position.set(0.17, 0.235, 0.2);
+  K.add("dripCup", new THREE.TorusGeometry(0.03, 0.002, 6, 32).rotateX(Math.PI / 2), "steel", dc).position.set(0.17, 0.2525, 0.2); // cup rim lip
+  for (const s of [-1, 1]) K.add("dripCup", box(0.004, 0.02, 0.008), "steel", dc).position.set(0.17 + s * 0.032, 0.25, 0.2); // snap clips
   const oM = K.mat("dripCup", "orange", "oil"); oM.color.set(0xc89020); const oil = K.add("dripCup", cyl(0.026, 0.012, 32, 0.024), "orange", dc, "oil"); oil.position.set(0.17, 0.224, 0.2);
   const drops = []; for (let i = 0; i < 3; i++) { const d = K.add("dripCup", new THREE.SphereGeometry(0.005, 10, 8), "orange", dc, "oil"); drops.push(d); }
+  // ── blower: squirrel-cage impeller with curved blades, end rings, hub & back plate ──
   const bl = K.group("blower"); const wh = new THREE.Group(); wh.position.set(WX, WY, 0); bl.add(wh);
   for (let i = 0; i < 28; i++) { const a = (i / 28) * TAU; const b = K.add("blower", box(0.004, 0.022, 0.12), "white", wh, "bl"); b.position.set(Math.cos(a) * 0.065, Math.sin(a) * 0.065, 0); b.rotation.z = a + 0.5; }
   K.mat("blower", "white", "bl").color.set(0x2f6fd0);
   for (const z of [-0.06, 0.06]) K.add("blower", new THREE.TorusGeometry(0.066, 0.004, 8, 48), "steel", wh).position.z = z;
+  K.add("blower", new THREE.TorusGeometry(0.054, 0.0025, 6, 48), "steel", wh).position.z = 0.0; // centre blade support ring
   K.add("blower", cyl(0.06, 0.004, 40).rotateX(Math.PI / 2), "steel", wh).position.z = -0.06; K.add("blower", cyl(0.012, 0.03, 20).rotateX(Math.PI / 2), "steel", wh).position.z = -0.05;
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU; const spk = K.add("blower", box(0.05, 0.006, 0.003), "steel", wh); spk.position.set(Math.cos(a) * 0.034, Math.sin(a) * 0.034, -0.057); spk.rotation.z = a; } // back-plate spokes
+  K.add("blower", cyl(0.004, 0.006, 10).rotateX(Math.PI / 2), "dark", wh).position.set(0.012, 0, -0.046); // hub set screw
+  // ── scroll: volute housing with side plates, inlet ring and bolted flanges ──
   const sc = K.group("scroll"); const ss = new THREE.Shape(); const N = 48;
   for (let i = 0; i <= N; i++) { const a = (i / N) * TAU, r = 0.085 + 0.035 * i / N + 0.006; const x = WX + Math.cos(a) * r, y = WY + Math.sin(a) * r; if (i) ss.lineTo(x, y); else ss.moveTo(x, y); }
   ss.lineTo(WX + 0.126, WY + 0.17); ss.lineTo(WX + 0.12, WY + 0.17); ss.lineTo(WX + 0.12, WY);
@@ -72,23 +190,35 @@ export function buildRangeHood() {
   const scM = K.mat("scroll", "clearPlastic", "s"); scM.color.set(0xb8c8dc); scM.opacity = 0.5; scM.side = THREE.DoubleSide;
   own(K, "scroll", new THREE.Mesh(extrude(ss, 0.14).translate(0, 0, -0.07), scM), sc).renderOrder = 2;
   own(K, "scroll", new THREE.Mesh(box(0.006, 0.17, 0.14), scM), sc).position.set(WX + 0.088, WY + 0.085, 0);
+  for (const z of [-0.071, 0.071]) { const rim = own(K, "scroll", new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.004, 8, 40), K.mat("scroll", "steel", "rim")), sc); rim.position.set(WX, WY, z); } // inlet rings (bellmouth)
+  for (const z of [-0.074, 0.074]) for (let i = 0; i < 6; i++) { const a = 0.6 + i * 0.9; const rr = 0.088 + 0.035 * ((a % TAU) / TAU); screw74("scroll", sc, [WX + Math.cos(a) * rr, WY + Math.sin(a) * rr, z], z > 0 ? "z" : "-z", 0.003); } // side-plate screws
+  K.add("scroll", box(0.05, 0.006, 0.15), "steel", sc).position.set(WX + 0.123, WY + 0.17, 0); // outlet flange to duct transition
+  // ── motor: induction motor with finned shell, end bells, shaft and capacitor ──
   const mo = K.group("motor"); K.add("motor", cyl(0.045, 0.07, 32).rotateX(Math.PI / 2), "dark", mo).position.set(WX, WY, -0.12);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; const fin = K.add("motor", box(0.006, 0.0025, 0.06), "dark", mo); fin.position.set(WX + Math.cos(a) * 0.0465, WY + Math.sin(a) * 0.0465, -0.12); fin.rotation.z = a; } // cooling fins
+  for (const z of [-0.153, -0.087]) K.add("motor", cyl(0.046, 0.006, 32).rotateX(Math.PI / 2), "steel", mo).position.set(WX, WY, z); // end bells
   K.add("motor", cyl(0.047, 0.012, 32).rotateX(Math.PI / 2), "copper", mo).position.set(WX, WY, -0.1); K.add("motor", cyl(0.005, 0.06, 12).rotateX(Math.PI / 2), "steel", mo).position.set(WX, WY, -0.07);
+  K.add("motor", cyl(0.012, 0.03, 20).rotateX(Math.PI / 2), "dark", mo).position.set(WX + 0.03, WY + 0.052, -0.12); // run capacitor
+  for (const s of [-1, 1]) K.add("motor", box(0.012, 0.03, 0.05), "steel", mo).position.set(WX + s * 0.05, WY - 0.03, -0.13); // motor mounting brackets
+  // ── duct: round exhaust duct with crimped joints and clamps ──
   const du = K.group("duct"); cutMesh(K, "duct", [[0.062, 0.74], [0.062, 0.92]], "steel", du);
   for (let i = 0; i < 6; i++) K.add("duct", new THREE.TorusGeometry(0.063, 0.003, 6, 40, 1.5 * Math.PI).rotateX(Math.PI / 2).rotateY(Math.PI / 4 - Math.PI / 2), "steel", du).position.y = 0.76 + i * 0.03;
+  for (const y of [0.745, 0.905]) K.add("duct", new THREE.TorusGeometry(0.066, 0.004, 6, 40, 1.5 * Math.PI).rotateX(Math.PI / 2).rotateY(Math.PI / 4 - Math.PI / 2), "steel", du).position.y = y; // duct clamps
   const dm = K.group("damper"); const flap = new THREE.Group(); flap.position.set(0, 0.75, -0.055); dm.add(flap);
   K.add("damper", cyl(0.055, 0.004, 40).translate(0, 0, 0.055), "dark", flap); K.add("damper", cyl(0.003, 0.13, 8).rotateZ(Math.PI / 2), "steel", dm).position.set(0, 0.75, -0.055);
+  K.add("damper", box(0.012, 0.012, 0.006), "steel", flap).position.set(0.0, 0.0, 0.012); // flap counterweight tab
+  for (const s of [-1, 1]) K.add("damper", cyl(0.006, 0.006, 12).rotateZ(Math.PI / 2), "dark", dm).position.set(s * 0.064, 0.75, -0.055); // hinge bushings
   const st = { rise: 0, suck: 0, trap: 0, out: 0 }; let spin = 0, sp = 0;
   for (const [x, z] of [[-0.06, -0.04], [0.05, 0.03], [0, 0.07], [-0.03, 0.05], [0.07, -0.05]]) K.flow({ pts: [[x * 0.6, 0.05, z * 0.6], [x, 0.16, z], [x * 1.4, 0.25, z * 1.4]], c0: 0xd0a070, c1: 0xb0b6c0, n: 4, speed: 0.08, size: 0.02, active: () => st.rise + st.suck + st.trap });
   K.flow({ pts: [[0.08, 0.28, 0], [0.02, 0.31, 0.02], [WX, WY, 0.03], [WX + 0.1, WY + 0.03, 0], [WX + 0.105, WY + 0.17, 0], [0, 0.66, 0], [0, 0.95, 0]], c0: 0xb0b6c0, c1: 0x8a96a8, n: 12, speed: 0.25, size: 0.02, active: () => st.suck + st.trap + st.out });
   const hud = makeRangeHoodHud();
   const lb = [
-    mkLabel11(K.root, "1 · HOT PLUME RISE", "#fb923c", 0.0, 0.16, 0.16, 0.28),
-    mkLabel11(K.root, "2 · BAFFLE GREASE TRAP", "#f59e0b", 0.26, 0.25, 0.22, 0.30),
-    mkLabel11(K.root, "3 · 1400 RPM SUCTION", "#38bdf8", -0.22, 0.40, 0.08, 0.28),
-    mkLabel11(K.root, "4 · VOLUTE SCROLL", "#a78bfa", 0.18, 0.46, 0.08, 0.26),
-    mkLabel11(K.root, "5 · DAMPER OPEN", "#3ae07a", 0.14, 0.80, 0.08, 0.24),
-    mkLabel11(K.root, "6 · BACKDRAFT SEAL", "#94a3b8", 0.14, 0.78, 0.08, 0.26),
+    mkLabel74(K.root, "1 · HOT PLUME RISE", "#fb923c", 0.0, 0.99, 0.0, 0.28),
+    mkLabel74(K.root, "2 · BAFFLE GREASE TRAP", "#f59e0b", 0.0, 0.99, 0.0, 0.30),
+    mkLabel74(K.root, "3 · 1400 RPM SUCTION", "#38bdf8", 0.0, 0.99, 0.0, 0.28),
+    mkLabel74(K.root, "4 · VOLUTE SCROLL", "#a78bfa", 0.0, 0.99, 0.0, 0.26),
+    mkLabel74(K.root, "5 · DAMPER OPEN", "#3ae07a", 0.0, 0.99, 0.0, 0.24),
+    mkLabel74(K.root, "6 · BACKDRAFT SEAL", "#94a3b8", 0.0, 0.99, 0.0, 0.26),
   ];
   const CAMS = [
     [[0.0, 0.22, 0.0], 1.18, [0.9, 0.3, 1.5]],
@@ -112,32 +242,82 @@ export function buildRangeHood() {
       flap.rotation.x = -S.damper * 1.25;
       drops.forEach((d, i) => { const dp = ((t * 0.6 + i / 3) % 1); d.position.set(0.17, 0.262 - dp * 0.03, 0.2); d.visible = ph === 1 || ph === 2; });
       oil.scale.y = 0.8 + 0.85 * S.grease;
-      fadeLb11(lb, ph); hud.draw(p);
+      fadeLb11(lb, ph); fitLabels74(lb, ph); hud.draw(p);
     } };
 }
 
-// =============== Blender ===============
+// =============== Blender (v74 realistic countertop blender) ===============
 export function buildBlender() {
   const K = new Kit();
+  const screw74 = (id, parent, pos, axis = "y", r = 0.003) => {
+    const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+    if (axis === "-y") g.rotation.x = Math.PI;
+    K.add(id, lathe([[0, 0], [r * 0.9, 0], [r, r * 0.35], [r, r * 0.7], [r * 0.8, r], [0, r]], 16), "steel", g);
+    K.add(id, box(r * 1.7, r * 0.3, r * 0.25), "dark", g).position.y = r * 0.8;
+  };
+  // ── base: weighted motor base with rubber feet, cooling vents, control dial and top collar ──
   const bs = K.group("base", K.root, true); K.add("base", rbox(0.26, 0.18, 0.26, 0.03), "glass", bs, 0x5a6070).position.y = 0.09;
   K.add("base", box(0.08, 0.025, 0.004), "black", bs).position.set(0, 0.07, 0.131);
+  K.add("base", lathe([[0, 0.0], [0.125, 0.0], [0.13, 0.006], [0.13, 0.016], [0.0, 0.016]], 48), "dark", bs).position.y = 0.0; // bottom plate
+  for (const [x, z] of [[-0.095, -0.095], [0.095, -0.095], [-0.095, 0.095], [0.095, 0.095]]) K.add("base", lathe([[0, 0], [0.014, 0], [0.015, 0.004], [0.011, 0.009], [0, 0.009]], 20), "black", bs).position.set(x, -0.008, z); // rubber feet
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) K.add("base", box(0.004, 0.05, 0.003), "dark", bs).position.set(s * 0.1315, 0.06, -0.06 + i * 0.022); // side cooling vents
+  for (let i = 0; i < 7; i++) K.add("base", box(0.022, 0.003, 0.004), "dark", bs).position.set(-0.07 + i * 0.023, 0.012, 0.1315); // rear? front lower intake slots
+  const dial = K.add("base", cyl(0.02, 0.012, 32).rotateX(Math.PI / 2), "steel", bs, "dial"); dial.position.set(0, 0.07, 0.136); K.mat("base", "steel", "dial").color.set(0xb0b6c0);
+  for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; const kr = K.add("base", box(0.002, 0.002, 0.011), "dark", bs); kr.position.set(Math.cos(a) * 0.0205, 0.07 + Math.sin(a) * 0.0205, 0.136); kr.rotation.z = a; } // dial knurl
+  K.add("base", box(0.002, 0.012, 0.002), "red", bs).position.set(0, 0.08, 0.1425); // dial indicator
+  K.add("base", lathe([[0.0, 0.18], [0.1, 0.18], [0.1, 0.19], [0.082, 0.196], [0.0, 0.196]], 48), "dark", bs).position.y = 0; // top collar / jar seat
+  for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + (k / 4) * TAU; K.add("base", box(0.012, 0.012, 0.01), "dark", bs).position.set(Math.cos(a) * 0.086, 0.19, Math.sin(a) * 0.086); } // jar locking lugs
+  // ── motor: universal motor — laminated stator with field coils, armature, commutator & brushes, shaft bearings ──
   const mo = K.group("motor"); K.add("motor", cyl(0.055, 0.09, 36), "dark", mo).position.y = 0.1; K.add("motor", cyl(0.057, 0.05, 36), "copper", mo).position.y = 0.1;
   K.add("motor", cyl(0.006, 0.12, 12), "steel", mo).position.y = 0.12;
+  for (const s of [-1, 1]) { K.add("motor", rbox(0.022, 0.05, 0.03, 0.004), "copper", mo, "fld").position.set(s * 0.04, 0.1, 0); } // field windings
+  K.mat("motor", "copper", "fld").color.set(0xc8703a);
+  K.add("motor", cyl(0.03, 0.05, 24), "steel", mo, "arm").position.y = 0.1; K.mat("motor", "steel", "arm").color.set(0x7a808a); // armature lamination stack
+  K.add("motor", cyl(0.014, 0.018, 24), "copper", mo, "com").position.y = 0.062; // commutator
+  for (const s of [-1, 1]) K.add("motor", box(0.01, 0.012, 0.008), "dark", mo).position.set(s * 0.019, 0.062, 0); // carbon brushes
+  for (const y of [0.056, 0.146]) { K.add("motor", new THREE.TorusGeometry(0.009, 0.003, 8, 24).rotateX(Math.PI / 2), "steel", mo).position.y = y; } // shaft bearings
+  for (const y of [0.056, 0.145]) K.add("motor", cyl(0.058, 0.005, 36), "steel", mo, "bell").position.y = y; K.mat("motor", "steel", "bell").color.set(0x8a909a); // end bells
+  // ── fan: centrifugal cooling fan with hub ──
   const fa = K.group("fan"); const fan = new THREE.Group(); fan.position.y = 0.035; fa.add(fan);
   for (let i = 0; i < 8; i++) { const b = K.add("fan", box(0.05, 0.016, 0.003), "white", fan, "f"); const a = (i / 8) * TAU; b.position.set(Math.cos(a) * 0.03, 0, Math.sin(a) * 0.03); b.rotation.y = -a; b.rotation.x = 0.4; }
   K.mat("fan", "white", "f").color.set(0x3a8aff);
+  K.add("fan", cyl(0.012, 0.018, 20), "dark", fan).position.y = 0; // fan hub
+  K.add("fan", cyl(0.056, 0.002, 36), "white", fan, "f").position.y = -0.009; // fan back disc
+  // ── coupler: rubber/metal drive clutch halves with splines ──
   const cp = K.group("coupler"); const cG = new THREE.Group(); cG.position.y = 0.19; cp.add(cG);
   K.add("coupler", gear(8, 0.006, 0.016).rotateX(-Math.PI / 2), "black", cG, "m").position.y = -0.008; K.mat("coupler", "black", "m").color.set(0x3a3e48);
+  K.add("coupler", cyl(0.024, 0.006, 32), "steel", cG).position.y = -0.018; // lower clutch metal base disc
   const cH = new THREE.Group(); cH.position.y = 0.205; cp.add(cH); K.add("coupler", gear(8, 0.006, 0.012).rotateX(-Math.PI / 2), "steel", cH);
+  K.add("coupler", cyl(0.02, 0.005, 32), "dark", cH).position.y = 0.008; // upper clutch hub
   const sl = K.group("seal"); K.add("seal", new THREE.TorusGeometry(0.014, 0.004, 10, 32).rotateX(Math.PI / 2), "black", sl).position.y = 0.226; K.add("seal", cyl(0.022, 0.012, 32), "brass", sl).position.y = 0.217;
+  K.add("seal", cyl(0.03, 0.004, 32), "black", sl).position.y = 0.2115; // jar-bottom gasket ring
+  K.add("seal", lathe([[0.024, 0.222], [0.03, 0.222], [0.03, 0.236], [0.024, 0.236], [0.024, 0.222]], 32), "steel", sl, "brg"); // bearing housing sleeve
+  // ── blades: 4-wing angled stainless blade assembly with hub nut ──
   const bd = K.group("blades"); const bG = new THREE.Group(); bG.position.y = 0.245; bd.add(bG); K.add("blades", cyl(0.005, 0.03, 12), "steel", bG).position.y = -0.01; K.add("blades", cyl(0.01, 0.008, 16), "steel", bG);
-  [[0, 0.3], [Math.PI / 2, -0.3], [Math.PI, 0.5], [1.5 * Math.PI, -0.5]].forEach(([a, tl]) => { const g = new THREE.Group(); g.rotation.y = a; bG.add(g); const b = K.add("blades", box(0.06, 0.002, 0.014), "wire", g); b.position.x = 0.032; b.rotation.z = tl; b.rotation.x = 0.25; b.renderOrder = 0; });
+  [[0, 0.3], [Math.PI / 2, -0.3], [Math.PI, 0.5], [1.5 * Math.PI, -0.5]].forEach(([a, tl]) => { const g = new THREE.Group(); g.rotation.y = a; bG.add(g);
+    const sh = new THREE.Shape(); sh.moveTo(0.008, -0.007); sh.lineTo(0.058, -0.009); sh.quadraticCurveTo(0.066, 0.0, 0.056, 0.008); sh.lineTo(0.008, 0.007); sh.closePath();
+    const b = K.add("blades", extrude(sh, 0.002, 0.0004).rotateX(-Math.PI / 2), "wire", g); b.position.y = 0.0; b.rotation.z = tl; b.rotation.x = 0.25; b.renderOrder = 0;
+    const edge = K.add("blades", box(0.046, 0.0008, 0.002), "steel", g); edge.position.set(0.034, 0.0012, 0.008); edge.rotation.z = tl; edge.rotation.x = 0.25; });
+  K.add("blades", cyl(0.008, 0.006, 6), "steel", bG).position.y = 0.007; // blade retaining nut
+  // ── jar: fluted glass pitcher with handle, spout and measurement ribs ──
   const jr = K.group("jar", K.root, true); K.add("jar", lathe([[0.075, 0.2], [0.08, 0.23], [0.115, 0.6], [0.12, 0.62]], 48), "glass", jr, 0xe8f2fc);
   K.add("jar", cyl(0.075, 0.015, 48), "glass", jr, 0xe8f2fc).position.y = 0.21;
+  K.add("jar", lathe([[0.07, 0.2], [0.078, 0.2], [0.078, 0.232], [0.07, 0.232], [0.07, 0.2]], 48), "dark", jr).position.y = 0; // threaded jar base collar
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * TAU; const rib = K.add("jar", box(0.003, 0.03, 0.004), "dark", jr); rib.position.set(Math.cos(a) * 0.079, 0.216, Math.sin(a) * 0.079); rib.rotation.y = -a; } // base collar grip flutes
   for (let i = 0; i < 6; i++) K.add("jar", box(0.02, 0.0025, 0.002), "black", jr).position.set(0, 0.28 + i * 0.05, 0.09 + i * 0.0045);
+  for (let k = 0; k < 4; k++) { const a = (k / 4) * TAU + Math.PI / 4; const fl = K.add("jar", box(0.004, 0.34, 0.006), "glass", jr, 0xe8f2fc); const rr = 0.1; fl.position.set(Math.cos(a) * rr, 0.41, Math.sin(a) * rr); fl.rotation.y = -a; fl.rotation.x = -0.09; } // vertical blending ribs
+  { const h = K.add("jar", tube([[0.1, 0.56, -0.0], [0.16, 0.55, 0], [0.175, 0.47, 0], [0.165, 0.36, 0], [0.108, 0.31, 0]], 0.011, 32), "black", jr); h.rotation.y = 0; } // handle
+  const spout = K.add("jar", lathe([[0.112, 0.6], [0.13, 0.612], [0.122, 0.62]], 24, 0), "glass", jr, 0xe8f2fc); spout.scale.x = 1.0; // rim
+  K.add("jar", box(0.03, 0.012, 0.026), "glass", jr, 0xe8f2fc).position.set(-0.122, 0.616, 0); spout.rotation.z = 0; // pouring spout lip
   const lqM = K.mat("jar", "clearPlastic", "liq"); lqM.color.set(0xff8a5a); lqM.opacity = 0.42;
   const liq = own(K, "jar", new THREE.Mesh(cutLathe([[0, 0.43], [0.03, 0.44], [0.07, 0.47], [0.1, 0.49], [0.1, 0.22], [0, 0.22]], 48), lqM), jr); liq.renderOrder = 2;
+  // ── lid: vented lid with gasket and filler cap ──
   const ld = K.group("lid"); K.add("lid", cyl(0.122, 0.02, 48), "black", ld).position.y = 0.63; K.add("lid", cyl(0.035, 0.03, 32), "glass", ld, 0xd0d8e8).position.y = 0.655;
+  K.add("lid", new THREE.TorusGeometry(0.118, 0.004, 8, 48).rotateX(Math.PI / 2), "dark", ld).position.y = 0.619; // lid gasket
+  K.add("lid", cyl(0.124, 0.004, 48), "black", ld).position.y = 0.641; // lid rim lip
+  for (let k = 0; k < 24; k++) { const a = (k / 24) * TAU; const gr = K.add("lid", box(0.003, 0.016, 0.002), "dark", ld); gr.position.set(Math.cos(a) * 0.1225, 0.63, Math.sin(a) * 0.1225); gr.rotation.y = -a; } // lid grip ribs
+  for (let k = 0; k < 2; k++) { const tab = K.add("lid", box(0.012, 0.006, 0.008), "glass", ld, 0xd0d8e8); tab.position.set(k ? 0.036 : -0.036, 0.664, 0); } // filler cap grip tabs
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; K.add("lid", box(0.002, 0.001, 0.012), "dark", ld).position.set(Math.cos(a) * 0.02, 0.6705, Math.sin(a) * 0.02); } // cap vent slots
   const st = { pow: 0, tq: 0, cut: 0, circ: 0 }; let w = 0, sp = 0;
   K.flow({ pts: spiralPts(0.088, 0.26, 0.47, 1.6, 40), c0: 0xff6a3a, c1: 0xffd06a, n: 12, speed: 0.25, size: 0.014, active: () => st.cut + st.circ });
   K.flow({ pts: [[0, 0.47, 0], [0, 0.38, 0], [0, 0.28, 0]], c0: 0xffd06a, c1: 0xff6a3a, n: 5, speed: 0.15, size: 0.016, active: () => st.circ });
@@ -145,12 +325,12 @@ export function buildBlender() {
   K.flow({ pts: [[0.05, 0.16, 0.06], [0.03, 0.2, 0.06], [0.0, 0.215, 0.06]], c0: 0xff4a3a, n: 3, speed: 0.08, size: 0.012, active: () => st.tq });
   const hud = makeBlenderHud();
   const lb = [
-    mkLabel11(K.root, "1 · 25,000 RPM MOTOR", "#fb923c", 0.20, 0.11, 0.12, 0.28),
-    mkLabel11(K.root, "2 · SPLINE COUPLER", "#38bdf8", -0.18, 0.20, 0.08, 0.28),
-    mkLabel11(K.root, "3 · WATERPROOF SEAL", "#f59e0b", 0.18, 0.23, 0.08, 0.28),
-    mkLabel11(K.root, "4 · 4-BLADE SHEAR", "#ef4444", -0.18, 0.28, 0.10, 0.26),
-    mkLabel11(K.root, "5 · CENTRAL VORTEX", "#a78bfa", 0.20, 0.42, 0.08, 0.26),
-    mkLabel11(K.root, "6 · VENTED LID SEAL", "#3ae07a", 0.18, 0.64, 0.08, 0.26),
+    mkLabel74(K.root, "1 · 25,000 RPM MOTOR", "#fb923c", 0.0, 0.80, 0.0, 0.28),
+    mkLabel74(K.root, "2 · SPLINE COUPLER", "#38bdf8", 0.0, 0.80, 0.0, 0.28),
+    mkLabel74(K.root, "3 · WATERPROOF SEAL", "#f59e0b", 0.0, 0.80, 0.0, 0.28),
+    mkLabel74(K.root, "4 · 4-BLADE SHEAR", "#ef4444", 0.0, 0.80, 0.0, 0.26),
+    mkLabel74(K.root, "5 · CENTRAL VORTEX", "#a78bfa", 0.0, 0.80, 0.0, 0.26),
+    mkLabel74(K.root, "6 · VENTED LID SEAL", "#3ae07a", 0.0, 0.80, 0.0, 0.26),
   ];
   const CAMS = [
     [[0.0, 0.11, 0.0], 0.92, [1.2, 0.4, 1.5]],
@@ -173,7 +353,7 @@ export function buildBlender() {
       sp = S.rpm / 25000; w += sp * 0.9;
       fan.rotation.y = w; cG.rotation.y = w; cH.rotation.y = w; bG.rotation.y = w;
       liq.position.y = 0; liq.scale.set(1, 1 + 0.06 * S.vortex, 1); liq.rotation.y = -w * 0.05;
-      fadeLb11(lb, ph); hud.draw(p);
+      fadeLb11(lb, ph); fitLabels74(lb, ph); hud.draw(p);
     } };
 }
 

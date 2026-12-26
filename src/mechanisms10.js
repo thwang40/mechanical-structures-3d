@@ -338,10 +338,26 @@ export function buildStapler() {
     } };
 }
 
-// =============== Combination lock ===============
+// =============== Combination lock (v74 realistic 3-dial combination lock) ===============
 export function buildCombinationLock() {
   const K = new Kit(); const Y = 0.1, DR = 0.045, XS = [-0.07, 0, 0.07];
-  const hs = K.group("housing", K.root, true); K.add("housing", rbox(0.3, 0.14, 0.09, 0.02), "glass", hs, 0x3a4250).position.set(0, Y, 0);
+  const screw74 = (id, parent, pos, axis = "z", r = 0.0035) => {
+    const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+    if (axis === "z") g.rotation.x = Math.PI / 2; else if (axis === "-z") g.rotation.x = -Math.PI / 2; else if (axis === "x") g.rotation.z = -Math.PI / 2; else if (axis === "-x") g.rotation.z = Math.PI / 2; else if (axis === "-y") g.rotation.x = Math.PI;
+    K.add(id, lathe([[0, 0], [r * 0.9, 0], [r, r * 0.35], [r, r * 0.7], [r * 0.8, r], [0, r]], 16), "steel", g);
+    K.add(id, box(r * 1.7, r * 0.3, r * 0.25), "dark", g).position.y = r * 0.8;
+  };
+  // ── housing: die-cast zinc body, brushed face plate with 3 dial windows, bolted back cover, spindle bushings, mounting feet ──
+  const hs = K.group("housing", K.root, true);
+  K.add("housing", rbox(0.3, 0.14, 0.086, 0.02), "glass", hs, 0x3a4250).position.set(0, Y, 0);
+  for (const sy of [-1, 1]) K.add("housing", box(0.29, 0.008, 0.004), "steel", hs, "face").position.set(0, Y + sy * 0.064, 0.0455); // front rim frame (top/bottom rails)
+  for (const sx of [-1, 1]) K.add("housing", box(0.008, 0.128, 0.004), "steel", hs, "face").position.set(sx * 0.143, Y, 0.0455); // front rim frame (side rails)
+  K.mat("housing", "steel", "face").color.set(0xb9c0ca);
+  K.add("housing", rbox(0.3, 0.14, 0.005, 0.02), "dark", hs).position.set(0, Y, -0.0455); // bolted back cover
+  for (const [x, y] of [[-0.135, 0.055], [0.135, 0.055], [-0.135, -0.055], [0.135, -0.055]]) screw74("housing", hs, [x, Y + y, -0.048], "-z", 0.004);
+  for (const s of [-1, 1]) K.add("housing", cyl(0.011, 0.008, 24).rotateZ(Math.PI / 2), "brass", hs).position.set(s * 0.148, Y, 0); // spindle end bushings
+  for (const s of [-1, 1]) K.add("housing", rbox(0.03, 0.006, 0.06, 0.003), "dark", hs).position.set(s * 0.1, Y - 0.072, 0); // mounting feet
+  for (const s of [-1, 1]) K.add("housing", box(0.3, 0.003, 0.003), "steel", hs).position.set(0, Y + s * 0.066, 0.044); // face plate seam lines
   const dTex = stripTex(10); dTex.wrapS = THREE.RepeatWrapping;
   const dl = K.group("dials"); const dials = []; const cams = [];
   const cmG = K.group("cams");
@@ -349,27 +365,47 @@ export function buildCombinationLock() {
   const camGeo = extrude(notch, 0.01).rotateY(Math.PI / 2);
   XS.forEach((x, i) => { const g = new THREE.Group(); g.position.set(x, Y, 0); dl.add(g); const m = new THREE.MeshPhysicalMaterial({ map: dTex, roughness: 0.4 }); own(K, "dials", new THREE.Mesh(new THREE.CylinderGeometry(DR, DR, 0.035, 40, 1, true).rotateZ(Math.PI / 2), m), g);
     for (const s of [-1, 1]) K.add("dials", cyl(DR, 0.002, 40).rotateZ(Math.PI / 2), "dark", g).position.x = s * 0.018; dials.push(g);
-    const c = new THREE.Group(); c.position.set(x + 0.026, Y, 0); cmG.add(c); K.add("cams", camGeo, "brass", c); cams.push(c); });
-  K.add("cams", cyl(0.006, 0.26, 16).rotateZ(Math.PI / 2), "steel", cmG).position.set(0, Y, 0);
-  // fence bar with teeth
+    // knurled grip ridges on both dial rims (rotate with the dial)
+    for (const s of [-1, 1]) for (let k = 0; k < 20; k++) { const a = (k / 20) * TAU; const rg = K.add("dials", box(0.006, 0.0035, 0.0022), "dark", g); rg.position.set(s * 0.0145, Math.cos(a) * (DR + 0.0008), Math.sin(a) * (DR + 0.0008)); rg.rotation.x = -a; }
+    K.add("dials", cyl(0.009, 0.04, 20).rotateZ(Math.PI / 2), "brass", g); // dial hub riding the spindle
+    const c = new THREE.Group(); c.position.set(x + 0.026, Y, 0); cmG.add(c); K.add("cams", camGeo, "brass", c); cams.push(c);
+    K.add("cams", cyl(0.012, 0.012, 24).rotateZ(Math.PI / 2), "brass", c); // cam hub
+    K.add("cams", cyl(0.0022, 0.014, 10).rotateZ(Math.PI / 2), "steel", c).position.set(-0.008, 0.02, 0); // drive pin engaging the dial
+    K.add("cams", cyl(0.014, 0.0015, 24).rotateZ(Math.PI / 2), "steel", cmG).position.set(x + 0.0335, Y, 0); // spacer washer
+  });
+  K.add("cams", cyl(0.006, 0.29, 16).rotateZ(Math.PI / 2), "steel", cmG).position.set(0, Y, 0);
+  for (const s of [-1, 1]) K.add("cams", cyl(0.0085, 0.004, 16).rotateZ(Math.PI / 2), "steel", cmG).position.set(s * 0.153, Y, 0); // spindle retaining collars
+  // fence bar with teeth, lever nose, pivot pin and brackets
   const fc = K.group("fence"); const fG = new THREE.Group(); fc.add(fG); K.add("fence", box(0.24, 0.01, 0.02), "steel", fG, "f").position.set(0.01, Y - 0.06, 0);
   XS.forEach((x) => K.add("fence", box(0.008, 0.016, 0.014), "steel", fG, "f").position.set(x + 0.026, Y - 0.047, 0)); K.mat("fence", "steel", "f").color.set(0xd8a040);
-  const sp = K.group("spring"); const springs = []; for (const x of [-0.09, 0.11]) { const s = K.add("spring", helix(0.006, 1, 7, 0.0012), "steel", sp); s.position.set(x, Y - 0.08, 0); springs.push(s); }
+  K.add("fence", box(0.012, 0.03, 0.016), "steel", fG, "f").position.set(0.125, Y - 0.05, 0); // fence lever nose toward latch
+  K.add("fence", cyl(0.003, 0.03, 12).rotateX(Math.PI / 2), "steel", fc).position.set(-0.115, Y - 0.06, 0); // fence pivot pin
+  for (const z of [-0.014, 0.014]) K.add("fence", box(0.012, 0.022, 0.003), "dark", fc).position.set(-0.115, Y - 0.06, z); // pivot brackets
+  const sp = K.group("spring"); const springs = []; for (const x of [-0.09, 0.11]) { const s = K.add("spring", helix(0.006, 1, 7, 0.0012), "steel", sp); s.position.set(x, Y - 0.08, 0); springs.push(s);
+    K.add("spring", cyl(0.008, 0.003, 20), "dark", sp).position.set(x, Y - 0.0815, 0); // spring seat cup on housing floor
+    K.add("spring", cyl(0.003, 0.012, 12), "steel", sp).position.set(x, Y - 0.074, 0); } // guide pin
   const bt = K.group("button"); const btn = K.add("button", rbox(0.04, 0.02, 0.03, 0.008), "red", bt); btn.position.set(0.17, Y + 0.02, 0);
+  const stem = K.add("button", cyl(0.004, 0.03, 12).rotateZ(Math.PI / 2), "steel", bt); stem.position.set(-0.032, 0, 0); btn.add(stem); // button stem (moves with button)
+  for (let k = 0; k < 4; k++) { const grv = K.add("button", box(0.0015, 0.018, 0.031), "dark", bt); grv.position.set(-0.012 + k * 0.008, 0, 0); btn.add(grv); } // grip grooves
+  K.add("button", box(0.006, 0.026, 0.036), "dark", bt).position.set(0.148, Y + 0.02, 0); // button guide boss
   const lt = K.group("latch"); const hook = new THREE.Group(); hook.position.set(0.13, Y - 0.04, 0); lt.add(hook);
   K.add("latch", box(0.06, 0.012, 0.02), "steel", hook).position.set(0.03, 0, 0); K.add("latch", box(0.012, 0.03, 0.02), "steel", hook).position.set(0.055, -0.018, 0);
+  K.add("latch", box(0.018, 0.006, 0.02), "steel", hook).position.set(0.052, -0.033, 0); // hook barb lip
+  K.add("latch", cyl(0.004, 0.03, 12).rotateX(Math.PI / 2), "steel", lt).position.set(0.13, Y - 0.04, 0); // latch pivot pin
   const zl = K.add("latch", new THREE.TorusGeometry(0.015, 0.004, 8, 24), "dark", lt); zl.position.set(0.19, Y - 0.07, 0);
+  K.add("latch", rbox(0.036, 0.006, 0.026, 0.002), "steel", lt).position.set(0.19, Y - 0.088, 0); // hasp staple plate
+  for (const s of [-1, 1]) screw74("latch", lt, [0.19 + s * 0.013, Y - 0.091, 0.0], "-y", 0.0028);
   const st = { blocked: 0, align: 0, open: 0 };
   K.flow({ pts: [[0.21, Y + 0.08, 0.05], [0.19, Y + 0.035, 0.03]], c0: 0xff4a3a, n: 2, speed: 0.08, size: 0.016, active: () => st.open + st.blocked * 0.6 });
   for (const x of XS) K.flow({ pts: [[x + 0.026, Y - 0.085, 0.03], [x + 0.026, Y - 0.05, 0.03]], c0: 0x3ac46a, n: 2, speed: 0.06, size: 0.012, active: () => st.align });
   const hud = makeComboLockHud();
   const lb = [
-    mkLabel10(K.root, "1 · CAM WHEELS", "#f59e0b", 0, Y + 0.13, 0.05, 0.24),
-    mkLabel10(K.root, "2 · RIM BLOCKED", "#ef4444", 0, Y + 0.13, 0.05, 0.24),
-    mkLabel10(K.root, "3 · CODE 3·7·1", "#38bdf8", 0, Y + 0.13, 0.05, 0.24),
-    mkLabel10(K.root, "4 · FENCE SLIDES", "#3ae07a", 0, Y - 0.11, 0.06, 0.24),
-    mkLabel10(K.root, "5 · 🔓 UNLOCKED", "#3ae07a", 0.12, Y + 0.13, 0.05, 0.24),
-    mkLabel10(K.root, "6 · 🔒 SCRAMBLE", "#ef4444", 0, Y + 0.13, 0.05, 0.24),
+    mkLabel73(K.root, "1 · CAM WHEELS", "#f59e0b", 0, Y + 0.15, 0.05, 0.24),
+    mkLabel73(K.root, "2 · RIM BLOCKED", "#ef4444", 0, Y + 0.15, 0.05, 0.24),
+    mkLabel73(K.root, "3 · CODE 3·7·1", "#38bdf8", 0, Y + 0.15, 0.05, 0.24),
+    mkLabel73(K.root, "4 · FENCE SLIDES", "#3ae07a", 0, Y + 0.15, 0.06, 0.24),
+    mkLabel73(K.root, "5 · 🔓 UNLOCKED", "#3ae07a", 0, Y + 0.15, 0.05, 0.24),
+    mkLabel73(K.root, "6 · 🔒 SCRAMBLE", "#ef4444", 0, Y + 0.15, 0.05, 0.24),
   ];
   const CAMS = [
     [[0.0, Y, 0.0], 0.72, [0.9, 0.35, 1.8]],
@@ -397,38 +433,82 @@ export function buildCombinationLock() {
       btn.position.x = 0.17 + S.unlocked * 0.02 - (st.blocked ? 0.004 * Math.max(0, Math.sin(t * 6)) : 0);
       hook.rotation.z = S.unlocked * 0.6;
       zl.position.y = Y - 0.07 - S.unlocked * 0.04;
-      fadeLb10(lb, ph); hud.draw(p);
+      fadeLb10(lb, ph); fitLabels73(lb, ph); hud.draw(p);
     } };
 }
 
-// =============== Dynamic speaker driver ===============
+// =============== Dynamic speaker driver (v74 realistic acoustic driver) ===============
 export function buildDynamicSpeaker() {
   const K = new Kit(); const Y = 0.32; const root = new THREE.Group(); root.position.y = Y; root.rotation.y = -0.55; K.root.add(root);
+  const screw74 = (id, parent, pos, r = 0.004) => { // screw whose head faces +z
+    const g = new THREE.Group(); g.position.set(...pos); g.rotation.x = Math.PI / 2; parent.add(g);
+    K.add(id, lathe([[0, 0], [r * 0.9, 0], [r, r * 0.35], [r, r * 0.7], [r * 0.8, r], [0, r]], 16), "steel", g);
+    K.add(id, box(r * 1.7, r * 0.3, r * 0.25), "dark", g).position.y = r * 0.8;
+  };
+  // ── magnet assembly: ferrite ring with painted chamfered edges, bonded between T-yoke and top plate ──
   const mg = K.group("magnet", root); const mM = K.mat("magnet", "dark", "fer"); mM.color.set(0x3a3a40); mM.metalness = 0.2; mM.side = THREE.DoubleSide;
   own(K, "magnet", new THREE.Mesh(cutZ([[0.065, 0.015], [0.15, 0.015], [0.15, 0.06], [0.065, 0.06], [0.065, 0.015]]), mM), mg);
+  for (const z of [0.017, 0.058]) own(K, "magnet", new THREE.Mesh(cutZ([[0.1505, z - 0.002], [0.1505, z + 0.002]], 64), mM), mg); // edge bands
+  const paintM = K.mat("magnet", "black", "paint"); paintM.side = THREE.DoubleSide;
+  own(K, "magnet", new THREE.Mesh(cutZ([[0.1512, 0.024], [0.1512, 0.051]], 64), paintM), mg); // painted outer band
+  for (const z of [0.0155, 0.0595]) { const bd = new THREE.Mesh(new THREE.TorusGeometry(0.107, 0.0012, 6, 72, 1.5 * Math.PI).rotateZ(Math.PI / 4), paintM); bd.userData.part = "magnet"; bd.position.z = z; mg.add(bd); K.parts.magnet.meshes.push(bd); } // bond lines
+  // ── pole: T-yoke back plate + pole piece, front top plate forming the radial magnetic gap ──
   const pl = K.group("pole", root); const pM = K.mat("pole", "steel", "p"); pM.side = THREE.DoubleSide;
   own(K, "pole", new THREE.Mesh(cutZ([[0, 0], [0.155, 0], [0.155, 0.015], [0.04, 0.015], [0.04, 0.078], [0, 0.078]]), pM), pl);
   own(K, "pole", new THREE.Mesh(cutZ([[0.047, 0.06], [0.155, 0.06], [0.155, 0.075], [0.047, 0.075], [0.047, 0.06]]), pM), pl);
+  own(K, "pole", new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.004, 16).rotateX(Math.PI / 2), pM), pl).position.z = -0.001; // pole vent counterbore (rear)
+  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + 0.35 + i * 0.95; if (a > Math.PI / 4 + 1.5 * Math.PI - 0.1) continue; screw74("pole", pl, [Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0.075], 0.0035); } // top-plate screws into basket
   const field = []; for (let i = 0; i < 8; i++) { const a = Math.PI / 4 + 0.15 + (i / 7) * 1.3 * Math.PI; field.push(a); }
   const mov = new THREE.Group(); root.add(mov);
+  // ── voice coil: copper winding on Kapton former, lead-out wires ──
   const cl = K.group("coil", mov); const fM = K.mat("coil", "white", "former"); fM.color.set(0xe8d8a8); fM.side = THREE.DoubleSide;
   own(K, "coil", new THREE.Mesh(cutZ([[0.0425, 0.05], [0.0425, 0.112]], 48), fM), cl);
   const cM = K.mat("coil", "copper", "w"); cM.side = THREE.DoubleSide; own(K, "coil", new THREE.Mesh(cutZ([[0.0435, 0.056], [0.0455, 0.056], [0.0455, 0.08], [0.0435, 0.08], [0.0435, 0.056]], 48), cM), cl);
   for (let i = 0; i < 6; i++) { const r = own(K, "coil", new THREE.Mesh(new THREE.TorusGeometry(0.0457, 0.0009, 4, 48, 1.5 * Math.PI).rotateZ(Math.PI / 4 + 0.0), cM), cl); r.position.z = 0.058 + i * 0.004; }
+  for (const a of [-1.25, -1.75]) { const ld = K.add("coil", tube([[Math.cos(a) * 0.0455, Math.sin(a) * 0.0455, 0.08], [Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0.1], [Math.cos(a) * 0.075, Math.sin(a) * 0.075, 0.112]], 0.0008, 16), "copper", cl); } // coil lead-outs to tinsel joints
+  // ── spider: corrugated suspension bonded to former and basket shelf ──
   const spd = K.group("spider", mov); const spM = K.mat("spider", "orange", "sp"); spM.color.set(0xd8b878); spM.side = THREE.DoubleSide;
-  const spPts = []; for (let i = 0; i <= 24; i++) { const r = lerp(0.046, 0.13, i / 24); spPts.push([r, 0.1 + 0.005 * Math.sin(i * Math.PI / 2)]); }
+  const spPts = []; for (let i = 0; i <= 48; i++) { const r = lerp(0.046, 0.13, i / 48); spPts.push([r, 0.1 + 0.005 * Math.sin(i * Math.PI / 3)]); }
   own(K, "spider", new THREE.Mesh(cutZ(spPts, 64), spM), spd);
+  own(K, "spider", new THREE.Mesh(cutZ([[0.128, 0.098], [0.136, 0.098], [0.136, 0.104], [0.128, 0.104], [0.128, 0.098]], 64), spM), spd); // glued outer rim
+  // ── surround: half-roll rubber surround with mounting flat ──
   const sr = K.group("surround", mov); const srM = K.mat("surround", "black", "rub"); srM.side = THREE.DoubleSide;
   own(K, "surround", new THREE.Mesh(cutZ([[0.235, 0.2], [0.245, 0.212], [0.258, 0.214], [0.268, 0.206], [0.272, 0.2]]), srM), sr);
+  own(K, "surround", new THREE.Mesh(cutZ([[0.272, 0.2], [0.284, 0.2], [0.284, 0.2035], [0.272, 0.2035], [0.272, 0.2]]), srM), sr); // surround mounting flat on flange
+  // ── cone: paper diaphragm with dust cap ──
   const cn = K.group("cone", mov); const coM = K.mat("cone", "white", "cone"); coM.color.set(0x2a2e36); coM.side = THREE.DoubleSide;
   own(K, "cone", new THREE.Mesh(cutZ([[0.044, 0.11], [0.12, 0.15], [0.237, 0.2]], 72), coM), cn);
   const capM = K.mat("cone", "white", "cap"); capM.color.set(0x1d1f24); capM.side = THREE.DoubleSide;
   own(K, "cone", new THREE.Mesh(new THREE.SphereGeometry(0.05, 32, 12, Math.PI / 4, 1.5 * Math.PI, 0, 0.9).rotateX(Math.PI / 2).translate(0, 0, 0.08), capM), cn);
+  const ringM = K.mat("cone", "black", "glue"); ringM.side = THREE.DoubleSide;
+  own(K, "cone", new THREE.Mesh(cutZ([[0.0495, 0.083], [0.0535, 0.083], [0.0535, 0.09], [0.0495, 0.09], [0.0495, 0.083]], 48), ringM), cn); // dust-cap glue bead
+  // ── basket: die-cast ribbed frame, spider shelf, mounting flange with screw holes and gasket ──
   const bk = K.group("basket", root);
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; if (a > Math.PI / 4 - 0.2 && a < Math.PI / 4 + 1.5 * Math.PI + 0.2) K.add("basket", bar(V(Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0.075), V(Math.cos(a) * 0.28, Math.sin(a) * 0.28, 0.2), 0.02, 0.004), "dark", bk); }
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; if (a > Math.PI / 4 - 0.2 && a < Math.PI / 4 + 1.5 * Math.PI + 0.2) {
+    K.add("basket", bar(V(Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0.075), V(Math.cos(a) * 0.28, Math.sin(a) * 0.28, 0.2), 0.02, 0.004), "dark", bk);
+    K.add("basket", bar(V(Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0.08), V(Math.cos(a) * 0.275, Math.sin(a) * 0.275, 0.198), 0.005, 0.012), "dark", bk); // radial stiffening rib on each arm
+    const am = a + Math.PI / 6; if (!(am > Math.PI / 4 - 0.1 && am < Math.PI / 4 + 1.5 * Math.PI + 0.1)) continue;
+    K.add("basket", bar(V(Math.cos(am) * 0.2, Math.sin(am) * 0.2, 0.125), V(Math.cos(am) * 0.225, Math.sin(am) * 0.225, 0.125), 0.006, 0.004), "dark", bk); // circumferential cross rib
+  } }
   K.add("basket", new THREE.TorusGeometry(0.28, 0.008, 8, 72, 1.5 * Math.PI).rotateZ(Math.PI / 4), "dark", bk).position.z = 0.2;
   K.add("basket", new THREE.TorusGeometry(0.15, 0.006, 8, 72, 1.5 * Math.PI).rotateZ(Math.PI / 4), "dark", bk).position.z = 0.075;
-  K.add("basket", box(0.03, 0.02, 0.01), "red", bk).position.set(0.0, -0.27, 0.19); K.add("basket", box(0.03, 0.02, 0.01), "black", bk).position.set(0.05, -0.265, 0.19);
+  { const shelfM = K.mat("basket", "dark", "shelf"); shelfM.side = THREE.DoubleSide;
+    const shelf = new THREE.Mesh(cutZ([[0.128, 0.094], [0.156, 0.094], [0.156, 0.0985], [0.128, 0.0985], [0.128, 0.094]], 64), shelfM); shelf.userData.part = "basket"; bk.add(shelf); K.parts.basket.meshes.push(shelf); } // spider landing shelf
+  { const flM = K.mat("basket", "dark", "fl"); flM.side = THREE.DoubleSide;
+    const flg = new THREE.Mesh(cutZ([[0.276, 0.196], [0.312, 0.196], [0.312, 0.204], [0.276, 0.204], [0.276, 0.196]], 72), flM); flg.userData.part = "basket"; bk.add(flg); K.parts.basket.meshes.push(flg); // mounting flange
+    const gk = new THREE.Mesh(cutZ([[0.284, 0.204], [0.31, 0.204], [0.31, 0.207], [0.284, 0.207], [0.284, 0.204]], 72), K.mat("basket", "black", "gk")); gk.material.side = THREE.DoubleSide; gk.userData.part = "basket"; bk.add(gk); K.parts.basket.meshes.push(gk); } // front gasket
+  for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + 0.2 + i * (1.5 * Math.PI - 0.4) / 3; const x = Math.cos(a) * 0.295, y = Math.sin(a) * 0.295;
+    const hole = K.add("basket", new THREE.TorusGeometry(0.0055, 0.0016, 6, 20), "steel", bk); hole.position.set(x, y, 0.2045);
+    for (const d of [-1, 1]) { const lug = K.add("basket", box(0.012, 0.012, 0.008), "dark", bk); lug.position.set(Math.cos(a + d * 0.0) * 0.3, Math.sin(a) * 0.3, 0.2); lug.rotation.z = a; lug.visible = d > 0; } }
+  // terminal lug board with solder lugs, braided tinsel leads to the cone joints
+  K.add("basket", rbox(0.05, 0.026, 0.004, 0.003), "orange", bk, "tb").position.set(0.025, -0.262, 0.186); K.mat("basket", "orange", "tb").color.set(0x8a5a2a);
+  K.add("basket", box(0.012, 0.016, 0.006), "red", bk).position.set(0.006, -0.262, 0.19); K.add("basket", box(0.012, 0.016, 0.006), "black", bk).position.set(0.044, -0.262, 0.19);
+  for (const x of [0.006, 0.044]) K.add("basket", cyl(0.0022, 0.004, 10).rotateX(Math.PI / 2), "steel", bk).position.set(x, -0.262, 0.194); // solder lugs
+  screw74("basket", bk, [0.025, -0.25, 0.188], 0.0028);
+  const tinM = K.mat("basket", "steel", "tin"); tinM.color.set(0xd8c890);
+  K.add("basket", tube([[0.006, -0.258, 0.19], [-0.01, -0.2, 0.17], [-0.035, -0.13, 0.13], [-0.042, -0.075, 0.112]], 0.0013, 24), "steel", bk, "tin");
+  K.add("basket", tube([[0.044, -0.258, 0.19], [0.06, -0.2, 0.17], [0.07, -0.13, 0.13], [0.045, -0.078, 0.112]], 0.0013, 24), "steel", bk, "tin");
+  for (const [x, y] of [[-0.042, -0.075], [0.045, -0.078]]) K.add("basket", new THREE.SphereGeometry(0.003, 10, 8), "steel", bk).position.set(x, y, 0.112); // tinsel solder joints on cone
   // waves
   const waves = []; for (let i = 0; i < 5; i++) { const w = glow(root, new THREE.TorusGeometry(0.2, 0.004, 6, 72), 0x3aa8ff, 0); waves.push(w); }
   const st = { field: 0, signal: 0, force: 0 };
@@ -438,12 +518,12 @@ export function buildDynamicSpeaker() {
   K.flow({ parent: root, pts: [[0.0, 0.0, 0.22], [0, 0, 0.3]], c0: 0xff6a3a, n: 3, speed: 0.1, size: 0.02, active: () => st.force });
   const hud = makeSpeakerHud();
   const lb = [
-    mkLabel10(root, "1 · AC SIGNAL", "#fb923c", 0.10, -0.20, 0.20, 0.24),
-    mkLabel10(root, "2 · RADIAL B GAP", "#e879f9", 0.14, 0.12, 0.08, 0.26),
-    mkLabel10(root, "3 · F = B·I·L", "#f59e0b", -0.16, 0.16, 0.14, 0.24),
-    mkLabel10(root, "4 · CONE PUMP", "#38bdf8", 0.0, 0.22, 0.22, 0.24),
-    mkLabel10(root, "5 · SPIDER CENTER", "#3ae07a", 0.16, 0.10, 0.18, 0.26),
-    mkLabel10(root, "6 · SOUND WAVES", "#38bdf8", 0.0, 0.24, 0.40, 0.26),
+    mkLabel73(root, "1 · AC SIGNAL", "#fb923c", 0.0, 0.40, 0.20, 0.24),
+    mkLabel73(root, "2 · RADIAL B GAP", "#e879f9", 0.0, 0.40, 0.08, 0.26),
+    mkLabel73(root, "3 · F = B·I·L", "#f59e0b", 0.0, 0.40, 0.14, 0.24),
+    mkLabel73(root, "4 · CONE PUMP", "#38bdf8", 0.0, 0.40, 0.22, 0.24),
+    mkLabel73(root, "5 · SPIDER CENTER", "#3ae07a", 0.0, 0.40, 0.18, 0.26),
+    mkLabel73(root, "6 · SOUND WAVES", "#38bdf8", 0.0, 0.40, 0.40, 0.26),
   ];
   const CAMS = [
     [[0.0, Y - 0.04, 0.08], 1.10, [1.5, 0.45, 1.4]],
@@ -471,52 +551,82 @@ export function buildDynamicSpeaker() {
         const s = 1 + wp * 0.8; w.scale.set(s, s, 1);
         w.material.opacity = (ph >= 3 ? 1 : 0) * (1 - wp) * 0.72;
       });
-      fadeLb10(lb, ph); hud.draw(p);
+      fadeLb10(lb, ph); fitLabels73(lb, ph); hud.draw(p);
     } };
 }
 
-// =============== Digital bathroom scale ===============
+// =============== Digital bathroom scale (v74 realistic glass scale with shear-beam load cells) ===============
 export function buildDigitalScale() {
   const K = new Kit(); const PY = 0.075, C = 0.22;
+  const screw74 = (id, parent, pos, axis = "y", r = 0.003) => {
+    const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+    if (axis === "-y") g.rotation.x = Math.PI; else if (axis === "z") g.rotation.x = Math.PI / 2;
+    K.add(id, lathe([[0, 0], [r * 0.9, 0], [r, r * 0.35], [r, r * 0.7], [r * 0.8, r], [0, r]], 16), "steel", g);
+    K.add(id, box(r * 1.7, r * 0.3, r * 0.25), "dark", g).position.y = r * 0.8;
+  };
+  // ── platform: tempered glass top with polished edge, steel base pan with formed rim and pressed ribs ──
   const pf = K.group("platform", K.root, true); const plat = new THREE.Group(); pf.add(plat);
   K.add("platform", rbox(0.6, 0.6, 0.012, 0.06).rotateX(Math.PI / 2), "glass", plat, 0xd8e8f8).position.y = PY;
   K.add("platform", rbox(0.58, 0.58, 0.03, 0.055).rotateX(Math.PI / 2), "glass", plat, 0xe8eef4).position.y = PY - 0.022;
-  // LCD
+  K.add("platform", rbox(0.604, 0.604, 0.002, 0.06).rotateX(Math.PI / 2), "steel", plat, "edge").position.y = PY - 0.0062; K.mat("platform", "steel", "edge").color.set(0xdfe6ee); // polished glass edge band
+  for (const s of [-1, 1]) { K.add("platform", box(0.56, 0.036, 0.003), "steel", plat, "rim").position.set(0, PY - 0.036, s * 0.288); K.add("platform", box(0.003, 0.036, 0.56), "steel", plat, "rim").position.set(s * 0.288, PY - 0.036, 0); } // formed base-pan rim
+  K.mat("platform", "steel", "rim").color.set(0xa8b0ba);
+  K.add("platform", rbox(0.57, 0.57, 0.003, 0.05).rotateX(Math.PI / 2), "steel", plat, "pan").position.y = PY - 0.052; K.mat("platform", "steel", "pan").color.set(0x9aa2ac); // base pan floor
+  for (const s of [-1, 1]) { const rb = K.add("platform", box(0.36, 0.006, 0.012), "steel", plat, "pan"); rb.position.set(0, PY - 0.048, s * 0.1); const rb2 = K.add("platform", box(0.012, 0.006, 0.36), "steel", plat, "pan"); rb2.position.set(s * 0.1, PY - 0.048, 0); } // pressed stiffening ribs
+  for (const [x, z] of [[-C, -C], [C, -C], [-C, C], [C, C]]) K.add("platform", rbox(0.07, 0.07, 0.006, 0.006).rotateX(Math.PI / 2), "steel", plat, "pan").position.set(x * 0.8, PY - 0.046, z * 0.8); // corner load pads over the cells
+  // LCD with bezel
   const lc = K.group("lcd"); const lcdG = new THREE.Group(); plat.add(lcdG);
   const cv = document.createElement("canvas"); cv.width = 256; cv.height = 96; const g2 = cv.getContext("2d"); const lt = new THREE.CanvasTexture(cv); lt.colorSpace = THREE.SRGBColorSpace;
   const draw = (v) => { g2.fillStyle = "#a8e8ff"; g2.fillRect(0, 0, 256, 96); g2.fillStyle = "#0a2a3a"; g2.font = "bold 62px monospace"; g2.textAlign = "right"; g2.textBaseline = "middle"; g2.fillText(v.toFixed(1), 190, 52); g2.font = "bold 28px system-ui"; g2.fillText("kg", 246, 62); lt.needsUpdate = true; };
   draw(0); const lcdM = new THREE.MeshBasicMaterial({ map: lt, toneMapped: false }); const lcd = own(K, "lcd", new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.06).rotateX(-Math.PI / 2), lcdM), lcdG); lcd.position.set(0, PY + 0.0065, 0.21); lcd.renderOrder = 11;
   K.add("lcd", box(0.17, 0.006, 0.07), "black", lcdG).position.set(0, PY - 0.012, 0.21);
+  for (const s of [-1, 1]) { K.add("lcd", box(0.184, 0.0015, 0.006), "steel", lcdG, "bz").position.set(0, PY + 0.0062, 0.21 + s * 0.036); K.add("lcd", box(0.006, 0.0015, 0.078), "steel", lcdG, "bz").position.set(s * 0.089, PY + 0.0062, 0.21); } // LCD bezel frame
+  K.mat("lcd", "steel", "bz").color.set(0x8a929c);
   // feet, load cells, gauges
   const ft = K.group("feet"); const lcG = K.group("loadCells"); const gg = K.group("gauges"); const cells = []; const gMs = [];
   const eS = new THREE.Shape(); eS.moveTo(-0.05, -0.012); eS.lineTo(0.05, -0.012); eS.lineTo(0.05, 0.012); eS.lineTo(-0.05, 0.012); eS.lineTo(-0.05, -0.012);
   const hole = new THREE.Path(); hole.moveTo(-0.03, -0.005); hole.lineTo(0.03, -0.005); hole.lineTo(0.03, 0.005); hole.lineTo(-0.03, 0.005); hole.lineTo(-0.03, -0.005); eS.holes.push(hole);
   const eGeo = extrude(eS, 0.02);
   [[-C, -C], [C, -C], [-C, C], [C, C]].forEach(([x, z], i) => {
-    K.add("feet", cyl(0.035, 0.022, 32, 0.04), "black", ft).position.set(x, 0.011, z);
+    K.add("feet", lathe([[0, 0], [0.03, 0], [0.035, 0.004], [0.035, 0.016], [0.03, 0.022], [0.012, 0.022], [0.012, 0.03], [0, 0.03]], 32), "black", ft).position.set(x, 0.0, z); // rubber levelling pad with threaded stud boss
+    K.add("feet", cyl(0.006, 0.012, 12), "steel", ft).position.set(x, 0.03, z); // foot stud into load cell
+    K.add("feet", cyl(0.009, 0.003, 6), "steel", ft).position.set(x, 0.0245, z); // levelling lock nut
     const cg = new THREE.Group(); cg.position.set(x, 0.035, z); cg.rotation.y = Math.atan2(-x, -z) - Math.PI / 2; lcG.add(cg); K.add("loadCells", eGeo, "steel", cg, "al"); cells.push(cg);
+    for (const sx of [-0.04, 0.04]) { const b = K.add("loadCells", cyl(0.0035, 0.03, 12), "steel", cg); b.position.set(sx, 0, 0.0); const hd = K.add("loadCells", cyl(0.006, 0.004, 6), "steel", cg); hd.position.set(sx, sx < 0 ? -0.014 : 0.014, 0); } // mounting bolts (foot end / frame end)
+    K.add("loadCells", box(0.022, 0.003, 0.024), "black", cg).position.set(0, 0.0, 0.0115); // gauge potting cover over the beam pocket
     const gm = K.mat("gauges", "orange", "g" + i); gm.color.set(0xd8883a); gMs.push(gm);
-    for (const s of [-1, 1]) { const gz = K.add("gauges", box(0.018, 0.002, 0.014), "orange", gg, "g" + i); const p = V(s * 0.015, 0.0125, 0).applyAxisAngle(V(0, 1, 0), cg.rotation.y); gz.position.set(x + p.x, 0.035 + 0.0125, z + p.z); gz.rotation.y = cg.rotation.y; }
+    for (const s of [-1, 1]) { const gz = K.add("gauges", box(0.018, 0.002, 0.014), "orange", gg, "g" + i); const p = V(s * 0.015, 0.0125, 0).applyAxisAngle(V(0, 1, 0), cg.rotation.y); gz.position.set(x + p.x, 0.035 + 0.0125, z + p.z); gz.rotation.y = cg.rotation.y;
+      for (let k = 0; k < 4; k++) { const tr = K.add("gauges", box(0.012, 0.0006, 0.0012), "dark", gg); tr.position.set(x + p.x, 0.035 + 0.0138, z + p.z + (k - 1.5) * 0.0028); tr.rotation.y = cg.rotation.y; } } // gauge grid lines
   });
   K.mat("loadCells", "steel", "al").color.set(0xd8dde4);
   // wiring & pcb
   const wr = K.group("wiring"); const cols = [0xc8352e, 0x1d1f24, 0x3ac46a, 0xf2efe8];
   [[-C, -C], [C, -C], [-C, C], [C, C]].forEach(([x, z], i) => cols.forEach((c, j) => { const m = K.mat("wiring", "white", "w" + j); m.color.set(c); K.add("wiring", tube([[x * 0.85, 0.04, z * 0.85], [x * 0.5, 0.036 + j * 0.002, z * 0.5 + j * 0.004], [x * 0.15, 0.035, z * 0.15 + j * 0.004]], 0.0012, 20), "white", wr, "w" + j); }));
+  for (const [x, z] of [[-C * 0.5, -C * 0.5], [C * 0.5, -C * 0.5], [-C * 0.5, C * 0.5], [C * 0.5, C * 0.5]]) { const clp = K.add("wiring", rbox(0.014, 0.004, 0.01, 0.002), "white", wr, "cl"); clp.position.set(x, 0.04, z); clp.rotation.y = Math.atan2(-x, -z); } // cable clips
+  K.mat("wiring", "white", "cl").color.set(0xe8e4da);
   const pc = K.group("pcb"); K.add("pcb", box(0.12, 0.004, 0.08), "green", pc, "b").position.set(0, 0.034, 0); const pbM = K.mat("pcb", "green", "b"); pbM.opacity = 0.9; pbM.color.set(0x1a7a3a);
   K.add("pcb", box(0.025, 0.004, 0.025), "black", pc).position.set(-0.02, 0.038, 0); K.add("pcb", box(0.02, 0.004, 0.015), "black", pc).position.set(0.03, 0.038, 0.01);
   for (const x of [-0.05, 0.05]) K.add("pcb", cyl(0.012, 0.004, 24), "steel", pc).position.set(x, 0.034, -0.035);
+  K.add("pcb", box(0.03, 0.003, 0.012), "steel", pc).position.set(0.0, 0.038, 0.028); // 24-bit ADC / MCU area is chips above; crystal
+  for (const x of [-0.052, 0.052]) for (const z of [-0.032, 0.032]) screw74("pcb", pc, [x, 0.036, z], "y", 0.0025); // PCB standoff screws
+  for (let j = 0; j < 8; j++) K.add("pcb", box(0.004, 0.003, 0.006), "steel", pc).position.set(-0.049 + j * 0.014, 0.0375, 0.036); // terminal header for load-cell leads
+  // battery compartment on the base pan underside area (inside, visible through glass edge)
+  K.add("pcb", rbox(0.07, 0.05, 0.016, 0.004), "black", pc, "bat").position.set(0.0, 0.03, -0.17); K.mat("pcb", "black", "bat").color.set(0x2a2d34);
+  for (const x of [-0.017, 0.017]) { const cell = K.add("pcb", cyl(0.012, 0.044, 24).rotateX(Math.PI / 2), "steel", pc, "aaa"); cell.position.set(x, 0.03, -0.17); }
+  K.mat("pcb", "steel", "aaa").color.set(0xc8a040);
+  K.add("pcb", box(0.074, 0.002, 0.054), "dark", pc).position.set(0.0, 0.0215, -0.17); // battery door
   const st = { load: 0, flex: 0, signal: 0, read: 0 }; let w = 0;
   for (const [x, z] of [[-0.12, -0.08], [0.12, -0.08], [0, 0.02], [-0.08, 0.1], [0.08, 0.1]]) K.flow({ pts: [[x, PY + 0.2, z], [x, PY + 0.03, z]], c0: 0xff6a3a, n: 3, speed: 0.12, size: 0.02, active: () => st.load + st.flex * 0.6 });
   [[-C, -C], [C, -C], [-C, C], [C, C]].forEach(([x, z]) => K.flow({ pts: [[x * 0.85, 0.045, z * 0.85], [x * 0.5, 0.045, z * 0.5], [x * 0.15, 0.045, z * 0.15]], c0: 0x3ac46a, c1: 0x9fe8ff, n: 4, speed: 0.15, size: 0.01, active: () => st.signal }));
   K.flow({ pts: [[0, 0.045, 0.04], [0, 0.05, 0.12], [0, PY - 0.01, 0.2]], c0: 0x9fe8ff, n: 3, speed: 0.12, size: 0.01, active: () => st.read + st.signal * 0.5 });
   const hud = makeScaleHud();
   const lb = [
-    mkLabel10(K.root, "1 · 4-CORNER LOAD", "#fb923c", 0.0, PY + 0.15, 0.0, 0.28),
-    mkLabel10(K.root, "2 · BEAM FLEX 0.08mm", "#f59e0b", C + 0.04, 0.12, -C, 0.30),
-    mkLabel10(K.root, "3 · STRAIN ΔR <0.1%", "#e879f9", C + 0.04, 0.12, C, 0.28),
-    mkLabel10(K.root, "4 · WHEATSTONE BRIDGE", "#3ae07a", -0.14, 0.13, 0.0, 0.30),
-    mkLabel10(K.root, "5 · 24-BIT ADC", "#38bdf8", 0.0, 0.14, -0.06, 0.24),
-    mkLabel10(K.root, "6 · LOCK 66.6 kg", "#22c55e", 0.0, PY + 0.13, 0.24, 0.26),
+    mkLabel73(K.root, "1 · 4-CORNER LOAD", "#fb923c", 0.0, PY + 0.17, 0.0, 0.28),
+    mkLabel73(K.root, "2 · BEAM FLEX 0.08mm", "#f59e0b", 0.0, PY + 0.17, 0.0, 0.30),
+    mkLabel73(K.root, "3 · STRAIN ΔR <0.1%", "#e879f9", 0.0, PY + 0.17, 0.0, 0.28),
+    mkLabel73(K.root, "4 · WHEATSTONE BRIDGE", "#3ae07a", 0.0, PY + 0.17, 0.0, 0.30),
+    mkLabel73(K.root, "5 · 24-BIT ADC", "#38bdf8", 0.0, PY + 0.17, 0.0, 0.24),
+    mkLabel73(K.root, "6 · LOCK 66.6 kg", "#22c55e", 0.0, PY + 0.17, 0.0, 0.26),
   ];
   const CAMS = [
     [[0.0, 0.06, 0.0], 1.12, [1.2, 0.95, 1.4]],
@@ -542,6 +652,6 @@ export function buildDigitalScale() {
       gMs.forEach((m) => setEm(m, [1, 0.6, 0.1], S.flex * (ph === 2 || ph === 3 ? 0.85 + 0.3 * Math.sin(t * 7) : 0.28)));
       const v = Math.round(S.disp * 10) / 10;
       if (v !== shown) { shown = v; draw(v); }
-      fadeLb10(lb, ph); hud.draw(p);
+      fadeLb10(lb, ph); fitLabels73(lb, ph); hud.draw(p);
     } };
 }
