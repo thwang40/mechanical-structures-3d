@@ -10,6 +10,88 @@ function mkLabel13(parent, text, color, x, y, z, w = 0.26) {
 }
 const fadeLb13 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
+// ── v77 auto-sized, viewport-fitted step labels (same behaviour as v75 mkLabel75 / fitLabels75) ──
+const LABEL_CAM77 = { cam: null };
+function mkLabel77(parent, text, color, x, y, z, w = 0.24) {
+  const m = document.createElement("canvas").getContext("2d"); m.font = "bold 44px system-ui, sans-serif";
+  const tw = m.measureText(text).width;
+  const cw = Math.ceil(tw + 64), ch = 104;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.84)"; g.strokeStyle = color; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 26); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 44px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, cw / 2, ch / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  const ww = w * (cw / 256) * 0.92;
+  s.scale.set(ww, ww * ch / cw, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {};
+  s.userData.aspect = cw / ch;
+  s.onBeforeRender = (renderer, scene, cam) => { LABEL_CAM77.cam = cam; };
+  parent.add(s); return s;
+}
+const _lv77 = new THREE.Vector3(), _lr77 = new THREE.Vector3(), _lu77 = new THREE.Vector3();
+function fitLabels77(arr, ph) {
+  const cam = LABEL_CAM77.cam;
+  if (!cam || typeof window === "undefined") return;
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
+  if (mob) {
+    const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+  }
+  for (const sel of [".topbar", "#mechbar"]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+  }
+  if (!mob) {
+    for (const sel of ["#sidebar", "#info"]) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+    }
+    const sb = document.getElementById("stepbar");
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+  }
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  _lr77.set(e[0], e[1], e[2]).normalize(); _lu77.set(e[4], e[5], e[6]).normalize();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+  arr.forEach((l, i) => {
+    if (!l.userData.base) l.userData.base = l.position.clone();
+    l.position.copy(l.userData.base);
+    if (i !== ph) return;
+    l.updateWorldMatrix(true, false);
+    l.getWorldPosition(_lv77);
+    const dist = cam.position.distanceTo(_lv77);
+    const wpp = (2 * dist * tanH) / H;
+    const aspect = l.userData.aspect || 2.6;
+    if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
+    l.scale.copy(l.userData.baseScale);
+    let sw = l.scale.x;
+    if (mob) { const want = Math.min(230, (x1 - x0) * 0.62) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
+    const maxW = (x1 - x0 - 6) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const hw = sw / 2, hh = sw / aspect / 2;
+    const p = _lv77.clone().project(cam);
+    const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+    let dx = 0, dy = 0;
+    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
+    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
+    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
+    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (dx || dy) {
+      const wp = l.parent;
+      const a = _lr77.clone().multiplyScalar(dx * wpp).addScaledVector(_lu77, dy * wpp);
+      if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
+      l.position.add(a);
+    }
+  });
+
+}
+
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
 function glowMat(c, o = 0.5) { return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); }
@@ -65,18 +147,52 @@ export function buildMechanicalPencil() {
   K.add("chuck", cyl(0.0055, 0.2, 16, 0.0055, true), "steel", cG, "t").position.y = 0.27; K.mat("chuck", "steel", "t").side = THREE.DoubleSide;
   const sp = K.group("spring", R); const spr = K.add("spring", helix(0.0095, 1, 14, 0.0011), "steel", sp); spr.position.y = 0.175;
   const cp = K.group("cap", R); const capG = new THREE.Group(); cp.add(capG); K.add("cap", cyl(0.016, 0.04, 32), "blue", capG).position.y = 0.465; K.add("cap", cyl(0.012, 0.015, 24), "white", capG).position.y = 0.49;
+  // ── v77 realistic details: knurled grip sleeve, threaded nose joint, lead guide pipe, retainer, collet, reservoir with spare leads, pocket clip, knock cap & eraser ferrule ──
+  { const gM = K.mat("barrel", "knurl", "grip"); gM.side = THREE.DoubleSide;
+    own(K, "barrel", new THREE.Mesh(cutLathe([[0.0222, 0.09], [0.0248, 0.094], [0.0248, 0.2], [0.0222, 0.204]], 48), gM), br);
+    for (const y of [0.088, 0.202]) { const rM2 = K.mat("barrel", "steel", "gr"); rM2.side = THREE.DoubleSide; own(K, "barrel", new THREE.Mesh(cutLathe([[0.022, y], [0.0256, y], [0.0256, y + 0.004], [0.022, y + 0.004]], 40), rM2), br); } }
+  // barrel end ring at the cap end + decorative centre band
+  { const rM3 = K.mat("barrel", "steel", "er"); rM3.side = THREE.DoubleSide; own(K, "barrel", new THREE.Mesh(cutLathe([[0.0205, 0.436], [0.0232, 0.436], [0.0232, 0.45], [0.0205, 0.45]], 40), rM3), br); }
+  // pocket clip: spring-steel strip with rolled ball tip, riveted clip band around the barrel
+  K.add("barrel", box(0.0035, 0.105, 0.009), "steel", br, "clip").position.set(0, 0.372, 0.0265);
+  K.add("barrel", new THREE.SphereGeometry(0.0036, 12, 8), "steel", br, "clip").position.set(0, 0.322, 0.0275);
+  K.add("barrel", box(0.004, 0.012, 0.012), "steel", br, "clip").position.set(0, 0.424, 0.025);
+  K.add("barrel", new THREE.TorusGeometry(0.0225, 0.0022, 6, 40).rotateX(Math.PI / 2), "steel", br, "clip").position.y = 0.428;
+  // nose cone: threaded joint into the barrel, knurled grip ring at the cone base, fixed lead guide pipe at the tip
+  { const tM = K.mat("nose", "brass", "th"); tM.side = THREE.DoubleSide; own(K, "nose", new THREE.Mesh(thread(0.0155, 0.012, 0.002, 0.0009), tM), nsG).position.y = 0.069; }
+  { const kM = K.mat("nose", "knurl", "nk"); kM.side = THREE.DoubleSide; own(K, "nose", new THREE.Mesh(cutLathe([[0.0182, 0.056], [0.0194, 0.058], [0.0194, 0.066], [0.0182, 0.068]], 40), kM), nsG); }
+  K.add("nose", lathe([[0.0016, -0.024], [0.0026, -0.023], [0.0028, -0.006], [0.0034, -0.004], [0.0034, 0.0], [0.0016, 0.0]], 20), "steel", nsG, "pipe");
+  // rubber friction sleeve: retainer ring with tapered lead-wiping lip inside the cone
+  { const rM4 = K.mat("retainer", "black", "lip"); rM4.side = THREE.DoubleSide; own(K, "retainer", new THREE.Mesh(cutLathe([[0.0034, 0.018], [0.0052, 0.022], [0.0036, 0.022]], 28), rM4), rt);
+    own(K, "retainer", new THREE.Mesh(cutLathe([[0.007, 0.024], [0.0082, 0.024], [0.0082, 0.027], [0.007, 0.027]], 28), rM4), rt); }
+  // tapered brass clutch ring with chamfered mouth
+  { const cM = K.mat("ring", "brass", "tp"); cM.side = THREE.DoubleSide; own(K, "ring", new THREE.Mesh(cutLathe([[0.0078, 0.112], [0.0104, 0.118], [0.0078, 0.118]], 32), cM), rg);
+    own(K, "ring", new THREE.Mesh(cutLathe([[0.0112, 0.121], [0.0118, 0.1225], [0.0118, 0.1255], [0.0112, 0.127]], 32), cM), rg); }
+  // 3-jaw split collet: gripping serrations on each jaw tip + collet head collar
+  for (const j of jaws) for (let k = 0; k < 3; k++) K.add("chuck", new THREE.CylinderGeometry(0.0064, 0.006, 0.0012, 12, 1, false, 0.2, TAU / 3 - 0.4).translate(0, 0.123 + k * 0.003, 0), "brass", j, "sr");
+  K.add("chuck", cyl(0.0076, 0.006, 24, 0.0076, true), "brass", cG, "col").position.y = 0.171;
+  // lead reservoir tube: crimped end cap + spare graphite leads stored inside
+  K.add("chuck", cyl(0.0062, 0.004, 16), "steel", cG, "rc").position.y = 0.372;
+  for (const [x, z] of [[0.0024, 0.0012], [-0.0022, 0.0016], [0.0002, -0.0026]]) { const sl = K.add("chuck", cyl(0.0011, 0.15, 8), "black", cG, "spare"); sl.position.set(x, 0.29, z); }
+  K.mat("chuck", "black", "spare").color.set(0x2c2e34);
+  // coil return spring: ground flat end coils seated on the collet collar and the barrel step
+  for (const y of [0.176, 0.233]) K.add("spring", new THREE.TorusGeometry(0.0095, 0.0011, 6, 28).rotateX(Math.PI / 2), "steel", sp).position.y = y;
+  // knock cap: removable cap with grip ribs, metal eraser ferrule and white eraser
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; K.add("cap", box(0.0012, 0.032, 0.0016), "blue", capG, "rib").position.set(Math.cos(a) * 0.0162, 0.465, Math.sin(a) * 0.0162); }
+  K.add("cap", lathe([[0.0122, 0.483], [0.0136, 0.483], [0.0136, 0.492], [0.0122, 0.492]], 28), "steel", capG, "fer");
+  K.add("cap", cyl(0.0122, 0.002, 24), "steel", capG, "fer").position.y = 0.4835;
   const st = { press: 0, push: 0, ret: 0 };
   K.flow({ parent: R, pts: [[0.03, 0.56, 0.02], [0.03, 0.5, 0.02]], c0: 0xff6a3a, n: 3, speed: 0.05, size: 0.012, active: () => st.press });
   K.flow({ parent: R, pts: [[0.012, 0.0, 0.02], [0.012, -0.04, 0.02]], c0: 0x3a8aff, n: 3, speed: 0.04, size: 0.01, active: () => st.push });
   K.flow({ parent: R, pts: [[0.02, 0.15, 0.02], [0.02, 0.2, 0.02]], c0: 0x3ac46a, n: 3, speed: 0.04, size: 0.01, active: () => st.ret });
   const hud = makeMechanicalPencilHud();
   const lb = [
-    mkLabel13(K.root, "1 · THUMB CAP CLICK", "#fb923c", -0.22, 0.19, 0.08, 0.26),
-    mkLabel13(K.root, "2 · BRASS COLLET CLAMP", "#38bdf8", 0.11, 0.22, 0.08, 0.28),
-    mkLabel13(K.root, "3 · 3-JAW CHUCK OPENS", "#f59e0b", 0.12, 0.22, 0.08, 0.28),
-    mkLabel13(K.root, "4 · RUBBER RETAINER HOLD", "#f59e0b", 0.24, 0.21, 0.08, 0.29),
-    mkLabel13(K.root, "5 · SPRING RETRACTS CHUCK", "#3ae07a", 0.03, 0.22, 0.08, 0.29),
-    mkLabel13(K.root, "6 · COLLET LOCKED (+0.7mm)", "#3ae07a", 0.12, 0.22, 0.08, 0.29),
+    mkLabel77(K.root, "1 · THUMB CAP CLICK", "#fb923c", 0.0, 0.3, 0.06, 0.26),
+    mkLabel77(K.root, "2 · BRASS COLLET CLAMP", "#38bdf8", 0.0, 0.3, 0.06, 0.28),
+    mkLabel77(K.root, "3 · 3-JAW CHUCK OPENS", "#f59e0b", 0.0, 0.3, 0.06, 0.28),
+    mkLabel77(K.root, "4 · RUBBER RETAINER HOLD", "#f59e0b", 0.0, 0.3, 0.06, 0.29),
+    mkLabel77(K.root, "5 · SPRING RETRACTS CHUCK", "#3ae07a", 0.0, 0.3, 0.06, 0.29),
+    mkLabel77(K.root, "6 · COLLET LOCKED (+0.7mm)", "#3ae07a", 0.0, 0.3, 0.06, 0.29),
   ];
   const CAMS = [
     [[-0.14, 0.16, 0.0], 0.72, [0.3, 0.35, 1.5]],
@@ -104,7 +220,7 @@ export function buildMechanicalPencil() {
       });
       lG.position.y = -0.008 - (n * 0.006 + (S.leadMm / 0.7) * 0.006);
       setEm(ringM, [1, 0.75, 0.2], ph === 1 || ph === 5 ? 0.35 : 0);
-      fadeLb13(lb, ph); hud.draw(p);
+      fadeLb13(lb, ph); fitLabels77(lb, ph); hud.draw(p);
     } };
 }
 
@@ -128,18 +244,56 @@ export function buildPiezoLighter() {
   const el = K.group("electrode"); K.add("electrode", tube([[0.03, 0.15, 0.01], [0.04, 0.2, 0.012], [0.02, 0.26, 0.01], [-0.012, 0.262, 0.004]], 0.0014, 30), "copper", el); K.add("electrode", cyl(0.0012, 0.008, 6).rotateZ(Math.PI / 2), "steel", el).position.set(-0.014, 0.262, 0.004);
   const sparkG = new THREE.Group(); K.root.add(sparkG);
   const fl = flame(K.root, 0, 1, 0.258, -0.025, 0, 0, 2.4);
+  // ── v77 realistic details: twin-chamber tank, base fill valve, wick, metering valve & adjuster ring, hinged lever, piezo plunger/hammer/crystal, HV lead insulation, windguard hood ──
+  // divided twin-chamber fuel tank: internal partition wall, moulded base, brass refill valve with screw
+  K.add("tank", box(0.0025, 0.18, 0.028), "clearPlastic", tk, "div").position.set(0.006, 0.098, 0);
+  K.add("tank", rbox(0.102, 0.01, 0.037, 0.004), "dark", tk, "base").position.y = 0.005;
+  K.add("tank", cyl(0.0075, 0.005, 20), "brass", tk, "fv").position.set(-0.024, 0.0015, 0);
+  K.add("tank", cyl(0.003, 0.003, 12), "steel", tk, "fvs").position.set(-0.024, -0.001, 0);
+  K.add("tank", box(0.004, 0.0008, 0.001), "dark", tk).position.set(-0.024, -0.0026, 0);
+  // top deck plate carrying valve and piezo, with tank seam line
+  K.add("tank", rbox(0.1, 0.008, 0.036, 0.004), "steel", tk, "deck").position.y = 0.203;
+  K.add("tank", box(0.1005, 0.0012, 0.0355), "dark", tk).position.y = 0.03;
+  // porous wick: braided fibre sleeve at the wick bottom + wick holder
+  K.add("valve", cyl(0.0032, 0.012, 12), "white", vl, "wk").position.set(-0.03, 0.024, 0);
+  K.add("valve", cyl(0.004, 0.004, 14), "brass", vl, "wh").position.set(-0.028, 0.034, 0);
+  // brass metering valve body with hex nut and flame-height adjuster ring (knurled)
+  K.add("valve", cyl(0.0095, 0.012, 6), "brass", vl, "hex").position.set(-0.025, 0.209, 0);
+  { const aM = K.mat("nozzle", "knurl", "adj"); K.add("nozzle", cyl(0.0115, 0.006, 32), "knurl", nG, "adj").position.set(-0.025, 0.2225, 0);
+    K.add("nozzle", box(0.004, 0.002, 0.003), "red", nG, "mk").position.set(-0.025, 0.2225, 0.0115); }
+  // hinged gas-lift lever: hinge pin and pivot bracket, lever tip pad
+  K.add("valve", cyl(0.0018, 0.016, 10).rotateX(Math.PI / 2), "steel", vl, "pin").position.set(-0.012, 0.228, 0);
+  for (const s of [-1, 1]) K.add("valve", box(0.006, 0.01, 0.002), "steel", vl, "brk").position.set(-0.012, 0.226, s * 0.007);
+  K.add("valve", box(0.006, 0.003, 0.012), "red", lever, "tip").position.set(0.038, 0.001, 0);
+  // piezo: outer housing tube with metal top cap, trigger plunger linked to the button, hammer striker face, crystal electrodes
+  { const hM = K.mat("piezo", "dark", "hs"); hM.side = THREE.DoubleSide; own(K, "piezo", new THREE.Mesh(cutLathe([[0.0125, 0.14], [0.0125, 0.224]], 32), hM), pz).position.x = 0.03; }
+  K.add("piezo", cyl(0.0132, 0.004, 28), "steel", pz, "tc").position.set(0.03, 0.226, 0);
+  K.add("button", cyl(0.0055, 0.022, 16), "steel", bG, "pl").position.set(0.03, 0.222, 0);
+  K.add("button", rbox(0.058, 0.006, 0.032, 0.003), "orange", bG, "b").position.set(0.022, 0.232, 0);
+  for (let i = 0; i < 5; i++) K.add("button", box(0.05, 0.0012, 0.002), "dark", bG, "rb").position.set(0.022, 0.2505, -0.012 + i * 0.006);
+  K.add("piezo", cyl(0.0085, 0.003, 20), "steel", ham, "face").position.set(0.03, 0.1835, 0);
+  K.add("piezo", cyl(0.0075, 0.002, 16), "copper", pz, "el1").position.set(0.03, 0.164, 0);
+  K.add("piezo", cyl(0.0075, 0.002, 16), "copper", pz, "el2").position.set(0.03, 0.146, 0);
+  K.add("piezo", box(0.016, 0.003, 0.016), "steel", pz, "anvil").position.set(0.03, 0.144, 0);
+  // insulated high-voltage lead: black insulation sleeve over the copper conductor near the crystal
+  K.add("electrode", tube([[0.03, 0.15, 0.01], [0.04, 0.2, 0.012], [0.03, 0.23, 0.011]], 0.0024, 24), "black", el, "ins");
+  K.add("electrode", cyl(0.0022, 0.006, 10).rotateZ(Math.PI / 2), "black", el, "ins").position.set(-0.01, 0.262, 0.004);
+  // stamped steel windguard hood: rolled top rim, base flange, spark electrode tip bent toward the nozzle
+  K.add("guard", new THREE.TorusGeometry(0.024, 0.0016, 6, 40).rotateX(Math.PI / 2), "steel", gd, "rim").position.set(-0.025, 0.3, 0);
+  K.add("guard", lathe([[0.024, 0.218], [0.029, 0.218], [0.029, 0.222], [0.024, 0.222]], 40), "steel", gd, "fl");
+  K.add("electrode", cyl(0.001, 0.006, 6).rotateZ(Math.PI / 2 - 0.5), "steel", el, "tip").position.set(-0.019, 0.26, 0.003);
   const st = { press: 0, spark: 0, mix: 0 };
   K.flow({ pts: [[-0.03, 0.03, 0.01], [-0.025, 0.12, 0.012], [-0.025, 0.2, 0.012], [-0.025, 0.25, 0.012]], c0: 0x8ad0ff, c1: 0xd0e8ff, n: 7, speed: 0.08, size: 0.009, active: () => st.press * 0.5 + st.spark + st.mix });
   for (const s of [-1, 1]) K.flow({ pts: [[-0.025 + s * 0.04, 0.24, 0.02], [-0.025 + s * 0.01, 0.25, 0.01], [-0.025, 0.27, 0]], c0: 0x9fe8ff, n: 3, speed: 0.05, size: 0.009, active: () => st.mix });
   K.flow({ pts: [[0.022, 0.29, 0.02], [0.022, 0.255, 0.02]], c0: 0xff6a3a, n: 3, speed: 0.05, size: 0.014, active: () => st.press });
   const hud = makePiezoLighterHud();
   const lb = [
-    mkLabel13(K.root, "1 · BUTANE VALVE OPENS", "#f59e0b", -0.09, 0.24, 0.07, 0.27),
-    mkLabel13(K.root, "2 · COCK STRIKER SPRING", "#fb923c", 0.11, 0.21, 0.07, 0.28),
-    mkLabel13(K.root, "3 · HAMMER HITS CRYSTAL", "#38bdf8", 0.11, 0.16, 0.07, 0.28),
-    mkLabel13(K.root, "4 · 12 kV PIEZO SPARK", "#38bdf8", 0.08, 0.30, 0.07, 0.27),
-    mkLabel13(K.root, "5 · AIR + BUTANE FLAME", "#ef4444", -0.09, 0.32, 0.07, 0.28),
-    mkLabel13(K.root, "6 · VALVE SHUTS OFF", "#64748b", -0.08, 0.24, 0.07, 0.26),
+    mkLabel77(K.root, "1 · BUTANE VALVE OPENS", "#f59e0b", 0.0, 0.4, 0.06, 0.27),
+    mkLabel77(K.root, "2 · COCK STRIKER SPRING", "#fb923c", 0.0, 0.4, 0.06, 0.28),
+    mkLabel77(K.root, "3 · HAMMER HITS CRYSTAL", "#38bdf8", 0.0, 0.4, 0.06, 0.28),
+    mkLabel77(K.root, "4 · 12 kV PIEZO SPARK", "#38bdf8", 0.0, 0.4, 0.06, 0.27),
+    mkLabel77(K.root, "5 · AIR + BUTANE FLAME", "#ef4444", 0.0, 0.4, 0.06, 0.28),
+    mkLabel77(K.root, "6 · VALVE SHUTS OFF", "#64748b", 0.0, 0.4, 0.06, 0.26),
   ];
   const CAMS = [
     [[0.0, 0.22, 0.0], 0.54, [0.4, 0.25, 1.5]],
@@ -173,7 +327,7 @@ export function buildPiezoLighter() {
       setEm(K.mat("piezo", "white", "c"), [0.55, 0.88, 1], ph === 2 || spk ? 0.85 : 0);
       setFlames(fl, t, S.flameK);
       fuel.scale.y = 0.12 - 0.006 * clamp(p / 30, 0, 1);
-      fadeLb13(lb, ph); hud.draw(p);
+      fadeLb13(lb, ph); fitLabels77(lb, ph); hud.draw(p);
     } };
 }
 
@@ -197,18 +351,48 @@ export function buildMechKeySwitch() {
   const mv = new THREE.Group(); mv.position.set(-0.046, 0.012, 0.012); ct.add(mv); K.add("contacts", box(0.0025, 0.065, 0.012).translate(0, 0.0325, 0), "copper", mv); K.add("contacts", new THREE.SphereGeometry(0.003, 10, 8), "brass", mv, "f").position.set(-0.002, 0.058, 0);
   const kc = K.group("keycap"); const kG = new THREE.Group(); kc.add(kG); const kM = K.mat("keycap", "clearPlastic", "k"); kM.color.set(0xe0e6f0); kM.opacity = 0.28; kM.side = THREE.DoubleSide;
   own(K, "keycap", new THREE.Mesh(rbox(0.18, 0.05, 0.18, 0.02), kM), kG).position.y = 0.17; kc.children[0].children[0].renderOrder = 2;
+  // ── v77 realistic details: nylon lower housing with PCB pins & LED slot, smoky upper housing snap latches, cruciform POM stem rails, gold spring, contact leaves, solder terminals ──
+  // lower housing: centre alignment pin + two locating posts through the PCB, LED light-pipe slot, corner snap windows
+  K.add("lowerHousing", cyl(0.0042, 0.018, 16), "white", lh, "pin").position.set(0, -0.003, 0);
+  for (const x of [-0.05, 0.05]) K.add("lowerHousing", cyl(0.003, 0.014, 12), "white", lh, "pin").position.set(x, -0.001, -0.03);
+  K.add("lowerHousing", box(0.014, 0.03, 0.01), "dark", lh, "led").position.set(0, 0.03, 0.052);
+  for (const s of [-1, 1]) K.add("lowerHousing", box(0.004, 0.012, 0.03), "dark", lh, "win").position.set(s * 0.0755, 0.036, 0);
+  K.add("lowerHousing", box(0.152, 0.003, 0.152), "dark", lh, "seam").position.y = 0.0575;
+  // PCB: solder pads, copper traces to the LED, LED legs
+  for (const [x, z] of [[-0.055, 0.0], [-0.046, 0.012]]) K.add("pcb", cyl(0.006, 0.001, 16), "brass", pc, "pad").position.set(x, 0.0125, z);
+  K.add("pcb", box(0.004, 0.0008, 0.09), "copper", pc, "tr").position.set(0.0, 0.0125, 0.015);
+  for (const s of [-1, 1]) K.add("pcb", box(0.0012, 0.012, 0.0012), "steel", pc).position.set(s * 0.003, 0.018, 0.06);
+  // upper housing: smoky tint, snap latches on both sides with hook lips, stem guide slot
+  { const uM = K.mat("upperHousing", "glass", 0xe8eef8); uM.color.set(0x8a94a8); }
+  for (const s of [-1, 1]) { K.add("upperHousing", box(0.006, 0.03, 0.026), "dark", uh, "lat").position.set(s * 0.077, 0.072, 0);
+    K.add("upperHousing", box(0.01, 0.005, 0.026), "dark", uh, "lat").position.set(s * 0.078, 0.058, 0); }
+  K.add("upperHousing", cyl(0.012, 0.004, 24, 0.012, true), "dark", uh, "slot").position.y = 0.103;
+  // cruciform POM stem: side guide rails and the opposite click leg
+  for (const s of [-1, 1]) K.add("stem", box(0.005, 0.04, 0.008), "red", sG, "s").position.set(0.0, 0.07, s * 0.033);
+  K.add("stem", box(0.006, 0.04, 0.01), "red", sG, "s").position.set(0.034, 0.066, 0.02);
+  K.add("stem", cyl(0.0045, 0.012, 12), "red", sG, "s").position.y = 0.03;
+  // gold-plated compression spring
+  K.mat("spring", "steel").color.set(0xe0b850);
+  // contacts: stationary leaf mounting tab, movable leaf pivot, crosspoint gold bumps already present, bottom solder terminals
+  K.add("contacts", box(0.004, 0.012, 0.016), "brass", ct, "f").position.set(-0.055, 0.014, 0.0);
+  K.add("contacts", box(0.002, 0.026, 0.005), "brass", ct, "f").position.set(-0.055, -0.006, 0.0);
+  K.add("contacts", box(0.002, 0.026, 0.005), "copper", ct, "tm").position.set(-0.046, -0.006, 0.012);
+  K.add("contacts", box(0.006, 0.004, 0.014), "copper", mv).position.set(0, 0.002, 0);
+  // keycap: cross-shaped stem socket underneath, dished top hint via rim
+  K.add("keycap", box(0.05, 0.018, 0.016), "white", kG, "xs").position.y = 0.146;
+  K.add("keycap", box(0.016, 0.018, 0.05), "white", kG, "xs").position.y = 0.146;
   const st = { press: 0, act: 0, ret: 0 };
   K.flow({ pts: [[0.03, 0.27, 0.06], [0.03, 0.21, 0.06]], c0: 0xff6a3a, n: 3, speed: 0.06, size: 0.016, active: () => st.press });
   K.flow({ pts: [[-0.055, 0.02, 0.0], [-0.08, 0.015, 0.05], [-0.04, 0.015, 0.06], [0, 0.02, 0.06]], c0: 0xffd23a, n: 6, speed: 0.08, size: 0.01, active: () => st.act });
   K.flow({ pts: [[0.07, 0.1, 0.06], [0.07, 0.16, 0.06]], c0: 0x3ac46a, n: 3, speed: 0.05, size: 0.014, active: () => st.ret });
   const hud = makeMechKeySwitchHud();
   const lb = [
-    mkLabel13(K.root, "1 · KEYCAP + BLUE STEM", "#38bdf8", 0.14, 0.21, 0.08, 0.28),
-    mkLabel13(K.root, "2 · 60 gf TACTILE BUMP", "#f59e0b", -0.15, 0.14, 0.08, 0.28),
-    mkLabel13(K.root, "3 · CRISP CLICK SNAP", "#f59e0b", -0.15, 0.10, 0.08, 0.27),
-    mkLabel13(K.root, "4 · 2.0 mm GOLD CONTACT", "#3ae07a", -0.14, 0.07, 0.08, 0.29),
-    mkLabel13(K.root, "5 · 5 ms DEBOUNCE + LED", "#3ae07a", 0.13, 0.06, 0.09, 0.29),
-    mkLabel13(K.root, "6 · COIL SPRING REBOUND", "#38bdf8", 0.15, 0.14, 0.08, 0.29),
+    mkLabel77(K.root, "1 · KEYCAP + BLUE STEM", "#38bdf8", 0.0, 0.3, 0.06, 0.28),
+    mkLabel77(K.root, "2 · 60 gf TACTILE BUMP", "#f59e0b", 0.0, 0.3, 0.06, 0.28),
+    mkLabel77(K.root, "3 · CRISP CLICK SNAP", "#f59e0b", 0.0, 0.3, 0.06, 0.27),
+    mkLabel77(K.root, "4 · 2.0 mm GOLD CONTACT", "#3ae07a", 0.0, 0.3, 0.06, 0.29),
+    mkLabel77(K.root, "5 · 5 ms DEBOUNCE + LED", "#3ae07a", 0.0, 0.3, 0.06, 0.29),
+    mkLabel77(K.root, "6 · COIL SPRING REBOUND", "#38bdf8", 0.0, 0.3, 0.06, 0.29),
   ];
   const CAMS = [
     [[0.0, 0.12, 0.0], 0.62, [0.55, 0.45, 1.4]],
@@ -234,7 +418,7 @@ export function buildMechKeySwitch() {
       trace.material.opacity = S.actuated ? 0.92 : 0;
       led.material.opacity = S.actuated ? 0.95 : 0.06;
       setEm(K.mat("contacts", "brass", "f"), [1, 0.85, 0.2], S.actuated ? 0.45 : 0);
-      fadeLb13(lb, ph); hud.draw(p);
+      fadeLb13(lb, ph); fitLabels77(lb, ph); hud.draw(p);
     } };
 }
 
@@ -262,18 +446,49 @@ export function buildMouseEncoder() {
   const lbtn = K.add("plunger", box(0.07, 0.004, 0.08), "white", pG, "btn"); lbtn.position.set(MX, MY + 0.03, MZ + 0.01); K.mat("plunger", "white", "btn").color.set(0xd8dde6);
   const lf = K.group("leaf"); const up = new THREE.Group(), dn = new THREE.Group(); lf.add(up); lf.add(dn);
   K.add("leaf", tube([[MX - 0.022, MY - 0.005, MZ], [MX, MY + 0.008, MZ], [MX + 0.018, MY + 0.007, MZ]], 0.0012, 20), "copper", up); K.add("leaf", tube([[MX - 0.022, MY - 0.005, MZ], [MX, MY - 0.002, MZ], [MX + 0.018, MY - 0.007, MZ]], 0.0012, 20), "copper", dn);
+  // ── v77 realistic details: treaded scroll wheel with spoked hub & hex axle, encoder housing with tabs & pins, detent ratchet, optical interrupter, micro-switch ──
+  // scroll wheel: rubber tyre sidewalls, spoked hub with centre boss
+  for (const dx of [-0.0065, 0.0065]) K.add("wheel", new THREE.TorusGeometry(0.0235, 0.0018, 6, 36).rotateY(Math.PI / 2), "black", wG, "sw").position.x = dx;
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; const sp2 = K.add("wheel", box(0.006, 0.018, 0.003), "dark", wG, "spk"); sp2.position.set(0, Math.cos(a) * 0.012, Math.sin(a) * 0.012); sp2.rotation.x = -a; }
+  K.add("wheel", cyl(0.007, 0.016, 16).rotateZ(Math.PI / 2), "dark", wG, "boss");
+  // hex axle: retaining clips at both ends and bearing bushings in the supports
+  for (const dx of [-0.036, 0.036]) K.add("shaft", cyl(0.0055, 0.0015, 12).rotateZ(Math.PI / 2), "steel", sfG, "clip").position.x = dx;
+  for (const x of [-0.024, 0.024]) K.add("pcb", cyl(0.006, 0.004, 14).rotateZ(Math.PI / 2), "brass", pc, "bush").position.set(x * 2.2, 0.064, 0.06);
+  for (const x of [-0.024, 0.024]) K.add("pcb", box(0.004, 0.058, 0.012), "dark", pc, "sup").position.set(x * 2.2, 0.034, 0.06);
+  // encoder housing: plastic body with open front, mounting tabs screwed to supports, 3 solder pins
+  K.add("encoder", box(0.012, 0.044, 0.044), "dark", en, "hb").position.set(ax + 0.04, ay, az);
+  for (const s of [-1, 1]) K.add("encoder", box(0.012, 0.004, 0.044), "dark", en, "hb").position.set(ax + 0.034, ay + s * 0.02, az);
+  for (const s of [-1, 1]) { K.add("encoder", box(0.003, 0.012, 0.008), "steel", en, "tab").position.set(ax + 0.04, ay - 0.026, az + s * 0.018);
+    K.add("encoder", cyl(0.0022, 0.002, 10), "steel", en, "scr").position.set(ax + 0.04, ay - 0.032, az + s * 0.018); }
+  for (let i = 0; i < 3; i++) K.add("encoder", box(0.0014, 0.018, 0.0014), "brass", en, "pin").position.set(ax + 0.036, 0.012, az - 0.012 + i * 0.012);
+  // internal notched detent ratchet wheel on the axle + spring-loaded click leaf
+  const rch = new THREE.Group(); rch.position.set(ax + 0.012, ay, az); eG.add(rch); rch.position.set(-0.013, 0, 0);
+  K.add("encoder", cyl(0.011, 0.003, 24).rotateZ(Math.PI / 2), "white", rch, "rt");
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU; const n = K.add("encoder", box(0.003, 0.003, 0.0022), "white", rch, "rt"); n.position.set(0, Math.cos(a) * 0.0115, Math.sin(a) * 0.0115); n.rotation.x = -a; }
+  K.mat("encoder", "white", "rt").color.set(0xd8dde6);
+  K.add("encoder", tube([[ax + 0.012, ay - 0.024, az - 0.012], [ax + 0.012, ay - 0.016, az - 0.004], [ax + 0.012, ay - 0.0135, az]], 0.0008, 12), "steel", en, "dl");
+  // optical: IR LED emitter + dual phototransistor receiver housings straddling the slotted wheel
+  K.add("encoder", box(0.008, 0.012, 0.008), "dark", en, "opt").position.set(ax + 0.017, ay + 0.012, az);
+  K.add("encoder", box(0.008, 0.012, 0.008), "dark", en, "opt").position.set(ax + 0.033, ay + 0.012, az);
+  K.add("encoder", box(0.003, 0.004, 0.004), "black", en, "pt").position.set(ax + 0.0295, ay + 0.012, az - 0.002);
+  // micro-switch for middle click: body cover seam, three bottom terminals, hinge rivet, actuator button cap
+  K.add("switchBody", box(0.061, 0.0012, 0.031), "dark", sb, "seam").position.set(MX, MY + 0.004, MZ);
+  for (const [dx, dy] of [[-0.02, -0.009], [0.02, -0.009], [0.02, 0.009]]) K.add("switchBody", box(0.0014, 0.016, 0.004), "brass", sb, "tm").position.set(MX + dx, MY - 0.02, MZ + dy + 0.012);
+  K.add("switchBody", cyl(0.002, 0.032, 10).rotateX(Math.PI / 2), "steel", sb, "riv").position.set(MX - 0.022, MY - 0.005, MZ);
+  K.add("plunger", cyl(0.005, 0.003, 14), "red", pG, "cap").position.set(MX + 0.004, MY + 0.0265, MZ);
+  K.add("plunger", box(0.07, 0.003, 0.08), "dark", pG, "rib").position.set(MX, MY + 0.0335, MZ + 0.01);
   const st = { scroll: 0, pulse: 0, click: 0, contact: 0 };
   K.flow({ pts: [[ax, ay + 0.05, az + 0.04], [ax, ay + 0.04, az - 0.02]], c0: 0x3a8aff, n: 3, speed: 0.06, size: 0.012, active: () => st.scroll });
   K.flow({ pts: [[ax + 0.033, ay + 0.012, az], [ax + 0.033, ay + 0.012, az - 0.07]], c0: 0xff3a6a, n: 5, speed: 0.08, size: 0.009, active: () => st.pulse });
   K.flow({ pts: [[MX, MY + 0.07, MZ], [MX, MY + 0.038, MZ]], c0: 0xff6a3a, n: 3, speed: 0.06, size: 0.012, active: () => st.click });
   K.flow({ pts: [[MX - 0.02, MY - 0.009, MZ], [MX + 0.02, MY - 0.009, MZ], [MX + 0.02, 0.01, MZ - 0.05]], c0: 0x3ac46a, n: 4, speed: 0.08, size: 0.009, active: () => st.contact });
   const lb = [
-    mkLabel13(K.root, "SCROLL + HEX SHAFT", "#38bdf8", 0.0, 0.145, 0.07, 0.17),
-    mkLabel13(K.root, "12-SLOT IR BEAM", "#ff3a6a", 0.075, 0.13, 0.06, 0.17),
-    mkLabel13(K.root, "90° QUADRATURE A/B", "#ff3a6a", 0.07, 0.095, 0.01, 0.18),
-    mkLabel13(K.root, "PLUNGER PUSHES LEAF", "#f59e0b", -0.07, 0.105, -0.02, 0.18),
-    mkLabel13(K.root, "SNAP-ACTION CLICK!", "#3ae07a", -0.07, 0.095, -0.02, 0.18),
-    mkLabel13(K.root, "SPRING REBOUND", "#38bdf8", -0.06, 0.105, -0.01, 0.17),
+    mkLabel77(K.root, "SCROLL + HEX SHAFT", "#38bdf8", 0.0, 0.2, 0.05, 0.17),
+    mkLabel77(K.root, "12-SLOT IR BEAM", "#ff3a6a", 0.0, 0.2, 0.05, 0.17),
+    mkLabel77(K.root, "90° QUADRATURE A/B", "#ff3a6a", 0.0, 0.2, 0.05, 0.18),
+    mkLabel77(K.root, "PLUNGER PUSHES LEAF", "#f59e0b", 0.0, 0.2, 0.05, 0.18),
+    mkLabel77(K.root, "SNAP-ACTION CLICK!", "#3ae07a", 0.0, 0.2, 0.05, 0.18),
+    mkLabel77(K.root, "SPRING REBOUND", "#38bdf8", 0.0, 0.2, 0.05, 0.17),
   ];
   const hud = makeMouseEncoderHud();
   const CAMS = [
@@ -296,7 +511,7 @@ export function buildMouseEncoder() {
       up.visible = !S.snapped; dn.visible = !!S.snapped;
       setEm(K.mat("encoder", "white", "ir"), [1.0, 0.25, 0.42], S.scrolling ? 0.75 : 0);
       setEm(K.mat("switchBody", "brass", "c"), [0.25, 0.95, 0.45], S.snapped ? 0.85 : 0);
-      fadeLb13(lb, ph); hud.draw(p);
+      fadeLb13(lb, ph); fitLabels77(lb, ph); hud.draw(p);
     } };
 }
 
@@ -318,17 +533,43 @@ export function buildDrawerSlide() {
   const hk = K.group("hook"); const hG = new THREE.Group(); hk.add(hG); const hs = new THREE.Shape(); hs.moveTo(0, 0); hs.lineTo(0.03, 0); hs.lineTo(0.03, 0.022); hs.lineTo(0.022, 0.022); hs.lineTo(0.022, 0.008); hs.lineTo(0.008, 0.008); hs.lineTo(0.008, 0.022); hs.lineTo(0, 0.022); hs.lineTo(0, 0);
   K.add("hook", extrude(hs, 0.006).translate(-0.015, -0.03, -0.003), "orange", hG, "h"); K.mat("hook", "orange", "h").color.set(0xf06a3a); hG.position.set(-0.195, Y + 0.004, -0.004);
   K.add("hook", helix(0.004, 1, 8, 0.0007).rotateZ(Math.PI / 2), "steel", hk).position.set(-0.21, Y - 0.02, -0.006); hk.children[1].scale.x = 0.04;
+  // ── v77 realistic details: C-channel outer member with slotted screw holes, raceways, inner member quick-disconnect latch & rubber bumper, ball cages with chrome balls ──
+  // outer cabinet member: slotted mounting holes with screw heads, rear end stop tab, cabinet-side flange lips
+  for (let i = 0; i < 4; i++) { const x = -0.17 + i * 0.11;
+    K.add("outerRail", box(0.02, 0.007, 0.0012), "dark", or, "slot").position.set(x, Y, -0.0132);
+    K.add("outerRail", cyl(0.0042, 0.002, 14).rotateX(Math.PI / 2), "steel", or, "scr").position.set(x - 0.004, Y, -0.0142);
+    K.add("outerRail", box(0.005, 0.0008, 0.0008), "dark", or, "sl").position.set(x - 0.004, Y, -0.0153); }
+  K.add("outerRail", box(0.003, 0.03, 0.014), "steel", or, "stop").position.set(-Lo / 2 + 0.002, Y, -0.005);
+  for (const s of [-1, 1]) K.add("outerRail", box(Lo, 0.003, 0.004), "steel", or, "lip").position.set(0, Y + s * 0.0255, -0.011);
+  // intermediate channel: formed end stops
+  for (const s of [-1, 1]) K.add("middleRail", box(0.003, 0.02, 0.008), "steel", mG, "es").position.set(s * (Lm / 2 - 0.002), Y, -0.002);
+  // inner drawer member: quick-disconnect lever latch with finger tab, rubber end-stop bumper, drawer fixing holes
+  K.add("innerRail", box(0.06, 0.005, 0.0025), "black", iG, "qd").position.set(0.06, Y - 0.016, 0.003);
+  K.add("innerRail", box(0.012, 0.008, 0.004), "black", iG, "qd").position.set(0.088, Y - 0.016, 0.004);
+  K.add("innerRail", cyl(0.0018, 0.006, 10).rotateX(Math.PI / 2), "steel", iG, "qp").position.set(0.034, Y - 0.016, 0.003);
+  K.add("innerRail", cyl(0.006, 0.008, 14).rotateZ(Math.PI / 2), "black", iG, "bmp").position.set(Li / 2 - 0.004, Y, 0.003);
+  for (const x of [-0.12, 0.0, 0.12]) K.add("innerRail", cyl(0.003, 0.0015, 12).rotateX(Math.PI / 2), "dark", iG, "hole").position.set(x, Y + 0.006, 0.0022);
+  // drawer: fixing screws into the inner member and a front edge
+  for (const x of [-0.12, 0.0, 0.12]) K.add("drawer", cyl(0.0035, 0.002, 12).rotateX(Math.PI / 2), "steel", dG, "scr").position.set(x, Y + 0.006, 0.0065);
+  // ball cages: connecting spine plates and polished chrome steel balls
+  for (const [g, L, h, z] of [[c1, 0.16, 0.019, -0.008], [c2, 0.14, 0.013, -0.002]]) K.add("balls", box(L, 2 * h + 0.006, 0.0015), "white", g, "cage").position.set(0, Y, z - 0.0042);
+  for (const b of balls) { b.material = K.mat("balls", "steel", "chr"); }
+  // damper: end cap and mounting bracket
+  K.add("damper", cyl(0.0075, 0.004, 18).rotateZ(Math.PI / 2), "dark", dp, "cap").position.set(-0.209, Y - 0.04, -0.008);
+  K.add("damper", box(0.012, 0.018, 0.012), "dark", dp, "brk").position.set(-0.205, Y - 0.034, -0.008);
+  // hook: pivot pin
+  K.add("hook", cyl(0.002, 0.01, 10).rotateX(Math.PI / 2), "steel", hk, "pv").position.set(-0.195, Y + 0.004, -0.004);
   const st = { pull: 0, push: 0, soft: 0 };
   K.flow({ pts: [[0.25, Y + 0.09, 0.2], [0.42, Y + 0.09, 0.2]], c0: 0xff6a3a, n: 3, speed: 0.08, size: 0.016, active: () => st.pull });
   K.flow({ pts: [[0.42, Y + 0.09, 0.2], [0.25, Y + 0.09, 0.2]], c0: 0x3a8aff, n: 3, speed: 0.08, size: 0.016, active: () => st.push });
   K.flow({ pts: [[-0.08, Y - 0.06, 0.0], [-0.18, Y - 0.06, 0.0]], c0: 0x3ac46a, n: 3, speed: 0.035, size: 0.012, active: () => st.soft });
   const lb = [
-    mkLabel13(K.root, "3 NESTED RAILS", "#38bdf8", 0.0, Y + 0.11, 0.0, 0.22),
-    mkLabel13(K.root, "BALL CAGE ½ SPEED", "#3ae07a", 0.12, Y + 0.11, -0.01, 0.24),
-    mkLabel13(K.root, "100% TELESCOPIC", "#f06a3a", 0.26, Y + 0.12, 0.02, 0.24),
-    mkLabel13(K.root, "SMOOTH RACEWAYS", "#38bdf8", 0.14, Y + 0.11, 0.0, 0.23),
-    mkLabel13(K.root, "PIN CATCHES HOOK", "#f59e0b", -0.17, Y + 0.08, 0.01, 0.23),
-    mkLabel13(K.root, "OIL SOFT-CLOSE", "#3ae07a", -0.17, Y + 0.08, 0.01, 0.22),
+    mkLabel77(K.root, "3 NESTED RAILS", "#38bdf8", 0.05, Y + 0.17, 0.04, 0.22),
+    mkLabel77(K.root, "BALL CAGE ½ SPEED", "#3ae07a", 0.05, Y + 0.17, 0.04, 0.24),
+    mkLabel77(K.root, "100% TELESCOPIC", "#f06a3a", 0.05, Y + 0.17, 0.04, 0.24),
+    mkLabel77(K.root, "SMOOTH RACEWAYS", "#38bdf8", 0.05, Y + 0.17, 0.04, 0.23),
+    mkLabel77(K.root, "PIN CATCHES HOOK", "#f59e0b", 0.05, Y + 0.17, 0.04, 0.23),
+    mkLabel77(K.root, "OIL SOFT-CLOSE", "#3ae07a", 0.05, Y + 0.17, 0.04, 0.22),
   ];
   const hud = makeDrawerSlideHud();
   const CAMS = [
@@ -349,7 +590,7 @@ export function buildDrawerSlide() {
       const he = Math.min(e, 0.14); hG.position.x = -0.195 + he * 0.42; hG.rotation.z = e > 0.14 ? -0.5 : 0; hk.children[1].scale.x = 0.04 + he * 0.3;
       rod.position.x = he * 0.42 * 0.8;
       setEm(K.mat("hook", "orange", "h"), [1.0, 0.55, 0.15], ph === 4 ? 0.7 : 0);
-      fadeLb13(lb, ph); hud.draw(p);
+      fadeLb13(lb, ph); fitLabels77(lb, ph); hud.draw(p);
     } };
 }
 
