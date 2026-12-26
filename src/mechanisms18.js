@@ -23,6 +23,88 @@ const fadeLb18 = (arr, ph) => arr.forEach((l, i) => {
   else l.material.opacity = 0;
 });
 
+// ── v79 auto-sized, viewport-fitted step labels ──
+const LABEL_CAM79 = { cam: null };
+function mkLabel79(parent, text, color, x, y, z, w = 0.24) {
+  const m = document.createElement("canvas").getContext("2d"); m.font = "bold 44px system-ui, sans-serif";
+  const tw = m.measureText(text).width;
+  const cw = Math.ceil(tw + 64), ch = 104;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.84)"; g.strokeStyle = color; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 26); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 44px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, cw / 2, ch / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  const ww = w * (cw / 256) * 0.92;
+  s.scale.set(ww, ww * ch / cw, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {};
+  s.userData.aspect = cw / ch;
+  s.onBeforeRender = (renderer, scene, cam) => { LABEL_CAM79.cam = cam; };
+  parent.add(s); return s;
+}
+const _lv79 = new THREE.Vector3(), _lr79 = new THREE.Vector3(), _lu79 = new THREE.Vector3();
+function fitLabels79(arr, ph) {
+  const cam = LABEL_CAM79.cam;
+  if (!cam || typeof window === "undefined") return;
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
+  if (mob) {
+    const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+  }
+  for (const sel of [".topbar", "#mechbar"]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+  }
+  if (!mob) {
+    for (const sel of ["#sidebar", "#info"]) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+    }
+    const sb = document.getElementById("stepbar");
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+  }
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  _lr79.set(e[0], e[1], e[2]).normalize(); _lu79.set(e[4], e[5], e[6]).normalize();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+  arr.forEach((l, i) => {
+    if (!l.userData.base) l.userData.base = l.position.clone();
+    l.position.copy(l.userData.base);
+    if (i !== ph) return;
+    l.updateWorldMatrix(true, false);
+    l.getWorldPosition(_lv79);
+    const dist = cam.position.distanceTo(_lv79);
+    const wpp = (2 * dist * tanH) / H;
+    const aspect = l.userData.aspect || 2.6;
+    if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
+    l.scale.copy(l.userData.baseScale);
+    let sw = l.scale.x;
+    if (mob) { const want = Math.min(230, (x1 - x0) * 0.62) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
+    const maxW = (x1 - x0 - 6) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const hw = sw / 2, hh = sw / aspect / 2;
+    const p = _lv79.clone().project(cam);
+    const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+    let dx = 0, dy = 0;
+    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
+    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
+    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
+    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (dx || dy) {
+      const wp = l.parent;
+      const a = _lr79.clone().multiplyScalar(dx * wpp).addScaledVector(_lu79, dy * wpp);
+      if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
+      l.position.add(a);
+    }
+  });
+
+}
+
 function glowMat(c, o = 0.45) {
   return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 }
@@ -212,13 +294,49 @@ export function buildIphoneProMax() {
   const bezel = own(K, "oledDisplay", new THREE.Mesh(rbox(W - 0.010, H - 0.010, 0.002, 0.0006), glassCut), dispG);
   bezel.position.set(0, 0, D / 2 + 0.002);
 
+  // ── v79 realistic details: titanium frame chamfers, antenna split lines, speaker/mic perforations, USB-C receptacle, button grooves, camera plateau sapphire rings & periscope sensor-shift actuator, stacked board EMI shields & interposer, L-battery pull tabs & BMS flex, MagSafe segmented magnet array, vapor chamber seams, Taptic housing screws & springs, OLED stack edge ──
+  {
+    // frame: polished chamfer strips, antenna bands, bottom speaker/mic holes, USB-C port, SIM tray
+    for (const sx of [-W / 2 + 0.005, W / 2 - 0.005]) own(K, "titaniumFrame", new THREE.Mesh(box(0.002, H - 0.02, 0.0012), K.mat("titaniumFrame", "white", "cham")), frameG).position.set(sx, 0, D / 2 + 0.0004);
+    for (const sy of [-0.13, 0.13]) for (const sx of [-W / 2 - 0.0004, W / 2 + 0.0004]) own(K, "titaniumFrame", new THREE.Mesh(box(0.0012, 0.0025, D - 0.004), K.mat("titaniumFrame", "dark", "ant")), frameG).position.set(sx, sy, 0);
+    for (const sx of [-1, 1]) for (let i = 0; i < 6; i++) own(K, "titaniumFrame", new THREE.Mesh(cyl(0.0016, 0.0012, 8).rotateX(Math.PI / 2), K.mat("titaniumFrame", "black", "perf")), frameG).position.set(sx * (0.03 + i * 0.006), -H / 2 - 0.0004, 0);
+    own(K, "titaniumFrame", new THREE.Mesh(rbox(0.018, 0.0012, 0.006, 0.0005), K.mat("titaniumFrame", "black", "usbc")), frameG).position.set(0, -H / 2 - 0.0004, 0);
+    own(K, "titaniumFrame", new THREE.Mesh(box(0.012, 0.0008, 0.0012), K.mat("titaniumFrame", "steel", "tongue")), frameG).position.set(0, -H / 2 - 0.0006, 0);
+    own(K, "titaniumFrame", new THREE.Mesh(box(0.0012, 0.026, 0.0015), K.mat("titaniumFrame", "dark", "sim")), frameG).position.set(-W / 2 - 0.0004, -0.06, 0);
+    // camera: sapphire cover rings, tetraprism mirror facets, sensor-shift OIS actuator frame with magnets
+    for (const [lx, ly] of lensPos) own(K, "tetraprismCamera", new THREE.Mesh(new THREE.TorusGeometry(0.0135, 0.0012, 6, 24), K.mat("tetraprismCamera", "white", "sapph")), camG).position.set(lx, ly, -0.0262);
+    for (let i = 0; i < 4; i++) { const mf = own(K, "tetraprismCamera", new THREE.Mesh(box(0.0012, 0.016, 0.011), K.mat("tetraprismCamera", "white", "mirror")), camG); mf.position.set(-0.026 + i * 0.009, 0.112, -0.003); mf.rotation.y = 0.6; }
+    own(K, "tetraprismCamera", new THREE.Mesh(rbox(0.018, 0.024, 0.003, 0.0008), K.mat("tetraprismCamera", "steel", "ois")), camG).position.set(0.014, 0.112, 0.0035);
+    for (const sy of [-0.011, 0.011]) own(K, "tetraprismCamera", new THREE.Mesh(box(0.012, 0.003, 0.003), K.mat("tetraprismCamera", "dark", "oismag")), camG).position.set(0.014, 0.112 + sy, 0.004);
+    // stacked board: EMI shield cans, board-to-board interposer connectors, standoff screws
+    for (const sy of [0.026, -0.004]) own(K, "stackedBoard", new THREE.Mesh(box(0.024, 0.026, 0.001), K.mat("stackedBoard", "steel", "emi")), pcbG).position.set(0.046, sy, 0.0086);
+    for (const sy of [0.1, -0.006]) own(K, "stackedBoard", new THREE.Mesh(box(0.02, 0.005, 0.003), K.mat("stackedBoard", "black", "btb")), pcbG).position.set(0.046, sy, 0.0075);
+    for (const [sx, sy] of [[0.026, 0.104], [0.066, 0.104], [0.026, -0.008], [0.066, -0.008]]) own(K, "stackedBoard", new THREE.Mesh(cyl(0.0022, 0.0015, 8).rotateX(Math.PI / 2), K.mat("stackedBoard", "brass", "scr")), pcbG).position.set(sx, sy, 0.007);
+    // L-battery: pull tabs, BMS protection flex, printed label band
+    for (const sx of [-0.05, -0.036]) own(K, "lBattery", new THREE.Mesh(rbox(0.008, 0.014, 0.0012, 0.0004), K.mat("lBattery", "white", "tab")), batG).position.set(sx, -0.122, 0.004);
+    own(K, "lBattery", new THREE.Mesh(box(0.05, 0.008, 0.0012), K.mat("lBattery", "orange", "bms")), batG).position.set(0.04, -0.046, 0.004);
+    own(K, "lBattery", new THREE.Mesh(box(0.05, 0.03, 0.0006), K.mat("lBattery", "steel", "lbl")), batG).position.set(-0.026, -0.02, 0.0058);
+    // MagSafe: segmented circular magnet array (16 segments) + NFC antenna ring
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; const seg = own(K, "magsafeCoil", new THREE.Mesh(box(0.012, 0.006, 0.002), K.mat("magsafeCoil", "dark", "seg")), magG); seg.position.set(Math.cos(a) * 0.052, -0.012 + Math.sin(a) * 0.052, -0.009); seg.rotation.z = a + Math.PI / 2; }
+    own(K, "magsafeCoil", new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0012, 6, 32), K.mat("magsafeCoil", "copper", "nfc")), magG).position.set(0, -0.012, -0.0092);
+    // thermal: vapor chamber stamped seam lines
+    for (let i = 0; i < 5; i++) own(K, "thermalLayer", new THREE.Mesh(box(0.11, 0.0012, 0.0005), K.mat("thermalLayer", "dark", "seam")), thG).position.set(0.004, -0.06 + i * 0.038, 0.0088);
+    // Taptic: housing end caps, suspension springs, mounting screws
+    for (const sx of [-0.056, 0.02]) own(K, "tapticEngine", new THREE.Mesh(box(0.003, 0.024, 0.0105), K.mat("tapticEngine", "dark", "cap")), tapG).position.set(sx, -0.138, 0);
+    for (const sx of [-0.044, 0.008]) own(K, "tapticEngine", new THREE.Mesh(new THREE.TorusGeometry(0.004, 0.0008, 6, 12).rotateY(Math.PI / 2), K.mat("tapticEngine", "steel", "spr")), tapG).position.set(sx, -0.138, 0.001);
+    for (const sx of [-0.052, 0.016]) own(K, "tapticEngine", new THREE.Mesh(cyl(0.0018, 0.0012, 8).rotateX(Math.PI / 2), K.mat("tapticEngine", "brass", "scr")), tapG).position.set(sx, -0.128, 0.0055);
+    // OLED: thin black bezel rim & earpiece slot
+    const ob = K.mat("oledDisplay", "black", "rim79");
+    for (const sx of [-(W - 0.012) / 2, (W - 0.012) / 2]) own(K, "oledDisplay", new THREE.Mesh(box(0.003, H - 0.012, 0.0008), ob), dispG).position.set(sx, 0, D / 2 + 0.0032);
+    for (const sy of [-(H - 0.012) / 2, (H - 0.012) / 2]) own(K, "oledDisplay", new THREE.Mesh(box(W - 0.012, 0.003, 0.0008), ob), dispG).position.set(0, sy, D / 2 + 0.0032);
+  }
   const lb = [
-    mkLabel18(K.root, "TI FRAME + L-BATTERY", "#22c55e", -0.02, 0.39, 0.02, 0.21),
-    mkLabel18(K.root, "MAGSAFE QI2 COIL", "#38bdf8", 0.0, 0.39, -0.04, 0.21),
-    mkLabel18(K.root, "DUAL-LAYER A-PRO PCB", "#a855f7", 0.06, 0.39, 0.02, 0.21),
-    mkLabel18(K.root, "5× TETRAPRISM ZOOM", "#f59e0b", -0.03, 0.39, -0.03, 0.21),
-    mkLabel18(K.root, "VAPOR THERMAL SPREAD", "#f97316", 0.0, 0.39, 0.02, 0.21),
-    mkLabel18(K.root, "TAPTIC + 120Hz OLED", "#ec4899", 0.0, 0.39, 0.03, 0.21),
+    mkLabel79(K.root, "TI FRAME + L-BATTERY", "#22c55e", -0.02, 0.39, 0.02, 0.21),
+    mkLabel79(K.root, "MAGSAFE QI2 COIL", "#38bdf8", 0.0, 0.39, -0.04, 0.21),
+    mkLabel79(K.root, "DUAL-LAYER A-PRO PCB", "#a855f7", 0.06, 0.39, 0.02, 0.21),
+    mkLabel79(K.root, "5× TETRAPRISM ZOOM", "#f59e0b", -0.03, 0.39, -0.03, 0.21),
+    mkLabel79(K.root, "VAPOR THERMAL SPREAD", "#f97316", 0.0, 0.39, 0.02, 0.21),
+    mkLabel79(K.root, "TAPTIC + 120Hz OLED", "#ec4899", 0.0, 0.39, 0.03, 0.21),
   ];
 
   const hud = makeIphoneProMaxHud();
@@ -263,7 +381,7 @@ export function buildIphoneProMax() {
 
       const bucket = Math.floor(p * 3);
       if (bucket !== lastDraw) { lastDraw = bucket; scr.draw(t * 0.8, S.socLoad); }
-      fadeLb18(lb, ph);
+      fadeLb18(lb, ph); fitLabels79(lb, ph);
       hud.draw(p);
     },
   };
@@ -374,13 +492,47 @@ export function buildIphoneDuo() {
     gl.rotation.x = Math.PI / 2; gl.position.set(WW / 2 + cx, 0.105, -WD / 2 - 0.011);
   });
 
+  // ── v79 realistic details: alloy frame rails & buttons, hinge spine end caps, cam links & gear teeth, UTG support plates, cover display bezel & camera punch-hole, FPC connector ends, split battery labels & BMS, logic board EMI shields, camera bar lens rings & flash, speaker grilles, USB-C ──
+  {
+    // chassis: perimeter frame rails on each half, side buttons, speaker perforations, USB-C
+    for (const [piv, sgn] of [[leftPivot, -1], [rightPivot, 1]]) {
+      own(K, "dualChassis", new THREE.Mesh(box(0.004, WH, WD + 0.001), K.mat("dualChassis", "steel", "rail")), piv).position.set(sgn * (WW - 0.002), 0, 0);
+      for (const sy of [-WH / 2 + 0.002, WH / 2 - 0.002]) own(K, "dualChassis", new THREE.Mesh(box(WW, 0.004, WD + 0.001), K.mat("dualChassis", "steel", "rail2")), piv).position.set(sgn * WW / 2, sy, 0);
+      for (let i = 0; i < 5; i++) own(K, "dualChassis", new THREE.Mesh(cyl(0.0014, 0.0012, 8).rotateX(Math.PI / 2), K.mat("dualChassis", "black", "perf")), piv).position.set(sgn * (0.04 + i * 0.007), -WH / 2 - 0.0004, 0);
+    }
+    own(K, "dualChassis", new THREE.Mesh(box(0.0015, 0.03, 0.005), K.mat("dualChassis", "dark", "pwr")), rightPivot).position.set(WW + 0.0005, 0.05, 0);
+    for (const sy of [0.03, 0.0]) own(K, "dualChassis", new THREE.Mesh(box(0.0015, 0.022, 0.005), K.mat("dualChassis", "dark", "vol")), leftPivot).position.set(-WW - 0.0005, sy, 0);
+    own(K, "dualChassis", new THREE.Mesh(rbox(0.016, 0.0012, 0.005, 0.0005), K.mat("dualChassis", "black", "usbc")), rightPivot).position.set(WW / 2, -WH / 2 - 0.0004, 0);
+    // hinge: spine end caps, gear teeth, multi-link cam arms
+    for (const sy of [-WH / 2 - 0.002, WH / 2 + 0.002]) own(K, "teardropHinge", new THREE.Mesh(cyl(0.009, 0.004, 16), K.mat("teardropHinge", "dark", "cap")), hG).position.set(0, sy, -0.004);
+    for (const g of [...gearsL, ...gearsR]) for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; const t = own(K, "teardropHinge", new THREE.Mesh(box(0.0026, 0.012, 0.0022), K.mat("teardropHinge", "brass", "tooth")), g); t.position.set(Math.cos(a) * 0.0078, 0, Math.sin(a) * 0.0078); t.rotation.y = -a; }
+    for (const sy of [-0.048, 0.048]) for (const sx of [-0.011, 0.011]) { const arm = own(K, "teardropHinge", new THREE.Mesh(rbox(0.012, 0.004, 0.003, 0.0008), K.mat("teardropHinge", "steel", "link")), hG); arm.position.set(sx, sy, -0.006); }
+    // folding OLED: metal support plates under each half + hinge protection cover strips
+    for (const [piv, sgn] of [[leftPivot, -1], [rightPivot, 1]]) own(K, "foldingOled", new THREE.Mesh(box(WW - 0.016, WH - 0.018, 0.0008), K.mat("foldingOled", "steel", "plate")), piv).position.set(sgn * WW / 2, 0, WD / 2 + 0.0018);
+    // cover display: black bezel rim + front camera punch hole
+    for (const sx of [-(WW - 0.014) / 2 - 0.002, (WW - 0.014) / 2 + 0.002]) own(K, "coverDisplay", new THREE.Mesh(box(0.004, WH - 0.012, 0.0008), K.mat("coverDisplay", "black", "bez")), leftPivot).position.set(-WW / 2 + sx, 0, -WD / 2 - 0.0032);
+    own(K, "coverDisplay", new THREE.Mesh(cyl(0.0035, 0.001, 12).rotateX(Math.PI / 2), K.mat("coverDisplay", "blued", "fcam")), leftPivot).position.set(-WW / 2 + 0.045, WH / 2 - 0.022, -WD / 2 - 0.0036);
+    // FPC: board-to-board connector ends on each wing
+    for (const fy of [-0.055, 0.055]) for (const sx of [-0.036, 0.036]) own(K, "flexRibbon", new THREE.Mesh(box(0.006, 0.018, 0.003), K.mat("flexRibbon", "black", "btb")), hG).position.set(sx, fy, -0.001);
+    // batteries: printed label bands, pull tabs, BMS flex
+    own(K, "splitBatteries", new THREE.Mesh(box(0.06, 0.04, 0.0006), K.mat("splitBatteries", "steel", "lbl")), leftPivot).position.set(-WW / 2, -0.01, 0.0028);
+    own(K, "splitBatteries", new THREE.Mesh(box(0.055, 0.035, 0.0006), K.mat("splitBatteries", "steel", "lbl2")), rightPivot).position.set(WW / 2, -0.058, 0.0028);
+    for (const [piv, x, y] of [[leftPivot, -WW / 2, -0.122], [rightPivot, WW / 2, -0.132]]) own(K, "splitBatteries", new THREE.Mesh(rbox(0.012, 0.01, 0.001, 0.0003), K.mat("splitBatteries", "white", "tab")), piv).position.set(x, y, 0.002);
+    // logic board: EMI shield cans, SoC package capacitors, connectors
+    for (const sx of [-0.03, 0.03]) own(K, "logicBoard", new THREE.Mesh(box(0.024, 0.03, 0.0012), K.mat("logicBoard", "steel", "emi")), rightPivot).position.set(WW / 2 + sx, 0.1, 0.0026);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; own(K, "logicBoard", new THREE.Mesh(box(0.0024, 0.0016, 0.0014), K.mat("logicBoard", "brass", "mlcc")), rightPivot).position.set(WW / 2 + Math.cos(a) * 0.017, 0.075 + Math.sin(a) * 0.017, 0.0035); }
+    own(K, "logicBoard", new THREE.Mesh(box(0.03, 0.005, 0.0025), K.mat("logicBoard", "black", "btb")), rightPivot).position.set(WW / 2, 0.026, 0.003);
+    // camera bar: lens rings, LED flash, mic hole
+    for (const cx of [-0.026, 0.0, 0.026]) own(K, "cameraBar", new THREE.Mesh(new THREE.TorusGeometry(0.008, 0.001, 6, 20), K.mat("cameraBar", "white", "ring")), rightPivot).position.set(WW / 2 + cx, 0.105, -WD / 2 - 0.0126);
+    own(K, "cameraBar", new THREE.Mesh(cyl(0.004, 0.002, 12).rotateX(Math.PI / 2), K.mat("cameraBar", "orange", "flash")), rightPivot).position.set(WW / 2 + 0.036, 0.132, -WD / 2 - 0.001);
+  }
   const lb = [
-    mkLabel18(K.root, "0° OUTER COVER OLED", "#38bdf8", -0.06, 0.38, 0.08, 0.21),
-    mkLabel18(K.root, "TWIN-GEAR HINGE", "#f59e0b", 0.0, 0.38, 0.04, 0.21),
-    mkLabel18(K.root, "UTG WATERDROP CURVE", "#a855f7", 0.0, 0.38, 0.04, 0.21),
-    mkLabel18(K.root, "CROSS-HINGE FPC", "#06b6d4", 0.0, 0.38, 0.04, 0.21),
-    mkLabel18(K.root, "SPLIT L/R BATTERIES", "#22c55e", 0.0, 0.38, 0.04, 0.21),
-    mkLabel18(K.root, "180° DUAL-PANE OLED", "#ec4899", 0.0, 0.38, 0.04, 0.21),
+    mkLabel79(K.root, "0° OUTER COVER OLED", "#38bdf8", -0.06, 0.38, 0.08, 0.21),
+    mkLabel79(K.root, "TWIN-GEAR HINGE", "#f59e0b", 0.0, 0.38, 0.04, 0.21),
+    mkLabel79(K.root, "UTG WATERDROP CURVE", "#a855f7", 0.0, 0.38, 0.04, 0.21),
+    mkLabel79(K.root, "CROSS-HINGE FPC", "#06b6d4", 0.0, 0.38, 0.04, 0.21),
+    mkLabel79(K.root, "SPLIT L/R BATTERIES", "#22c55e", 0.0, 0.38, 0.04, 0.21),
+    mkLabel79(K.root, "180° DUAL-PANE OLED", "#ec4899", 0.0, 0.38, 0.04, 0.21),
   ];
 
   const hud = makeIphoneDuoHud();
@@ -425,7 +577,7 @@ export function buildIphoneDuo() {
 
       const bucket = Math.floor(p * 3);
       if (bucket !== lastDraw) { lastDraw = bucket; innerScr.draw(t * 0.7, openFrac); covScr.draw(t * 0.5, 0.8); }
-      fadeLb18(lb, ph);
+      fadeLb18(lb, ph); fitLabels79(lb, ph);
       hud.draw(p);
     },
   };
@@ -538,13 +690,49 @@ export function buildAirpodsPro() {
   const hallGlow = glow(caseBase, new THREE.RingGeometry(0.012, 0.026, 20), 0xa855f7, 0.0);
   hallGlow.position.set(0, 0.054, 0.020);
 
+  // ── v79 realistic details: acoustic mesh vents on shell, silicone tip mesh & snap ring, outward/inward mic meshes, H2 SiP flex-rigid PCB, driver diaphragm surround & pole piece, stem force sensor flex & charging contacts, battery wrap, case metal hinge, magnetic lid latches, pogo pins, case battery & USB-C ──
+  {
+    // shell: outer acoustic vent mesh slots on top of bulb, inward vent near nozzle, stem seam
+    for (let i = 0; i < 5; i++) own(K, "earbudShell", new THREE.Mesh(box(0.0022, 0.0012, 0.012), K.mat("earbudShell", "dark", "vent")), shG).position.set(-0.012 + i * 0.006, 0.0915, 0);
+    own(K, "earbudShell", new THREE.Mesh(new THREE.TorusGeometry(0.0175, 0.0012, 6, 20).rotateY(Math.PI / 2), K.mat("earbudShell", "steel", "snap")), shG).position.set(-0.064, 0.042, 0);
+    own(K, "earbudShell", new THREE.Mesh(cyl(0.012, 0.001, 16).rotateZ(Math.PI / 2), K.mat("earbudShell", "dark", "tipmesh")), shG).position.set(-0.0855, 0.042, 0);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; own(K, "earbudShell", new THREE.Mesh(cyl(0.0012, 0.0012, 6).rotateZ(Math.PI / 2), K.mat("earbudShell", "black", "mh")), shG).position.set(-0.086, 0.042 + Math.cos(a) * 0.006, Math.sin(a) * 0.006); }
+    // outward mic: perforated mesh grille holes
+    for (let i = 0; i < 4; i++) own(K, "outwardMic", new THREE.Mesh(cyl(0.0013, 0.0012, 6).rotateZ(Math.PI / 2), K.mat("outwardMic", "steel", "mh")), outG).position.set(0.0562, 0.037 + i * 0.0073, 0);
+    // H2: flex-rigid SiP substrate wrapping around, passive components, antenna feed
+    own(K, "h2Chip", new THREE.Mesh(rbox(0.034, 0.03, 0.0015, 0.0005), K.mat("h2Chip", "green", "sip")), h2G).position.set(0.015, 0.056, -0.008);
+    for (let i = 0; i < 5; i++) own(K, "h2Chip", new THREE.Mesh(box(0.003, 0.002, 0.0015), K.mat("h2Chip", "brass", "smd")), h2G).position.set(0.003 + i * 0.006, 0.044, -0.0065);
+    own(K, "h2Chip", new THREE.Mesh(box(0.004, 0.014, 0.0012), K.mat("h2Chip", "orange", "flex")), h2G).position.set(0.015, 0.036, -0.004);
+    // driver: diaphragm surround ring, central dome, rear pole piece / vent
+    own(K, "dynamicDriver", new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0022, 6, 24).rotateY(Math.PI / 2), K.mat("dynamicDriver", "black", "surr")), drvG).position.set(-0.037, 0.042, 0);
+    const dome = own(K, "dynamicDriver", new THREE.Mesh(new THREE.SphereGeometry(0.009, 14, 10), K.mat("dynamicDriver", "white", "dome")), drvG);
+    dome.scale.set(0.4, 1, 1); dome.position.set(-0.0385, 0.042, 0);
+    own(K, "dynamicDriver", new THREE.Mesh(cyl(0.01, 0.003, 16).rotateZ(Math.PI / 2), K.mat("dynamicDriver", "dark", "pole")), drvG).position.set(-0.004, 0.042, 0);
+    // inward mic: mesh port + skin sensor window ring
+    own(K, "inwardMic", new THREE.Mesh(cyl(0.0035, 0.0012, 10).rotateZ(Math.PI / 2), K.mat("inwardMic", "dark", "port")), inG).position.set(-0.053, 0.024, 0);
+    own(K, "inwardMic", new THREE.Mesh(new THREE.TorusGeometry(0.0075, 0.0008, 6, 16).rotateX(Math.PI / 2), K.mat("inwardMic", "steel", "skinr")), inG).position.set(-0.032, 0.014, 0.022);
+    // force stem: capacitive sensor flex traces, squeeze dimple
+    for (let i = 0; i < 4; i++) own(K, "forceStem", new THREE.Mesh(box(0.0008, 0.036, 0.0012), K.mat("forceStem", "copper", "trace")), stG).position.set(0.0292, -0.044, -0.005 + i * 0.0033);
+    own(K, "forceStem", new THREE.Mesh(rbox(0.001, 0.012, 0.004, 0.0003), K.mat("forceStem", "dark", "dimple")), stG).position.set(0.0295, -0.044, 0);
+    // stem battery: foil wrap band, protection PCB at top, dual gold charging contacts at stem bottom
+    own(K, "stemBattery", new THREE.Mesh(cyl(0.0113, 0.02, 20), K.mat("stemBattery", "steel", "wrap")), sbG).position.set(0.012, -0.04, 0);
+    own(K, "stemBattery", new THREE.Mesh(cyl(0.0105, 0.003, 16), K.mat("stemBattery", "green", "prot")), sbG).position.set(0.012, 0.0, 0);
+    for (const sz of [-0.006, 0.006]) own(K, "stemBattery", new THREE.Mesh(box(0.004, 0.006, 0.004), K.mat("stemBattery", "brass", "contact")), sbG).position.set(0.012, -0.109, sz);
+    // charging case: metal hinge barrel, magnetic lid latches, charging pogo pins in wells, case battery, USB-C, lanyard loop
+    own(K, "chargingCase", new THREE.Mesh(cyl(0.004, 0.07, 14).rotateZ(Math.PI / 2), K.mat("chargingCase", "steel", "hinge")), caseBase).position.set(0, 0.056, -0.026);
+    for (const sx of [-0.04, 0.04]) own(K, "chargingCase", new THREE.Mesh(cyl(0.003, 0.002, 10), K.mat("chargingCase", "dark", "latch")), lidPivot).position.set(sx, 0.002, 0.052);
+    for (const sx of [-0.028, 0.028]) for (const sz of [-0.005, 0.005]) own(K, "chargingCase", new THREE.Mesh(cyl(0.0016, 0.006, 8), K.mat("chargingCase", "brass", "pogo")), caseBase).position.set(sx, -0.024, sz);
+    own(K, "chargingCase", new THREE.Mesh(rbox(0.09, 0.03, 0.03, 0.004), K.mat("chargingCase", "dark", "cbat")), caseBase).position.set(0, -0.036, 0);
+    own(K, "chargingCase", new THREE.Mesh(rbox(0.016, 0.004, 0.006, 0.0005), K.mat("chargingCase", "black", "usbc")), caseBase).position.set(0, -0.0575, 0.012);
+    own(K, "chargingCase", new THREE.Mesh(new THREE.TorusGeometry(0.006, 0.0015, 6, 16).rotateY(Math.PI / 2), K.mat("chargingCase", "steel", "loop")), caseBase).position.set(0.0635, -0.03, 0);
+  }
   const lb = [
-    mkLabel18(K.root, "HALL LID INSTANT PAIR", "#a855f7", 0.11, 0.34, 0.02, 0.21),
-    mkLabel18(K.root, "OUTWARD NOISE MIC", "#ef4444", -0.03, 0.34, 0.02, 0.21),
-    mkLabel18(K.root, "H2 180° ANTI-NOISE", "#38bdf8", -0.06, 0.34, 0.02, 0.21),
-    mkLabel18(K.root, "DYNAMIC WAVE CANCEL", "#22c55e", -0.10, 0.34, 0.02, 0.21),
-    mkLabel18(K.root, "INWARD MIC + EQ", "#f59e0b", -0.10, 0.34, 0.02, 0.21),
-    mkLabel18(K.root, "FORCE STEM + CHARGE", "#ec4899", 0.02, 0.34, 0.02, 0.21),
+    mkLabel79(K.root, "HALL LID INSTANT PAIR", "#a855f7", 0.11, 0.34, 0.02, 0.21),
+    mkLabel79(K.root, "OUTWARD NOISE MIC", "#ef4444", -0.03, 0.34, 0.02, 0.21),
+    mkLabel79(K.root, "H2 180° ANTI-NOISE", "#38bdf8", -0.06, 0.34, 0.02, 0.21),
+    mkLabel79(K.root, "DYNAMIC WAVE CANCEL", "#22c55e", -0.10, 0.34, 0.02, 0.21),
+    mkLabel79(K.root, "INWARD MIC + EQ", "#f59e0b", -0.10, 0.34, 0.02, 0.21),
+    mkLabel79(K.root, "FORCE STEM + CHARGE", "#ec4899", 0.02, 0.34, 0.02, 0.21),
   ];
 
   const hud = makeAirpodsProHud();
@@ -592,7 +780,7 @@ export function buildAirpodsPro() {
       // Force stem touch glow
       touchGlow.material.opacity = ph === 5 ? 0.55 + 0.35 * Math.sin(t * 7) : 0.03;
 
-      fadeLb18(lb, ph);
+      fadeLb18(lb, ph); fitLabels79(lb, ph);
       hud.draw(p);
     },
   };
