@@ -785,12 +785,12 @@ export function buildPTrap() {
   K.flow({ pts: [[X0, 0.55, 0], [X0, 0.3, 0], [X0, 0.15, 0], [X0 + 0.05, 0.09, 0], [X0 + 0.1, 0.15, 0], [X0 + 0.12, 0.225, 0], [0.32, 0.23, 0]], c0: 0x6ac0ff, c1: 0x2a6ad0, n: 14, speed: 0.3, size: 0.014, active: () => st.flush });
   const hud = makePTrapHud();
   const lb = [
-    mkLabel74(K.root, "1 · 50 mm WATER SEAL", "#38bdf8", X0 + 0.08, 0.68, 0.05, 0.24),
-    mkLabel74(K.root, "2 · SEWER GAS BLOCKED", "#f59e0b", X0 + 0.08, 0.68, 0.05, 0.26),
-    mkLabel74(K.root, "3 · BASIN DRAIN FLOW", "#60a5fa", X0 + 0.08, 0.68, 0.05, 0.24),
-    mkLabel74(K.root, "4 · SELF-SCOURING BEND", "#38bdf8", X0 + 0.08, 0.68, 0.05, 0.26),
-    mkLabel74(K.root, "5 · WEIR REFILLS SEAL", "#3ae07a", X0 + 0.08, 0.68, 0.05, 0.24),
-    mkLabel74(K.root, "6 · SLIP-NUT CLEANOUT", "#a78bfa", X0 + 0.08, 0.68, 0.05, 0.24),
+    mkLabel74(K.root, "1 · 50 mm WATER SEAL", "#38bdf8", X0 + 0.08, 0.80, 0.05, 0.24),
+    mkLabel74(K.root, "2 · SEWER GAS BLOCKED", "#f59e0b", X0 + 0.08, 0.80, 0.05, 0.26),
+    mkLabel74(K.root, "3 · BASIN DRAIN FLOW", "#60a5fa", X0 + 0.08, 0.80, 0.05, 0.24),
+    mkLabel74(K.root, "4 · SELF-SCOURING BEND", "#38bdf8", X0 + 0.08, 0.80, 0.05, 0.26),
+    mkLabel74(K.root, "5 · WEIR REFILLS SEAL", "#3ae07a", X0 + 0.08, 0.80, 0.05, 0.24),
+    mkLabel74(K.root, "6 · SLIP-NUT CLEANOUT", "#a78bfa", X0 + 0.08, 0.80, 0.05, 0.24),
   ];
   const CAMS = [
     [[X0 + 0.06, 0.18, 0.0], 0.85, [0.3, 0.2, 1.6]],
