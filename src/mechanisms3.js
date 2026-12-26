@@ -24,13 +24,144 @@ function layChain(links, a, b, slack) {
   return mid;
 }
 
+// ── v66 auto-sized, viewport-fitted step labels (same behaviour as v65 mkLabel65 / fitLabels65) ──
+const LABEL_CAM66 = { cam: null };
+function mkLabel66(parent, text, color, x, y, z, w = 0.24) {
+  const m = document.createElement("canvas").getContext("2d"); m.font = "bold 44px system-ui, sans-serif";
+  const tw = m.measureText(text).width;
+  const cw = Math.ceil(tw + 64), ch = 104;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.84)"; g.strokeStyle = color; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 26); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 44px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, cw / 2, ch / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  const ww = w * (cw / 256) * 0.92;
+  s.scale.set(ww, ww * ch / cw, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {};
+  s.userData.aspect = cw / ch;
+  s.onBeforeRender = (renderer, scene, cam) => { LABEL_CAM66.cam = cam; };
+  parent.add(s); return s;
+}
+const _lv66 = new THREE.Vector3(), _lr66 = new THREE.Vector3(), _lu66 = new THREE.Vector3();
+function fitLabels66(arr, ph) {
+  const cam = LABEL_CAM66.cam;
+  if (!cam || typeof window === "undefined") return;
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
+  if (mob) {
+    const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+  }
+  for (const sel of [".topbar", "#mechbar"]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+  }
+  if (!mob) {
+    for (const sel of ["#sidebar", "#info"]) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+    }
+    const sb = document.getElementById("stepbar");
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+  }
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  _lr66.set(e[0], e[1], e[2]).normalize(); _lu66.set(e[4], e[5], e[6]).normalize();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+  arr.forEach((l, i) => {
+    if (!l.userData.base) l.userData.base = l.position.clone();
+    l.position.copy(l.userData.base);
+    if (i !== ph) return;
+    l.updateWorldMatrix(true, false);
+    l.getWorldPosition(_lv66);
+    const dist = cam.position.distanceTo(_lv66);
+    const wpp = (2 * dist * tanH) / H;
+    const aspect = l.userData.aspect || 2.6;
+    if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
+    l.scale.copy(l.userData.baseScale);
+    let sw = l.scale.x;
+    if (mob) { const want = Math.min(230, (x1 - x0) * 0.62) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
+    const maxW = (x1 - x0 - 6) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const hw = sw / 2, hh = sw / aspect / 2;
+    const p = _lv66.clone().project(cam);
+    const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+    let dx = 0, dy = 0;
+    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
+    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
+    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
+    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (dx || dy) {
+      const wp = l.parent;
+      const a = _lr66.clone().multiplyScalar(dx * wpp).addScaledVector(_lu66, dy * wpp);
+      if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
+      l.position.add(a);
+    }
+  });
+}
+const V66 = (p) => new THREE.Vector3(...p);
+function rod66(K, id, a, b, r, mat, parent, seg = 16, r2 = r) {
+  const A = V66(a), B = V66(b), d = new THREE.Vector3().subVectors(B, A);
+  const m = K.add(id, cyl(r, d.length(), seg, r2), mat, parent);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+  m.position.copy(A).add(B).multiplyScalar(0.5);
+  return m;
+}
+function latheArc66(pts, seg, phiStart, phiLen) {
+  const p = pts.map(([r, y]) => new THREE.Vector2(r, y));
+  const g = new THREE.LatheGeometry(p, seg, phiStart, phiLen); g.computeVertexNormals(); return g;
+}
+function shellProfile66(outer, t) {
+  const inner = outer.map(([r, y]) => [Math.max(0.0005, r - t), y]).reverse();
+  return [...outer, ...inner];
+}
+function screw66(K, id, parent, mat, pos, r = 0.012, h = 0.006, axis = "y") {
+  const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+  if (axis === "z") g.rotation.x = Math.PI / 2; else if (axis === "x") g.rotation.z = -Math.PI / 2; else if (axis === "-z") g.rotation.x = -Math.PI / 2; else if (axis === "-x") g.rotation.z = Math.PI / 2;
+  K.add(id, lathe([[0, 0], [r * 0.92, 0], [r, h * 0.35], [r, h * 0.8], [r * 0.85, h], [0, h]], 28), mat, g);
+  const sl = K.add(id, box(r * 1.9, h * 0.45, r * 0.28), "dark", g); sl.position.y = h * 0.85;
+  return g;
+}
+function hexNut66(K, id, parent, mat, pos, r = 0.014, h = 0.01) {
+  const m = K.add(id, new THREE.CylinderGeometry(r, r, h, 6), mat, parent); m.position.set(...pos); return m;
+}
+// braided stainless hose: steel tube + diagonal braid strands
+function braid66(K, id, pts, r, parent, n = 14) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(V66));
+  K.add(id, new THREE.TubeGeometry(curve, 64, r, 12, false), "steel", parent);
+  const frames = curve.computeFrenetFrames(64, false);
+  for (const dir of [1, -1]) for (let s = 0; s < n; s++) {
+    const bp = [];
+    for (let i = 0; i <= 64; i++) {
+      const u = i / 64, C = curve.getPointAt(u), a = dir * u * TAU * 5 + (s / n) * TAU;
+      bp.push(C.clone().addScaledVector(frames.normals[i], Math.cos(a) * r * 1.04).addScaledVector(frames.binormals[i], Math.sin(a) * r * 1.04).toArray());
+    }
+    K.add(id, tube(bp, r * 0.11, 96), "wire", parent);
+  }
+}
+
 // =============== Toilet flush tank ===============
 export function buildToiletTank() {
   const K = new Kit();
   const W = 0.52, H = 0.44, D = 0.22;
   const tg = K.group("tank", K.root, true);
-  const shell = K.add("tank", rbox(W, H, D, 0.035), "glass", tg, 0xf2f6fa); shell.position.y = H / 2;
-  const lid = K.add("tank", rbox(W + 0.03, D + 0.03, 0.03, 0.012), "glass", tg, 0xf2f6fa); lid.rotation.x = Math.PI / 2; lid.position.y = H + 0.02;
+  // glazed vitreous-china cistern: back wall, both side walls and floor; front wall removed as the cutaway
+  const china = (m) => { m.material = m.material.clone(); m.material.color.set(0xf4f1ea); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; m.material.roughness = 0.12; m.material.clearcoat = 1; m.material.userData.housing = false; m.renderOrder = 0; return m; };
+  const t = 0.016;
+  china(K.add("tank", rbox(W, H, t, 0.012), "white", tg)).position.set(0, H / 2, -D / 2 + t / 2);
+  for (const sx of [-1, 1]) china(K.add("tank", rbox(t, H, D, 0.012), "white", tg)).position.set(sx * (W / 2 - t / 2), H / 2, 0);
+  china(K.add("tank", rbox(W, t, D, 0.008), "white", tg)).position.set(0, t / 2, 0);
+  for (const sx of [-1, 1]) { const c = china(K.add("tank", cyl(0.034, H, 24), "white", tg)); c.position.set(sx * (W / 2 - 0.03), H / 2, -D / 2 + 0.03); }
+  const rim = china(K.add("tank", rbox(W + 0.012, 0.018, D + 0.012, 0.008), "white", tg)); rim.position.y = H - 0.004;
+  // cistern lid resting just above the rim
+  const lid = china(K.add("tank", rbox(W + 0.03, D + 0.03, 0.03, 0.012), "white", tg)); lid.rotation.x = Math.PI / 2; lid.position.set(0, H + 0.03, 0);
+  // bowl top stub under the tank outlet
+  china(K.add("tank", rbox(0.2, 0.05, 0.2, 0.02), "white", tg)).position.set(-0.055, -0.17, 0);
   // overflow pipe + flush valve body + outlet
   const og = K.group("overflow");
   const OX = -0.13, FX = -0.055;
@@ -38,6 +169,9 @@ export function buildToiletTank() {
   K.add("overflow", lathe([[0.03, -0.01], [0.052, -0.01], [0.055, 0.0], [0.05, 0.03], [0.042, 0.032], [0.04, 0.02], [0.03, 0.01]], 64), "white", og).position.x = FX;
   K.add("overflow", lathe([[0.03, -0.14], [0.034, -0.14], [0.034, -0.01], [0.03, -0.01]], 40), "white", og).position.x = FX;
   const nut = K.add("overflow", lathe([[0.034, -0.05], [0.048, -0.05], [0.048, -0.025], [0.034, -0.025]], 6), "dark", og); nut.position.x = FX;
+  const gw = K.add("overflow", lathe([[0.034, -0.004], [0.06, -0.004], [0.06, 0.002], [0.034, 0.002], [0.034, -0.004]], 48), "black", og); gw.position.x = FX;
+  const gw2 = K.add("overflow", lathe([[0.034, -0.024], [0.056, -0.024], [0.056, -0.016], [0.034, -0.016], [0.034, -0.024]], 48), "black", og); gw2.position.x = FX;
+  const clip = K.add("overflow", new THREE.TorusGeometry(0.021, 0.0025, 8, 24, Math.PI * 1.5), "steel", og); clip.rotation.x = Math.PI / 2; clip.position.set(OX, 0.35, 0);
   K.add("overflow", tube([[OX, 0.03, 0], [OX + 0.02, 0.02, 0], [FX - 0.03, 0.015, 0]], 0.012, 12), "white", og);
   for (const s of [-1, 1]) { const ear = K.add("overflow", box(0.012, 0.03, 0.006), "white", og); ear.position.set(OX + 0.025, 0.045, s * 0.022); }
   // flapper
@@ -50,7 +184,9 @@ export function buildToiletTank() {
   // handle + lift arm
   const hg = K.group("handle"); const hp = new THREE.Group(); hp.position.set(-0.215, 0.37, 0); hg.add(hp);
   K.add("handle", toZ(cyl(0.006, D + 0.04, 16)), "steel", hp).position.z = 0.01;
-  const lever = K.add("handle", tube([[0, 0, D / 2 + 0.02], [-0.03, -0.004, D / 2 + 0.028], [-0.075, -0.012, D / 2 + 0.03]], 0.008, 24), "steel", hp); lever.material.roughness = 0.15;
+  const lever = K.add("handle", tube([[0, 0, D / 2 + 0.02], [-0.03, -0.004, D / 2 + 0.028], [-0.075, -0.012, D / 2 + 0.03]], 0.008, 24), "wire", hp);
+  const leverTip = K.add("handle", new THREE.SphereGeometry(0.011, 20, 12), "wire", hp); leverTip.position.set(-0.077, -0.012, D / 2 + 0.03);
+  const grom = K.add("handle", toZ(cyl(0.014, 0.012, 24)), "black", hp); grom.position.z = D / 2 - 0.004;
   K.add("handle", lathe([[0.0, -0.004], [0.022, -0.004], [0.024, 0.0], [0.02, 0.012], [0.0, 0.014]], 40, 16).rotateX(Math.PI / 2), "steel", hp).position.z = D / 2 + 0.008;
   const nutH = K.add("handle", toZ(cyl(0.016, 0.01, 6)), "steel", hp); nutH.position.z = D / 2 - 0.01;
   K.add("handle", bar(V(0, 0, 0.0), V(0.2, 0.012, 0.0), 0.012, 0.004), "steel", hp);
@@ -61,6 +197,13 @@ export function buildToiletTank() {
   // fill valve tower + refill tube + supply
   const vg = K.group("fillValve"); const VX = 0.19;
   K.add("fillValve", lathe([[0.018, 0.0], [0.022, 0.0], [0.022, 0.24], [0.026, 0.25], [0.026, 0.28], [0.012, 0.29], [0.0, 0.29]], 40), "black", vg).position.x = VX;
+  const cone = K.add("fillValve", lathe([[0.024, -0.004], [0.04, -0.02], [0.04, -0.012], [0.024, 0.004]], 40), "black", vg); cone.position.x = VX;
+  { const sv = K.add("fillValve", lathe([[0.0, -0.36], [0.018, -0.36], [0.02, -0.35], [0.02, -0.31], [0.016, -0.3], [0.0, -0.3]], 32), "brass", vg); sv.position.x = VX;
+    hexNut66(K, "fillValve", vg, "brass", [VX, -0.3, 0], 0.02, 0.014);
+    const side = K.add("fillValve", cyl(0.012, 0.05, 20), "brass", vg); side.rotation.z = Math.PI / 2; side.position.set(VX - 0.03, -0.335, 0);
+    const stem = K.add("fillValve", cyl(0.005, 0.03, 12), "brass", vg); stem.rotation.x = Math.PI / 2; stem.position.set(VX, -0.335, 0.028);
+    const lev = K.add("fillValve", rbox(0.05, 0.008, 0.012, 0.003), "wire", vg); lev.position.set(VX + 0.012, -0.335, 0.045);
+    rod66(K, "fillValve", [VX, -0.36, 0], [VX, -0.44, 0], 0.009, "copper", vg, 16); }
   K.add("fillValve", lathe([[0.02, -0.16], [0.026, -0.16], [0.026, -0.02], [0.034, -0.02], [0.034, 0.0], [0.02, 0.0]], 40), "white", vg).position.x = VX;
   K.add("fillValve", lathe([[0.014, -0.075], [0.03, -0.075], [0.03, -0.055], [0.014, -0.055]], 6), "dark", vg).position.x = VX;
   K.add("fillValve", tube([[VX, -0.3, 0.0], [VX, -0.22, 0.0], [VX, -0.16, 0.0]], 0.01, 12), "steel", vg);
@@ -84,12 +227,12 @@ export function buildToiletTank() {
   const fl = { flush: 0, fill: 0 };
   const hud = makeToiletHud();
   const lb = [
-    mkLabel3(K.root, "① Handle lifts flapper", "#f59e0b", -0.14, 0.48, 0.12, 0.34),
-    mkLabel3(K.root, "② Water rushes down", "#3aa0ff", -0.05, 0.16, 0.14, 0.34),
-    mkLabel3(K.root, "③ Flapper seals valve", "#e05a5a", -0.05, 0.12, 0.14, 0.34),
-    mkLabel3(K.root, "④ Float drops → open", "#f59e0b", 0.12, 0.24, 0.14, 0.34),
-    mkLabel3(K.root, "⑤ Tank & bowl refill", "#7fd8ff", 0.05, 0.36, 0.14, 0.34),
-    mkLabel3(K.root, "⑥ Float shuts valve", "#3ae07a", 0.14, 0.36, 0.14, 0.34),
+    mkLabel66(K.root, "① Handle lifts flapper", "#f59e0b", 0.0, 0.64, 0.05, 0.34),
+    mkLabel66(K.root, "② Water rushes down", "#3aa0ff", 0.0, 0.64, 0.05, 0.34),
+    mkLabel66(K.root, "③ Flapper seals valve", "#e05a5a", 0.0, 0.64, 0.05, 0.34),
+    mkLabel66(K.root, "④ Float drops → open", "#f59e0b", 0.0, 0.64, 0.05, 0.34),
+    mkLabel66(K.root, "⑤ Tank & bowl refill", "#7fd8ff", 0.0, 0.64, 0.05, 0.34),
+    mkLabel66(K.root, "⑥ Float shuts valve", "#3ae07a", 0.0, 0.64, 0.05, 0.34),
   ];
   const CAMS = [
     [[-0.12, 0.26, 0], 0.72, [-0.5, 0.45, 1.8]],
@@ -117,7 +260,7 @@ export function buildToiletTank() {
       hp.updateMatrixWorld(true); fp.updateMatrixWorld(true);
       const a = hp.localToWorld(V(0.19, 0.008, 0)), b = tipEye.getWorldPosition(V(0, 0, 0));
       cg.updateMatrixWorld(true); cg.worldToLocal(a); cg.worldToLocal(b); layChain(links, a, b, 0.36);
-      fadeLb3(lb, ph);
+      fadeLb3(lb, ph); fitLabels66(lb, ph);
       hud.draw(p);
     } };
 }
@@ -126,16 +269,38 @@ export function buildToiletTank() {
 export function buildMixerFaucet() {
   const K = new Kit();
   const bg = K.group("body", K.root, true);
-  K.add("body", lathe([[0.0, 0.0], [0.085, 0.0], [0.088, 0.008], [0.07, 0.016], [0.058, 0.03], [0.054, 0.1], [0.052, 0.27], [0.056, 0.3], [0.056, 0.33], [0.05, 0.335], [0.0, 0.335]], 72, 60), "glass", bg, 0xdfe8f2);
+  { const prof = [[0.05, 0.012], [0.058, 0.03], [0.054, 0.1], [0.052, 0.27], [0.056, 0.3], [0.056, 0.33], [0.05, 0.335]];
+    const inner = prof.map(([r, y]) => [r - 0.006, y]).reverse();
+    const m = K.add("body", latheArc66([...prof, ...inner], 72, Math.PI, Math.PI), "wire", bg); m.material.side = THREE.DoubleSide;
+    for (const phi of [0, Math.PI]) { const cx = Math.sin(phi), cz = Math.cos(phi); rod66(K, "body", [cx * 0.052, 0.03, cz * 0.052], [cx * 0.053, 0.33, cz * 0.053], 0.0025, "brass", bg, 6); }
+  }
+  K.add("body", lathe([[0.03, 0.006], [0.084, 0.006], [0.088, 0.012], [0.084, 0.02], [0.056, 0.022], [0.03, 0.022]], 72, 30), "wire", bg);
+  K.add("body", lathe([[0.03, 0.0], [0.082, 0.0], [0.082, 0.006], [0.03, 0.006], [0.03, 0.0]], 72), "black", bg);
+  { const deck = K.add("body", rbox(0.9, 0.03, 0.5, 0.006), "white", bg); deck.position.set(0.1, -0.016, -0.05); deck.material.color.set(0xd9d2c5); }
+  K.add("body", cyl(0.026, 0.1, 32), "brass", bg).position.y = -0.085;
+  K.add("body", lathe([[0.026, -0.04], [0.045, -0.04], [0.045, -0.032], [0.026, -0.032], [0.026, -0.04]], 40), "black", bg);
+  K.add("body", lathe([[0.027, -0.05], [0.05, -0.05], [0.05, -0.041], [0.027, -0.041], [0.027, -0.05]], 40), "steel", bg);
+  hexNut66(K, "body", bg, "brass", [0, -0.062, 0], 0.036, 0.014);
   const sp = [[0.03, 0.235, 0], [0.12, 0.29, 0], [0.22, 0.29, 0], [0.285, 0.245, 0], [0.3, 0.2, 0]];
-  K.add("body", tube(sp, 0.022, 80), "glass", bg, 0xdfe8f2);
+  K.add("body", tube(sp, 0.022, 80), "wire", bg);
+  { const col = K.add("body", lathe([[0.02, -0.012], [0.03, -0.012], [0.03, 0.012], [0.02, 0.012]], 32), "wire", bg); col.rotation.z = Math.PI / 2; col.position.set(0.05, 0.235, 0); }
   // aerator
   const ag = K.group("aerator"); const AX = 0.3, AY = 0.19;
-  K.add("aerator", lathe([[0.019, -0.015], [0.025, -0.015], [0.025, 0.012], [0.019, 0.012]], 48), "steel", ag).position.set(AX, AY, 0);
+  K.add("aerator", lathe([[0.019, -0.015], [0.025, -0.015], [0.025, 0.012], [0.019, 0.012]], 48), "wire", ag).position.set(AX, AY, 0);
+  { const kn = K.add("aerator", lathe([[0.0245, -0.012], [0.0262, -0.012], [0.0262, 0.004], [0.0245, 0.004], [0.0245, -0.012]], 48), "knurl", ag); kn.position.set(AX, AY, 0);
+    const ws = K.add("aerator", new THREE.TorusGeometry(0.02, 0.002, 8, 32), "black", ag); ws.rotation.x = Math.PI / 2; ws.position.set(AX, AY + 0.012, 0);
+    const hex = (cx, cz, r) => { const pts = []; for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; pts.push([AX + cx + Math.cos(a) * r, AY - 0.0145, cz + Math.sin(a) * r]); } pts.push(pts[0]); K.add("aerator", tube(pts, 0.0007, 8), "steel", ag); };
+    hex(0, 0, 0.004);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; hex(Math.cos(a) * 0.0075, Math.sin(a) * 0.0075, 0.004); }
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; hex(Math.cos(a) * 0.0145, Math.sin(a) * 0.0145, 0.0038); } }
   for (let i = -3; i <= 3; i++) { const b1 = K.add("aerator", box(0.036 * Math.sqrt(1 - (i / 3.6) ** 2), 0.002, 0.0015), "steel", ag); b1.position.set(AX, AY - 0.012, i * 0.005); const b2 = b1.clone(); b2.rotation.y = Math.PI / 2; b2.position.set(AX + i * 0.005, AY - 0.012, 0); ag.add(b2); K.parts.aerator.meshes.push(b2); }
   // cartridge
   const cg = K.group("cartridge");
-  K.add("cartridge", lathe([[0.04, 0.24], [0.045, 0.24], [0.045, 0.3], [0.036, 0.31], [0.03, 0.34], [0.012, 0.35], [0.012, 0.36]], 48), "white", cg).material.color.set(0xd8dce4);
+  { const prof = [[0.04, 0.24], [0.045, 0.24], [0.045, 0.3], [0.036, 0.31], [0.03, 0.34], [0.012, 0.35], [0.012, 0.36]];
+    const inner = prof.map(([r, y]) => [Math.max(0.0005, r - 0.004), y]).reverse();
+    const m = K.add("cartridge", latheArc66([...prof, ...inner], 48, Math.PI, Math.PI), "white", cg); m.material.color.set(0xd8dce4); m.material.side = THREE.DoubleSide;
+  }
+  K.add("cartridge", lathe([[0.04, 0.33], [0.058, 0.33], [0.058, 0.352], [0.04, 0.352], [0.04, 0.33]], 6), "brass", cg);
   // lower fixed disc with 3 ports (hot, cold, outlet)
   const portShape = (r) => { const s = new THREE.Shape(); s.absarc(0, 0, r, 0, TAU, false); const hole = (x, y, a, b) => { const h = new THREE.Path(); h.absellipse(x, y, a, b, 0, TAU, true); s.holes.push(h); }; hole(-0.012, 0.016, 0.008, 0.006); hole(-0.012, -0.016, 0.008, 0.006); hole(0.018, 0, 0.007, 0.012); return s; };
   const ldg = K.group("lowerDisc"); const ld = K.add("lowerDisc", extrude(portShape(0.04), 0.008, 0.0008, 24), "white", ldg); ld.rotation.x = -Math.PI / 2; ld.position.y = 0.255;
@@ -159,7 +324,9 @@ export function buildMixerFaucet() {
   // inlet tubes
   const ig = K.group("inlets");
   const hot = [[-0.015, 0.02, 0.022], [-0.015, -0.1, 0.03], [-0.02, -0.22, 0.06], [-0.06, -0.3, 0.1]], cold = [[-0.015, 0.02, -0.022], [-0.015, -0.1, -0.03], [-0.02, -0.22, -0.06], [-0.06, -0.3, -0.1]];
-  K.add("inlets", tube(hot, 0.008, 40), "copper", ig); K.add("inlets", tube(cold, 0.008, 40), "copper", ig);
+  braid66(K, "inlets", hot, 0.008, ig, 8); braid66(K, "inlets", cold, 0.008, ig, 8);
+  for (const p of [hot, cold]) { const c = new THREE.CatmullRomCurve3(p.map(V66)); for (const u of [0.02, 0.97]) { const P = c.getPointAt(u), T = c.getTangentAt(u); const n = hexNut66(K, "inlets", ig, "brass", P.toArray(), 0.013, 0.016); n.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), T); }
+    const E = c.getPointAt(1); const st = K.add("inlets", cyl(0.011, 0.05, 20), "brass", ig); st.position.set(E.x, E.y - 0.03, E.z); const lv = K.add("inlets", rbox(0.04, 0.006, 0.01, 0.002), "wire", ig); lv.position.set(E.x + 0.02, E.y - 0.04, E.z + 0.014); }
   for (const [p, c] of [[hot, "red"], [cold, "blue"]]) for (const k of [0.25, 0.75]) { const q = new THREE.CatmullRomCurve3(p.map((v) => V(...v))).getPointAt(k); const rr = K.add("inlets", new THREE.TorusGeometry(0.009, 0.0025, 8, 24).rotateX(Math.PI / 2), c, ig); rr.position.copy(q); }
   K.add("inlets", tube([[0.0, 0.02, 0.0], [0.0, 0.16, 0.0], [0.018, 0.25, 0.0]], 0.005, 20), "steel", ig);
   // flows
@@ -169,12 +336,12 @@ export function buildMixerFaucet() {
   K.flow({ pts: [[0.018, 0.27, 0], [0.04, 0.24, 0], ...sp.slice(1), [AX, 0.12, 0], [AX, 0.0, 0]], c0: 0xb06ad8, n: 18, speed: 0.35, size: 0.017, colorAt: (u, c) => c.copy(cC).lerp(cH, clamp(0.5 - st.mix * 0.5, 0, 1)), active: () => st.open });
   const hud = makeFaucetHud();
   const lb = [
-    mkLabel3(K.root, "① Hot & cold inlets", "#f59e0b", -0.02, 0.04, 0.12, 0.32),
-    mkLabel3(K.root, "② Discs seal ports", "#94a3b8", 0.02, 0.32, 0.12, 0.32),
-    mkLabel3(K.root, "③ Lift → more flow", "#3ae07a", -0.05, 0.44, 0.10, 0.32),
-    mkLabel3(K.root, "④ Turn → mix H / C", "#a855f7", -0.04, 0.44, 0.10, 0.32),
-    mkLabel3(K.root, "⑤ Mirror-flat glide", "#38bdf8", 0.04, 0.30, 0.12, 0.32),
-    mkLabel3(K.root, "⑥ Drip-free shutoff", "#3ae07a", -0.02, 0.42, 0.10, 0.32),
+    mkLabel66(K.root, "① Hot & cold inlets", "#f59e0b", 0.0, 0.56, 0.05, 0.32),
+    mkLabel66(K.root, "② Discs seal ports", "#94a3b8", 0.0, 0.56, 0.05, 0.32),
+    mkLabel66(K.root, "③ Lift → more flow", "#3ae07a", 0.0, 0.56, 0.05, 0.32),
+    mkLabel66(K.root, "④ Turn → mix H / C", "#a855f7", 0.0, 0.56, 0.05, 0.32),
+    mkLabel66(K.root, "⑤ Mirror-flat glide", "#38bdf8", 0.0, 0.56, 0.05, 0.32),
+    mkLabel66(K.root, "⑥ Drip-free shutoff", "#3ae07a", 0.0, 0.56, 0.05, 0.32),
   ];
   const CAMS = [
     [[0.0, 0.05, 0], 0.66, [0.9, 0.35, 1.7]],
@@ -193,7 +360,7 @@ export function buildMixerFaucet() {
       st.open = S.open; st.mix = S.mix;
       ht.rotation.z = -S.open * 0.32; hy.rotation.y = S.mix * 0.55;
       ud.position.x = 0.012 - S.open * 0.03 * 0.6; ud.rotation.y = S.mix * 0.5;
-      fadeLb3(lb, ph);
+      fadeLb3(lb, ph); fitLabels66(lb, ph);
       hud.draw(p);
     } };
 }
