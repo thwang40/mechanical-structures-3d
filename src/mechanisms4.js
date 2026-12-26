@@ -15,47 +15,210 @@ const toX = (g) => { g.rotateZ(-Math.PI / 2); return g; };
 const toZ = (g) => { g.rotateX(Math.PI / 2); return g; };
 function own(K, id, mesh, parent) { mesh.userData.part = id; if (!K.parts[id]) K.group(id); (parent || K.parts[id].group || K.group(id)).add(mesh); K.parts[id].meshes.push(mesh); return mesh; }
 function setBar(m, a, b) { m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.y = Math.max(1e-4, a.distanceTo(b)); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); }
+function ringGeo(rOut, rIn, h, seg = 48) { return lathe([[rIn, -h / 2], [rOut, -h / 2], [rOut, h / 2], [rIn, h / 2], [rIn, -h / 2]], seg); }
 function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+// ── v66 auto-sized, viewport-fitted step labels (same behaviour as v65 mkLabel65 / fitLabels65) ──
+const LABEL_CAM66 = { cam: null };
+function mkLabel66(parent, text, color, x, y, z, w = 0.24) {
+  const m = document.createElement("canvas").getContext("2d"); m.font = "bold 44px system-ui, sans-serif";
+  const tw = m.measureText(text).width;
+  const cw = Math.ceil(tw + 64), ch = 104;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.84)"; g.strokeStyle = color; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 26); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 44px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, cw / 2, ch / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  const ww = w * (cw / 256) * 0.92;
+  s.scale.set(ww, ww * ch / cw, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {};
+  s.userData.aspect = cw / ch;
+  s.onBeforeRender = (renderer, scene, cam) => { LABEL_CAM66.cam = cam; };
+  parent.add(s); return s;
+}
+const _lv66 = new THREE.Vector3(), _lr66 = new THREE.Vector3(), _lu66 = new THREE.Vector3();
+function fitLabels66(arr, ph) {
+  const cam = LABEL_CAM66.cam;
+  if (!cam || typeof window === "undefined") return;
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
+  if (mob) {
+    const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+  }
+  for (const sel of [".topbar", "#mechbar"]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+  }
+  if (!mob) {
+    for (const sel of ["#sidebar", "#info"]) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+    }
+    const sb = document.getElementById("stepbar");
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+  }
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  _lr66.set(e[0], e[1], e[2]).normalize(); _lu66.set(e[4], e[5], e[6]).normalize();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+  arr.forEach((l, i) => {
+    if (!l.userData.base) l.userData.base = l.position.clone();
+    l.position.copy(l.userData.base);
+    if (i !== ph) return;
+    l.updateWorldMatrix(true, false);
+    l.getWorldPosition(_lv66);
+    const dist = cam.position.distanceTo(_lv66);
+    const wpp = (2 * dist * tanH) / H;
+    const aspect = l.userData.aspect || 2.6;
+    if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
+    l.scale.copy(l.userData.baseScale);
+    let sw = l.scale.x;
+    if (mob) { const want = Math.min(230, (x1 - x0) * 0.62) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
+    const maxW = (x1 - x0 - 6) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const hw = sw / 2, hh = sw / aspect / 2;
+    const p = _lv66.clone().project(cam);
+    const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+    let dx = 0, dy = 0;
+    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
+    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
+    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
+    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (dx || dy) {
+      const wp = l.parent;
+      const a = _lr66.clone().multiplyScalar(dx * wpp).addScaledVector(_lu66, dy * wpp);
+      if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
+      l.position.add(a);
+    }
+  });
+}
+const V66 = (p) => new THREE.Vector3(...p);
+function rod67(K, id, a, b, r, mat, parent, seg = 16, r2 = r) {
+  const A = V66(a), B = V66(b), d = new THREE.Vector3().subVectors(B, A);
+  const m = K.add(id, cyl(r, d.length(), seg, r2), mat, parent);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+  m.position.copy(A).add(B).multiplyScalar(0.5);
+  return m;
+}
+function latheArc66(pts, seg, phiStart, phiLen) {
+  const p = pts.map(([r, y]) => new THREE.Vector2(r, y));
+  const g = new THREE.LatheGeometry(p, seg, phiStart, phiLen); g.computeVertexNormals(); return g;
+}
+function shellProfile66(outer, t) {
+  const inner = outer.map(([r, y]) => [Math.max(0.0005, r - t), y]).reverse();
+  return [...outer, ...inner];
+}
+function screw67(K, id, parent, mat, pos, r = 0.012, h = 0.006, axis = "y") {
+  const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+  if (axis === "z") g.rotation.x = Math.PI / 2; else if (axis === "x") g.rotation.z = -Math.PI / 2; else if (axis === "-z") g.rotation.x = -Math.PI / 2; else if (axis === "-x") g.rotation.z = Math.PI / 2;
+  K.add(id, lathe([[0, 0], [r * 0.92, 0], [r, h * 0.35], [r, h * 0.8], [r * 0.85, h], [0, h]], 28), mat, g);
+  const sl = K.add(id, box(r * 1.9, h * 0.45, r * 0.28), "dark", g); sl.position.y = h * 0.85;
+  return g;
+}
+function hexNut67(K, id, parent, mat, pos, r = 0.014, h = 0.01) {
+  const m = K.add(id, new THREE.CylinderGeometry(r, r, h, 6), mat, parent); m.position.set(...pos); return m;
+}
+// braided stainless hose: steel tube + diagonal braid strands
+function braid67(K, id, pts, r, parent, n = 14) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(V66));
+  K.add(id, new THREE.TubeGeometry(curve, 64, r, 12, false), "steel", parent);
+  const frames = curve.computeFrenetFrames(64, false);
+  for (const dir of [1, -1]) for (let s = 0; s < n; s++) {
+    const bp = [];
+    for (let i = 0; i <= 64; i++) {
+      const u = i / 64, C = curve.getPointAt(u), a = dir * u * TAU * 5 + (s / n) * TAU;
+      bp.push(C.clone().addScaledVector(frames.normals[i], Math.cos(a) * r * 1.04).addScaledVector(frames.binormals[i], Math.sin(a) * r * 1.04).toArray());
+    }
+    K.add(id, tube(bp, r * 0.11, 96), "wire", parent);
+  }
+}
 
 // =============== Hydraulic door closer ===============
 export function buildDoorCloser() {
-  const K = new Kit(); const R = 0.05, X0 = -0.26, X1 = 0.26, PR = 0.026;
+  const K = new Kit(); const R = 0.05, X0 = -0.26, X1 = 0.26, PR = 0.026; const BH_TOP = 0.072;
   const hg = K.group("housing", K.root, true);
-  K.add("housing", toX(lathe([[0.0, X0 - 0.02], [R + 0.012, X0 - 0.02], [R + 0.014, X0], [R + 0.012, X1], [R + 0.014, X1 + 0.002], [R + 0.012, X1 + 0.02], [0.0, X1 + 0.02]], 72)), "glass", hg, 0xd8dde6);
-  K.add("housing", rbox(0.16, 0.05, 0.12, 0.012), "glass", hg, 0xd8dde6).position.set(0, 0.04, 0);
-  for (const x of [X0 - 0.02, X1 + 0.02]) for (const s of [-1, 1]) { const ear = K.add("housing", rbox(0.04, 0.03, 0.012, 0.008), "glass", hg, 0xd8dde6); ear.position.set(x, s * 0.05, -0.06); }
-  const tp = K.add("housing", tube([[X0 + 0.01, R - 0.002, 0.03], [-0.1, R + 0.004, 0.036], [0.15, R + 0.004, 0.036], [X1 - 0.01, R - 0.002, 0.03]], 0.004, 40), "glass", hg, 0xd8dde6);
+  const alu = (m, hex = 0xb8bec6, rough = 0.38) => { m.material = m.material.clone(); m.material.color.set(hex); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; m.material.roughness = rough; m.material.metalness = 0.75; m.material.side = THREE.DoubleSide; m.material.userData.housing = false; m.renderOrder = 0; return m; };
+  // extruded aluminium closer body: rectangular extrusion with longitudinal ribs, bored cylinder inside; front (+z) wall removed as the cutaway
+  const BW = 0.15, BH = 0.13, BX0 = X0 - 0.02, BX1 = X1 + 0.02;
+  alu(K.add("housing", box(BX1 - BX0, BH, 0.012), "steel", hg)).position.set(0, 0, -BW / 2 + 0.006);
+  for (const sy of [-1, 1]) alu(K.add("housing", box(BX1 - BX0, 0.012, BW), "steel", hg)).position.set(0, sy * (BH / 2 - 0.006), 0);
+  // front cut lips (top & bottom strips of the removed wall) showing wall thickness
+  for (const sy of [-1, 1]) alu(K.add("housing", box(BX1 - BX0, 0.022, 0.012), "steel", hg), 0xc4cad1).position.set(0, sy * (BH / 2 - 0.011), BW / 2 - 0.006);
+  // extrusion ribs on the top face
+  for (const z of [-0.045, -0.015, 0.015, 0.045]) alu(K.add("housing", box(BX1 - BX0 - 0.03, 0.003, 0.006), "steel", hg), 0xa9b0b8).position.set(0, BH / 2 + 0.001, z);
+  // cast end caps with sealing O-rings and cap screws
+  for (const x of [BX0 - 0.008, BX1 + 0.008]) {
+    alu(K.add("housing", rbox(0.016, BH + 0.006, BW + 0.006, 0.006), "steel", hg), 0xaeb5bd).position.set(x, 0, 0);
+    for (const [yy, zz] of [[0.045, -0.055], [-0.045, -0.055], [0.045, 0.055], [-0.045, 0.055]]) { const sc = K.add("housing", toX(cyl(0.005, 0.006, 6)), "steel", hg); sc.position.set(x + (x < 0 ? -0.01 : 0.01), yy, zz); }
+  }
+  // mounting feet / back plate with slotted holes and wood screws into the door top rail
+  alu(K.add("housing", rbox(BX1 - BX0 + 0.08, 0.012, 0.03, 0.004), "steel", hg), 0xaeb5bd).position.set(0, -BH / 2 - 0.006, -BW / 2 - 0.012);
+  for (const x of [BX0 - 0.03, BX1 + 0.03]) { const sc = K.add("housing", cyl(0.006, 0.014, 16), "steel", hg); sc.position.set(x, -BH / 2 - 0.006, -BW / 2 - 0.012); screw67(K, "housing", hg, "steel", [x, -BH / 2 - 0.0, -BW / 2 - 0.012], 0.007, 0.003); }
+  for (const x of [X0 - 0.02, X1 + 0.02]) for (const sy of [-1, 1]) { const ear = alu(K.add("housing", rbox(0.04, 0.012, 0.03, 0.005), "steel", hg), 0xaeb5bd); ear.position.set(x, sy * 0.0 - BH / 2 - 0.006, -0.06); }
+  // drilled oil bypass passage along the top wall (sweep / latch circuits)
+  const tp = alu(K.add("housing", tube([[X0 + 0.01, BH / 2 - 0.018, -0.03], [-0.1, BH / 2 - 0.018, -0.03], [0.15, BH / 2 - 0.018, -0.03], [X1 - 0.01, BH / 2 - 0.018, -0.03]], 0.0035, 40), "steel", hg), 0x6b4a1a, 0.5);
   // oil
   const og = K.group("oil"); const om = K.mat("oil", "clearPlastic"); om.color.set(0xf0a830); om.opacity = 0.28;
   own(K, "oil", new THREE.Mesh(toX(cyl(R - 0.002, X1 - X0, 48)), om), og);
   // piston with rack
   const pg = K.group("piston"); const pis = new THREE.Group(); pg.add(pis);
   K.add("piston", toX(lathe([[R - 0.003, -0.07], [R - 0.003, 0.07], [R - 0.016, 0.07], [R - 0.016, -0.07]], 48)), "steel", pis);
-  for (let i = 0; i < 9; i++) { const tth = K.add("piston", box(0.008, 0.05, 0.012), "steel", pis); tth.position.set(-0.056 + i * 0.014, 0, -PR - 0.006); }
+  for (let i = 0; i < 9; i++) { const ts = new THREE.Shape(); ts.moveTo(-0.0055, 0); ts.lineTo(0.0055, 0); ts.lineTo(0.0032, 0.011); ts.lineTo(-0.0032, 0.011); ts.closePath(); const tth = K.add("piston", extrude(ts, 0.05, 0.0004), "steel", pis); tth.position.set(-0.056 + i * 0.014, 0, -PR - 0.012); }
+  // piston heads: machined faces with seal grooves
+  for (const x of [-0.07, 0.07]) { const hd = K.add("piston", toX(cyl(R - 0.003, 0.012, 48)), "steel", pis); hd.position.x = x; }
   K.add("piston", box(0.13, 0.05, 0.006), "steel", pis).position.set(0, 0, -PR - 0.014);
   for (const x of [-0.06, 0.06]) K.add("piston", new THREE.TorusGeometry(R - 0.003, 0.0028, 8, 48).rotateY(Math.PI / 2), "black", pis).position.x = x;
   // pinion + shaft
   const ng = K.group("pinion"); const pin = new THREE.Group(); ng.add(pin);
-  const gs = new THREE.Shape(); const Z = 12; for (let i = 0; i < Z * 2; i++) { const a = (i / (Z * 2)) * TAU, r = i % 2 ? PR - 0.006 : PR + 0.003; const p = [Math.cos(a) * r, Math.sin(a) * r]; i ? gs.lineTo(...p) : gs.moveTo(...p); }
+  const gs = new THREE.Shape(); const Z = 12; { let first = true; for (let i = 0; i < Z; i++) { const a0 = (i / Z) * TAU, st = TAU / Z; const pts = [[0.0, PR - 0.006], [0.2, PR - 0.006], [0.32, PR + 0.003], [0.5, PR + 0.0035], [0.68, PR + 0.003], [0.8, PR - 0.006]]; for (const [u, r] of pts) { const a = a0 + u * st; const p = [Math.cos(a) * r, Math.sin(a) * r]; if (first) { gs.moveTo(...p); first = false; } else gs.lineTo(...p); } } gs.closePath(); }
   const gm = K.add("pinion", extrude(gs, 0.05, 0.001, 4), "brass", pin); gm.rotation.x = Math.PI / 2;
   K.add("pinion", cyl(0.009, 0.2, 24), "steel", pin).position.y = 0.06;
+  // pinion shaft bushings / seals through the top wall
+  K.add("pinion", ringGeo(0.016, 0.0095, 0.014, 32), "brass", ng).position.y = BH_TOP;
+  K.add("pinion", new THREE.TorusGeometry(0.012, 0.002, 8, 32).rotateX(Math.PI / 2), "black", ng).position.y = 0.066;
   const sq = K.add("pinion", box(0.018, 0.02, 0.018), "steel", pin); sq.position.y = 0.16;
   // arm (top arm + forearm + shoe)
   const ag = K.group("arm"); const top = new THREE.Group(); top.position.y = 0.16; ag.add(top);
   const armS = new THREE.Shape(); armS.moveTo(0, -0.016); armS.lineTo(0.2, -0.01); armS.quadraticCurveTo(0.215, 0, 0.2, 0.01); armS.lineTo(0, 0.016); armS.quadraticCurveTo(-0.02, 0, 0, -0.016);
   const am = K.add("arm", extrude(armS, 0.01, 0.002, 12), "dark", top); am.rotation.x = Math.PI / 2;
   const fore = K.add("arm", toZ(cyl(0.006, 1, 16)).rotateX(-Math.PI / 2), "dark", ag);
+  const foreThr = K.add("arm", toZ(cyl(0.0072, 1, 16)).rotateX(-Math.PI / 2), "steel", ag); foreThr.name = "foreThr";
+  const lockNut = K.add("arm", toZ(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 6)).rotateX(-Math.PI / 2), "steel", ag); lockNut.name = "lockNut";
   const shoe = K.add("arm", rbox(0.06, 0.03, 0.03, 0.006), "dark", ag);
+  for (const sx of [-0.02, 0.02]) screw67(K, "arm", shoe, "steel", [sx, 0.016, 0], 0.004, 0.003);
+  const shoePin = K.add("arm", cyl(0.004, 0.036, 12), "steel", shoe);
   const elbow = K.add("arm", cyl(0.01, 0.014, 20), "steel", ag);
   // spring
-  const sg = K.group("spring"); const spr = K.add("spring", toX(helix(R - 0.02, 1, 10, 0.006)), "blued", sg);
+  const sg = K.group("spring"); const spr = K.add("spring", toX(helix(R - 0.016, 1, 12, 0.0075)), "blued", sg);
+  const sprSeat = K.add("spring", toX(ringGeo(R - 0.004, R - 0.026, 0.008, 40)), "steel", sg); sprSeat.position.x = X1 - 0.006;
   // valves: check ball in piston, needle screws on end cap
   const vg = K.group("valves");
   const ball = K.add("valves", new THREE.SphereGeometry(0.008, 20, 14), "steel", pis); ball.position.set(-0.071, 0.02, 0.02);
-  for (const [z, n] of [[0.02, 0], [-0.02, 1]]) { const sc = K.add("valves", toX(cyl(0.006, 0.05, 16)), "brass", vg); sc.position.set(X0 - 0.03, 0.03, z); const tip = K.add("valves", toX(cyl(0.0005, 0.02, 12, 0.006)), "brass", vg); tip.position.set(X0 + 0.003, 0.03, z); const hd = K.add("valves", toX(cyl(0.01, 0.008, 6)), "brass", vg); hd.position.set(X0 - 0.058, 0.03, z); }
+  // dual brass needle-valve adjusting screws (sweep & latch) entering from the left end cap, with O-rings and slotted heads
+  for (const [yy, n] of [[0.03, 0], [-0.03, 1]]) {
+    const sc = K.add("valves", toX(cyl(0.005, 0.05, 16)), "brass", vg); sc.position.set(X0 - 0.03, yy, -0.03);
+    for (let k = 0; k < 6; k++) { const th = K.add("valves", toX(new THREE.TorusGeometry(0.0055, 0.0008, 6, 16)), "brass", vg); th.rotation.y = Math.PI / 2; th.position.set(X0 - 0.045 + k * 0.004, yy, -0.03); }
+    const tip = K.add("valves", toX(cyl(0.0005, 0.02, 12, 0.005)), "brass", vg); tip.position.set(X0 + 0.003, yy, -0.03);
+    const oring = K.add("valves", toX(new THREE.TorusGeometry(0.006, 0.0012, 6, 16)), "black", vg); oring.rotation.y = Math.PI / 2; oring.position.set(X0 - 0.022, yy, -0.03);
+    const hd = K.add("valves", toX(cyl(0.009, 0.007, 20)), "brass", vg); hd.position.set(X0 - 0.058, yy, -0.03);
+    const slot = K.add("valves", box(0.002, 0.016, 0.0025), "dark", vg); slot.position.set(X0 - 0.062, yy, -0.03);
+    // drilled passage from the needle seat up to the bypass channel
+    const pas = K.add("valves", cyl(0.0025, 0.03, 10), "dark", vg); pas.position.set(X0 + 0.012, yy + 0.018 * (yy > 0 ? 1 : -1) * 0 + 0.0, -0.03);
+  }
+  // check ball seat in the piston
+  const seat = K.add("valves", toX(ringGeo(0.011, 0.006, 0.004, 20)), "brass", pis); seat.position.set(-0.066, 0.02, 0.02);
   // door slab + frame (reference)
   const dg = K.group("door"); const dm = K.add("door", box(0.9, 0.5, 0.03), "clearPlastic", dg); dm.material.color.set(0x8a6a4a); dm.material.opacity = 0.35; dm.position.set(0.05, -0.12, -0.09);
   K.add("door", box(1.0, 0.05, 0.06), "dark", dg).position.set(0.05, 0.25, 0.25);
+  // door top rail edge trim + frame stop moulding
+  const trim = K.add("door", box(0.9, 0.012, 0.034), "dark", dg); trim.position.set(0.05, 0.135, -0.09);
+  K.add("door", box(1.0, 0.012, 0.012), "dark", dg).position.set(0.05, 0.222, 0.222);
   const st = { open: 0, close: 0, closeSlow: 0 };
   K.flow({ pts: [[0.12, 0, 0.015], [0.0, 0.02, 0.02], [-0.071, 0.02, 0.02], [-0.16, 0.0, 0.0]], c0: 0xffb030, n: 10, speed: 0.15, size: 0.016, active: () => st.open });
   K.flow({ pts: [[X0 + 0.02, 0.0, 0.0], [X0 + 0.01, R - 0.01, 0.03], [-0.1, R + 0.004, 0.044], [0.15, R + 0.004, 0.044], [X1 - 0.01, R - 0.002, 0.04], [X1 - 0.03, 0, 0]], c0: 0xffb030, c1: 0xff7a1a, n: 18, speed: 0.08, size: 0.014, active: () => st.close });
@@ -64,12 +227,12 @@ export function buildDoorCloser() {
   const H = V(-0.38, 0.16, 0.18);
   const hud = makeDoorCloserHud();
   const lb = [
-    mkLabel4(K.root, "① Open → load spring", "#3ae07a", 0.10, 0.22, 0.14, 0.34),
-    mkLabel4(K.root, "② Oil passes check valve", "#f59e0b", -0.05, 0.14, 0.14, 0.35),
-    mkLabel4(K.root, "③ Spring pushes back", "#ef4444", 0.16, -0.10, 0.14, 0.34),
-    mkLabel4(K.root, "④ Needle valve throttles", "#f59e0b", -0.22, 0.14, 0.14, 0.35),
-    mkLabel4(K.root, "⑤ Smooth sweep 90°→15°", "#fb923c", 0.0, 0.22, 0.16, 0.36),
-    mkLabel4(K.root, "⑥ Gentle latch 15°→0°", "#a855f7", -0.18, 0.16, 0.14, 0.35),
+    mkLabel66(K.root, "① Open → load spring", "#3ae07a", 0.0, 0.34, 0.12, 0.34),
+    mkLabel66(K.root, "② Oil passes check valve", "#f59e0b", 0.0, 0.34, 0.12, 0.35),
+    mkLabel66(K.root, "③ Spring pushes back", "#ef4444", 0.0, 0.34, 0.12, 0.34),
+    mkLabel66(K.root, "④ Needle valve throttles", "#f59e0b", 0.0, 0.34, 0.12, 0.35),
+    mkLabel66(K.root, "⑤ Smooth sweep 90°→15°", "#fb923c", 0.0, 0.34, 0.12, 0.36),
+    mkLabel66(K.root, "⑥ Gentle latch 15°→0°", "#a855f7", 0.0, 0.34, 0.12, 0.35),
   ];
   const CAMS = [
     [[0.04, 0.08, 0], 0.86, [0.4, 0.65, 1.7]],
@@ -96,7 +259,8 @@ export function buildDoorCloser() {
       const b = a * 0.62; const S = V(H.x + Math.cos(b - 0.05) * 0.62, 0.16, H.z + Math.sin(-b + 0.05) * 0.62 * -1);
       shoe.position.copy(S); shoe.rotation.y = -b;
       elbow.position.copy(T); setBar(fore, T, S); fore.scale.x = fore.scale.z = 1;
-      fadeLb4(lb, ph);
+      { const ft = ag.getObjectByName("foreThr"), ln = ag.getObjectByName("lockNut"); const M1 = T.clone().lerp(S, 0.55), M2 = T.clone().lerp(S, 0.95); setBar(ft, M1, M2); ft.scale.x = ft.scale.z = 1; const L1 = T.clone().lerp(S, 0.5), L2 = T.clone().lerp(S, 0.55); setBar(ln, L1, L2); ln.scale.x = ln.scale.z = 1; }
+      fadeLb4(lb, ph); fitLabels66(lb, ph);
       hud.draw(p);
     } };
 }

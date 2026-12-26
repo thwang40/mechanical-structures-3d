@@ -368,44 +368,92 @@ export function buildMixerFaucet() {
 // =============== Circuit breaker (MCB / NFB) ===============
 export function buildCircuitBreaker() {
   const K = new Kit();
+  const solid = (m, hex, rough = 0.45, metal = 0.0) => { m.material = m.material.clone(); m.material.color.set(hex); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; m.material.roughness = rough; m.material.metalness = metal; m.material.side = THREE.DoubleSide; m.material.userData.housing = false; m.renderOrder = 0; return m; };
   const hg = K.group("housing", K.root, true);
-  const body = K.add("housing", rbox(0.36, 0.52, 0.09, 0.02), "glass", hg, 0xe6e8ee); body.position.set(0, 0, 0);
-  const rail = K.add("housing", box(0.04, 0.5, 0.1), "glass", hg, 0xe6e8ee); rail.position.set(-0.19, 0, 0);
-  // terminals
+  // moulded thermoplastic MCB case, camera-facing (+z) half removed as the cutaway
+  const ZB = -0.05, ZF = 0.0, W = 0.36, H = 0.52;
+  solid(K.add("housing", rbox(W, H, 0.012, 0.012), "white", hg), 0xe4e6ea, 0.5).position.set(0, 0, ZB - 0.006);
+  for (const s of [-1, 1]) {
+    solid(K.add("housing", rbox(0.012, H, 0.05, 0.006), "white", hg), 0xe4e6ea, 0.5).position.set(s * (W / 2 - 0.006), 0, ZB / 2);
+    // top & bottom walls with terminal openings
+    for (const yy of [H / 2 - 0.006, -H / 2 + 0.006]) { solid(K.add("housing", rbox(0.1, 0.012, 0.05, 0.004), "white", hg), 0xe4e6ea, 0.5).position.set(s * 0.125, yy, ZB / 2); }
+    // moulded internal partition ribs that locate the mechanism
+    solid(K.add("housing", box(0.1, 0.005, 0.03), "white", hg), 0xd2d5da, 0.5).position.set(s * 0.12, 0.185, -0.03);
+    solid(K.add("housing", box(0.1, 0.005, 0.03), "white", hg), 0xd2d5da, 0.5).position.set(s * 0.12, -0.185, -0.03);
+  }
+  // front escutcheon rim of the removed half (top & bottom lips) so the cut edge reads as a real wall
+  for (const yy of [H / 2 - 0.006, -H / 2 + 0.006]) solid(K.add("housing", rbox(W, 0.012, 0.05, 0.004), "white", hg), 0xdfe1e6, 0.5).position.set(0, yy, 0.025);
+  // case rivets
+  for (const [x, y] of [[-0.15, 0.22], [0.15, 0.22], [-0.15, -0.22], [0.15, -0.22]]) { const rv = K.add("housing", toZ(cyl(0.006, 0.014, 16)), "steel", hg); rv.position.set(x, y, ZB - 0.012); }
+  // galvanised steel DIN rail (35 mm top-hat) behind the breaker, running horizontally
+  const dinS = new THREE.Shape();
+  dinS.moveTo(-0.035, 0); dinS.lineTo(-0.035, 0.008); dinS.lineTo(-0.031, 0.008); dinS.lineTo(-0.031, 0.003); dinS.lineTo(-0.024, 0.003); dinS.lineTo(-0.024, 0.015); dinS.lineTo(0.024, 0.015); dinS.lineTo(0.024, 0.003); dinS.lineTo(0.031, 0.003); dinS.lineTo(0.031, 0.008); dinS.lineTo(0.035, 0.008); dinS.lineTo(0.035, 0); dinS.closePath();
+  const din = solid(K.add("housing", extrude(dinS, 0.50, 0.0006), "steel", hg), 0xb9c0c8, 0.35, 0.8); din.rotation.x = Math.PI / 2; din.position.set(0, 0.0, ZB - 0.012 - 0.0);
+  din.position.y = 0; 
+  // orient rail: extrude along z -> rotate so length runs along x
+  din.rotation.set(0, Math.PI / 2, 0); din.position.set(0, 0, ZB - 0.027);
+  for (const x of [-0.215, 0.215]) { const h = K.add("housing", toZ(cyl(0.004, 0.004, 16)), "dark", hg); h.position.set(x, 0, ZB - 0.013); }
+  // DIN mounting foot + spring-loaded latch clip at the bottom rear
+  solid(K.add("housing", box(0.05, 0.03, 0.012), "white", hg), 0xd8dade, 0.5).position.set(0, -0.2, ZB - 0.018);
+  const clip = K.add("housing", box(0.03, 0.05, 0.004), "steel", hg); clip.position.set(0, -0.235, ZB - 0.03);
+  K.add("housing", box(0.03, 0.006, 0.012), "steel", hg).position.set(0, -0.258, ZB - 0.026);
+  const clipSpr = K.add("housing", helix(0.006, 0.03, 6, 0.0012), "steel", hg); clipSpr.rotation.x = Math.PI / 2; clipSpr.position.set(0, -0.25, ZB - 0.03);
+  K.add("housing", box(0.05, 0.012, 0.012), "white", hg).position.set(0, 0.2, ZB - 0.018);
+  // terminals: brass box-clamp cages with screw, pressure plate and insulated conductors
   const tg = K.group("terminals");
   for (const [y, s] of [[0.22, 1], [-0.22, -1]]) {
-    K.add("terminals", rbox(0.07, 0.05, 0.05, 0.006), "brass", tg).position.set(0.06, y, 0);
-    const sc = K.add("terminals", cyl(0.016, 0.014, 32), "steel", tg); sc.position.set(0.06, y + s * 0.032, 0);
-    const sl = K.add("terminals", box(0.026, 0.004, 0.004), "dark", tg); sl.position.set(0.06, y + s * 0.04, 0);
+    const cageS = new THREE.Shape(); cageS.moveTo(-0.03, -0.022); cageS.lineTo(0.03, -0.022); cageS.lineTo(0.03, 0.022); cageS.lineTo(-0.03, 0.022); cageS.closePath();
+    const hole = new THREE.Path(); hole.moveTo(-0.021, -0.013); hole.lineTo(0.021, -0.013); hole.lineTo(0.021, 0.013); hole.lineTo(-0.021, 0.013); hole.closePath(); cageS.holes.push(hole);
+    const cage = K.add("terminals", extrude(cageS, 0.04, 0.001), "brass", tg); cage.position.set(0.06, y, -0.02);
+    K.add("terminals", box(0.04, 0.004, 0.034), "brass", tg).position.set(0.06, y - s * 0.008, 0);
+    const sc = K.add("terminals", cyl(0.013, 0.016, 32), "steel", tg); sc.position.set(0.06, y + s * 0.03, 0);
+    const sl = K.add("terminals", box(0.022, 0.004, 0.004), "dark", tg); sl.position.set(0.06, y + s * 0.038, 0);
+    screw66(K, "terminals", tg, "steel", [0.06, y + s * 0.024, 0], 0.012, 0.012, s > 0 ? "y" : "-y");
+    // insulated conductor entering the terminal from outside the case
+    const ins = K.add("terminals", cyl(0.011, 0.07, 24), s > 0 ? "red" : "blue", tg); ins.position.set(0.06, y + s * 0.075, 0);
+    const cu = K.add("terminals", cyl(0.006, 0.03, 16), "copper", tg); cu.position.set(0.06, y + s * 0.03, 0);
   }
   // fixed contact + line strap
   const cgp = K.group("contacts");
   K.add("contacts", tube([[0.06, 0.2, 0], [0.09, 0.16, 0], [0.095, 0.11, 0]], 0.006, 20), "copper", cgp);
-  const fixedPad = K.add("contacts", box(0.014, 0.01, 0.022), "steel", cgp); fixedPad.position.set(0.094, 0.104, 0); fixedPad.material.color.set(0xe8e8f0);
+  const fixedPad = K.add("contacts", cyl(0.009, 0.006, 24), "steel", cgp); fixedPad.rotation.z = Math.PI / 2; fixedPad.position.set(0.094, 0.104, 0); fixedPad.material.color.set(0xe8e8f0);
   // moving contact arm
   const arm = new THREE.Group(); arm.position.set(0.0, 0.0, 0); cgp.add(arm);
   K.add("contacts", bar(V(0, 0, 0), V(0.088, 0.094, 0), 0.012, 0.018), "copper", arm);
-  const mp = K.add("contacts", box(0.012, 0.01, 0.02), "steel", arm); mp.position.set(0.088, 0.094, 0); mp.material.color.set(0xe8e8f0);
+  const mp = K.add("contacts", cyl(0.009, 0.006, 24), "steel", arm); mp.rotation.z = 0.81 + Math.PI / 2; mp.position.set(0.088, 0.094, 0); mp.material.color.set(0xe8e8f0);
   K.add("contacts", toZ(cyl(0.008, 0.03, 16)), "steel", arm);
-  // flexible braid from arm to bimetal
-  const braid = K.add("contacts", tube([[0.0, -0.01, 0.01], [-0.03, -0.04, 0.015], [-0.05, -0.05, 0.01], [-0.06, -0.06, 0.0]], 0.004, 30), "copper", cgp); braid.material.roughness = 0.8;
-  // arc chute
+  K.add("contacts", toZ(cyl(0.012, 0.006, 20)), "brass", arm).position.z = 0.018;
+  // flexible braided copper shunt from arm to bimetal
+  const braid = K.add("contacts", tube([[0.0, -0.01, 0.01], [-0.03, -0.04, 0.015], [-0.05, -0.05, 0.01], [-0.06, -0.06, 0.0]], 0.0045, 30), "copper", cgp); braid.material.roughness = 0.8;
+  for (let i = 0; i < 6; i++) { const rg = K.add("contacts", new THREE.TorusGeometry(0.0052, 0.0008, 6, 12), "copper", cgp); const u = i / 5; rg.position.set(lerp(0.0, -0.06, u) - 0.0, lerp(-0.012, -0.058, u) - 0.012 * Math.sin(u * Math.PI), lerp(0.01, 0.0, u) + 0.005 * Math.sin(u * Math.PI)); }
+  // arc chute: stacked steel de-ion splitter plates with V-notches, insulating side walls, arc runner horn
   const ag = K.group("arcChute");
-  for (let i = 0; i < 9; i++) { const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(0.06, 0); s.lineTo(0.06, 0.004); s.lineTo(0, 0.004); s.closePath(); const pl = K.add("arcChute", extrude(s, 0.05, 0.0005), "dark", ag); pl.position.set(0.12, 0.06 + i * 0.012, 0); pl.rotation.z = 0.12; }
-  K.add("arcChute", box(0.004, 0.12, 0.054), "white", ag).position.set(0.185, 0.11, 0);
-  // bimetal strip
+  const plS = new THREE.Shape(); plS.moveTo(0, -0.025); plS.lineTo(0.06, -0.025); plS.lineTo(0.06, 0.025); plS.lineTo(0, 0.025); plS.lineTo(0.012, 0.008); plS.lineTo(0.03, 0); plS.lineTo(0.012, -0.008); plS.closePath();
+  for (let i = 0; i < 9; i++) { const pl = K.add("arcChute", extrude(plS, 0.0035, 0.0004), "steel", ag); pl.rotation.x = -Math.PI / 2; pl.position.set(0.12, 0.058 + i * 0.012, 0); pl.rotation.z = 0.12; }
+  for (const s of [-1, 1]) { const sw = K.add("arcChute", box(0.066, 0.12, 0.003), "white", ag); sw.position.set(0.15, 0.11, s * 0.028); sw.rotation.z = 0.0; sw.material.color.set(0xd9c9a8); }
+  K.add("arcChute", box(0.004, 0.12, 0.058), "white", ag).position.set(0.185, 0.11, 0);
+  const horn = K.add("arcChute", tube([[0.1, 0.1, 0], [0.11, 0.07, 0], [0.13, 0.05, 0], [0.17, 0.046, 0]], 0.003, 20), "copper", ag);
+  const horn2 = K.add("arcChute", tube([[0.1, 0.12, 0], [0.12, 0.16, 0], [0.15, 0.172, 0], [0.18, 0.17, 0]], 0.003, 20), "copper", ag);
+  // bimetal strip: curved bonded brass/steel laminate with calibration screw and anchor block
   const bmg = K.group("bimetal"); const strip = new THREE.Group(); strip.position.set(-0.06, -0.19, 0); bmg.add(strip);
-  K.add("bimetal", box(0.004, 0.13, 0.02), "brass", strip).position.set(-0.002, 0.065, 0);
-  K.add("bimetal", box(0.004, 0.13, 0.02), "steel", strip).position.set(0.002, 0.065, 0);
+  const curveStrip = (dx) => { const pts = []; for (let i = 0; i <= 16; i++) { const u = i / 16; pts.push([dx - 0.006 * Math.sin(u * Math.PI), u * 0.13, 0]); } return pts; };
+  K.add("bimetal", tube(curveStrip(-0.0022), 0.0024, 32), "brass", strip).scale.z = 4.2;
+  K.add("bimetal", tube(curveStrip(0.0022), 0.0024, 32), "steel", strip).scale.z = 4.2;
   K.add("bimetal", box(0.03, 0.012, 0.03), "white", bmg).position.set(-0.06, -0.195, 0);
-  const adj = K.add("bimetal", cyl(0.005, 0.03, 12), "brass", bmg); adj.rotation.z = Math.PI / 2; adj.position.set(-0.045, -0.09, 0);
-  // solenoid
+  screw66(K, "bimetal", bmg, "steel", [-0.06, -0.2, 0.016], 0.005, 0.004, "z");
+  const adj = K.add("bimetal", cyl(0.004, 0.026, 12), "brass", bmg); adj.rotation.z = Math.PI / 2; adj.position.set(-0.045, -0.062, 0);
+  screw66(K, "bimetal", bmg, "brass", [-0.03, -0.062, 0], 0.006, 0.004, "x");
+  // solenoid: bobbin, wound copper coil, spring-loaded iron plunger, steel yoke
   const sg = K.group("solenoid"); const SX = 0.075, SY = -0.08;
   K.add("solenoid", lathe([[0.012, -0.05], [0.03, -0.05], [0.03, -0.044], [0.014, -0.044], [0.014, 0.044], [0.03, 0.044], [0.03, 0.05], [0.012, 0.05]], 40), "white", sg).position.set(SX, SY, 0);
-  const coil = K.add("solenoid", helix(0.022, 0.086, 22, 0.0028), "copper", sg); coil.position.set(SX, SY - 0.043, 0);
+  for (let k = 0; k < 4; k++) { const coil = K.add("solenoid", helix(0.02 + k * 0.0022, 0.086, 24, 0.0013), "copper", sg); coil.position.set(SX, SY - 0.043, 0); }
   const plunger = new THREE.Group(); plunger.position.set(SX, SY, 0); sg.add(plunger);
   K.add("solenoid", cyl(0.009, 0.08, 24), "steel", plunger);
   K.add("solenoid", cyl(0.004, 0.04, 12), "steel", plunger).position.y = 0.055;
+  K.add("solenoid", cyl(0.012, 0.004, 24), "steel", plunger).position.y = 0.076;
+  const pSpr = K.add("solenoid", helix(0.007, 0.022, 6, 0.001), "steel", sg); pSpr.position.set(SX, SY + 0.05, 0);
+  for (const s of [-1, 1]) K.add("solenoid", box(0.004, 0.11, 0.03), "steel", sg).position.set(SX + s * 0.034, SY, -0.004);
+  K.add("solenoid", box(0.072, 0.004, 0.03), "steel", sg).position.set(SX, SY - 0.055, -0.004);
   K.add("solenoid", tube([[SX, SY - 0.05, 0.0], [SX - 0.02, SY - 0.09, 0.0], [0.06, -0.19, 0]], 0.004, 20), "copper", sg);
   K.add("solenoid", tube([[-0.06, -0.06, 0.0], [0.0, -0.02, 0.012], [SX - 0.02, SY + 0.06, 0.012], [SX, SY + 0.05, 0.0]], 0.004, 30), "copper", sg);
   // handle (toggle) + linkage + trip spring
@@ -413,6 +461,9 @@ export function buildCircuitBreaker() {
   K.add("handle", toZ(cyl(0.028, 0.05, 40)), "black", tog);
   const tl = new THREE.Shape(); tl.moveTo(-0.012, 0); tl.lineTo(-0.009, 0.075); tl.quadraticCurveTo(0, 0.085, 0.009, 0.075); tl.lineTo(0.012, 0); tl.closePath();
   const togm = K.add("handle", extrude(tl, 0.036, 0.004), "black", tog); togm.rotation.z = Math.PI / 2;
+  for (let i = 0; i < 4; i++) { const rib = K.add("handle", box(0.02, 0.002, 0.038), "dark", tog); rib.position.set(0, 0.03 + i * 0.012, 0.0); }
+  K.add("handle", toZ(cyl(0.006, 0.07, 16)), "steel", tog);
+  // front slot surround on the removed half: guide cheeks for the toggle
   const lg = K.group("linkage");
   const link1 = K.add("linkage", box(1, 0.008, 0.012), "steel", lg), link2 = K.add("linkage", box(1, 0.008, 0.012), "steel", lg);
   const latch = new THREE.Group(); latch.position.set(-0.03, 0.08, 0); lg.add(latch);
@@ -421,6 +472,7 @@ export function buildCircuitBreaker() {
   K.add("linkage", toZ(cyl(0.005, 0.024, 12)), "steel", latch);
   const spring = K.add("linkage", helix(0.007, 1, 12, 0.0014), "steel", lg);
   const tripBar = K.add("linkage", box(0.006, 0.16, 0.012), "white", lg); tripBar.position.set(-0.035, -0.01, 0.02);
+  // pivot pins at the link joints
   const setLink = (m, a, b) => { m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.x = a.distanceTo(b); m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x); };
   // arc glow
   const arc = glowSprite("rgba(170,220,255,1)"); arc.scale.setScalar(0.12); arc.position.set(0.1, 0.11, 0.03); arc.renderOrder = 30; cgp.add(arc);
@@ -430,15 +482,15 @@ export function buildCircuitBreaker() {
   K.flow({ pts: curPts, c0: 0xffe066, n: 34, speed: 0.22, size: 0.016, colorAt: (u, c) => c.copy(cY).lerp(cR, st.surge), active: () => st.on });
   const hud = makeBreakerHud();
   const lb = [
-    mkLabel3(K.root, "① Normal 12 A load", "#3ae07a", 0.04, 0.28, 0.10, 0.32),
-    mkLabel3(K.root, "② Overload heats strip", "#f59e0b", -0.08, -0.14, 0.10, 0.33),
-    mkLabel3(K.root, "③ Bimetal bends bar", "#fb923c", -0.06, -0.04, 0.10, 0.33),
-    mkLabel3(K.root, "④ Short → coil snaps!", "#ef4444", 0.10, -0.08, 0.10, 0.33),
-    mkLabel3(K.root, "⑤ Contacts snap open", "#f59e0b", -0.04, 0.16, 0.10, 0.33),
-    mkLabel3(K.root, "⑥ Arc chute quenches", "#7fd8ff", 0.16, 0.14, 0.10, 0.33),
+    mkLabel66(K.root, "① Normal 12 A load", "#3ae07a", 0.0, 0.40, 0.10, 0.32),
+    mkLabel66(K.root, "② Overload heats strip", "#f59e0b", 0.0, 0.40, 0.10, 0.33),
+    mkLabel66(K.root, "③ Bimetal bends bar", "#fb923c", 0.0, 0.40, 0.10, 0.33),
+    mkLabel66(K.root, "④ Short → coil snaps!", "#ef4444", 0.0, 0.40, 0.10, 0.33),
+    mkLabel66(K.root, "⑤ Contacts snap open", "#f59e0b", 0.0, 0.40, 0.10, 0.33),
+    mkLabel66(K.root, "⑥ Arc chute quenches", "#7fd8ff", 0.0, 0.40, 0.10, 0.33),
   ];
   const CAMS = [
-    [[0.0, 0.02, 0], 0.68, [0.3, 0.25, 1.8]],
+    [[0.0, 0.02, 0], 0.78, [0.3, 0.25, 1.8]],
     [[-0.06, -0.11, 0], 0.54, [-0.3, 0.2, 1.7]],
     [[-0.05, -0.06, 0], 0.54, [-0.2, 0.2, 1.7]],
     [[0.07, -0.08, 0], 0.54, [0.4, 0.2, 1.7]],
@@ -472,7 +524,7 @@ export function buildCircuitBreaker() {
       setLink(link1, a, knee); setLink(link2, knee, armTip);
       const sa = V(0.02, 0.06, 0.02), sb = V(-0.12, 0.17, 0.02); spring.position.copy(sb); spring.scale.set(1, sa.distanceTo(sb) * (1 - openK * 0.15), 1); spring.quaternion.setFromUnitVectors(V(0, 1, 0), sa.clone().sub(sb).normalize());
       tripBar.position.x = -0.035 + Math.max(bend * 0.012, magKick * 0.015);
-      fadeLb3(lb, ph);
+      fadeLb3(lb, ph); fitLabels66(lb, ph);
       hud.draw(p);
     } };
 }
@@ -480,47 +532,92 @@ export function buildCircuitBreaker() {
 // =============== Pop-up toaster ===============
 export function buildToaster() {
   const K = new Kit();
+  const solid = (m, hex, rough = 0.35, metal = 0.85) => { m.material = m.material.clone(); m.material.color.set(hex); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; m.material.roughness = rough; m.material.metalness = metal; m.material.side = THREE.DoubleSide; m.material.userData.housing = false; m.renderOrder = 0; return m; };
   const sg = K.group("shell", K.root, true);
-  const sh = K.add("shell", rbox(0.5, 0.3, 0.3, 0.05), "glass", sg, 0xdde4ee); sh.position.y = 0.17;
-  const top = K.add("shell", rbox(0.5, 0.3, 0.012, 0.05), "glass", sg, 0xdde4ee); top.rotation.x = Math.PI / 2; top.position.y = 0.326;
-  const base = K.add("shell", rbox(0.52, 0.31, 0.03, 0.05), "dark", sg); base.rotation.x = Math.PI / 2; base.position.y = 0.012;
-  for (const [x, z] of [[-0.2, -0.11], [0.2, -0.11], [-0.2, 0.11], [0.2, 0.11]]) K.add("shell", cyl(0.016, 0.012, 20), "black", sg).position.set(x, -0.006, z);
-  for (const z of [-0.06, 0.06]) { const sl = K.add("shell", rbox(0.3, 0.04, 0.004, 0.015), "black", sg); sl.rotation.x = Math.PI / 2; sl.position.set(-0.03, 0.33, z); sl.scale.set(1, 0.9, 1); }
-  // heating elements
+  // brushed stainless shell: back wall + two rounded end caps, front (+z) wall removed as the cutaway
+  solid(K.add("shell", rbox(0.5, 0.3, 0.008, 0.03), "steel", sg), 0xc9ced4, 0.32, 0.9).position.set(0, 0.17, -0.15);
+  for (const s of [-1, 1]) {
+    const cap = solid(K.add("shell", latheArc66([[0.15, 0.02], [0.152, 0.05], [0.152, 0.29], [0.15, 0.32], [0.144, 0.32], [0.146, 0.29], [0.146, 0.05], [0.144, 0.02]], 48, s > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI), "steel", sg), 0xc9ced4, 0.3, 0.9);
+    cap.position.x = s * 0.1;
+    // brushed highlight band
+    const band = solid(K.add("shell", latheArc66([[0.1535, 0.15], [0.1535, 0.165]], 48, s > 0 ? -Math.PI / 2 : Math.PI / 2, Math.PI), "steel", sg), 0xe3e7eb, 0.2, 0.95); band.position.x = s * 0.1;
+  }
+  // lower front lip and top deck so the cut edge reads as sheet metal
+  solid(K.add("shell", box(0.2, 0.035, 0.006), "steel", sg), 0xc9ced4, 0.32, 0.9).position.set(0, 0.04, 0.15);
+  const top = solid(K.add("shell", rbox(0.5, 0.3, 0.01, 0.05), "steel", sg), 0xd3d8dd, 0.28, 0.9); top.rotation.x = Math.PI / 2; top.position.y = 0.326;
+  const base = K.add("shell", rbox(0.52, 0.31, 0.03, 0.05), "black", sg); base.rotation.x = Math.PI / 2; base.position.y = 0.012;
+  for (const [x, z] of [[-0.2, -0.11], [0.2, -0.11], [-0.2, 0.11], [0.2, 0.11]]) { const f = K.add("shell", lathe([[0, 0], [0.017, 0], [0.018, 0.006], [0.014, 0.014], [0, 0.014]], 20), "black", sg); f.position.set(x, -0.014, z); }
+  for (const z of [-0.06, 0.06]) { const sl = K.add("shell", rbox(0.3, 0.04, 0.004, 0.015), "black", sg); sl.rotation.x = Math.PI / 2; sl.position.set(-0.03, 0.331, z); sl.scale.set(1, 0.9, 1);
+    for (const s of [-1, 1]) { const lip = solid(K.add("shell", box(0.3, 0.004, 0.012), "steel", sg), 0xdfe3e7, 0.25, 0.9); lip.position.set(-0.03, 0.322, z + s * 0.022); } }
+  // crumb tray: slide-out stainless tray with pull lip under the base
+  const tray = solid(K.add("shell", box(0.42, 0.004, 0.24), "steel", sg), 0xb8bec5, 0.35, 0.85); tray.position.set(-0.02, 0.03, 0.0);
+  solid(K.add("shell", box(0.012, 0.018, 0.12), "steel", sg), 0xb8bec5, 0.35, 0.85).position.set(0.2, 0.03, 0.15);
+  K.add("shell", rbox(0.03, 0.012, 0.012, 0.004), "black", sg).position.set(0.21, 0.03, 0.15);
+  // vertical chrome guide rails for the carriage + bread centring wires
+  for (const x of [-0.15, 0.09]) for (const z of [-0.125, 0.125]) { const gr = solid(K.add("shell", cyl(0.0025, 0.27, 12), "steel", sg), 0xe8ecf0, 0.15, 1); gr.position.set(x, 0.175, z); }
+  for (const z of [-0.03, -0.09, 0.03, 0.09]) for (const x of [-0.15, 0.09]) { const w = K.add("shell", tube([[x, 0.05, z + (z < 0 ? -0.012 : 0.012)], [x, 0.16, z], [x, 0.3, z + (z < 0 ? -0.012 : 0.012)]], 0.0012, 12), "steel", sg); }
+  // heating elements: mica boards laced with flat nichrome ribbon
   const eg = K.group("elements"); let coilMat = null;
   for (const z of [-0.105, -0.018, 0.018, 0.105]) {
     const mb = K.add("elements", box(0.3, 0.2, 0.003), "clearPlastic", eg); mb.material.color.set(0xd8b878); mb.material.opacity = 0.7; mb.position.set(-0.03, 0.17, z);
-    const zz = K.add("elements", tube(zigzag(-0.17, 0.11, 0.09, 0.25, 22, 0), 0.0018, 260), "tungsten", eg); zz.position.z = z + (z > 0 ? -0.004 : 0.004) * Math.sign(Math.abs(z) - 0.05); coilMat = zz.material;
+    for (const x of [-0.17, 0.11]) for (const y of [0.085, 0.255]) { const rv = K.add("elements", toZ(cyl(0.003, 0.006, 10)), "steel", eg); rv.position.set(x, y, z); }
+    const zz = z + (z > 0 ? -0.004 : 0.004) * Math.sign(Math.abs(z) - 0.05);
+    const rib = K.add("elements", tube(zigzag(-0.17, 0.11, 0.09, 0.25, 22, 0), 0.0012, 260), "tungsten", eg); rib.position.z = zz; rib.scale.z = 3.2; coilMat = rib.material;
+    // mica support brackets to the chassis
+    for (const x of [-0.17, 0.11]) K.add("elements", box(0.006, 0.012, 0.02), "steel", eg).position.set(x, 0.06, z);
   }
-  // toast slices
+  // toast slices with darker crust rim
   const tgp = K.group("toast"); const bread = new THREE.Shape();
   bread.moveTo(-0.1, 0); bread.lineTo(0.1, 0); bread.lineTo(0.1, 0.16); bread.bezierCurveTo(0.12, 0.2, 0.09, 0.235, 0.05, 0.225); bread.bezierCurveTo(0.02, 0.245, -0.02, 0.245, -0.05, 0.225); bread.bezierCurveTo(-0.09, 0.235, -0.12, 0.2, -0.1, 0.16); bread.closePath();
+  const crust = new THREE.Shape();
+  crust.moveTo(-0.106, -0.006); crust.lineTo(0.106, -0.006); crust.lineTo(0.106, 0.16); crust.bezierCurveTo(0.127, 0.203, 0.094, 0.242, 0.052, 0.232); crust.bezierCurveTo(0.021, 0.252, -0.021, 0.252, -0.052, 0.232); crust.bezierCurveTo(-0.094, 0.242, -0.127, 0.203, -0.106, 0.16); crust.closePath();
   const toastG = new THREE.Group(); tgp.add(toastG); let toastMat = null, crustMat = null;
-  for (const z of [-0.06, 0.06]) { const m = K.add("toast", extrude(bread, 0.02, 0.004, 24), "orange", toastG); m.position.set(-0.03, 0.075, z); toastMat = m.material; toastMat.color.set(0xf3dfae); toastMat.normalScale.set(0.6, 0.6); }
+  for (const z of [-0.06, 0.06]) {
+    const cm = K.add("toast", extrude(crust, 0.022, 0.004, 24), "orange", toastG); cm.position.set(-0.03, 0.074, z); crustMat = cm.material; crustMat.color.set(0xb5763a);
+    const m = K.add("toast", extrude(bread, 0.024, 0.004, 24), "orange", toastG); m.position.set(-0.03, 0.075, z - 0.001); toastMat = m.material; toastMat.color.set(0xf3dfae); toastMat.normalScale.set(0.6, 0.6);
+  }
   // carriage + guide rod
   const cg = K.group("carriage"); const car = new THREE.Group(); cg.add(car);
   for (const z of [-0.06, 0.06]) { K.add("carriage", box(0.22, 0.006, 0.03), "steel", car).position.set(-0.03, 0.07, z); for (const x of [-0.12, 0.06]) K.add("carriage", box(0.004, 0.08, 0.004), "steel", car).position.set(x, 0.1, z + 0.016); }
   K.add("carriage", box(0.07, 0.006, 0.16), "steel", car).position.set(0.13, 0.07, 0);
   const slider = K.add("carriage", rbox(0.03, 0.05, 0.04, 0.006), "dark", car); slider.position.set(0.19, 0.08, 0);
-  const rod = K.add("carriage", cyl(0.005, 0.27, 16), "steel", cg); rod.position.set(0.19, 0.16, 0);
+  const rod = solid(K.add("carriage", cyl(0.005, 0.27, 16), "steel", cg), 0xe8ecf0, 0.15, 1); rod.position.set(0.19, 0.16, 0);
+  K.add("carriage", cyl(0.009, 0.006, 20), "steel", cg).position.set(0.19, 0.028, 0);
+  K.add("carriage", cyl(0.009, 0.006, 20), "steel", cg).position.set(0.19, 0.296, 0);
   const hook = K.add("carriage", box(0.012, 0.03, 0.012), "steel", car); hook.position.set(0.19, 0.09, 0.024);
+  // steel armature plate on the carriage that the electromagnet holds
+  const armPlate = K.add("carriage", cyl(0.016, 0.003, 28), "steel", car); armPlate.position.set(0.19, 0.052, 0.05);
+  K.add("carriage", cyl(0.004, 0.012, 12), "steel", car).position.set(0.19, 0.058, 0.05);
   // return spring
   const spg = K.group("spring"); const spr = K.add("spring", helix(0.011, 1, 12, 0.0018), "steel", spg); spr.position.set(0.19, 0.0, 0);
-  // lever (outside)
+  // lever (outside): steel link through the end-cap slot + moulded plastic push knob
   const lg = K.group("lever"); const lev = new THREE.Group(); lg.add(lev);
   K.add("lever", box(0.06, 0.008, 0.012), "steel", lev).position.set(0.23, 0.08, 0);
-  const knob = K.add("lever", rbox(0.05, 0.03, 0.05, 0.01), "black", lev); knob.position.set(0.28, 0.08, 0);
-  // latch + electromagnet
+  const knob = K.add("lever", lathe([[0, 0], [0.02, 0], [0.026, 0.008], [0.026, 0.024], [0.02, 0.032], [0, 0.032]], 36), "black", lev); knob.rotation.z = -Math.PI / 2; knob.position.set(0.255, 0.08, 0);
+  for (let i = 0; i < 3; i++) { const rr = K.add("lever", new THREE.TorusGeometry(0.0265, 0.0012, 6, 32), "dark", lev); rr.rotation.y = Math.PI / 2; rr.position.set(0.262 + i * 0.007, 0.08, 0); }
+  // latch + electromagnet: iron core, wound coil, steel yoke bracket
   const mg = K.group("latch");
   K.add("latch", cyl(0.012, 0.04, 20), "steel", mg).position.set(0.19, 0.04, 0.05);
-  const mcoil = K.add("latch", helix(0.017, 0.032, 10, 0.0025), "copper", mg); mcoil.position.set(0.19, 0.024, 0.05);
+  K.add("latch", cyl(0.017, 0.003, 28), "steel", mg).position.set(0.19, 0.06, 0.05);
+  const mcoil = K.add("latch", helix(0.017, 0.032, 14, 0.0016), "copper", mg); mcoil.position.set(0.19, 0.024, 0.05);
+  const mcoil2 = K.add("latch", helix(0.0195, 0.032, 14, 0.0016), "copper", mg); mcoil2.position.set(0.19, 0.024, 0.05);
   K.add("latch", box(0.05, 0.006, 0.04), "dark", mg).position.set(0.19, 0.02, 0.05);
+  K.add("latch", box(0.006, 0.04, 0.04), "steel", mg).position.set(0.164, 0.036, 0.05);
+  screw66(K, "latch", mg, "steel", [0.19, 0.017, 0.05], 0.005, 0.004, "-y");
   const glowM = glowSprite("rgba(120,200,255,0.9)"); glowM.scale.setScalar(0.06); glowM.position.set(0.19, 0.06, 0.05); glowM.renderOrder = 30; mg.add(glowM);
   // browning knob + timer board
   const kg = K.group("knob");
   const dial = K.add("knob", lathe([[0.0, 0.0], [0.026, 0.0], [0.028, 0.006], [0.024, 0.018], [0.0, 0.02]], 40, 16).rotateX(Math.PI / 2), "knurl", kg); dial.position.set(0.15, 0.1, 0.152);
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU; const kn = K.add("knob", box(0.002, 0.002, 0.014), "dark", kg); kn.position.set(0.15 + Math.cos(a) * 0.0275, 0.1 + Math.sin(a) * 0.0275, 0.161); }
   K.add("knob", box(0.004, 0.018, 0.004), "white", kg).position.set(0.15, 0.11, 0.174);
-  K.add("knob", rbox(0.08, 0.06, 0.004, 0.006), "clearPlastic", kg).position.set(0.15, 0.1, 0.14); kg.children.at(-1).material.color.set(0x2a8a4a); kg.children.at(-1).material.opacity = 0.85;
+  const pcb = K.add("knob", rbox(0.08, 0.06, 0.003, 0.004), "green", kg); pcb.position.set(0.15, 0.1, 0.14); pcb.material.color.set(0x1f7a3e);
+  // PCB components: electrolytic capacitor, resistors, IC, potentiometer shaft to the dial
+  const capc = K.add("knob", toZ(cyl(0.006, 0.014, 16)), "blue", kg); capc.position.set(0.125, 0.085, 0.148);
+  K.add("knob", box(0.014, 0.005, 0.004), "orange", kg).position.set(0.172, 0.118, 0.144);
+  K.add("knob", box(0.012, 0.012, 0.003), "black", kg).position.set(0.15, 0.1, 0.143);
+  K.add("knob", box(0.01, 0.005, 0.004), "white", kg).position.set(0.172, 0.084, 0.144);
+  const pot = K.add("knob", toZ(cyl(0.009, 0.008, 20)), "steel", kg); pot.position.set(0.15, 0.1, 0.148);
+  for (const [x, y] of [[0.118, 0.124], [0.182, 0.124], [0.118, 0.076], [0.182, 0.076]]) screw66(K, "knob", kg, "steel", [x, y, 0.1415], 0.003, 0.002, "z");
   const st = { heat: 0, mag: 0 };
   // flows: current + heat
   for (const z of [-0.105, 0.105]) K.flow({ pts: [[0.11, 0.25, z], [-0.03, 0.26, z], [-0.17, 0.25, z]], c0: 0xffe066, n: 8, speed: 0.2, size: 0.014, active: () => st.heat });
@@ -529,15 +626,15 @@ export function buildToaster() {
   const pale = new THREE.Color(0xf3dfae), gold = new THREE.Color(0xc98a3a), dark = new THREE.Color(0x8a5224);
   const hud = makeToasterHud();
   const lb = [
-    mkLabel3(K.root, "① Push lever down", "#f59e0b", 0.22, 0.24, 0.14, 0.32),
-    mkLabel3(K.root, "② Latch closes power", "#38bdf8", 0.16, 0.08, 0.16, 0.33),
-    mkLabel3(K.root, "③ Coils toast bread", "#ff6b35", 0.0, 0.30, 0.14, 0.33),
-    mkLabel3(K.root, "④ Timer counts down", "#eab308", 0.16, 0.16, 0.18, 0.33),
-    mkLabel3(K.root, "⑤ Magnet cuts off", "#38bdf8", 0.18, 0.08, 0.16, 0.32),
-    mkLabel3(K.root, "⑥ Spring pops toast!", "#3ae07a", 0.0, 0.36, 0.12, 0.33),
+    mkLabel66(K.root, "① Push lever down", "#f59e0b", 0.0, 0.45, 0.12, 0.32),
+    mkLabel66(K.root, "② Latch closes power", "#38bdf8", 0.0, 0.45, 0.12, 0.33),
+    mkLabel66(K.root, "③ Coils toast bread", "#ff6b35", 0.0, 0.45, 0.12, 0.33),
+    mkLabel66(K.root, "④ Timer counts down", "#eab308", 0.0, 0.45, 0.12, 0.33),
+    mkLabel66(K.root, "⑤ Magnet cuts off", "#38bdf8", 0.0, 0.45, 0.12, 0.32),
+    mkLabel66(K.root, "⑥ Spring pops toast!", "#3ae07a", 0.0, 0.45, 0.12, 0.33),
   ];
   const CAMS = [
-    [[0.12, 0.14, 0], 0.72, [1.2, 0.55, 1.6]],
+    [[0.12, 0.14, 0], 0.76, [1.2, 0.55, 1.6]],
     [[0.15, 0.06, 0.05], 0.56, [0.9, 0.35, 1.6]],
     [[0.0, 0.18, 0], 0.68, [0.7, 0.65, 1.6]],
     [[0.12, 0.12, 0.12], 0.58, [0.7, 0.45, 1.7]],
@@ -559,7 +656,7 @@ export function buildToaster() {
       glowM.material.opacity = st.mag * (0.5 + 0.3 * Math.sin(p * 6));
       const b = clamp((p - 9) / 18, 0, 1);
       if (!toastMat.userData.hl) toastMat.color.copy(pale).lerp(gold, Math.min(1, b * 1.3)).lerp(dark, Math.max(0, b - 0.75) * 1.2);
-      fadeLb3(lb, ph);
+      fadeLb3(lb, ph); fitLabels66(lb, ph);
       hud.draw(p);
     } };
 }
@@ -568,15 +665,30 @@ export function buildToaster() {
 export function buildRiceCooker() {
   const K = new Kit();
   const og = K.group("outerPot", K.root, true);
-  K.add("outerPot", lathe([[0.0, 0.0], [0.2, 0.0], [0.225, 0.02], [0.232, 0.06], [0.232, 0.27], [0.24, 0.285], [0.24, 0.3], [0.215, 0.3], [0.215, 0.285]], 96, 70), "glass", og, 0xe6f3ea);
-  for (const s of [-1, 1]) { const h = K.add("outerPot", tube([[s * 0.232, 0.24, 0], [s * 0.28, 0.25, 0], [s * 0.285, 0.22, 0], [s * 0.232, 0.2, 0]], 0.012, 24), "black", og); }
+  const enamel = (m, hex, rough = 0.22) => { m.material = m.material.clone(); m.material.color.set(hex); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; m.material.roughness = rough; m.material.metalness = 0.05; m.material.clearcoat = 1; m.material.side = THREE.DoubleSide; m.material.userData.housing = false; m.renderOrder = 0; return m; };
+  // enamelled steel outer pot, camera-facing front cut away; real wall thickness, rolled rim, inner liner
+  const opOuter = [[0.0, 0.0], [0.2, 0.0], [0.225, 0.02], [0.232, 0.06], [0.232, 0.27], [0.24, 0.285], [0.24, 0.3], [0.215, 0.3]];
+  enamel(K.add("outerPot", latheArc66(shellProfile66(opOuter, 0.006), 96, Math.PI * 0.62, Math.PI * 1.26), "white", og), 0x3f8f5a);
+  enamel(K.add("outerPot", latheArc66([[0.214, 0.012], [0.214, 0.285], [0.208, 0.285], [0.208, 0.012]], 96, Math.PI * 0.62, Math.PI * 1.26), "white", og), 0xdfe6ea, 0.3);
+  enamel(K.add("outerPot", latheArc66([[0.2335, 0.12], [0.2335, 0.15]], 96, Math.PI * 0.62, Math.PI * 1.26), "white", og), 0xf2efe4);
+  const rimR = K.add("outerPot", latheArc66([[0.236, 0.296], [0.243, 0.296], [0.243, 0.303], [0.236, 0.303]], 96, Math.PI * 0.62, Math.PI * 1.26), "steel", og); rimR.material.side = THREE.DoubleSide;
+  K.add("outerPot", lathe([[0.0, -0.004], [0.2, -0.004], [0.2, 0.002], [0.0, 0.002]], 64), "steel", og);
+  // Bakelite ear handles with steel mounting brackets and screws
+  for (const s of [-1, 1]) {
+    const h = K.add("outerPot", tube([[s * 0.236, 0.245, 0], [s * 0.275, 0.252, 0], [s * 0.292, 0.225, 0], [s * 0.275, 0.198, 0], [s * 0.236, 0.205, 0]], 0.013, 32), "black", og); h.scale.z = 1.25;
+    const br = K.add("outerPot", rbox(0.012, 0.062, 0.05, 0.004), "steel", og); br.position.set(s * 0.236, 0.225, 0);
+    for (const yy of [0.245, 0.205]) screw66(K, "outerPot", og, "steel", [s * 0.243, yy, 0], 0.005, 0.003, s > 0 ? "x" : "-x");
+  }
   for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.5; K.add("outerPot", cyl(0.02, 0.02, 20), "black", og).position.set(Math.cos(a) * 0.17, -0.008, Math.sin(a) * 0.17); }
   const lg = K.group("lid", K.root, true);
-  K.add("lid", lathe([[0.0, 0.37], [0.06, 0.368], [0.14, 0.355], [0.2, 0.335], [0.235, 0.31], [0.24, 0.302], [0.23, 0.3]], 96, 50), "glass", lg, 0xe6f3ea);
+  const lidM = K.add("lid", latheArc66(shellProfile66([[0.0, 0.37], [0.06, 0.368], [0.14, 0.355], [0.2, 0.335], [0.235, 0.31], [0.24, 0.302], [0.23, 0.3]], 0.004), 96, Math.PI * 0.62, Math.PI * 1.26), "steel", lg); lidM.material.side = THREE.DoubleSide; lidM.material.roughness = 0.25;
+  K.add("lid", latheArc66([[0.236, 0.3], [0.243, 0.3], [0.243, 0.307], [0.236, 0.307]], 96, Math.PI * 0.62, Math.PI * 1.26), "steel", lg).material.side = THREE.DoubleSide;
+  const vent = K.add("lid", cyl(0.004, 0.006, 12), "dark", lg); vent.position.set(-0.08, 0.362, -0.06);
   K.add("lid", lathe([[0.0, 0.366], [0.022, 0.366], [0.026, 0.38], [0.03, 0.395], [0.02, 0.405], [0.0, 0.407]], 40, 20), "black", lg);
+  K.add("lid", cyl(0.006, 0.012, 12), "steel", lg).position.y = 0.37;
   // inner pot + rice + water
   const ig = K.group("innerPot");
-  K.add("innerPot", lathe([[0.0, 0.065], [0.165, 0.065], [0.172, 0.075], [0.175, 0.27], [0.19, 0.285], [0.19, 0.29], [0.168, 0.29], [0.168, 0.075], [0.16, 0.07], [0.0, 0.07]], 96), "steel", ig).material.side = THREE.DoubleSide;
+  K.add("innerPot", lathe([[0.0, 0.065], [0.165, 0.065], [0.172, 0.075], [0.175, 0.27], [0.19, 0.285], [0.19, 0.29], [0.168, 0.29], [0.168, 0.075], [0.16, 0.07], [0.0, 0.07]], 96), "steel", ig); { const im = K.parts.innerPot.meshes.at(-1); im.material.side = THREE.DoubleSide; im.material.color.set(0xd5d9dc); im.material.roughness = 0.35; }
   for (const s of [-1, 1]) K.add("innerPot", tube([[s * 0.18, 0.287, 0.04], [s * 0.21, 0.29, 0.0], [s * 0.18, 0.287, -0.04]], 0.005, 16), "steel", ig);
   const rg = K.group("rice");
   const riceM = K.add("rice", cyl(0.164, 1, 64), "white", rg); riceM.material.color.set(0xf4f0e2); riceM.material.normalScale.set(1.2, 1.2);
@@ -586,6 +698,8 @@ export function buildRiceCooker() {
   K.add("heater", lathe([[0.025, 0.04], [0.17, 0.04], [0.172, 0.05], [0.168, 0.064], [0.025, 0.064]], 96), "dark", hg).material.color.set(0x8a8f98);
   const ele = K.add("heater", new THREE.TorusGeometry(0.12, 0.009, 14, 96).rotateX(Math.PI / 2), "tungsten", hg); ele.position.y = 0.032;
   for (const x of [0.11, 0.13]) K.add("heater", tube([[x, 0.028, 0], [x + 0.05, 0.015, 0], [x + 0.08, 0.01, 0.02]], 0.004, 12), "copper", hg);
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.3; screw66(K, "heater", hg, "steel", [Math.cos(a) * 0.15, 0.036, Math.sin(a) * 0.15], 0.006, 0.004, "-y"); }
+  K.add("heater", new THREE.TorusGeometry(0.12, 0.012, 12, 96, Math.PI * 1.8).rotateX(Math.PI / 2), "dark", hg).position.y = 0.04;
   const hglow = new THREE.PointLight(0xff6a20, 0, 0.6, 1.5); hglow.position.y = 0.02; hg.add(hglow);
   // magnet assembly
   const mg = K.group("magnet");
@@ -595,6 +709,11 @@ export function buildRiceCooker() {
   K.add("magnet", cyl(0.016, 0.014, 24), "steel", pm).position.y = -0.008;
   K.add("magnet", cyl(0.004, 0.05, 12), "steel", pm).position.y = -0.045;
   const msp = K.add("magnet", helix(0.012, 1, 6, 0.0016), "steel", mg); msp.position.y = -0.04;
+  // brass guide sleeve for the spring-loaded permanent magnet + steel keeper disc under the inner pot
+  const sleeve = K.add("magnet", lathe([[0.024, -0.05], [0.028, -0.05], [0.028, 0.05], [0.024, 0.05], [0.024, -0.05]], 40), "brass", mg); sleeve.material.side = THREE.DoubleSide;
+  const keeper = K.add("magnet", cyl(0.026, 0.003, 32), "steel", mg); keeper.position.y = 0.069;
+  K.add("magnet", cyl(0.034, 0.004, 32), "dark", mg).position.y = -0.053;
+  for (const s of [-1, 1]) screw66(K, "magnet", mg, "steel", [s * 0.03, -0.055, 0], 0.004, 0.003, "-y");
   // lever
   const lvg = K.group("lever"); const lev = new THREE.Group(); lev.position.set(0.09, -0.02, 0); lvg.add(lev);
   K.add("lever", bar(V(-0.09, 0, 0), V(0.13, 0.0, 0), 0.008, 0.016), "steel", lev);
@@ -604,6 +723,11 @@ export function buildRiceCooker() {
   const swg = K.group("switch");
   const panel = K.add("switch", rbox(0.06, 0.1, 0.02, 0.008), "black", swg); panel.rotation.y = Math.PI / 2; panel.position.set(0.24, 0.06, 0);
   const btn = new THREE.Group(); swg.add(btn);
+  // snap-action switch: stacked spring contact blades with silver contacts and insulating spacer
+  for (const [yy, col] of [[0.0, "brass"], [0.012, "copper"]]) { const bl = K.add("switch", box(0.05, 0.002, 0.012), col, swg); bl.position.set(0.2, yy - 0.03, -0.03); }
+  K.add("switch", rbox(0.012, 0.03, 0.016, 0.002), "white", swg).position.set(0.176, -0.024, -0.03);
+  for (const yy of [-0.03, -0.018]) { const c = K.add("switch", cyl(0.004, 0.003, 12), "steel", swg); c.position.set(0.222, yy + 0.003, -0.03); }
+  for (const zz of [0.02, -0.02]) { const bz = K.add("switch", toZ(ringGeo(0.011, 0.008, 0.004, 20)), "steel", swg); bz.rotation.x = Math.PI / 2; bz.position.set(0.25, 0.04, zz); }
   K.add("switch", rbox(0.03, 0.03, 0.03, 0.006), "red", btn).position.set(0.255, 0.07, 0);
   const lampC = new THREE.Mesh(new THREE.SphereGeometry(0.008, 16, 10), new THREE.MeshPhysicalMaterial({ color: 0xff3030, emissive: 0xff2020, emissiveIntensity: 0, roughness: 0.2 }));
   const lampW = new THREE.Mesh(new THREE.SphereGeometry(0.008, 16, 10), new THREE.MeshPhysicalMaterial({ color: 0x30ff70, emissive: 0x20ff60, emissiveIntensity: 0, roughness: 0.2 }));
@@ -616,12 +740,12 @@ export function buildRiceCooker() {
   for (const [x, z] of [[0.05, 0.03], [-0.05, -0.02], [0.0, -0.06]]) K.flow({ pts: [[x, 0.2, z], [x * 1.2, 0.3, z], [x * 1.6, 0.45, z], [x * 2, 0.55, z]], c0: 0xe8f4ff, c1: 0xaad8ff, n: 6, speed: 0.12, size: 0.018, active: () => st.steam });
   const hud = makeRiceHud();
   const lb = [
-    mkLabel3(K.root, "① Press cook lever", "#f59e0b", 0.24, 0.14, 0.10, 0.32),
-    mkLabel3(K.root, "② Boil water 100°C", "#ff6b35", 0.0, 0.24, 0.14, 0.32),
-    mkLabel3(K.root, "③ 100°C stays magnetic", "#38bdf8", 0.0, 0.02, 0.16, 0.34),
-    mkLabel3(K.root, "④ Water dry → >103°C", "#ef4444", 0.0, 0.18, 0.16, 0.34),
-    mkLabel3(K.root, "⑤ Curie loses magnet", "#ef4444", 0.0, 0.0, 0.16, 0.34),
-    mkLabel3(K.root, "⑥ Snap → Keep Warm", "#3ae07a", 0.22, 0.12, 0.12, 0.33),
+    mkLabel66(K.root, "① Press cook lever", "#f59e0b", 0.0, 0.52, 0.10, 0.32),
+    mkLabel66(K.root, "② Boil water 100°C", "#ff6b35", 0.0, 0.52, 0.10, 0.32),
+    mkLabel66(K.root, "③ 100°C stays magnetic", "#38bdf8", 0.0, 0.52, 0.10, 0.34),
+    mkLabel66(K.root, "④ Water dry → >103°C", "#ef4444", 0.0, 0.52, 0.10, 0.34),
+    mkLabel66(K.root, "⑤ Curie loses magnet", "#ef4444", 0.0, 0.52, 0.10, 0.34),
+    mkLabel66(K.root, "⑥ Snap → Keep Warm", "#3ae07a", 0.0, 0.52, 0.10, 0.33),
   ];
   const CAMS = [
     [[0.12, 0.06, 0], 0.68, [1.1, 0.45, 1.6]],
@@ -651,7 +775,7 @@ export function buildRiceCooker() {
       if (!ferrite.material.userData.hl) { ferrite.material.emissive.set(0xff3a1a); ferrite.material.emissiveIntensity = clamp((temp - 100) / 4, 0, 1) * 0.9; }
       if (!lampC.material.userData.hl) lampC.material.emissiveIntensity = cooking ? 2.5 : 0;
       if (!lampW.material.userData.hl) lampW.material.emissiveIntensity = warm && p >= 30.5 ? 2.5 : 0;
-      fadeLb3(lb, ph);
+      fadeLb3(lb, ph); fitLabels66(lb, ph);
       hud.draw(p);
     } };
 }
@@ -665,6 +789,32 @@ export function buildCompressor() {
   for (let i = 0; i < 7; i++) { const f = K.add("crankcase", ringGeo(BORE + 0.04, BORE + 0.013, 0.006, 64), "glass", cg, 0xcfd6e0); f.position.y = 0.13 + i * 0.024; }
   const cc = K.add("crankcase", rbox(0.2, 0.16, 0.16, 0.04), "glass", cg, 0xcfd6e0); cc.position.set(0, 0.0, 0);
   const cc2 = K.add("crankcase", toZ(cyl(0.095, 0.16, 64)), "glass", cg, 0xcfd6e0); cc2.position.set(0, 0, 0);
+  // hermetic welded steel dome shell (black enamel), front cut away; lower shell + domed top, circumferential weld seam
+  const dome = (m) => { m.material = m.material.clone(); m.material.color.set(0x23262b); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; m.material.roughness = 0.38; m.material.metalness = 0.35; m.material.side = THREE.DoubleSide; m.material.userData.housing = false; m.renderOrder = 0; return m; };
+  const dA0 = Math.PI * 0.62, dAL = Math.PI * 1.26;
+  const lowProf = [[0.0, -0.13], [0.2, -0.13], [0.225, -0.115], [0.23, -0.08], [0.23, 0.2]];
+  dome(K.add("crankcase", latheArc66(shellProfile66(lowProf, 0.006), 96, dA0, dAL), "dark", cg));
+  const topProf = []; for (let i = 0; i <= 16; i++) { const t = (i / 16) * Math.PI / 2; topProf.push([0.23 * Math.cos(t), 0.2 + 0.2 * Math.sin(t)]); }
+  dome(K.add("crankcase", latheArc66(shellProfile66(topProf, 0.006), 96, dA0, dAL), "dark", cg));
+  const seam = K.add("crankcase", latheArc66([[0.23, 0.192], [0.237, 0.196], [0.237, 0.204], [0.23, 0.208]], 96, dA0, dAL), "steel", cg); seam.material.side = THREE.DoubleSide;
+  // pressed mounting feet with rubber vibration-isolation grommets and bolts
+  for (const ang of [Math.PI * 0.8, Math.PI * 1.2, Math.PI * 1.62]) {
+    const fx = Math.sin(ang), fz = Math.cos(ang);
+    const foot = K.add("crankcase", rbox(0.07, 0.008, 0.05, 0.004), "steel", cg); foot.position.set(fx * 0.25, -0.125, fz * 0.25); foot.rotation.y = -ang + Math.PI / 2;
+    const gr = K.add("crankcase", lathe([[0.006, 0], [0.02, 0], [0.022, 0.008], [0.016, 0.014], [0.02, 0.026], [0.006, 0.026]], 24), "black", cg); gr.position.set(fx * 0.265, -0.15, fz * 0.265);
+    K.add("crankcase", cyl(0.005, 0.04, 12), "steel", cg).position.set(fx * 0.265, -0.13, fz * 0.265);
+  }
+  // internal suspension: three coil springs holding the pump/motor on brackets
+  for (let i = 0; i < 3; i++) { const ang = (i / 3) * TAU + 0.6; const sp = K.add("crankcase", helix(0.012, 0.05, 7, 0.002), "steel", cg); sp.position.set(Math.cos(ang) * 0.13, -0.1, Math.sin(ang) * 0.13 - 0.02);
+    K.add("crankcase", box(0.03, 0.005, 0.03), "steel", cg).position.set(Math.cos(ang) * 0.13, -0.102, Math.sin(ang) * 0.13 - 0.02); }
+  // oil sump at the bottom with oil level
+  const oilm = K.mat("crankcase", "clearPlastic"); 
+  const oil = new THREE.Mesh(cyl(0.2, 0.025, 64), oilm.clone()); oil.material.color.set(0xc9a13a); oil.material.opacity = 0.55; oil.material.transparent = true; oil.position.y = -0.11; oil.userData.part = "crankcase"; cg.add(oil); K.parts.crankcase.meshes.push(oil);
+  // suction / discharge copper stub tubes passing through the shell + hermetic terminal block
+  for (const [x, y, z] of [[-0.2, 0.05, -0.1], [0.21, 0.08, -0.08]]) { const stube = K.add("crankcase", toZ(cyl(0.009, 0.09, 20)), "copper", cg); stube.rotation.y = Math.PI / 2; stube.position.set(x, y, z);
+    const weld = K.add("crankcase", toZ(cyl(0.014, 0.01, 20)), "steel", cg); weld.rotation.y = Math.PI / 2; weld.position.set(x * 1.1, y, z * 1.1); }
+  const tblock = K.add("crankcase", cyl(0.022, 0.012, 24), "dark", cg); tblock.rotation.x = Math.PI / 2; tblock.position.set(0.0, 0.02, -0.228);
+  for (let i = 0; i < 3; i++) { const pn = K.add("crankcase", toZ(cyl(0.003, 0.02, 8)), "brass", cg); pn.position.set((i - 1) * 0.011, 0.02 + (i === 1 ? 0.007 : -0.004), -0.236); }
   // gas column (visual)
   const gasM = new THREE.MeshPhysicalMaterial({ color: 0x5fb8ff, transparent: true, opacity: 0.35, depthWrite: false, roughness: 0.2, emissive: 0x000000 });
   const gas = new THREE.Mesh(cyl(BORE - 0.002, 1, 48), gasM); gas.renderOrder = 2; gas.raycast = () => {}; cg.add(gas);
@@ -672,7 +822,10 @@ export function buildCompressor() {
   const hg = K.group("head");
   K.add("head", cyl(BORE + 0.03, 0.04, 64), "dark", hg).position.y = 0.315;
   for (let i = 0; i < 4; i++) K.add("head", box(0.16, 0.004, 0.13), "dark", hg).position.y = 0.34 + i * 0.012;
-  for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + Math.PI / 4; K.add("head", cyl(0.006, 0.09, 6), "steel", hg).position.set(Math.cos(a) * (BORE + 0.022), 0.33, Math.sin(a) * (BORE + 0.022)); }
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + Math.PI / 4; K.add("head", cyl(0.005, 0.09, 6), "steel", hg).position.set(Math.cos(a) * (BORE + 0.022), 0.33, Math.sin(a) * (BORE + 0.022)); hexNut66(K, "head", hg, "steel", [Math.cos(a) * (BORE + 0.022), 0.376, Math.sin(a) * (BORE + 0.022)], 0.008, 0.006); }
+  // head gasket line + discharge muffler chamber on the head
+  K.add("head", cyl(BORE + 0.026, 0.003, 64), "orange", hg).position.y = 0.2965;
+  const muf = K.add("head", toZ(lathe([[0.0, -0.03], [0.018, -0.03], [0.022, -0.02], [0.022, 0.02], [0.018, 0.03], [0.0, 0.03]], 32)), "steel", hg); muf.position.set(0.0, 0.37, -0.07);
   // valves: plate + reeds
   const vg = K.group("valves");
   const plS = new THREE.Shape(); plS.absarc(0, 0, BORE + 0.012, 0, TAU, false); for (const x of [-0.022, 0.022]) { const h = new THREE.Path(); h.absarc(x, 0, 0.009, 0, TAU, true); plS.holes.push(h); }
@@ -690,6 +843,10 @@ export function buildCompressor() {
   // motor (behind, along -z)
   const mo = K.group("motor"); const rotG = new THREE.Group(); rotG.position.z = -0.2; mo.add(rotG);
   K.add("motor", toZ(ringGeo(0.085, 0.052, 0.1, 72)), "dark", mo).position.z = -0.2;
+  for (let i = 0; i < 20; i++) { const lam = K.add("motor", toZ(ringGeo(0.0855, 0.08, 0.0012, 72)), "steel", mo); lam.position.z = -0.151 - i * 0.005; }
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + Math.PI / 4; const tb = K.add("motor", toZ(cyl(0.004, 0.11, 8)), "steel", mo); tb.position.set(Math.cos(a) * 0.078, Math.sin(a) * 0.078, -0.2); }
+  // stator mounting flange bolted to the crankcase
+  const fl = K.add("motor", toZ(ringGeo(0.1, 0.084, 0.012, 64)), "dark", mo); fl.position.z = -0.14;
   for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; const w = K.add("motor", new THREE.TorusGeometry(0.012, 0.005, 8, 16), "copper", mo); w.position.set(Math.cos(a) * 0.062, Math.sin(a) * 0.062, -0.145); w.rotation.set(0, Math.PI / 2, a); const w2 = w.clone(); w2.position.z = -0.255; mo.add(w2); K.parts.motor.meshes.push(w2); }
   K.add("motor", toZ(cyl(0.048, 0.1, 48)), "steel", rotG);
   for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; const b = K.add("motor", box(0.006, 0.006, 0.1), "copper", rotG); b.position.set(Math.cos(a) * 0.046, Math.sin(a) * 0.046, 0); }
@@ -699,6 +856,7 @@ export function buildCompressor() {
   const web = new THREE.Shape(); web.absarc(0, 0, 0.03, Math.PI * 0.15, Math.PI * 0.85, true); web.absarc(0, -0.045, 0.06, Math.PI * 1.05, Math.PI * 1.95, false); web.closePath();
   for (const z of [-0.025, 0.025]) { const w = K.add("crankshaft", extrude(web, 0.012, 0.002, 24), "steel", crank); w.position.z = z; w.rotation.z = Math.PI; }
   const pin = K.add("crankshaft", toZ(cyl(0.011, 0.05, 24)), "steel", crank); pin.position.set(0, R, 0);
+  K.add("crankshaft", toZ(cyl(0.016, 0.012, 24)), "steel", crank).position.z = 0.035;
   // connecting rod
   const crg = K.group("conrod"); const rod = new THREE.Group(); crg.add(rod);
   K.add("conrod", toZ(ringGeo(0.02, 0.0115, 0.018, 40)), "steel", rod);
@@ -719,12 +877,12 @@ export function buildCompressor() {
   let ang = 0;
   const hud = makeCompressorHud();
   const lb = [
-    mkLabel3(K.root, "① Crank drives piston", "#f59e0b", 0.0, 0.02, 0.16, 0.33),
-    mkLabel3(K.root, "② Piston drops → low P", "#38bdf8", 0.0, 0.22, 0.14, 0.34),
-    mkLabel3(K.root, "③ Intake reed opens", "#38bdf8", -0.09, 0.35, 0.12, 0.33),
-    mkLabel3(K.root, "④ Piston compresses", "#fb923c", 0.0, 0.25, 0.14, 0.33),
-    mkLabel3(K.root, "⑤ Discharge reed opens", "#ef4444", 0.09, 0.35, 0.12, 0.34),
-    mkLabel3(K.root, "⑥ Check valve seals", "#3ae07a", 0.18, 0.28, 0.12, 0.33),
+    mkLabel66(K.root, "① Crank drives piston", "#f59e0b", 0.0, 0.50, 0.12, 0.33),
+    mkLabel66(K.root, "② Piston drops → low P", "#38bdf8", 0.0, 0.50, 0.12, 0.34),
+    mkLabel66(K.root, "③ Intake reed opens", "#38bdf8", 0.0, 0.50, 0.12, 0.33),
+    mkLabel66(K.root, "④ Piston compresses", "#fb923c", 0.0, 0.50, 0.12, 0.33),
+    mkLabel66(K.root, "⑤ Discharge reed opens", "#ef4444", 0.0, 0.50, 0.12, 0.34),
+    mkLabel66(K.root, "⑥ Check valve seals", "#3ae07a", 0.0, 0.50, 0.12, 0.33),
   ];
   const CAMS = [
     [[0.0, 0.12, 0], 0.72, [0.5, 0.35, 1.8]],
@@ -753,7 +911,7 @@ export function buildCompressor() {
       dRe.rotation.z = disch ? 0.35 * Math.sin(((a - 1.72 * Math.PI) / (0.28 * Math.PI)) * Math.PI) : 0;
       const top = 0.29, bot = yP + 0.06; gas.scale.y = Math.max(0.002, top - bot); gas.position.y = (top + bot) / 2;
       gasM.color.copy(cB).lerp(cO, compK * compK); gasM.opacity = 0.25 + 0.3 * compK; gasM.emissive.copy(cO).multiplyScalar(compK * compK * 0.5);
-      fadeLb3(lb, ph);
+      fadeLb3(lb, ph); fitLabels66(lb, ph);
       hud.draw(p);
     } };
 }
