@@ -265,46 +265,91 @@ export function buildDoorCloser() {
     } };
 }
 
-// =============== Retractable tape measure ===============
+// =============== Retractable tape measure (v68 realistic) ===============
 export function buildTapeMeasure() {
   const K = new Kit();
+  const solid = (m, hex, rough = 0.45, metal = 0.05) => { m.material = m.material.clone(); m.material.color.set(hex); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; m.material.roughness = rough; m.material.metalness = metal; m.material.side = THREE.DoubleSide; m.material.userData.housing = false; m.renderOrder = 0; return m; };
+  const caseShape = (k = 1, dx = 0, dy = 0) => { const s = new THREE.Shape(); const X = (x) => x * k + dx, Y = (y) => y * k + dy;
+    s.moveTo(X(-0.11), Y(-0.12)); s.lineTo(X(0.13), Y(-0.12)); s.quadraticCurveTo(X(0.14), Y(-0.12), X(0.14), Y(-0.1)); s.lineTo(X(0.14), Y(0.03)); s.quadraticCurveTo(X(0.14), Y(0.13), X(0.03), Y(0.13)); s.lineTo(X(-0.02), Y(0.13)); s.quadraticCurveTo(X(-0.13), Y(0.13), X(-0.13), Y(0.02)); s.lineTo(X(-0.13), Y(-0.1)); s.quadraticCurveTo(X(-0.13), Y(-0.12), X(-0.11), Y(-0.12)); return s; };
   const cg = K.group("case", K.root, true);
-  const cs = new THREE.Shape(); cs.moveTo(-0.11, -0.12); cs.lineTo(0.13, -0.12); cs.quadraticCurveTo(0.14, -0.12, 0.14, -0.1); cs.lineTo(0.14, 0.03); cs.quadraticCurveTo(0.14, 0.13, 0.03, 0.13); cs.lineTo(-0.02, 0.13); cs.quadraticCurveTo(-0.13, 0.13, -0.13, 0.02); cs.lineTo(-0.13, -0.1); cs.quadraticCurveTo(-0.13, -0.12, -0.11, -0.12);
-  K.add("case", extrude(cs, 0.1, 0.012, 24), "glass", cg, 0xf7c948);
-  const grip = K.add("case", extrude(cs, 0.104, 0.004, 24), "glass", cg, 0x303640); grip.scale.set(0.6, 0.6, 1); grip.position.set(-0.01, 0.0, 0);
-  // clip
-  const clg = K.group("clip"); const clp = new THREE.Shape(); clp.moveTo(-0.02, 0.1); clp.lineTo(0.02, 0.1); clp.lineTo(0.02, -0.08); clp.quadraticCurveTo(0.0, -0.1, -0.02, -0.08); clp.closePath();
-  const cm = K.add("clip", extrude(clp, 0.006, 0.002, 12), "steel", clg); cm.position.set(-0.02, 0.0, -0.068);
-  // arbor
-  const arg = K.group("arbor"); K.add("arbor", toZ(cyl(0.012, 0.11, 24)), "steel", arg); K.add("arbor", toZ(cyl(0.004, 0.112, 12)), "dark", arg).position.x = 0.008;
-  // spring (flat spiral)
+  // back half of the high-impact ABS shell (front half removed as the cutaway), with moulded stiffening ribs
+  solid(K.add("case", extrude(caseShape(), 0.05, 0.004, 24), "steel", cg), 0xf2b705, 0.42).position.z = -0.027;
+  solid(K.add("case", extrude(caseShape(0.9, 0.004, 0.004), 0.004, 0.001, 24), "steel", cg), 0xd9a404, 0.5).position.z = -0.004;
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.3; const rb = solid(K.add("case", box(0.05, 0.004, 0.004), "steel", cg), 0xd9a404, 0.5); rb.position.set(Math.cos(a) * 0.07, Math.sin(a) * 0.07 + 0.004, -0.003); rb.rotation.z = a; }
+  // perimeter side wall with real wall thickness (ring between outer and inner outline)
+  const wallS = caseShape(); { const h = caseShape(0.93, 0.003, 0.003); const hp = new THREE.Path(h.getPoints(48).reverse()); wallS.holes.push(hp); }
+  solid(K.add("case", extrude(wallS, 0.1, 0.002, 24), "steel", cg), 0xf2b705, 0.42);
+  // front cut lip: thin rim of the removed front shell showing the wall thickness around the opening
+  const lipS = caseShape(); { const h = caseShape(0.86, 0.006, 0.006); lipS.holes.push(new THREE.Path(h.getPoints(48).reverse())); }
+  solid(K.add("case", extrude(lipS, 0.006, 0.001, 24), "steel", cg), 0xffc61a, 0.4).position.z = 0.049;
+  // rubber over-mould: black TPE bumper band around the perimeter + corner bumpers
+  const rubS = caseShape(1.035, 0.002, 0.002); rubS.holes.push(new THREE.Path(caseShape(1.0).getPoints(48).reverse()));
+  solid(K.add("case", extrude(rubS, 0.07, 0.003, 24), "black", cg), 0x23262b, 0.85).position.z = -0.012;
+  for (const [x, y] of [[-0.125, -0.112], [0.132, -0.112], [-0.125, 0.1]]) solid(K.add("case", new THREE.SphereGeometry(0.02, 16, 12), "black", cg), 0x23262b, 0.85).position.set(x, y, -0.012);
+  // tape mouth: stainless wear plate + black guide rollers at the exit slot
+  solid(K.add("case", box(0.012, 0.05, 0.07), "steel", cg), 0xc9ced6, 0.3, 0.9).position.set(0.141, -0.093, 0);
+  for (const z of [-0.03, 0.03]) { const rl = K.add("case", toZ(cyl(0.006, 0.012, 16)), "dark", cg); rl.position.set(0.128, -0.07, z); }
+  // recessed case screws (boss + cross-head) on the back shell, visible from the cutaway side
+  for (const [x, y] of [[-0.1, -0.09], [-0.1, 0.085], [0.105, 0.085]]) {
+    solid(K.add("case", toZ(cyl(0.011, 0.008, 20)), "steel", cg), 0xd9a404, 0.5).position.set(x, y, -0.004);
+    screw67(K, "case", cg, "steel", [x, y, -0.001], 0.006, 0.003, "z");
+  }
+  // wrist-strap loop moulded at the lower rear corner, with a nylon strap loop
+  solid(K.add("case", box(0.03, 0.012, 0.03), "steel", cg), 0xf2b705, 0.42).position.set(-0.135, -0.1, -0.03);
+  const strap = solid(K.add("case", new THREE.TorusGeometry(0.022, 0.0035, 8, 32), "black", cg), 0x2b2e34, 0.9); strap.position.set(-0.158, -0.118, -0.03); strap.rotation.y = 0.3;
+  // belt clip: spring-steel clip riveted to the back shell
+  const clg = K.group("clip"); const clp = new THREE.Shape(); clp.moveTo(-0.02, 0.1); clp.lineTo(0.02, 0.1); clp.lineTo(0.02, -0.07); clp.quadraticCurveTo(0.024, -0.088, 0.012, -0.092); clp.lineTo(-0.012, -0.092); clp.quadraticCurveTo(-0.024, -0.088, -0.02, -0.07); clp.closePath();
+  const cm = K.add("clip", extrude(clp, 0.003, 0.001, 12), "steel", clg); cm.position.set(-0.02, 0.0, -0.066);
+  const cl2 = K.add("clip", box(0.04, 0.03, 0.003), "steel", clg); cl2.position.set(-0.02, 0.085, -0.058);
+  for (const x of [-0.031, -0.009]) { const rv = K.add("clip", toZ(cyl(0.0045, 0.004, 16)), "steel", clg); rv.position.set(x, 0.088, -0.054); }
+  // centre arbor post: fixed steel post with the spring-anchor slot, screwed to the back shell
+  const arg = K.group("arbor");
+  K.add("arbor", toZ(lathe([[0, -0.052], [0.016, -0.052], [0.016, -0.046], [0.012, -0.044], [0.012, 0.04], [0.009, 0.044], [0, 0.044]], 32)), "steel", arg);
+  K.add("arbor", box(0.004, 0.02, 0.03), "dark", arg).position.set(0.011, 0, -0.012);
+  screw67(K, "arbor", arg, "steel", [0, 0, 0.044], 0.007, 0.004, "z");
+  // flat spiral clock-spring: tightly wound blued spring-steel strip, inner end hooked into the arbor slot
   const spg = K.group("spring"); const sp = new THREE.Group(); spg.add(sp);
   const spm = K.add("spring", spiral(0.014, 0.05, 7, 0.0018, 700), "blued", sp); spm.scale.z = 6;
-  // drum + wound tape
+  const sp2 = K.add("spring", spiral(0.0165, 0.0525, 7, 0.0009, 700), "steel", sp); sp2.scale.z = 5.4;
+  const hookIn = K.add("spring", box(0.006, 0.004, 0.02), "blued", sp); hookIn.position.set(0.013, 0.002, 0);
+  // drum + wound tape: moulded plastic reel with flanged cheeks, hub and drive dogs
   const dg = K.group("drum"); const drum = new THREE.Group(); dg.add(drum);
-  for (const z of [-0.034, 0.034]) { const d = K.add("drum", toZ(cyl(0.094, 0.003, 64)), "clearPlastic", drum); d.position.z = z; d.material.opacity = 0.35; }
+  for (const z of [-0.034, 0.034]) {
+    const d = K.add("drum", toZ(lathe([[0.05, -0.0015], [0.094, -0.0015], [0.096, 0], [0.094, 0.0015], [0.05, 0.0015]], 64)), "clearPlastic", drum); d.position.z = z; d.material.opacity = 0.35;
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; const spk = K.add("drum", box(0.04, 0.004, 0.002), "dark", drum); spk.position.set(Math.cos(a) * 0.072, Math.sin(a) * 0.072, z + (z > 0 ? 0.002 : -0.002)); spk.rotation.z = a; }
+  }
   K.add("drum", toZ(cyl(0.055, 0.066, 48, 0.055, true)), "dark", drum).material.side = THREE.DoubleSide;
+  K.add("drum", toZ(ringGeo(0.058, 0.05, 0.012, 40)), "steel", drum).position.z = 0;
   const yellow = new THREE.MeshPhysicalMaterial({ color: 0xf5c518, metalness: 0.4, roughness: 0.35, clearcoat: 0.6 });
   const wound = own(K, "blade", new THREE.Mesh(spiral(0.058, 0.09, 9, 0.0012, 900), yellow), drum); wound.scale.z = 26;
-  // blade (straight part) with markings + hook
+  // blade (straight part) with mm/cm graduations + true-zero sliding end hook
   const bg = K.group("blade");
   const tex = canvasTex(1024, 64, (x, w, h) => { x.fillStyle = "#f5c518"; x.fillRect(0, 0, w, h); x.fillStyle = "#111"; for (let i = 0; i <= 100; i++) { const X = i * (w / 100), L = i % 10 === 0 ? 30 : i % 5 === 0 ? 20 : 12; x.fillRect(X, 0, 2, L); if (i % 10 === 0) { x.font = "bold 22px sans-serif"; x.fillText(String(i / 10), X + 4, 54); } } x.fillStyle = "#c8102e"; for (let i = 0; i <= 40; i++) { const X = i * (w / 40); x.fillRect(X, h - 10, 2, 10); } });
   tex.wrapS = THREE.RepeatWrapping;
   const bm = new THREE.MeshPhysicalMaterial({ map: tex, metalness: 0.35, roughness: 0.35, clearcoat: 0.6, side: THREE.DoubleSide });
   const bgeo = new THREE.CylinderGeometry(0.12, 0.12, 1, 24, 1, true, -0.28, 0.56); bgeo.rotateZ(-Math.PI / 2); bgeo.rotateX(Math.PI / 2); bgeo.translate(0.5, 0, 0);
   { const uv = bgeo.attributes.uv; for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, v, u); } }
-  const blade = own(K, "blade", new THREE.Mesh(bgeo, bm), bg); blade.position.set(0.0, -0.115 - 0.12, 0); 
+  const blade = own(K, "blade", new THREE.Mesh(bgeo, bm), bg); blade.position.set(0.0, -0.115 - 0.12, 0);
   const bladeG = new THREE.Group(); bg.add(bladeG); bladeG.add(blade); blade.position.set(0, -0.12 + 0.002, 0);
   const hookG = new THREE.Group(); bg.add(hookG);
-  K.add("blade", box(0.03, 0.002, 0.05), "steel", hookG).position.set(0.015, 0.0, 0);
-  K.add("blade", box(0.002, 0.03, 0.05), "steel", hookG).position.set(0.03, -0.014, 0);
-  for (const z of [-0.012, 0.012]) K.add("blade", cyl(0.003, 0.006, 12), "brass", hookG).position.set(0.01, 0.002, z);
-  // lock button + brake shoe
+  // hook: stamped steel L with two slotted rivet holes, dual rivets, downturned lip with grip teeth
+  K.add("blade", box(0.03, 0.0016, 0.05), "steel", hookG).position.set(0.015, 0.0012, 0);
+  const lip = K.add("blade", box(0.0018, 0.032, 0.054), "steel", hookG); lip.position.set(0.0305, -0.014, 0);
+  for (const z of [-0.018, -0.006, 0.006, 0.018]) K.add("blade", box(0.0022, 0.004, 0.004), "steel", hookG).position.set(0.0305, -0.029, z);
+  for (const z of [-0.012, 0.012]) {
+    K.add("blade", cyl(0.0032, 0.004, 14), "brass", hookG).position.set(0.01, 0.0028, z);
+    K.add("blade", box(0.011, 0.0008, 0.0035), "dark", hookG).position.set(0.014, 0.0022, z);
+  }
+  // thumb-slide lock: knurled red slider in a moulded track, linkage bar and rubber-padded wedge brake at the mouth
   const lg = K.group("lock"); const btn = new THREE.Group(); lg.add(btn);
+  solid(K.add("lock", rbox(0.046, 0.05, 0.036, 0.006), "steel", cg), 0xd9a404, 0.5).position.set(0.1, 0.118, 0);
   K.add("lock", rbox(0.04, 0.025, 0.03, 0.008), "red", btn).position.set(0.1, 0.07, 0.0);
+  for (let i = 0; i < 5; i++) K.add("lock", box(0.034, 0.0018, 0.031), "dark", btn).position.set(0.1, 0.061 + i * 0.0045, 0);
   K.add("lock", box(0.006, 0.15, 0.01), "dark", btn).position.set(0.1, -0.01, 0.0);
+  K.add("lock", cyl(0.003, 0.014, 12), "steel", btn).position.set(0.1, 0.056, 0);
   const shoeS = new THREE.Shape(); shoeS.moveTo(0, 0); shoeS.lineTo(0.03, 0); shoeS.lineTo(0.022, 0.016); shoeS.lineTo(0, 0.016); shoeS.closePath();
   const shoe = K.add("lock", extrude(shoeS, 0.03, 0.001), "black", btn); shoe.position.set(0.088, -0.09, 0);
+  const padR = K.add("lock", box(0.028, 0.003, 0.03), "black", btn); padR.position.set(0.103, -0.0915, 0);
   const st = { pull: 0, wind: 0, lock: 0 };
   K.flow({ pts: [[0.16, -0.1, 0.05], [0.45, -0.1, 0.05]], c0: 0x4dff9a, n: 6, speed: 0.2, size: 0.024, active: () => st.pull });
   K.flow({ pts: [[0.45, -0.1, 0.05], [0.16, -0.1, 0.05]], c0: 0x5fb8ff, n: 6, speed: 0.2, size: 0.024, active: () => st.wind });
@@ -313,12 +358,12 @@ export function buildTapeMeasure() {
   K.flow({ pts: [[0.1, 0.12, 0.03], [0.1, 0.0, 0.03]], c0: 0xff5a3a, n: 4, speed: 0.1, size: 0.022, active: () => st.lock });
   const hud = makeTapeHud();
   const lb = [
-    mkLabel4(K.root, "① Pull out → wind spring", "#f5c518", 0.0, 0.18, 0.08, 0.22),
-    mkLabel4(K.root, "② U-curve stands straight", "#38bdf8", 0.30, 0.02, 0.08, 0.22),
-    mkLabel4(K.root, "③ Thumb lock pinches blade", "#ef4444", 0.10, 0.17, 0.08, 0.22),
-    mkLabel4(K.root, "④ Floating hook ±1 mm zero", "#3ae07a", 0.50, 0.0, 0.08, 0.22),
-    mkLabel4(K.root, "⑤ Release lock → lift wedge", "#f59e0b", 0.10, 0.17, 0.08, 0.22),
-    mkLabel4(K.root, "⑥ Spiral spring reels back", "#38bdf8", 0.0, 0.18, 0.08, 0.22),
+    mkLabel66(K.root, "① Pull out → wind spring", "#f5c518", 0.08, 0.27, 0.08, 0.30),
+    mkLabel66(K.root, "② U-curve stands straight", "#38bdf8", 0.08, 0.27, 0.08, 0.30),
+    mkLabel66(K.root, "③ Thumb lock pinches blade", "#ef4444", 0.08, 0.27, 0.08, 0.30),
+    mkLabel66(K.root, "④ Floating hook ±1 mm zero", "#3ae07a", 0.08, 0.27, 0.08, 0.30),
+    mkLabel66(K.root, "⑤ Release lock → lift wedge", "#f59e0b", 0.08, 0.27, 0.08, 0.30),
+    mkLabel66(K.root, "⑥ Spiral spring reels back", "#38bdf8", 0.08, 0.27, 0.08, 0.30),
   ];
   const CAMS = [
     [[0.08, -0.02, 0], 0.72, [0.2, 0.25, 1.8]],
@@ -338,50 +383,85 @@ export function buildTapeMeasure() {
       st.pull = p < 5.6 ? 1 : 0; st.wind = p >= 30.2 && p < 35.4 ? 1 : 0; st.lock = lock > 0.5 ? 1 : 0;
       const ang = -(L - 0.03) / 0.075; drum.rotation.z = ang; sp.rotation.z = ang * 0.35;
       spm.scale.set(1 - (L - 0.03) * 0.25, 1 - (L - 0.03) * 0.25, 6);
+      sp2.scale.set(1 - (L - 0.03) * 0.25, 1 - (L - 0.03) * 0.25, 5.4);
       bladeG.position.set(0.0, 0, 0); blade.position.set(0.0, 0.015, 0); blade.scale.x = L + 0.1; blade.position.x = 0.04;
       bm.map.repeat.set((L + 0.1) * 2.5, 1);
       hookG.position.set(0.04 + L + 0.1 + S.hookShift * 0.012, -0.118, 0);
       btn.position.y = -lock * 0.018;
-      fadeLb4(lb, ph); hud.draw(p);
+      fadeLb4(lb, ph); fitLabels66(lb, ph); hud.draw(p);
     } };
 }
 
-// =============== Automatic folding umbrella ===============
+// =============== Automatic folding umbrella (v68 realistic) ===============
 export function buildFoldingUmbrella() {
   const K = new Kit(); const N = 8, CY = 0.62, RL = 0.55, S = 0.22, LS = 0.235;
-  // shaft + spring
+  const solid = (m, hex, rough = 0.45, metal = 0.05) => { m.material = m.material.clone(); m.material.color.set(hex); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; m.material.roughness = rough; m.material.metalness = metal; m.material.side = THREE.DoubleSide; m.material.userData.housing = false; m.renderOrder = 0; return m; };
+  const hexTube = (r, h, open = true) => new THREE.CylinderGeometry(r, r, h, 6, 1, open);
+  // telescopic multi-stage shaft: three hexagonal nickel-plated steel tubes with rolled collars, cut away at the front to show the inside
   const sg = K.group("shaft");
-  for (const [r, y0, y1] of [[0.012, 0.0, 0.3], [0.01, 0.28, 0.5], [0.008, 0.48, CY]]) K.add("shaft", cyl(r, y1 - y0, 24), "steel", sg).position.y = (y0 + y1) / 2;
-  const spr = K.add("shaft", helix(0.017, 1, 14, 0.0016), "blued", sg); spr.position.y = 0.06;
-  // handle
+  for (const [r, y0, y1] of [[0.012, 0.0, 0.3], [0.01, 0.28, 0.5], [0.008, 0.48, CY]]) {
+    const t = K.add("shaft", hexTube(r, y1 - y0), "steel", sg); t.position.y = (y0 + y1) / 2; t.material = t.material.clone(); t.material.side = THREE.DoubleSide;
+    const col = K.add("shaft", new THREE.CylinderGeometry(r + 0.0018, r + 0.0018, 0.012, 6), "steel", sg); col.position.y = y1 - 0.006;
+  }
+  // internal compression opening spring (pushes the runner / extends the stages) — front half visible through the cut tube
+  const spr = K.add("shaft", helix(0.0062, 1, 18, 0.0011), "blued", sg); spr.position.y = 0.06;
+  // spring-loaded locking catch pins: lower catch near the handle and upper catch below the crown
+  const catchLo = K.add("shaft", box(0.004, 0.012, 0.006), "steel", sg); catchLo.position.set(0, 0.045, 0.0125);
+  const catchHi = K.add("shaft", box(0.0035, 0.01, 0.005), "steel", sg); catchHi.position.set(0, CY - 0.05, 0.0095);
+  for (const [y, z] of [[0.045, 0.011], [CY - 0.05, 0.0085]]) { const lf = K.add("shaft", new THREE.TorusGeometry(0.003, 0.0008, 6, 16), "dark", sg); lf.position.set(0, y, z); lf.rotation.x = Math.PI / 2; }
+  // handle: rubberised ergonomic grip with finger grooves, chrome ferrule, push-button latch and wrist strap
   const hg = K.group("handle");
-  K.add("handle", lathe([[0.0, -0.2], [0.024, -0.2], [0.03, -0.18], [0.028, -0.1], [0.024, -0.04], [0.026, 0.0], [0.016, 0.01], [0.0, 0.01]], 48, 30), "black", hg);
+  solid(K.add("handle", lathe([[0.0, -0.2], [0.024, -0.2], [0.03, -0.18], [0.028, -0.1], [0.024, -0.04], [0.026, 0.0], [0.016, 0.01], [0.0, 0.01]], 48, 30), "black", hg), 0x23262b, 0.8);
+  for (const y of [-0.15, -0.125, -0.1]) { const gr = solid(K.add("handle", new THREE.TorusGeometry(0.0275, 0.0022, 8, 40), "black", hg), 0x34383f, 0.9); gr.rotation.x = Math.PI / 2; gr.position.y = y; }
+  K.add("handle", lathe([[0.012, 0.0], [0.017, 0.0], [0.017, 0.014], [0.013, 0.016], [0.012, 0.016]], 32), "steel", hg);
   const btn = K.add("handle", rbox(0.016, 0.03, 0.012, 0.005), "red", hg); btn.position.set(0, -0.07, 0.028);
-  K.add("handle", new THREE.TorusGeometry(0.012, 0.003, 8, 24), "dark", hg).position.set(0, -0.215, 0);
-  // runner
+  solid(K.add("handle", rbox(0.02, 0.036, 0.004, 0.003), "black", hg), 0x3a3e46, 0.7).position.set(0, -0.07, 0.0245);
+  K.add("handle", new THREE.TorusGeometry(0.012, 0.003, 8, 24), "steel", hg).position.set(0, -0.215, 0);
+  const ws = solid(K.add("handle", new THREE.TorusGeometry(0.03, 0.003, 8, 32, Math.PI * 1.4), "black", hg), 0x2b2e34, 0.9); ws.position.set(0, -0.25, 0);
+  // runner: sliding collar with moulded grip grooves, notched ring carrying the stretcher pivots, and latch hook
   const rg = K.group("runner"); const run = new THREE.Group(); rg.add(run);
-  K.add("runner", lathe([[0.012, -0.03], [0.022, -0.03], [0.026, -0.02], [0.026, 0.015], [0.03, 0.02], [0.03, 0.03], [0.012, 0.03]], 40), "black", run);
-  for (let i = 0; i < N; i++) { const a = (i / N) * TAU; const e = K.add("runner", box(0.006, 0.012, 0.004), "dark", run); e.position.set(Math.cos(a) * 0.03, 0.025, Math.sin(a) * 0.03); e.rotation.y = -a; }
+  K.add("runner", lathe([[0.012, -0.03], [0.022, -0.03], [0.026, -0.02], [0.026, 0.015], [0.03, 0.02], [0.03, 0.03], [0.012, 0.03]], 40), "steel", run);
+  for (const y of [-0.022, -0.014, -0.006]) { const gv = K.add("runner", new THREE.TorusGeometry(0.0245, 0.0014, 6, 32), "dark", run); gv.rotation.x = Math.PI / 2; gv.position.y = y; }
+  K.add("runner", new THREE.TorusGeometry(0.03, 0.0022, 8, 40), "steel", run).rotation.x = Math.PI / 2;
+  for (let i = 0; i < N; i++) { const a = (i / N) * TAU; const e = K.add("runner", box(0.006, 0.012, 0.004), "dark", run); e.position.set(Math.cos(a) * 0.03, 0.025, Math.sin(a) * 0.03); e.rotation.y = -a;
+    const rv = K.add("runner", toZ(cyl(0.0018, 0.009, 8)), "brass", run); rv.position.set(Math.cos(a) * 0.031, 0.026, Math.sin(a) * 0.031); rv.rotation.y = -a; }
   K.add("runner", box(0.006, 0.02, 0.006), "steel", run).position.set(0, -0.04, 0.016);
-  // crown
+  // crown (top notch) with radial rib slots, brass pivot wire ring, and finial ferrule
   const crg = K.group("crown");
   K.add("crown", lathe([[0.0, CY - 0.02], [0.022, CY - 0.02], [0.026, CY], [0.02, CY + 0.02], [0.006, CY + 0.03], [0.006, CY + 0.07], [0.0, CY + 0.075]], 40), "black", crg);
-  // ribs + stretchers
+  K.add("crown", new THREE.TorusGeometry(0.024, 0.0016, 8, 40), "brass", crg).rotation.x = Math.PI / 2;
+  (K.parts.crown.meshes[K.parts.crown.meshes.length - 1]).position.y = CY - 0.004;
+  for (let i = 0; i < N; i++) { const a = (i / N) * TAU; const sl = K.add("crown", box(0.012, 0.012, 0.003), "dark", crg); sl.position.set(Math.cos(a) * 0.022, CY - 0.004, Math.sin(a) * 0.022); sl.rotation.y = -a; }
+  K.add("crown", new THREE.SphereGeometry(0.008, 16, 12), "steel", crg).position.y = CY + 0.076;
+  // ribs + stretchers: U-channel main ribs, articulated folding joints with brass rivets, secondary hinged outer tips with end caps
   const ribG = K.group("ribs"), stG = K.group("stretchers"), ribs = [], strs = [];
+  const uChan = (len) => { const s = new THREE.Shape(); s.moveTo(-0.0045, -0.003); s.lineTo(0.0045, -0.003); s.lineTo(0.0045, 0.003); s.lineTo(0.003, 0.003); s.lineTo(0.003, -0.0015); s.lineTo(-0.003, -0.0015); s.lineTo(-0.003, 0.003); s.lineTo(-0.0045, 0.003); s.closePath(); const g = extrude(s, len, 0.0003, 2); g.rotateX(Math.PI / 2); g.translate(0, -len / 2, 0); return g; };
   for (let i = 0; i < N; i++) {
     const g = new THREE.Group(); g.position.y = CY; g.rotation.y = -(i / N) * TAU; ribG.add(g); const piv = new THREE.Group(); g.add(piv);
-    K.add("ribs", bar(V(0, 0, 0), V(0, -RL, 0), 0.004, 0.003), "dark", piv); const tip = K.add("ribs", new THREE.SphereGeometry(0.006, 10, 8), "black", piv); tip.position.y = -RL;
-    const bend = K.add("ribs", bar(V(0, -RL * 0.6, 0), V(0.0, -RL, 0.0), 0.005, 0.003), "dark", piv); bend.position.x = 0.0;
+    K.add("ribs", uChan(RL * 0.56), "dark", piv).position.y = -RL * 0.28;
+    // folding joint: knuckle plates + brass pivot rivet at 56% of the rib
+    for (const sx of [-1, 1]) K.add("ribs", box(0.0012, 0.02, 0.008), "steel", piv).position.set(sx * 0.005, -RL * 0.56, 0);
+    K.add("ribs", toX(cyl(0.0022, 0.013, 10)), "brass", piv).position.y = -RL * 0.56;
+    // secondary outer rib (round spring wire) with hinged tip joint
+    K.add("ribs", cyl(0.0026, RL * 0.3, 8), "steel", piv).position.y = -RL * 0.72;
+    for (const sx of [-1, 1]) K.add("ribs", box(0.001, 0.014, 0.006), "steel", piv).position.set(sx * 0.0036, -RL * 0.87, 0);
+    K.add("ribs", toX(cyl(0.0018, 0.009, 10)), "brass", piv).position.y = -RL * 0.87;
+    K.add("ribs", cyl(0.0022, RL * 0.12, 8), "steel", piv).position.y = -RL * 0.935;
+    const tip = K.add("ribs", lathe([[0, 0], [0.0045, -0.002], [0.0055, -0.008], [0.003, -0.016], [0, -0.017]], 12), "black", piv); tip.position.y = -RL + 0.004;
+    // stretcher joint bracket on the main rib where the stretcher strut pivots
+    K.add("ribs", box(0.007, 0.012, 0.006), "steel", piv).position.set(0, -S, -0.004);
     ribs.push(piv);
     const sb = K.add("stretchers", cyl(0.0022, 1, 8), "steel", stG); strs.push(sb);
+    const eye1 = K.add("stretchers", new THREE.TorusGeometry(0.0032, 0.001, 6, 14), "steel", stG); eye1.userData.eye = 1; strs.push(eye1);
+    const eye2 = K.add("stretchers", new THREE.TorusGeometry(0.0032, 0.001, 6, 14), "brass", stG); eye2.userData.eye = 2; strs.push(eye2);
   }
-  // canopy (dynamic)
+  // canopy (dynamic) — translucent gores so the rib kinematics stay visible
   const cg = K.group("canopy", K.root, true);
   const M = 6; const pos = new Float32Array(N * M * 3 + 3), idx = [];
   for (let i = 0; i < N; i++) for (let k = 0; k < M - 1; k++) { const a = 1 + i * M + k, b = 1 + ((i + 1) % N) * M + k; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   for (let i = 0; i < N; i++) idx.push(0, 1 + ((i + 1) % N) * M, 1 + i * M);
   const cgeo = new THREE.BufferGeometry(); cgeo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); cgeo.setIndex(idx);
-  const canopy = K.add("canopy", cgeo, "glass", cg, 0x3a6fd8); canopy.frustumCulled = false;
+  const canopy = K.add("canopy", cgeo, "glass", cg, 0x3a6fd8); canopy.frustumCulled = false; canopy.material = canopy.material.clone(); canopy.material.opacity = 0.26;
   const edges = []; for (let i = 0; i < N; i++) { const e = K.add("canopy", cyl(0.0016, 1, 6), "black", cg); edges.push(e); }
   const st = { spring: 0, ribs: 0 };
   K.flow({ pts: [[0.04, 0.08, 0.0], [0.04, 0.45, 0.0]], c0: 0xff9a3a, n: 8, speed: 0.4, size: 0.022, active: () => st.spring });
@@ -389,12 +469,12 @@ export function buildFoldingUmbrella() {
   const ry = (psi) => { const px = S * Math.sin(psi), py = CY - S * Math.cos(psi), dx = px - 0.026; return py - Math.sqrt(Math.max(1e-6, LS * LS - dx * dx)); };
   const hud = makeUmbrellaHud();
   const lb = [
-    mkLabel4(K.root, "① Push runner up shaft", "#f59e0b", 0.14, 0.22, 0.12, 0.38),
-    mkLabel4(K.root, "② 4-bar linkage unfolds ribs", "#38bdf8", 0.28, 0.42, 0.12, 0.40),
-    mkLabel4(K.root, "③ Top spring catch locks", "#3ae07a", 0.12, 0.56, 0.12, 0.38),
-    mkLabel4(K.root, "④ Tensioned rigid dome", "#3b82f6", 0.0, 0.72, 0.12, 0.38),
-    mkLabel4(K.root, "⑤ Press button → free catch", "#ef4444", 0.14, -0.04, 0.12, 0.40),
-    mkLabel4(K.root, "⑥ Ribs fold around shaft", "#a855f7", 0.16, 0.32, 0.12, 0.38),
+    mkLabel66(K.root, "① Push runner up shaft", "#f59e0b", 0.0, 0.82, 0.12, 0.36),
+    mkLabel66(K.root, "② 4-bar linkage unfolds ribs", "#38bdf8", 0.0, 0.82, 0.12, 0.38),
+    mkLabel66(K.root, "③ Top spring catch locks", "#3ae07a", 0.0, 0.82, 0.12, 0.36),
+    mkLabel66(K.root, "④ Tensioned rigid dome", "#3b82f6", 0.0, 0.82, 0.12, 0.36),
+    mkLabel66(K.root, "⑤ Press button → free catch", "#ef4444", 0.0, 0.82, 0.12, 0.38),
+    mkLabel66(K.root, "⑥ Ribs fold around shaft", "#a855f7", 0.0, 0.82, 0.12, 0.36),
   ];
   const CAMS = [
     [[0.0, 0.22, 0], 1.15, [0.4, 0.3, 1.8]],
@@ -409,58 +489,91 @@ export function buildFoldingUmbrella() {
     explode: { canopy: [0, 0.4, 0], shaft: [0, 0, 0], handle: [0, -0.25, 0], runner: [0.25, -0.05, 0], crown: [0, 0.2, 0.2], ribs: [0, 0.12, -0.35], stretchers: [0, -0.1, 0.35] },
     animate(t) {
       const p = ((t % UM_T) + UM_T) % UM_T, ph = stepIdx(UM_STEPS, p);
-      const S = umbrellaState(p);
-      const k = S.k;
+      const US = umbrellaState(p);
+      const k = US.k;
       const psi = lerp(0.07, 1.32, k); const yR = ry(psi);
       st.spring = p < 12.2 ? 1 : 0; st.ribs = p >= 5.5 && p < 18.0 ? 1 : 0;
-      btn.position.z = 0.028 - S.btnPress * 0.008;
+      btn.position.z = 0.028 - US.btnPress * 0.008;
       run.position.y = yR; spr.position.y = 0.06; spr.scale.y = Math.max(0.02, yR - 0.03 - 0.06);
       for (let i = 0; i < N; i++) {
         ribs[i].rotation.z = psi * 1; // rotates down-pointing rib outward (+x of the rotated frame)
         const a = -(i / N) * TAU; const c = Math.cos(a), s = Math.sin(a);
         const lx = S * Math.sin(psi), ly = CY - S * Math.cos(psi);
-        const P = V(lx * c, ly, -lx * s), Q = V(0.026 * c, yR + 0.028, -0.026 * s); setBar(strs[i], Q, P);
+        const P = V(lx * c, ly, -lx * s), Q = V(0.026 * c, yR + 0.028, -0.026 * s); setBar(strs[i * 3], Q, P);
+        strs[i * 3 + 1].position.copy(Q); strs[i * 3 + 2].position.copy(P);
         for (let m = 0; m < M; m++) { const u = (m + 1) / M, rr = RL * u, sag = Math.sin(u * Math.PI) * 0.03 * k; const x = rr * Math.sin(psi) , y = CY - rr * Math.cos(psi) + sag; const o = 3 + (i * M + m) * 3; pos[o] = x * c; pos[o + 1] = y; pos[o + 2] = -x * s; }
       }
       pos[0] = 0; pos[1] = CY + 0.005; pos[2] = 0; cgeo.attributes.position.needsUpdate = true; cgeo.computeVertexNormals(); cgeo.computeBoundingSphere();
       for (let i = 0; i < N; i++) { const o1 = 3 + (i * M + M - 1) * 3, o2 = 3 + (((i + 1) % N) * M + M - 1) * 3; setBar(edges[i], V(pos[o1], pos[o1 + 1], pos[o1 + 2]), V(pos[o2], pos[o2 + 1], pos[o2 + 2])); }
-      fadeLb4(lb, ph); hud.draw(p);
+      fadeLb4(lb, ph); fitLabels66(lb, ph); hud.draw(p);
     } };
 }
 
-// =============== Zipper ===============
+// =============== Zipper (v68 realistic) ===============
 export function buildZipper() {
   const K = new Kit(); const NT = 26, P = 0.022, Y0 = 0.0, TW = 0.07;
+  const solid = (m, hex, rough = 0.35, metal = 0.9) => { m.material = m.material.clone(); m.material.color.set(hex); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; m.material.roughness = rough; m.material.metalness = metal; m.material.side = THREE.DoubleSide; m.material.userData.housing = false; m.renderOrder = 0; return m; };
   const weave = canvasTex(128, 128, (x, w, h) => { x.fillStyle = "#2f4f7f"; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 4) { x.fillStyle = i % 8 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.18)"; x.fillRect(i, 0, 2, h); x.fillRect(0, i, w, 2); } });
   weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(2, 10);
   const tapes = [];
   for (const [id, s] of [["tapeL", -1], ["tapeR", 1]]) {
     const g = new THREE.PlaneGeometry(TW, NT * P + 0.04, 1, 60); const m = new THREE.MeshPhysicalMaterial({ map: weave, roughness: 0.9, side: THREE.DoubleSide, sheen: 0.5 });
     const mesh = own(K, id, new THREE.Mesh(g, m)); mesh.frustumCulled = false; tapes.push({ g, s, base: g.attributes.position.array.slice() });
+    // woven selvedge edge strip on the outer side of each tape
+    const sg2 = new THREE.PlaneGeometry(0.006, NT * P + 0.04, 1, 60); const sm2 = new THREE.MeshPhysicalMaterial({ color: 0x22395e, roughness: 0.95, side: THREE.DoubleSide });
+    const sel = own(K, id, new THREE.Mesh(sg2, sm2)); sel.frustumCulled = false; tapes.push({ g: sg2, s, base: sg2.attributes.position.array.slice(), sel: TW - 0.003 });
   }
-  // tooth geometry: scoop with head bump + cavity
-  const ts = new THREE.Shape(); ts.moveTo(-0.012, -0.0045); ts.lineTo(0.004, -0.0045); ts.quadraticCurveTo(0.011, -0.0045, 0.011, 0); ts.quadraticCurveTo(0.011, 0.0045, 0.004, 0.0045); ts.lineTo(-0.012, 0.0045); ts.closePath();
-  const tGeo = extrude(ts, 0.006, 0.0012, 10);
-  const teeth = { teethL: [], teethR: [] };
+  // tooth geometry: Y-shaped scoop — two crimping legs gripping the tape bead, neck, rounded head
+  const ts = new THREE.Shape();
+  ts.moveTo(-0.0135, -0.0052); ts.lineTo(-0.006, -0.0052); ts.lineTo(-0.0048, -0.0034); ts.lineTo(0.003, -0.0038);
+  ts.quadraticCurveTo(0.0115, -0.0042, 0.0115, 0); ts.quadraticCurveTo(0.0115, 0.0042, 0.003, 0.0038);
+  ts.lineTo(-0.0048, 0.0034); ts.lineTo(-0.006, 0.0052); ts.lineTo(-0.0135, 0.0052); ts.lineTo(-0.0135, 0.0032); ts.lineTo(-0.0095, 0.0026); ts.lineTo(-0.0095, -0.0026); ts.lineTo(-0.0135, -0.0032); ts.closePath();
+  const tGeo = extrude(ts, 0.006, 0.001, 10);
+  const teeth = { teethL: [], teethR: [] }; const tops = [];
   for (const [id, s] of [["teethL", -1], ["teethR", 1]]) {
     const g = K.group(id);
-    for (let k = 0; k < NT; k++) { const tg = new THREE.Group(); g.add(tg); const m = K.add(id, tGeo, "brass", tg); if (s > 0) m.rotation.z = Math.PI; const bump = K.add(id, new THREE.SphereGeometry(0.0028, 12, 8), "brass", tg); bump.position.set(s * -0.007, 0, 0.0035); bump.scale.z = 0.5; const cav = K.add(id, new THREE.CircleGeometry(0.0026, 14), "dark", tg); cav.position.set(s * -0.007, 0, -0.0042); cav.rotation.y = Math.PI; teeth[id].push(tg); }
+    for (let k = 0; k < NT; k++) {
+      const tg = new THREE.Group(); g.add(tg); const m = K.add(id, tGeo, "brass", tg); if (s > 0) m.rotation.z = Math.PI;
+      // top dimple / scoop hook and underside cavity
+      const bump = K.add(id, new THREE.SphereGeometry(0.0028, 12, 8), "brass", tg); bump.position.set(s * -0.007, 0, 0.0035); bump.scale.z = 0.5;
+      const cav = K.add(id, new THREE.CircleGeometry(0.0026, 14), "dark", tg); cav.position.set(s * -0.007, 0, -0.0042); cav.rotation.y = Math.PI;
+      // reinforced beaded cord segment crimped inside the Y legs
+      const cord = K.add(id, toX(cyl(0.0026, P * 0.98, 10)).rotateZ(Math.PI / 2), "black", tg); cord.position.set(-s * 0.0112, 0, 0); cord.material = cord.material.clone(); cord.material.color.set(0xd8c9a0); cord.material.metalness = 0; cord.material.roughness = 0.9;
+      teeth[id].push(tg);
+    }
+    // top stops: small brass blocks at the top of each chain
+    const top = K.add(id, rbox(0.009, 0.012, 0.009, 0.002), "brass", g); tops.push({ top, s });
   }
-  // stopper
+  // bottom stopper: box-and-pin retainer joining both tapes
   const bg = K.group("stopper"); K.add("stopper", rbox(0.04, 0.016, 0.012, 0.004), "brass", bg).position.set(0, Y0 - 0.016, 0);
   K.add("stopper", cyl(0.003, 0.02, 10), "steel", bg).position.set(-0.008, Y0 - 0.004, 0);
-  // slider (translucent body + wedge diamond)
+  K.add("stopper", rbox(0.012, 0.022, 0.013, 0.002), "brass", bg).position.set(0.009, Y0 - 0.012, 0);
+  // slider: die-cast metal body; front (+z) plate removed as the cutaway, showing the Y-shaped diamond wedge divider and angled guide flanges
   const sg = K.group("slider", K.root, true); const sl = new THREE.Group(); sg.add(sl);
   const ss = new THREE.Shape(); ss.moveTo(-0.018, -0.03); ss.lineTo(0.018, -0.03); ss.lineTo(0.036, 0.04); ss.quadraticCurveTo(0.036, 0.05, 0.026, 0.05); ss.lineTo(-0.026, 0.05); ss.quadraticCurveTo(-0.036, 0.05, -0.036, 0.04); ss.closePath();
-  for (const z of [-0.01, 0.01]) { const p = K.add("slider", extrude(ss, 0.004, 0.0015, 16), "glass", sl, 0xc9d2de); p.position.z = z; }
-  for (const s of [-1, 1]) { const w = K.add("slider", box(0.003, 0.075, 0.02), "glass", sl, 0xc9d2de); w.position.set(s * 0.027, 0.01, 0); w.rotation.z = -s * 0.25; }
+  solid(K.add("slider", extrude(ss, 0.004, 0.0012, 16), "steel", sl), 0xc2c9d3, 0.28).position.z = -0.01;
+  // front plate: only a narrow rim left (cutaway window) so the wedge and teeth inside are visible
+  const rimS = ss.clone(); { const inner = new THREE.Path(); inner.moveTo(-0.012, -0.024); inner.lineTo(0.012, -0.024); inner.lineTo(0.028, 0.036); inner.lineTo(-0.028, 0.036); inner.closePath(); rimS.holes.push(inner); }
+  solid(K.add("slider", extrude(rimS, 0.004, 0.0008, 16), "steel", sl), 0xd2d8e0, 0.25).position.z = 0.01;
+  for (const s of [-1, 1]) {
+    solid(K.add("slider", box(0.003, 0.075, 0.02), "steel", sl), 0xc2c9d3, 0.3).position.set(s * 0.027, 0.01, 0);
+    K.parts.slider.meshes[K.parts.slider.meshes.length - 1].rotation.z = -s * 0.25;
+    // inward guide flanges (lips) that hold the teeth inside the channel
+    for (const z of [-0.0075, 0.0075]) { const fl = solid(K.add("slider", box(0.006, 0.07, 0.0025), "steel", sl), 0xb4bcc7, 0.3); fl.position.set(s * 0.0245, 0.01, z); fl.rotation.z = -s * 0.25; }
+  }
+  // diamond wedge divider between the two upper mouths of the Y channel
   const ds = new THREE.Shape(); ds.moveTo(0, 0.0); ds.lineTo(0.008, 0.03); ds.lineTo(0, 0.05); ds.lineTo(-0.008, 0.03); ds.closePath();
-  const wedge = K.add("slider", extrude(ds, 0.018, 0.001, 4), "dark", sl); wedge.position.y = 0.0;
-  // pull tab
+  const wedge = solid(K.add("slider", extrude(ds, 0.016, 0.001, 4), "dark", sl), 0x8d95a1, 0.35); wedge.position.y = 0.0;
+  // pull bridge (crown) riveted on the front plate
+  const br = solid(K.add("slider", new THREE.TorusGeometry(0.011, 0.0022, 8, 24, Math.PI), "steel", sl), 0xc2c9d3, 0.3); br.position.set(0, 0.012, 0.0125);
+  for (const x of [-0.011, 0.011]) solid(K.add("slider", box(0.004, 0.004, 0.004), "steel", sl), 0xc2c9d3, 0.3).position.set(x, 0.012, 0.0125);
+  // pull tab: hinged stamped pull with finger hole and auto-lock pawl prong under the hinge
   const pg = K.group("pull"); const tab = new THREE.Group(); pg.add(tab); const tabPiv = new THREE.Group(); tab.add(tabPiv);
   K.add("pull", new THREE.TorusGeometry(0.006, 0.002, 8, 20), "steel", tab).position.set(0, 0.03, 0.017);
   const tbs = new THREE.Shape(); tbs.moveTo(-0.008, 0); tbs.lineTo(0.008, 0); tbs.lineTo(0.012, -0.06); tbs.quadraticCurveTo(0, -0.07, -0.012, -0.06); tbs.closePath(); { const h = new THREE.Path(); h.absellipse(0, -0.05, 0.005, 0.008, 0, TAU, true); tbs.holes.push(h); }
   const tm = K.add("pull", extrude(tbs, 0.003, 0.001, 12), "steel", tabPiv); tabPiv.position.set(0, 0.03, 0.022);
+  const pawl = K.add("pull", box(0.004, 0.003, 0.009), "steel", tabPiv); pawl.position.set(0, 0.004, -0.006);
+  const ridge = K.add("pull", box(0.014, 0.002, 0.0035), "dark", tabPiv); ridge.position.set(0, -0.03, 0.002);
   const st = { up: 0, down: 0 };
   K.flow({ pts: [[0.06, -0.04, 0.03], [0.06, 0.04, 0.03]], c0: 0x4dff9a, n: 4, speed: 0.1, size: 0.02, parent: sl, active: () => st.up });
   K.flow({ pts: [[0.06, 0.04, 0.03], [0.06, -0.04, 0.03]], c0: 0x5fb8ff, n: 4, speed: 0.1, size: 0.02, parent: sl, active: () => st.down });
@@ -469,12 +582,12 @@ export function buildZipper() {
   const slope = (y, ys) => (off(y + 0.002, ys) - off(y - 0.002, ys)) / 0.004;
   const hud = makeZipperHud();
   const lb = [
-    mkLabel4(K.root, "① Staggered hooks & hollows", "#eab308", 0.0, 0.24, 0.08, 0.34),
-    mkLabel4(K.root, "② Y-channel guides teeth in", "#3ae07a", 0.0, 0.26, 0.08, 0.34),
-    mkLabel4(K.root, "③ Tilt → hook drops in hollow", "#f59e0b", 0.0, 0.42, 0.08, 0.35),
-    mkLabel4(K.root, "④ Straightened = locked tight", "#38bdf8", 0.0, 0.34, 0.08, 0.35),
-    mkLabel4(K.root, "⑤ Diamond wedge drives down", "#ef4444", 0.0, 0.42, 0.08, 0.35),
-    mkLabel4(K.root, "⑥ Wedge pries teeth apart", "#fb923c", 0.0, 0.22, 0.08, 0.34),
+    mkLabel66(K.root, "① Staggered hooks & hollows", "#eab308", 0.0, 0.70, 0.08, 0.34),
+    mkLabel66(K.root, "② Y-channel guides teeth in", "#3ae07a", 0.0, 0.70, 0.08, 0.34),
+    mkLabel66(K.root, "③ Tilt → hook drops in hollow", "#f59e0b", 0.0, 0.70, 0.08, 0.35),
+    mkLabel66(K.root, "④ Straightened = locked tight", "#38bdf8", 0.0, 0.70, 0.08, 0.35),
+    mkLabel66(K.root, "⑤ Diamond wedge drives down", "#ef4444", 0.0, 0.70, 0.08, 0.35),
+    mkLabel66(K.root, "⑥ Wedge pries teeth apart", "#fb923c", 0.0, 0.70, 0.08, 0.34),
   ];
   const CAMS = [
     [[0.0, 0.26, 0], 0.72, [0.25, 0.15, 1.8]],
@@ -494,45 +607,64 @@ export function buildZipper() {
       st.up = S.dir > 0 ? 1 : 0; st.down = S.dir < 0 ? 1 : 0;
       sl.position.y = ys; tab.position.y = ys; tabPiv.rotation.x = st.up ? -0.5 : st.down ? 0.5 : 0.15;
       for (const [id, s] of [["teethL", -1], ["teethR", 1]]) teeth[id].forEach((g, k) => { const y = Y0 + k * P + (s > 0 ? P / 2 : 0); const o = off(y, ys); g.position.set(s * (0.0065 + o), y, 0); g.rotation.z = -s * Math.atan(slope(y, ys)) * 0.8; });
-      for (const tp of tapes) { const posA = tp.g.attributes.position, b = tp.base; for (let i = 0; i < posA.count; i++) { const x0 = b[i * 3], y = b[i * 3 + 1] + (NT * P) / 2 - 0.01; const o = off(y, ys); posA.setXYZ(i, tp.s * (0.016 + o + (x0 + TW / 2)), y, -0.001); } posA.needsUpdate = true; tp.g.computeBoundingSphere(); }
-      fadeLb4(lb, ph); hud.draw(p);
+      for (const { top, s } of tops) { const y = Y0 + NT * P + 0.004 + (s > 0 ? P / 2 : 0); top.position.set(s * (0.0065 + off(y, ys)), y, 0); }
+      for (const tp of tapes) { const posA = tp.g.attributes.position, b = tp.base; for (let i = 0; i < posA.count; i++) { const x0 = b[i * 3], y = b[i * 3 + 1] + (NT * P) / 2 - 0.01; const o = off(y, ys); posA.setXYZ(i, tp.s * (0.016 + o + (x0 + TW / 2) + (tp.sel ? 0 : 0)), y, tp.sel ? -0.0005 : -0.001); } posA.needsUpdate = true; tp.g.computeBoundingSphere(); }
+      fadeLb4(lb, ph); fitLabels66(lb, ph); hud.draw(p);
     } };
 }
 
-// =============== Nail clipper (compound lever) ===============
+// =============== Nail clipper (compound lever) (v68 realistic) ===============
 export function buildNailClipper() {
   const K = new Kit(); const RX = -0.3, FX = 0.12, W = 0.04;
+  const chrome = (m, hex = 0xe2e6ec, rough = 0.16) => { m.material = m.material.clone(); m.material.color.set(hex); m.material.metalness = 1; m.material.roughness = rough; m.material.side = THREE.DoubleSide; return m; };
   const jawShape = (up) => { const s = new THREE.Shape(); if (!up) { s.moveTo(RX - 0.03, -0.006); s.lineTo(FX - 0.02, -0.006); s.quadraticCurveTo(FX + 0.01, -0.006, FX + 0.012, 0.018); s.lineTo(FX + 0.002, 0.018); s.quadraticCurveTo(FX - 0.01, 0.002, FX - 0.03, 0.0); s.lineTo(RX - 0.03, 0.0); } else { s.moveTo(RX - 0.03, 0.006); s.lineTo(RX + 0.02, 0.006); s.quadraticCurveTo(0.0, 0.01, FX - 0.03, 0.03); s.quadraticCurveTo(FX - 0.005, 0.034, FX + 0.012, 0.02); s.lineTo(FX + 0.004, 0.026); s.quadraticCurveTo(FX - 0.01, 0.044, FX - 0.03, 0.038); s.quadraticCurveTo(0.0, 0.018, RX + 0.02, 0.012); s.lineTo(RX - 0.03, 0.012); } s.closePath(); return s; };
-  const lg = K.group("lowerJaw"); const lj = K.add("lowerJaw", extrude(jawShape(false), W, 0.002, 24), "steel", lg); lj.material.color.set(0xd6dbe2);
+  const lg = K.group("lowerJaw"); const lj = chrome(K.add("lowerJaw", extrude(jawShape(false), W, 0.002, 24), "steel", lg), 0xdde2e9);
+  // bevelled concave cutting edge: polished ground facet band on the lower jaw lip
+  chrome(K.add("lowerJaw", box(0.004, 0.012, W - 0.004), "steel", lg), 0xf4f6f9, 0.06).position.set(FX + 0.0085, 0.011, 0);
+  // punched holes: fulcrum pin hole and rear ring hole shown as dark bores on the side faces
+  for (const z of [-W / 2 - 0.0005, W / 2 + 0.0005]) { const h1 = K.add("lowerJaw", toZ(cyl(0.0048, 0.001, 16)), "dark", lg); h1.position.set(0, -0.003, z); const h2 = K.add("lowerJaw", toZ(cyl(0.004, 0.001, 16)), "dark", lg); h2.position.set(RX - 0.024, -0.003, z); }
   const ug = K.group("upperJaw"); const uj = new THREE.Group(); uj.position.set(RX, 0.006, 0); ug.add(uj);
-  const ujm = K.add("upperJaw", extrude(jawShape(true), W, 0.002, 24), "steel", uj); ujm.position.set(-RX, -0.006, 0); ujm.material.color.set(0xdfe3ea);
-  const rvg = K.group("rivet"); K.add("rivet", toZ(cyl(0.007, W + 0.012, 20)), "brass", rvg).position.set(RX - 0.012, 0.006, 0);
-  for (const s of [-1, 1]) K.add("rivet", toZ(cyl(0.01, 0.003, 20)), "brass", rvg).position.set(RX - 0.012, 0.006, s * (W / 2 + 0.006));
-  // pin
+  const ujm = chrome(K.add("upperJaw", extrude(jawShape(true), W, 0.002, 24), "steel", uj), 0xe4e8ee); ujm.position.set(-RX, -0.006, 0);
+  chrome(K.add("upperJaw", box(0.004, 0.008, W - 0.004), "steel", uj), 0xf4f6f9, 0.06).position.set(FX - RX + 0.0085, 0.017, 0);
+  for (const z of [-W / 2 - 0.0005, W / 2 + 0.0005]) { const h1 = K.add("upperJaw", toZ(cyl(0.0048, 0.001, 16)), "dark", uj); h1.position.set(-RX, 0.003, z); }
+  // rear rivet: steel rivet joining the two spring-steel jaws at the tail, with formed heads and a spot-weld ring
+  const rvg = K.group("rivet"); chrome(K.add("rivet", toZ(cyl(0.007, W + 0.012, 20)), "steel", rvg), 0xc9ced6, 0.25).position.set(RX - 0.012, 0.006, 0);
+  for (const s of [-1, 1]) { const hd = chrome(K.add("rivet", toZ(lathe([[0, 0], [0.0105, 0], [0.0105, 0.0015], [0.008, 0.003], [0, 0.0035]], 24)), "steel", rvg), 0xd6dbe2, 0.2); hd.position.set(RX - 0.012, 0.006, s * (W / 2 + 0.006)); if (s < 0) hd.rotation.y = Math.PI; }
+  // fulcrum pin: vertical stainless pin through both jaws, cross-slot (T) head on top that retains the lever, peened foot below
   const pg = K.group("pin"); const pin = new THREE.Group(); pg.add(pin);
-  K.add("pin", cyl(0.004, 0.09, 16), "steel", pin).position.set(0.0, 0.03, 0);
-  K.add("pin", toZ(cyl(0.004, 0.03, 12)), "steel", pin).position.set(0.0, 0.074, 0);
-  K.add("pin", cyl(0.008, 0.004, 20), "steel", pin).position.set(0.0, -0.016, 0);
-  // lever
+  chrome(K.add("pin", cyl(0.004, 0.09, 16), "steel", pin), 0xdfe3ea, 0.18).position.set(0.0, 0.03, 0);
+  chrome(K.add("pin", toZ(cyl(0.0042, 0.032, 12)), "steel", pin), 0xdfe3ea, 0.18).position.set(0.0, 0.074, 0);
+  for (const s of [-1, 1]) chrome(K.add("pin", toZ(cyl(0.0052, 0.002, 16)), "steel", pin), 0xc9ced6, 0.22).position.set(0.0, 0.074, s * 0.016);
+  chrome(K.add("pin", lathe([[0, 0], [0.008, 0], [0.0085, 0.002], [0.006, 0.004], [0, 0.004]], 24), "steel", pin), 0xd6dbe2, 0.2).position.set(0.0, -0.02, 0);
+  // lever: pivoted compound lever with curved cam nose bearing on the upper jaw, knurled thumb pad, textured file on the underside
   const lvg = K.group("lever"); const lev = new THREE.Group(); lev.position.set(0.0, 0.074, 0); lvg.add(lev);
   const ls = new THREE.Shape(); ls.moveTo(0.028, -0.006); ls.lineTo(0.028, 0.002); ls.quadraticCurveTo(0.0, 0.006, -0.1, 0.006); ls.quadraticCurveTo(-0.24, 0.006, -0.3, 0.02); ls.quadraticCurveTo(-0.32, 0.024, -0.33, 0.016); ls.quadraticCurveTo(-0.32, 0.004, -0.3, 0.004); ls.quadraticCurveTo(-0.2, -0.003, -0.05, -0.003); ls.lineTo(0.012, -0.003); ls.lineTo(0.016, -0.012); ls.closePath();
-  const lm = K.add("lever", extrude(ls, W - 0.006, 0.002, 24), "steel", lev); lm.material.color.set(0xe4e8ee);
+  const lm = chrome(K.add("lever", extrude(ls, W - 0.006, 0.002, 24), "steel", lev), 0xe8ebf0); 
+  // curved cam nose: rounded hardened lobe at the short end of the lever
+  const cam = chrome(K.add("lever", toZ(cyl(0.0065, W - 0.008, 20)), "steel", lev), 0xd6dbe2, 0.14); cam.position.set(0.022, -0.008, 0);
+  // lever slot through which the pin cross-bar passes (dark slot on top face)
+  K.add("lever", box(0.006, 0.001, 0.026), "dark", lev).position.set(0.0, 0.0055, 0);
+  // folded side flanges of the stamped lever
+  for (const s of [-1, 1]) chrome(K.add("lever", box(0.2, 0.006, 0.0015), "steel", lev), 0xdde2e9, 0.2).position.set(-0.13, 0.001, s * ((W - 0.006) / 2 + 0.0008));
   const pad = K.add("lever", box(0.06, 0.002, W - 0.012), "knurl", lev); pad.position.set(-0.29, 0.02, 0); pad.rotation.z = 0.2;
-  const fg = K.group("file"); const fl = K.add("file", box(0.16, 0.002, W - 0.014), "knurl", lev); fl.position.set(-0.15, -0.005, 0); fl.userData.part = "file"; 
-  // ring
-  const rg = K.group("ring"); K.add("ring", new THREE.TorusGeometry(0.025, 0.003, 10, 48), "steel", rg).position.set(RX - 0.045, 0.0, 0);
+  for (let i = 0; i < 7; i++) { const kn = K.add("lever", box(0.0016, 0.0022, W - 0.014), "steel", lev); const xx = -0.315 + i * 0.008; kn.position.set(xx, 0.0215 + (xx + 0.29) * -0.2, 0); kn.rotation.z = 0.2; }
+  const fg = K.group("file"); const fl = K.add("file", box(0.16, 0.002, W - 0.014), "knurl", lev); fl.position.set(-0.15, -0.005, 0); fl.userData.part = "file";
+  for (let i = 0; i < 16; i++) { const ft = K.add("file", box(0.0012, 0.0012, W - 0.016), "dark", lev); ft.position.set(-0.225 + i * 0.01, -0.0062, 0); ft.rotation.y = 0.35; ft.userData.part = "file"; fg; }
+  // key ring: split ring through the rear hole
+  const rg = K.group("ring"); chrome(K.add("ring", new THREE.TorusGeometry(0.025, 0.003, 10, 48), "steel", rg), 0xd6dbe2, 0.2).position.set(RX - 0.045, 0.0, 0);
+  const split = chrome(K.add("ring", new THREE.TorusGeometry(0.025, 0.0022, 8, 48, Math.PI * 1.9), "steel", rg), 0xc9ced6, 0.25); split.position.set(RX - 0.045, 0.0, 0.0025);
   const st = { press: 0, clamp: 0 };
   K.flow({ pts: [[-0.29, 0.16, 0.0], [-0.29, 0.1, 0.0]], c0: 0x4dff9a, n: 3, speed: 0.05, size: 0.02, active: () => st.press });
   K.flow({ pts: [[FX, 0.1, 0.03], [FX, 0.03, 0.03]], c0: 0xff4a2a, n: 4, speed: 0.06, size: 0.03, active: () => st.clamp });
   K.flow({ pts: [[FX, -0.06, 0.03], [FX, 0.0, 0.03]], c0: 0xff4a2a, n: 4, speed: 0.06, size: 0.03, active: () => st.clamp });
   const hud = makeNailClipperHud();
   const lb = [
-    mkLabel4(K.root, "① Flip lever 180° onto pin", "#38bdf8", -0.06, 0.16, 0.08, 0.32),
-    mkLabel4(K.root, "② Light thumb press (10 N)", "#3ae07a", -0.24, 0.18, 0.08, 0.32),
-    mkLabel4(K.root, "③ Class-2 lever: 6.5× force", "#f59e0b", 0.04, 0.14, 0.08, 0.32),
-    mkLabel4(K.root, "④ 65 N closes upper jaw", "#fb923c", 0.10, 0.10, 0.08, 0.30),
-    mkLabel4(K.root, "⑤ Curved jaws shear cleanly", "#ef4444", 0.14, 0.06, 0.08, 0.32),
-    mkLabel4(K.root, "⑥ Spring steel rebounds open", "#a855f7", -0.08, 0.12, 0.08, 0.32),
+    mkLabel66(K.root, "① Flip lever 180° onto pin", "#38bdf8", -0.08, 0.19, 0.08, 0.32),
+    mkLabel66(K.root, "② Light thumb press (10 N)", "#3ae07a", -0.08, 0.19, 0.08, 0.32),
+    mkLabel66(K.root, "③ Class-2 lever: 6.5× force", "#f59e0b", -0.08, 0.19, 0.08, 0.32),
+    mkLabel66(K.root, "④ 65 N closes upper jaw", "#fb923c", -0.08, 0.19, 0.08, 0.32),
+    mkLabel66(K.root, "⑤ Curved jaws shear cleanly", "#ef4444", -0.08, 0.19, 0.08, 0.32),
+    mkLabel66(K.root, "⑥ Spring steel rebounds open", "#a855f7", -0.08, 0.19, 0.08, 0.32),
   ];
   const CAMS = [
     [[-0.08, 0.04, 0], 0.56, [0.25, 0.35, 1.8]],
@@ -555,6 +687,6 @@ export function buildNailClipper() {
       // Smooth 180-deg flip in step 1 (flip 0 -> 1), then lever press
       lev.rotation.y = (1 - S.flip) * Math.PI;
       lev.rotation.z = lerp(-0.16, -0.01, k);
-      fadeLb4(lb, ph); hud.draw(p);
+      fadeLb4(lb, ph); fitLabels66(lb, ph); hud.draw(p);
     } };
 }

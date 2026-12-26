@@ -20,75 +20,271 @@ function setEm(mat, color, k) { if (mat.userData.hl) return; mat.emissive.setRGB
 function tint(m, c) { m.material.color.set(c); return m; }
 function closedTube(pts, r, seg = 300, rs = 8) { return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => V(...p)), true, "centripetal"), seg, r, rs, true); }
 
-// =============== Traction elevator ===============
+// ── v68 auto-sized, viewport-fitted step labels (same behaviour as v65 mkLabel65 / fitLabels65) ──
+const LABEL_CAM68 = { cam: null };
+function mkLabel68(parent, text, color, x, y, z, w = 0.24) {
+  const m = document.createElement("canvas").getContext("2d"); m.font = "bold 44px system-ui, sans-serif";
+  const tw = m.measureText(text).width;
+  const cw = Math.ceil(tw + 64), ch = 104;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.84)"; g.strokeStyle = color; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 26); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 44px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, cw / 2, ch / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  const ww = w * (cw / 256) * 0.92;
+  s.scale.set(ww, ww * ch / cw, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {};
+  s.userData.aspect = cw / ch;
+  s.onBeforeRender = (renderer, scene, cam) => { LABEL_CAM68.cam = cam; };
+  parent.add(s); return s;
+}
+const _lv68 = new THREE.Vector3(), _lr68 = new THREE.Vector3(), _lu68 = new THREE.Vector3();
+function fitLabels68(arr, ph) {
+  const cam = LABEL_CAM68.cam;
+  if (!cam || typeof window === "undefined") return;
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
+  if (mob) {
+    const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+  }
+  for (const sel of [".topbar", "#mechbar"]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+  }
+  if (!mob) {
+    for (const sel of ["#sidebar", "#info"]) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+    }
+    const sb = document.getElementById("stepbar");
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+  }
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  _lr68.set(e[0], e[1], e[2]).normalize(); _lu68.set(e[4], e[5], e[6]).normalize();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+  arr.forEach((l, i) => {
+    if (!l.userData.base) l.userData.base = l.position.clone();
+    l.position.copy(l.userData.base);
+    if (i !== ph) return;
+    l.updateWorldMatrix(true, false);
+    l.getWorldPosition(_lv68);
+    const dist = cam.position.distanceTo(_lv68);
+    const wpp = (2 * dist * tanH) / H;
+    const aspect = l.userData.aspect || 2.6;
+    if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
+    l.scale.copy(l.userData.baseScale);
+    let sw = l.scale.x;
+    if (mob) { const want = Math.min(230, (x1 - x0) * 0.62) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
+    const maxW = (x1 - x0 - 6) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const hw = sw / 2, hh = sw / aspect / 2;
+    const p = _lv68.clone().project(cam);
+    const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+    let dx = 0, dy = 0;
+    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
+    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
+    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
+    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (dx || dy) {
+      const wp = l.parent;
+      const a = _lr68.clone().multiplyScalar(dx * wpp).addScaledVector(_lu68, dy * wpp);
+      if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
+      l.position.add(a);
+    }
+  });
+}
+const V66 = (p) => new THREE.Vector3(...p);
+function rod67(K, id, a, b, r, mat, parent, seg = 16, r2 = r) {
+  const A = V66(a), B = V66(b), d = new THREE.Vector3().subVectors(B, A);
+  const m = K.add(id, cyl(r, d.length(), seg, r2), mat, parent);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+  m.position.copy(A).add(B).multiplyScalar(0.5);
+  return m;
+}
+function latheArc66(pts, seg, phiStart, phiLen) {
+  const p = pts.map(([r, y]) => new THREE.Vector2(r, y));
+  const g = new THREE.LatheGeometry(p, seg, phiStart, phiLen); g.computeVertexNormals(); return g;
+}
+function shellProfile66(outer, t) {
+  const inner = outer.map(([r, y]) => [Math.max(0.0005, r - t), y]).reverse();
+  return [...outer, ...inner];
+}
+function screw67(K, id, parent, mat, pos, r = 0.012, h = 0.006, axis = "y") {
+  const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+  if (axis === "z") g.rotation.x = Math.PI / 2; else if (axis === "x") g.rotation.z = -Math.PI / 2; else if (axis === "-z") g.rotation.x = -Math.PI / 2; else if (axis === "-x") g.rotation.z = Math.PI / 2;
+  K.add(id, lathe([[0, 0], [r * 0.92, 0], [r, h * 0.35], [r, h * 0.8], [r * 0.85, h], [0, h]], 28), mat, g);
+  const sl = K.add(id, box(r * 1.9, h * 0.45, r * 0.28), "dark", g); sl.position.y = h * 0.85;
+  return g;
+}
+function hexNut67(K, id, parent, mat, pos, r = 0.014, h = 0.01) {
+  const m = K.add(id, new THREE.CylinderGeometry(r, r, h, 6), mat, parent); m.position.set(...pos); return m;
+}
+// braided stainless hose: steel tube + diagonal braid strands
+function braid67(K, id, pts, r, parent, n = 14) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(V66));
+  K.add(id, new THREE.TubeGeometry(curve, 64, r, 12, false), "steel", parent);
+  const frames = curve.computeFrenetFrames(64, false);
+  for (const dir of [1, -1]) for (let s = 0; s < n; s++) {
+    const bp = [];
+    for (let i = 0; i <= 64; i++) {
+      const u = i / 64, C = curve.getPointAt(u), a = dir * u * TAU * 5 + (s / n) * TAU;
+      bp.push(C.clone().addScaledVector(frames.normals[i], Math.cos(a) * r * 1.04).addScaledVector(frames.binormals[i], Math.sin(a) * r * 1.04).toArray());
+    }
+    K.add(id, tube(bp, r * 0.11, 96), "wire", parent);
+  }
+}
+
+const toX = (g) => { g.rotateZ(-Math.PI / 2); return g; };
+const toZ = (g) => { g.rotateX(Math.PI / 2); return g; };
+function rod68(K, id, a, b, r, mat, parent, seg = 16) {
+  const A = V(a[0], a[1], a[2]), B = V(b[0], b[1], b[2]), d = new THREE.Vector3().subVectors(B, A);
+  const m = K.add(id, cyl(r, d.length(), seg), mat, parent);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+  m.position.copy(A).add(B).multiplyScalar(0.5);
+  return m;
+}
+
+// =============== Traction elevator (v68 realistic) ===============
 export function buildElevator() {
   const K = new Kit(); const W = 0.92, D = 0.62, H = 1.62, CX = -0.12, CWX = 0.3, SR = 0.21, SX = (CX + CWX) / 2, SY = H + 0.26, tintS = 0xbcd2e8;
+  const solid = (m, hex, rough = 0.6, metal = 0.0) => { m.material = m.material.clone(); m.material.color.set(hex); m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; m.material.roughness = rough; m.material.metalness = metal; m.material.side = THREE.DoubleSide; m.material.userData.housing = false; m.renderOrder = 0; return m; };
   const sh = K.group("shaft", K.root, true);
-  K.add("shaft", box(W, H, 0.01), "glass", sh, tintS).position.set(0, H / 2, -D / 2);
-  for (const s of [-1, 1]) K.add("shaft", box(0.01, H, D), "glass", sh, tintS).position.set(s * W / 2, H / 2, 0);
-  K.add("shaft", box(W + 0.08, 0.03, D + 0.08), "glass", sh, tintS).position.set(0, -0.015, 0);
-  K.add("shaft", box(W + 0.08, 0.03, D + 0.08), "glass", sh, tintS).position.set(0, H + 0.015, 0);
-  for (const y of [0.12, 1.0]) { K.add("shaft", box(0.46, 0.012, 0.07), "glass", sh, tintS).position.set(CX, y - 0.006, D / 2 - 0.03); for (const s of [-1, 1]) K.add("shaft", box(0.02, 0.42, 0.03), "glass", sh, tintS).position.set(CX + s * 0.23, y + 0.21, D / 2 - 0.01); }
-  // guide rails (T profile)
+  // cutaway hoistway: concrete back wall + side walls (front open), pit floor slab and machine-room floor slab
+  solid(K.add("shaft", box(W, H, 0.012), "glass", sh), 0x9aa3ad, 0.9).position.set(0, H / 2, -D / 2);
+  for (const s of [-1, 1]) { const w = K.add("shaft", box(0.012, H, D), "glass", sh, tintS); w.position.set(s * W / 2, H / 2, 0); w.material = w.material.clone(); w.material.opacity = 0.18; }
+  solid(K.add("shaft", box(W + 0.08, 0.03, D + 0.08), "glass", sh), 0x7d858e, 0.9).position.set(0, -0.015, 0);
+  solid(K.add("shaft", box(W + 0.08, 0.04, D + 0.08), "glass", sh), 0x8b939c, 0.85).position.set(0, H + 0.02, 0);
+  // machine-room: low parapet walls on the deck
+  for (const s of [-1, 1]) solid(K.add("shaft", box(0.012, 0.12, D + 0.08), "glass", sh), 0x9aa3ad, 0.9).position.set(s * (W / 2 + 0.034), H + 0.1, 0);
+  solid(K.add("shaft", box(W + 0.08, 0.12, 0.012), "glass", sh), 0x9aa3ad, 0.9).position.set(0, H + 0.1, -D / 2 - 0.034);
+  // landing entrances at two floors: steel door frames, sill and closed landing doors
+  for (const y of [0.12, 1.0]) {
+    solid(K.add("shaft", box(0.46, 0.012, 0.07), "steel", sh), 0xb8bec6, 0.4, 0.8).position.set(CX, y - 0.006, D / 2 - 0.03);
+    for (const s of [-1, 1]) solid(K.add("shaft", box(0.02, 0.42, 0.03), "steel", sh), 0xb8bec6, 0.4, 0.8).position.set(CX + s * 0.23, y + 0.21, D / 2 - 0.01);
+    solid(K.add("shaft", box(0.44, 0.02, 0.03), "steel", sh), 0xb8bec6, 0.4, 0.8).position.set(CX, y + 0.43, D / 2 - 0.01);
+    for (const s of [-1, 1]) solid(K.add("shaft", box(0.2, 0.41, 0.008), "steel", sh), 0xd6dbe2, 0.3, 0.9).position.set(CX + s * 0.102, y + 0.205, D / 2 - 0.022);
+  }
+  // guide rails (T profile) with fishplate joints and wall brackets bolted to the shaft wall
   const rg = K.group("rails");
   const rail = (x, dir, zc = 0) => { K.add("rails", box(0.006, H, 0.05), "steel", rg).position.set(x, H / 2, zc); K.add("rails", box(0.03, H, 0.007), "steel", rg).position.set(x + dir * 0.018, H / 2, zc);
-    for (let y = 0.15; y < H; y += 0.36) K.add("rails", box(0.012, 0.03, 0.09), "dark", rg).position.set(x - dir * 0.01, y, zc); };
+    for (let y = 0.15; y < H; y += 0.36) {
+      K.add("rails", box(0.012, 0.03, 0.09), "dark", rg).position.set(x - dir * 0.012, y, zc);
+      rod68(K, "rails", [x - dir * 0.012, y, zc], [x - dir * 0.012, y, -D / 2 + 0.012], 0.004, "dark", rg, 8);
+      for (const zz of [-0.03, 0.03]) { const b = K.add("rails", toZ(cyl(0.0035, 0.004, 6)), "steel", rg); b.position.set(x - dir * 0.012, y, zc + zz); }
+    }
+    for (const y of [0.54, 1.26]) { K.add("rails", box(0.008, 0.09, 0.036), "dark", rg).position.set(x - dir * 0.007, y, zc); for (const dy of [-0.03, 0.03]) { const b = K.add("rails", toX(cyl(0.003, 0.004, 6)), "steel", rg); b.position.set(x - dir * 0.012, y + dy, zc); } }
+  };
   rail(CX - 0.245, 1); rail(CX + 0.245, -1); rail(CWX + 0.075, -1, 0); rail(CWX - 0.075, 1, 0);
-  // machine: bedplate, motor, brake, sheave
+  // machine: bedplate on isolation pads, AC traction motor with cooling fins & terminal box, brake drum, EM brake shoes, grooved sheave
   const mg = K.group("machine");
-  K.add("machine", box(0.5, 0.03, 0.4), "dark", mg).position.set(SX, H + 0.045, -0.08);
-  for (const z of [-0.2, 0.06]) K.add("machine", box(0.06, SY - H - 0.06, 0.05), "dark", mg).position.set(SX, (SY + H + 0.06) / 2, z);
-  const motor = K.add("machine", cyl(0.11, 0.2, 48).rotateX(Math.PI / 2), "blue", mg); motor.position.set(SX, SY, -0.24);
+  K.add("machine", box(0.5, 0.03, 0.4), "dark", mg).position.set(SX, H + 0.055, -0.08);
+  for (const [x, z] of [[-0.2, -0.24], [0.2, -0.24], [-0.2, 0.08], [0.2, 0.08]]) K.add("machine", box(0.05, 0.014, 0.05), "black", mg).position.set(SX + x, H + 0.045, z);
+  for (const z of [-0.2, 0.06]) { K.add("machine", box(0.06, SY - H - 0.07, 0.05), "dark", mg).position.set(SX, (SY + H + 0.07) / 2, z); K.add("machine", box(0.1, 0.012, 0.08), "dark", mg).position.set(SX, H + 0.076, z); }
+  const motor = K.add("machine", toZ(lathe([[0, -0.1], [0.1, -0.1], [0.11, -0.09], [0.11, 0.09], [0.1, 0.1], [0, 0.1]], 48)), "blue", mg); motor.position.set(SX, SY, -0.24);
   for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; const f = K.add("machine", box(0.012, 0.012, 0.18), "blue", mg); f.position.set(SX + Math.cos(a) * 0.114, SY + Math.sin(a) * 0.114, -0.24); f.rotation.z = a; }
-  K.add("machine", cyl(0.06, 0.04, 32).rotateX(Math.PI / 2), "dark", mg).position.set(SX, SY, -0.36);
-  K.add("machine", cyl(0.025, 0.5, 20).rotateX(Math.PI / 2), "steel", mg).position.set(SX, SY, -0.1);
-  const drum = K.add("machine", cyl(0.125, 0.04, 48).rotateX(Math.PI / 2), "steel", mg); drum.position.set(SX, SY, -0.115);
+  K.add("machine", toZ(cyl(0.06, 0.04, 32)), "dark", mg).position.set(SX, SY, -0.36);
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; const f = K.add("machine", box(0.05, 0.003, 0.03), "dark", mg); f.position.set(SX + Math.cos(a) * 0.03, SY + Math.sin(a) * 0.03, -0.382); f.rotation.z = a; }
+  K.add("machine", rbox(0.07, 0.05, 0.06, 0.006), "dark", mg).position.set(SX, SY + 0.13, -0.24);
+  K.add("machine", toZ(cyl(0.025, 0.5, 20)), "steel", mg).position.set(SX, SY, -0.1);
+  const drum = K.add("machine", toZ(lathe([[0.03, -0.02], [0.125, -0.02], [0.128, -0.015], [0.128, 0.015], [0.125, 0.02], [0.03, 0.02]], 48)), "steel", mg); drum.position.set(SX, SY, -0.115);
   const brakeL = new THREE.Group(), brakeR = new THREE.Group(); mg.add(brakeL, brakeR);
-  for (const [g, s] of [[brakeL, -1], [brakeR, 1]]) { K.add("machine", box(0.03, 0.2, 0.05), "red", g).position.set(SX + s * 0.145, SY - 0.02, -0.115); K.add("machine", box(0.012, 0.12, 0.05), "black", g).position.set(SX + s * 0.128, SY, -0.115); }
-  const coilB = K.add("machine", cyl(0.03, 0.05, 20), "copper", mg); coilB.position.set(SX, SY + 0.16, -0.115);
+  for (const [g, s] of [[brakeL, -1], [brakeR, 1]]) {
+    K.add("machine", box(0.03, 0.2, 0.05), "red", g).position.set(SX + s * 0.145, SY - 0.02, -0.115);
+    K.add("machine", box(0.012, 0.12, 0.05), "black", g).position.set(SX + s * 0.128, SY, -0.115);
+    K.add("machine", toZ(cyl(0.007, 0.06, 12)), "steel", g).position.set(SX + s * 0.145, SY - 0.12, -0.115);
+    rod68(K, "machine", [SX + s * 0.15, SY + 0.08, -0.115], [SX + s * 0.05, SY + 0.17, -0.115], 0.004, "steel", g, 8);
+  }
+  const coilB = K.add("machine", cyl(0.03, 0.05, 20), "copper", mg); coilB.position.set(SX, SY + 0.18, -0.115);
+  K.add("machine", box(0.08, 0.012, 0.06), "dark", mg).position.set(SX, SY + 0.21, -0.115);
   const shv = new THREE.Group(); shv.position.set(SX, SY, 0); mg.add(shv);
   const prof = [[0.05, -0.055], [0.205, -0.055], [0.215, -0.05]]; for (let k = 0; k < 4; k++) { const yc = -0.03 + 0.02 * k; prof.push([0.215, yc - 0.009], [0.2, yc - 0.004], [0.2, yc + 0.004], [0.215, yc + 0.009]); } prof.push([0.215, 0.05], [0.205, 0.055], [0.05, 0.055]);
   K.add("machine", lathe(prof, 96).rotateX(Math.PI / 2), "steel", shv);
   for (let i = 0; i < 6; i++) { const sp = K.add("machine", box(0.15, 0.025, 0.02), "dark", shv); const a = (i / 6) * TAU; sp.position.set(Math.cos(a) * 0.12, Math.sin(a) * 0.12, 0); sp.rotation.z = a; }
+  K.add("machine", toZ(cyl(0.045, 0.12, 32)), "dark", shv);
   K.add("machine", box(0.02, 0.05, 0.115), "red", shv).position.set(0, 0.185, 0);
-  // cables (4 strands) — dynamic
+  // rope guard over the sheave
+  { const guard = K.add("machine", new THREE.TorusGeometry(SR + 0.025, 0.004, 8, 48, Math.PI), "dark", mg); guard.position.set(SX, SY, 0.062); }
+  // cables (4 strands) — dynamic; rope sockets at the car and counterweight ends
   const cg = K.group("cables"); const strands = [];
   const ZS = [-0.03, -0.01, 0.01, 0.03];
   for (const z of ZS) { const a = K.add("cables", cyl(0.0045, 1, 8), "dark", cg), b = K.add("cables", cyl(0.0045, 1, 8), "dark", cg); strands.push({ z, a, b });
     const arc = []; for (let i = 0; i <= 24; i++) { const ang = Math.PI - (i / 24) * Math.PI; arc.push([SX + Math.cos(ang) * (SR - 0.004), SY + Math.sin(ang) * (SR - 0.004), z]); } K.add("cables", tube(arc, 0.0045, 48), "dark", cg); }
-  // cabin
+  // cabin: sling frame (crosshead, stiles, plank), cutaway car shell, bi-parting doors with header track & hangers, roller guide shoes, safety-gear wedges
   const cab = K.group("cabin"); const cabG = new THREE.Group(); cab.add(cabG);
   K.add("cabin", box(0.42, 0.025, 0.44), "dark", cabG).position.set(0, 0.0125, 0);
-  K.add("cabin", box(0.42, 0.02, 0.44), "dark", cabG).position.set(0, 0.4, 0);
+  K.add("cabin", box(0.42, 0.02, 0.44), "glass", cabG, 0xe6eef7).position.set(0, 0.4, 0);
   K.add("cabin", box(0.4, 0.37, 0.008), "glass", cabG, 0xe6eef7).position.set(0, 0.2, -0.21);
   for (const s of [-1, 1]) K.add("cabin", box(0.008, 0.37, 0.42), "glass", cabG, 0xe6eef7).position.set(s * 0.2, 0.2, 0);
   K.add("cabin", box(0.36, 0.008, 0.008), "steel", cabG).position.set(0, 0.16, -0.2);
+  // car floor finish + ceiling light panel
+  solid(K.add("cabin", box(0.39, 0.004, 0.41), "dark", cabG), 0x6b5a48, 0.7).position.set(0, 0.027, 0);
+  solid(K.add("cabin", box(0.2, 0.004, 0.2), "steel", cabG), 0xfff6d8, 0.3).position.set(0, 0.388, 0);
   K.add("cabin", box(0.03, 0.08, 0.008), "black", cabG).position.set(0.16, 0.22, 0.2);
-  const doors = [-1, 1].map((s) => { const d = new THREE.Group(); cabG.add(d); K.add("cabin", box(0.2, 0.37, 0.008), "glass", d, 0xd6dde6).position.set(0, 0.2, 0); K.add("cabin", box(0.006, 0.37, 0.012), "steel", d).position.set(-s * 0.1, 0.2, 0); return { d, s }; });
+  for (let i = 0; i < 4; i++) K.add("cabin", cyl(0.003, 0.002, 10), "steel", cabG).rotateX(Math.PI / 2).position.set(0.16, 0.195 + i * 0.017, 0.205);
+  const doors = [-1, 1].map((s) => { const d = new THREE.Group(); cabG.add(d); K.add("cabin", box(0.2, 0.37, 0.008), "glass", d, 0xd6dde6).position.set(0, 0.2, 0); K.add("cabin", box(0.006, 0.37, 0.012), "steel", d).position.set(-s * 0.1, 0.2, 0);
+    for (const x of [-0.06, 0.06]) { K.add("cabin", box(0.012, 0.03, 0.006), "steel", d).position.set(x, 0.395, 0); const r = K.add("cabin", toZ(cyl(0.007, 0.006, 14)), "dark", d); r.position.set(x, 0.41, 0.004); }
+    return { d, s }; });
+  // door header track + door operator
+  K.add("cabin", box(0.42, 0.012, 0.02), "steel", cabG).position.set(0, 0.42, 0.2);
+  K.add("cabin", rbox(0.12, 0.04, 0.04, 0.006), "dark", cabG).position.set(-0.1, 0.445, 0.17);
   K.add("cabin", box(0.48, 0.03, 0.05), "steel", cabG).position.set(0, 0.47, 0);
   for (const s of [-1, 1]) K.add("cabin", box(0.03, 0.48, 0.05), "steel", cabG).position.set(s * 0.225, 0.23, 0);
-  K.add("cabin", box(0.04, 0.05, 0.08), "dark", cabG).position.set(0, 0.5, 0);
+  K.add("cabin", box(0.48, 0.025, 0.05), "steel", cabG).position.set(0, -0.012, 0);
+  // rope hitch plate with thimbles on the crosshead
+  K.add("cabin", box(0.1, 0.05, 0.08), "dark", cabG).position.set(0, 0.5, 0);
+  for (const z of ZS) K.add("cabin", cyl(0.006, 0.03, 10), "steel", cabG).position.set(0, 0.535, z);
+  // roller guide shoes at the four sling corners (top & bottom), each with three rollers on the rail
+  for (const s of [-1, 1]) for (const y of [0.44, 0.02]) {
+    K.add("cabin", box(0.03, 0.05, 0.07), "dark", cabG).position.set(s * 0.225, y, 0.0);
+    for (const [dx, dz] of [[0.012, 0], [0.0, 0.03], [0.0, -0.03]]) { const r = K.add("cabin", cyl(0.009, 0.012, 16), "black", cabG); r.position.set(s * (0.225 + dx) + (dz ? s * 0.012 : 0), y + 0.0, dz); }
+  }
   const wedges = [-1, 1].map((s) => { const w = new THREE.Group(); cabG.add(w); const sh2 = new THREE.Shape(); sh2.moveTo(0, 0); sh2.lineTo(0.022, 0); sh2.lineTo(0.008, 0.05); sh2.lineTo(0, 0.05); sh2.closePath(); const m = K.add("cabin", extrude(sh2, 0.05, 0.001), "red", w); m.scale.x = -s; m.position.set(s * 0.225, -0.03, 0); w.userData.s = s; return w; });
-  for (const s of [-1, 1]) K.add("cabin", box(0.03, 0.05, 0.07), "dark", cabG).position.set(s * 0.225, -0.035, 0.0);
+  for (const s of [-1, 1]) { K.add("cabin", box(0.03, 0.06, 0.07), "dark", cabG).position.set(s * 0.225, -0.035, 0.0);
+    // knurled gripping face of the safety block
+    for (let i = 0; i < 4; i++) K.add("cabin", box(0.002, 0.003, 0.06), "steel", cabG).position.set(s * 0.2095, -0.055 + i * 0.012, 0); }
+  // safety-gear linkage bar connecting both wedges under the car
+  K.add("cabin", box(0.44, 0.008, 0.012), "steel", cabG).position.set(0, -0.03, 0.04);
   cabG.position.set(CX, 0.12, 0.02);
-  // counterweight
+  // counterweight: steel frame with stacked cast-iron filler weights, tie rods, guide shoes and rope hitch
   const cw = K.group("counterweight"); const cwG = new THREE.Group(); cw.add(cwG);
   for (const s of [-1, 1]) K.add("counterweight", box(0.012, 0.36, 0.06), "steel", cwG).position.set(s * 0.058, 0.18, 0);
   K.add("counterweight", box(0.13, 0.02, 0.07), "steel", cwG).position.set(0, 0.36, 0); K.add("counterweight", box(0.13, 0.02, 0.07), "steel", cwG).position.set(0, 0.0, 0);
-  for (let i = 0; i < 8; i++) K.add("counterweight", rbox(0.1, 0.036, 0.2, 0.004), "dark", cwG).position.set(0, 0.03 + i * 0.04, 0);
+  for (let i = 0; i < 8; i++) { const blk = solid(K.add("counterweight", rbox(0.1, 0.036, 0.2, 0.004), "dark", cwG), i % 2 ? 0x4a4f58 : 0x565c66, 0.8, 0.6); blk.position.set(0, 0.03 + i * 0.04, 0);
+    for (const s of [-1, 1]) K.add("counterweight", box(0.004, 0.012, 0.03), "dark", cwG).position.set(s * 0.051, 0.03 + i * 0.04, 0.0); }
+  for (const z of [-0.07, 0.07]) K.add("counterweight", cyl(0.003, 0.36, 8), "steel", cwG).position.set(0, 0.18, z);
+  for (const s of [-1, 1]) for (const y of [0.02, 0.34]) K.add("counterweight", box(0.024, 0.04, 0.05), "black", cwG).position.set(s * 0.07, y, 0);
+  K.add("counterweight", box(0.05, 0.03, 0.07), "dark", cwG).position.set(0, 0.385, 0);
   cwG.position.set(CWX, 1.15, 0);
-  // governor
+  // governor: overspeed governor sheave with flyweights on the machine deck, governor rope loop down to the tension pulley in the pit
   const gv = K.group("governor"); const GX = -0.4, GZ = 0.2, GR = 0.06;
   const gw = new THREE.Group(); gw.position.set(GX, H + 0.13, GZ); gv.add(gw);
-  K.add("governor", gear(30, 0.004, 0.02), "brass", gw);
+  K.add("governor", toZ(lathe([[0.008, -0.012], [GR - 0.006, -0.012], [GR, -0.008], [GR, 0.008], [GR - 0.006, 0.012], [0.008, 0.012]], 40)), "brass", gv.parent === gw ? gw : gw);
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU; const sp = K.add("governor", box(GR * 1.6, 0.006, 0.006), "brass", gw); sp.rotation.z = a; }
   const fly = [-1, 1].map((s) => { const f = K.add("governor", box(0.03, 0.014, 0.012), "red", gw); f.position.set(s * 0.025, 0, 0.016); return f; });
+  K.add("governor", toZ(cyl(0.006, 0.05, 12)), "steel", gw);
   K.add("governor", box(0.03, 0.1, 0.03), "dark", gv).position.set(GX, H + 0.08, GZ - 0.03);
-  const tp = new THREE.Group(); tp.position.set(GX, 0.09, GZ); gv.add(tp); K.add("governor", gear(30, 0.004, 0.02), "steel", tp);
+  K.add("governor", box(0.07, 0.012, 0.06), "dark", gv).position.set(GX, H + 0.046, GZ - 0.02);
+  const tp = new THREE.Group(); tp.position.set(GX, 0.09, GZ); gv.add(tp);
+  K.add("governor", toZ(lathe([[0.006, -0.01], [GR - 0.006, -0.01], [GR, -0.007], [GR, 0.007], [GR - 0.006, 0.01], [0.006, 0.01]], 40)), "steel", tp);
   K.add("governor", box(0.05, 0.05, 0.04), "dark", gv).position.set(GX, 0.035, GZ);
+  K.add("governor", box(0.07, 0.03, 0.05), "dark", tp).position.set(0, -0.045, 0);
   for (const x of [GX - GR, GX + GR]) K.add("governor", cyl(0.003, H + 0.04, 8), "steel", gv).position.set(x, (H + 0.13 + 0.09) / 2, GZ);
-  // buffers
+  // buffers: spring buffers in the pit (car pair + counterweight), with base plates and rubber striking pads
   const bf = K.group("buffers");
-  for (const [x, r] of [[CX - 0.08, 0.03], [CX + 0.08, 0.03], [CWX, 0.03]]) { K.add("buffers", cyl(r, 0.06, 24), "orange", bf, "buf").position.set(x, 0.03, 0); K.add("buffers", cyl(r * 0.45, 0.04, 16), "steel", bf).position.set(x, 0.08, 0); K.add("buffers", cyl(r * 0.9, 0.012, 20), "black", bf).position.set(x, 0.104, 0); }
+  for (const [x, r] of [[CX - 0.08, 0.03], [CX + 0.08, 0.03], [CWX, 0.03]]) {
+    K.add("buffers", box(0.08, 0.008, 0.08), "dark", bf).position.set(x, 0.004, 0);
+    K.add("buffers", cyl(r, 0.06, 24), "orange", bf, "buf").position.set(x, 0.03, 0);
+    const spb = K.add("buffers", helix(r * 0.7, 0.05, 5, 0.003), "steel", bf); spb.position.set(x, 0.008, 0);
+    K.add("buffers", cyl(r * 0.45, 0.04, 16), "steel", bf).position.set(x, 0.08, 0);
+    K.add("buffers", cyl(r * 0.9, 0.012, 20), "black", bf).position.set(x, 0.104, 0);
+  }
   // flows
   const st = { up: 0, trip: 0, fall: 0, brake: 0 };
   K.flow({ pts: [[0.27, 0.05, 0.0], [0.27, 0.42, 0.0]], c0: 0x4dff9a, n: 6, speed: 0.3, size: 0.024, parent: cabG, active: () => st.up });
@@ -100,12 +296,12 @@ export function buildElevator() {
   K.flow({ pts: [[SX - 0.2, SY + 0.12, -0.04], [SX - 0.15, SY + 0.12, -0.04]], c0: 0xffd24a, n: 3, speed: 0.1, size: 0.016, parent: mg, active: () => st.brake });
   const hud = makeElevatorHud();
   const lb = [
-    mkLabel5(K.root, "① Cables link cab & CW", "#38bdf8", 0.08, SY + 0.28, 0.18, 0.48),
-    mkLabel5(K.root, "② CW balances ~45% load", "#f59e0b", CWX, 1.35, 0.22, 0.48),
-    mkLabel5(K.root, "③ Motor raises cab smoothly", "#3ae07a", 0.0, 1.05, 0.28, 0.50),
-    mkLabel5(K.root, "④ EM brake holds floor level", "#f59e0b", SX, SY + 0.26, 0.18, 0.50),
-    mkLabel5(K.root, "⑤ Governor watches speed", "#fb923c", -0.35, 1.48, 0.22, 0.48),
-    mkLabel5(K.root, "⑥ Wedges clamp guide rails!", "#ef4444", CX, 0.58, 0.30, 0.50),
+    mkLabel68(K.root, "① Cables link cab & CW", "#38bdf8", -1.05, SY + 0.18, 0.18, 0.46),
+    mkLabel68(K.root, "② CW balances ~45% load", "#f59e0b", -1.05, SY + 0.18, 0.18, 0.46),
+    mkLabel68(K.root, "③ Motor raises cab smoothly", "#3ae07a", -1.05, SY + 0.18, 0.18, 0.46),
+    mkLabel68(K.root, "④ EM brake holds floor level", "#f59e0b", -1.05, SY + 0.18, 0.18, 0.46),
+    mkLabel68(K.root, "⑤ Governor watches speed", "#fb923c", -1.05, SY + 0.18, 0.18, 0.46),
+    mkLabel68(K.root, "⑥ Wedges clamp guide rails!", "#ef4444", -1.05, SY + 0.18, 0.18, 0.46),
   ];
   const CAMS = [
     [[0.05, 1.15, 0], 2.2, [0.45, 0.35, 1.8]],
@@ -131,7 +327,7 @@ export function buildElevator() {
       const spread = clamp(Math.abs(v) / 0.45, 0, 1); fly[0].position.x = -0.025 - spread * 0.012; fly[1].position.x = 0.025 + spread * 0.012;
       for (const s of strands) { setBar(s.a, V(CX, y + 0.5, s.z), V(CX, SY, s.z)); setBar(s.b, V(CWX, cwy + 0.37, s.z), V(CWX, SY, s.z)); }
       st.up = v > 0.03 ? 1 : 0; st.fall = S.fall; st.trip = S.trip > 0.4 ? 1 : 0; st.brake = ph === 3 ? 1 : 0;
-      fadeLb5(lb, ph); hud.draw(p);
+      fadeLb5(lb, ph); fitLabels68(lb, ph); hud.draw(p);
     } };
 }
 
