@@ -614,54 +614,106 @@ export function buildElectricKettle() {
     } };
 }
 
-// =============== Home gas stove ===============
+// =============== Home gas stove (v71 realistic) ===============
 export function buildGasStove() {
   const K = new Kit(); const BC = V(-0.06, 0.12, 0);
+  const screw71 = (id, parent, pos, axis = "y", r = 0.0045) => {
+    const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+    if (axis === "z") g.rotation.x = Math.PI / 2; else if (axis === "x") g.rotation.z = -Math.PI / 2;
+    K.add(id, lathe([[0, 0], [r * 0.9, 0], [r, r * 0.35], [r, r * 0.7], [r * 0.8, r], [0, r]], 16), "steel", g);
+    K.add(id, box(r * 1.7, r * 0.3, r * 0.25), "dark", g).position.y = r * 0.8;
+  };
+  const hex71 = (id, parent, pos, r, h, axis = "z", mat = "brass") => { const m = K.add(id, new THREE.CylinderGeometry(r, r, h, 6), mat, parent); if (axis === "z") m.rotation.x = Math.PI / 2; else if (axis === "x") m.rotation.z = Math.PI / 2; m.position.set(...pos); return m; };
+  // ── pressed stainless chassis: brushed deck, rolled front/side edges, folded skirts with louvres, rubber feet, corner screws ──
   const tp = K.group("top", K.root, true);
   K.add("top", box(0.74, 0.008, 0.46), "glass", tp, 0x3a4250).position.set(0, 0.12, 0);
   for (const s of [-1, 1]) { K.add("top", box(0.74, 0.11, 0.008), "glass", tp, 0xc9ced6).position.set(0, 0.06, s * 0.23); K.add("top", box(0.008, 0.11, 0.46), "glass", tp, 0xc9ced6).position.set(s * 0.37, 0.06, 0); }
   K.add("top", box(0.74, 0.006, 0.46), "glass", tp, 0xc9ced6).position.set(0, 0.003, 0);
-  // manifold
+  for (const s of [-1, 1]) {
+    K.add("top", cyl(0.006, 0.74, 12).rotateZ(Math.PI / 2), "steel", tp).position.set(0, 0.122, s * 0.23); // rolled deck edge
+    K.add("top", cyl(0.006, 0.46, 12).rotateX(Math.PI / 2), "steel", tp).position.set(s * 0.37, 0.122, 0);
+    K.add("top", box(0.73, 0.008, 0.012), "steel", tp).position.set(0, 0.008, s * 0.222); // folded bottom hem
+    for (let i = 0; i < 5; i++) K.add("top", rbox(0.045, 0.012, 0.003, 0.004), "dark", tp).position.set(-0.3 + i * 0.06, 0.06, s * 0.235); // skirt louvres
+  }
+  for (const [x, z] of [[-0.34, -0.2], [0.34, -0.2], [-0.34, 0.2], [0.34, 0.2]]) {
+    K.add("top", lathe([[0, 0], [0.016, 0], [0.018, 0.004], [0.014, 0.012], [0, 0.012]], 20), "black", tp).position.set(x, -0.012, z); // rubber feet
+    screw71("top", tp, [x, 0.124, z], "y", 0.005);
+  }
+  // burner well: pressed recess ring + enamelled drip pan, grate locating dimples
+  K.add("top", lathe([[0.03, 0], [0.12, 0], [0.124, 0.012], [0.12, 0.012], [0.116, 0.004], [0.03, 0.004]], 64), "steel", tp).position.set(BC.x, 0.1, 0);
+  K.add("top", new THREE.TorusGeometry(0.124, 0.0035, 8, 64).rotateX(Math.PI / 2), "steel", tp).position.set(BC.x, 0.124, 0);
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; K.add("top", cyl(0.008, 0.003, 12), "dark", tp).position.set(BC.x + Math.cos(a) * 0.17, 0.1245, Math.sin(a) * 0.17); }
+  // front control fascia strip with knob bezel ring
+  K.add("top", rbox(0.2, 0.07, 0.003, 0.006), "steel", tp).position.set(0.24, 0.06, 0.2355);
+  K.add("top", new THREE.TorusGeometry(0.04, 0.003, 8, 32), "dark", tp).position.set(0.24, 0.06, 0.236);
+  // ── gas manifold: brass rail with end cap, inlet union nut, saddle clamps to the chassis floor ──
   const mf = K.group("manifold");
   K.add("manifold", tube([[0.45, 0.06, 0.15], [0.3, 0.06, 0.15], [0.24, 0.06, 0.15]], 0.011, 20), "brass", mf);
   K.add("manifold", cyl(0.016, 0.04, 20).rotateZ(Math.PI / 2), "brass", mf).position.set(0.44, 0.06, 0.15);
-  // knob + needle valve + solenoid safety valve
+  hex71("manifold", mf, [0.465, 0.06, 0.15], 0.02, 0.014, "x");
+  K.add("manifold", cyl(0.012, 0.012, 16).rotateZ(Math.PI / 2), "brass", mf).position.set(0.478, 0.06, 0.15);
+  hex71("manifold", mf, [0.235, 0.06, 0.15], 0.014, 0.006, "x", "steel"); // rail end plug
+  for (const x of [0.33, 0.41]) { K.add("manifold", box(0.012, 0.05, 0.03), "steel", mf).position.set(x, 0.03, 0.15); K.add("manifold", new THREE.TorusGeometry(0.0125, 0.002, 6, 20).rotateY(Math.PI / 2), "steel", mf).position.set(x, 0.06, 0.15); screw71("manifold", mf, [x, 0.006, 0.168], "y", 0.004); }
+  // ── knob + needle valve: fluted knob with indicator, spindle, brass valve body, bonnet nut, copper burner feed with compression nuts ──
   const kn = K.group("knob"); const knob = new THREE.Group(); knob.position.set(0.24, 0.06, 0.245); kn.add(knob);
-  K.add("knob", cyl(0.034, 0.03, 32).rotateX(Math.PI / 2), "steel", knob); K.add("knob", box(0.012, 0.05, 0.016), "dark", knob).position.z = 0.016;
-  const vb = K.add("knob", box(0.05, 0.04, 0.06), "brass", kn); vb.position.set(0.24, 0.06, 0.18);
+  K.add("knob", lathe([[0, -0.015], [0.03, -0.015], [0.034, -0.01], [0.034, 0.01], [0.03, 0.015], [0, 0.015]], 32).rotateX(Math.PI / 2), "steel", knob);
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; const f = K.add("knob", box(0.003, 0.003, 0.024), "dark", knob); f.position.set(Math.cos(a) * 0.034, Math.sin(a) * 0.034, 0); f.rotation.z = a; }
+  K.add("knob", box(0.012, 0.05, 0.016), "dark", knob).position.z = 0.016;
+  K.add("knob", box(0.004, 0.012, 0.004), "red", knob).position.set(0, 0.024, 0.024);
+  K.add("knob", cyl(0.006, 0.03, 12).rotateX(Math.PI / 2), "steel", knob).position.z = -0.025;
+  const vb = K.add("knob", rbox(0.05, 0.04, 0.06, 0.006), "brass", kn); vb.position.set(0.24, 0.06, 0.18);
+  hex71("knob", kn, [0.24, 0.06, 0.214], 0.013, 0.01, "z");
+  hex71("knob", kn, [0.24, 0.06, 0.15], 0.012, 0.008, "z"); // inlet from manifold
   const needle = K.add("knob", cyl(0.004, 0.05, 10).rotateX(Math.PI / 2), "steel", kn); needle.position.set(0.24, 0.06, 0.16);
   K.add("knob", tube([[0.24, 0.06, 0.15], [0.2, 0.06, 0.05], [0.12, 0.065, 0.0], [0.09, 0.065, 0.0]], 0.006, 30), "copper", kn);
-  // safety: thermocouple + electromagnetic valve
+  for (const [x, y, z] of [[0.2, 0.06, 0.05], [0.12, 0.065, 0.0]]) K.add("knob", new THREE.SphereGeometry(0.0075, 10, 8), "copper", kn).position.set(x, y, z);
+  // ── safety: thermocouple probe in a bracket with nut, capillary lead; electromagnetic safety valve coil ──
   const sf = K.group("safety");
   const sol = K.add("safety", cyl(0.018, 0.04, 24).rotateX(Math.PI / 2), "copper", sf); sol.position.set(0.24, 0.06, 0.125);
-  const tcPos = V(BC.x + 0.1, BC.y + 0.03, 0.05); const probe = K.add("safety", cyl(0.0035, 0.06, 10), "steel", sf); probe.position.set(tcPos.x, tcPos.y, tcPos.z); const prM = K.mat("safety", "steel"); 
+  for (const z of [0.108, 0.142]) K.add("safety", cyl(0.021, 0.004, 24).rotateX(Math.PI / 2), "dark", sf).position.set(0.24, 0.06, z); // coil end cheeks
+  hex71("safety", sf, [0.24, 0.06, 0.1], 0.012, 0.008, "z", "steel");
+  const tcPos = V(BC.x + 0.1, BC.y + 0.03, 0.05); const probe = K.add("safety", cyl(0.0035, 0.06, 10), "steel", sf); probe.position.set(tcPos.x, tcPos.y, tcPos.z); const prM = K.mat("safety", "steel");
+  hex71("safety", sf, [tcPos.x, BC.y + 0.012, tcPos.z], 0.007, 0.006, "y", "brass");
+  K.add("safety", box(0.004, 0.03, 0.016), "steel", sf).position.set(tcPos.x + 0.009, BC.y - 0.005, tcPos.z); // probe bracket down to the drip pan
   K.add("safety", tube([[tcPos.x, tcPos.y - 0.03, tcPos.z], [tcPos.x + 0.03, 0.07, 0.06], [0.18, 0.06, 0.1], [0.24, 0.06, 0.105]], 0.0025, 40), "copper", sf);
   const tipM = new THREE.MeshPhysicalMaterial({ color: 0x9aa2ad, metalness: 1, roughness: 0.35, emissive: 0xff4a1a, emissiveIntensity: 0 }); const tip = own(K, "safety", new THREE.Mesh(cyl(0.005, 0.016, 12), tipM), sf); tip.position.set(tcPos.x, tcPos.y + 0.03, tcPos.z);
-  // igniter module
+  // ── pulse igniter: moulded module with lid screws, battery in spring clips, HV lead, ceramic spark electrode with bracket ──
   const ig = K.group("igniter");
   K.add("igniter", rbox(0.09, 0.05, 0.04, 0.008), "white", ig).position.set(0.2, 0.04, -0.1);
+  for (const x of [0.162, 0.238]) screw71("igniter", ig, [x, 0.065, -0.1], "y", 0.0035);
+  K.add("igniter", box(0.07, 0.004, 0.03), "steel", ig).position.set(0.2, 0.014, -0.1); // mounting plate
   K.add("igniter", cyl(0.012, 0.05, 20).rotateZ(Math.PI / 2), "orange", ig, "bat").position.set(0.2, 0.072, -0.1); K.mat("igniter", "orange", "bat").color.set(0x2a5fc8);
+  for (const x of [0.172, 0.228]) K.add("igniter", box(0.003, 0.022, 0.02), "steel", ig).position.set(x, 0.072, -0.1);
   K.add("igniter", tube([[0.16, 0.04, -0.1], [0.05, 0.06, -0.08], [BC.x - 0.03, 0.1, -0.045], [BC.x - 0.03, BC.y + 0.02, -0.045]], 0.002, 40), "red", ig);
+  K.add("igniter", lathe([[0.0025, 0], [0.0055, 0], [0.0055, 0.022], [0.004, 0.026], [0.0025, 0.026]], 16), "white", ig).position.set(BC.x - 0.03, BC.y + 0.012, -0.045); // ceramic insulator
   K.add("igniter", cyl(0.0025, 0.03, 8), "steel", ig).position.set(BC.x - 0.03, BC.y + 0.03, -0.045);
+  K.add("igniter", box(0.012, 0.003, 0.014), "steel", ig).position.set(BC.x - 0.026, BC.y + 0.012, -0.045); // electrode bracket
   const spark = glow(ig, tube([[BC.x - 0.03, BC.y + 0.045, -0.045], [BC.x - 0.025, BC.y + 0.05, -0.038], [BC.x - 0.028, BC.y + 0.047, -0.03], [BC.x - 0.02, BC.y + 0.05, -0.025]], 0.002, 16), 0xd8f0ff, 0);
-  // venturi mixing tube + damper
+  // ── venturi mixing tube: brass orifice jet, cast bell mouth, slotted air shutter, elbow up into the burner ──
   const vn = K.group("venturi");
   K.add("venturi", cyl(0.005, 0.02, 12).rotateZ(Math.PI / 2), "brass", vn).position.set(0.085, 0.065, 0);
+  hex71("venturi", vn, [0.088, 0.065, 0], 0.008, 0.006, "x");
   K.add("venturi", lathe([[0.018, 0], [0.01, 0.05], [0.013, 0.12], [0.02, 0.16]], 32).rotateZ(Math.PI / 2), "brass", vn).position.set(0.07, 0.065, 0);
   const damper = K.add("venturi", cyl(0.022, 0.025, 24, 0.022, true).rotateZ(Math.PI / 2), "steel", vn); damper.position.set(0.06, 0.065, 0);
+  K.add("venturi", box(0.004, 0.012, 0.006), "steel", vn).position.set(0.06, 0.09, 0); // shutter locking tab
   K.add("venturi", tube([[-0.09, 0.065, 0], [BC.x, 0.065, 0], [BC.x, 0.1, 0]], 0.02, 20), "brass", vn);
-  // dual-ring brass burner
+  K.add("venturi", new THREE.TorusGeometry(0.021, 0.003, 8, 24).rotateX(Math.PI / 2), "brass", vn).position.set(BC.x, 0.1, 0); // elbow flange under burner
+  // ── dual-ring brass burner: cast base with fixing lugs, flame-port rings, enamelled inner cap ──
   const bn = K.group("burner"); const BY = BC.y + 0.006;
   K.add("burner", lathe([[0.03, -0.02], [0.085, -0.012], [0.09, 0.012], [0.07, 0.016], [0.055, 0.004], [0.045, 0.016], [0.03, 0.012]], 64), "brass", bn).position.set(BC.x, BY, 0);
   K.add("burner", cyl(0.032, 0.01, 48), "dark", bn).position.set(BC.x, BY + 0.018, 0);
+  K.add("burner", new THREE.TorusGeometry(0.032, 0.002, 6, 40).rotateX(Math.PI / 2), "brass", bn).position.set(BC.x, BY + 0.023, 0);
   for (const [r, n] of [[0.088, 36], [0.033, 14]]) for (let i = 0; i < n; i++) { const a = (i / n) * TAU; const sl = K.add("burner", box(0.005, 0.006, 0.0025), "black", bn); sl.position.set(BC.x + Math.cos(a) * r, BY + 0.008 + (r < 0.05 ? 0.012 : 0), Math.sin(a) * r); sl.rotation.y = -a; }
-  // grate
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.5; K.add("burner", box(0.016, 0.006, 0.012), "brass", bn).position.set(BC.x + Math.cos(a) * 0.05, BY - 0.022, Math.sin(a) * 0.05); }
+  // ── cast-iron grate: ring, five radial fingers with rubber-tipped feet seated in the deck dimples ──
   const gr = K.group("grate");
   K.add("grate", new THREE.TorusGeometry(0.16, 0.007, 8, 64).rotateX(Math.PI / 2), "black", gr).position.set(BC.x, BY + 0.05, 0);
-  for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; const p = K.add("grate", box(0.09, 0.012, 0.012), "black", gr); p.position.set(BC.x + Math.cos(a) * 0.14, BY + 0.056, Math.sin(a) * 0.14); p.rotation.y = -a; const leg = K.add("grate", box(0.012, 0.05, 0.012), "black", gr); leg.position.set(BC.x + Math.cos(a) * 0.17, BY + 0.025, Math.sin(a) * 0.17); }
-  // pot
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; const p = K.add("grate", rbox(0.09, 0.012, 0.012, 0.003), "black", gr); p.position.set(BC.x + Math.cos(a) * 0.14, BY + 0.056, Math.sin(a) * 0.14); p.rotation.y = -a; const leg = K.add("grate", rbox(0.012, 0.05, 0.012, 0.003), "black", gr); leg.position.set(BC.x + Math.cos(a) * 0.17, BY + 0.025, Math.sin(a) * 0.17); K.add("grate", cyl(0.008, 0.006, 12), "dark", gr).position.set(BC.x + Math.cos(a) * 0.17, BY + 0.002, Math.sin(a) * 0.17); }
+  // ── stainless pot (cutaway) with riveted side handles and rolled rim ──
   const pt = K.group("pot"); const potM = K.mat("pot", "steel"); potM.side = THREE.DoubleSide;
   own(K, "pot", new THREE.Mesh(cutLathe([[0, 0], [0.13, 0], [0.135, 0.006], [0.135, 0.13], [0.128, 0.13], [0.128, 0.008], [0, 0.008]]), potM), pt).position.set(BC.x, BY + 0.064, 0);
+  K.add("pot", new THREE.TorusGeometry(0.133, 0.003, 8, 64).rotateX(Math.PI / 2), "steel", pt).position.set(BC.x, BY + 0.194, 0);
+  for (const s of [-1, 1]) { const hx = BC.x + s * 0.135; K.add("pot", new THREE.TorusGeometry(0.028, 0.005, 8, 24, Math.PI).rotateY(Math.PI / 2), "dark", pt).position.set(hx + s * 0.004, BY + 0.16, 0); for (const dz of [-0.024, 0.024]) K.add("pot", cyl(0.004, 0.004, 10).rotateZ(Math.PI / 2), "steel", pt).position.set(hx + s * 0.002, BY + 0.16, dz); }
   const wM = K.mat("pot", "clearPlastic", "w"); wM.color.set(0x5aa8ff); wM.opacity = 0.4; wM.side = THREE.DoubleSide;
   const water = own(K, "pot", new THREE.Mesh(cutLathe([[0, 0.01], [0.127, 0.01], [0.127, 0.11], [0, 0.11]]), wM), pt); water.position.set(BC.x, BY + 0.064, 0);
   const drops = []; for (let i = 0; i < 10; i++) { const d = glow(pt, new THREE.SphereGeometry(0.006, 8, 6), 0x5aa8ff, 0); d.userData.a = (i / 10) * Math.PI - 0.2; drops.push(d); }
@@ -674,12 +726,12 @@ export function buildGasStove() {
   K.flow({ pts: [[0.24, 0.1, 0.125], [0.24, 0.07, 0.125]], c0: 0xff4a2a, n: 3, speed: 0.08, size: 0.02, active: () => st.cut });
   const hud = makeGasStoveHud();
   const lb = [
-    mkLabel7(K.root, "1 · NEEDLE VALVE", "#f59e0b", 0.22, 0.22, 0.20, 0.28),
-    mkLabel7(K.root, "2 · ORIFICE JET", "#ffb030", 0.14, 0.22, 0.08, 0.28),
-    mkLabel7(K.root, "3 · VENTURI AIR", "#38bdf8", 0.04, 0.22, 0.04, 0.28),
-    mkLabel7(K.root, "4 · BURNER MIX", "#60a5fa", BC.x, 0.30, 0.02, 0.28),
-    mkLabel7(K.root, "5 · BLUE FLAME", "#3b82f6", BC.x, 0.34, 0.04, 0.28),
-    mkLabel7(K.root, "6 · THERMOCOUPLE", "#ef4444", 0.20, 0.28, 0.14, 0.30),
+    mkLabel70(K.root, "1 · NEEDLE VALVE", "#f59e0b", 0.10, 0.60, 0.05, 0.28),
+    mkLabel70(K.root, "2 · ORIFICE JET", "#ffb030", 0.10, 0.60, 0.05, 0.28),
+    mkLabel70(K.root, "3 · VENTURI AIR", "#38bdf8", 0.06, 0.60, 0.05, 0.28),
+    mkLabel70(K.root, "4 · BURNER MIX", "#60a5fa", 0.02, 0.60, 0.05, 0.28),
+    mkLabel70(K.root, "5 · BLUE FLAME", "#3b82f6", 0.02, 0.60, 0.05, 0.28),
+    mkLabel70(K.root, "6 · THERMOCOUPLE", "#ef4444", 0.10, 0.60, 0.05, 0.30),
   ];
   const CAMS = [
     [[0.16, 0.10, 0.14], 1.05, [0.55, 0.55, 1.35]],
@@ -708,49 +760,94 @@ export function buildGasStove() {
       st.spark = sparkOn ? 1 : 0;
       st.tc = S.mv > 8 ? 1 : 0;
       st.cut = S.cut;
-      fadeLb7(lb, ph); hud.draw(p);
+      fadeLb7(lb, ph); fitLabels70(lb, ph); hud.draw(p);
     } };
 }
 
-// =============== Compressor dehumidifier ===============
+// =============== Compressor dehumidifier (v71 realistic) ===============
 export function buildDehumidifier() {
   const K = new Kit(); const W = 0.36, H = 0.64, D = 0.28;
+  const screw71 = (id, parent, pos, axis = "y", r = 0.004) => {
+    const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+    if (axis === "z") g.rotation.x = Math.PI / 2; else if (axis === "-z") g.rotation.x = -Math.PI / 2; else if (axis === "x") g.rotation.z = -Math.PI / 2;
+    K.add(id, lathe([[0, 0], [r * 0.9, 0], [r, r * 0.35], [r, r * 0.7], [r * 0.8, r], [0, r]], 16), "steel", g);
+    K.add(id, box(r * 1.7, r * 0.3, r * 0.25), "dark", g).position.y = r * 0.8;
+  };
+  // ── moulded ABS cabinet: rounded shell, parting-line seam, recessed carry handles, top outlet louvres with deflector, control panel, castors ──
   const ch = K.group("chassis", K.root, true);
   K.add("chassis", rbox(W, H, D, 0.04), "glass", ch, 0xe6edf5).position.set(0, H / 2, 0);
-  for (let i = 0; i < 8; i++) K.add("chassis", box(0.24, 0.006, 0.02), "dark", ch).position.set(0, H + 0.004, -0.08 + i * 0.022);
+  for (const s of [-1, 1]) K.add("chassis", box(0.004, H - 0.08, 0.004), "steel", ch).position.set(s * (W / 2 + 0.0005), H / 2, 0); // side parting seam
+  K.add("chassis", box(W - 0.02, 0.003, D - 0.02), "steel", ch).position.set(0, 0.2, 0); // tank bay seam line
+  for (let i = 0; i < 8; i++) { const lv = K.add("chassis", box(0.24, 0.004, 0.018), "dark", ch); lv.position.set(0, H + 0.004, -0.08 + i * 0.022); lv.rotation.x = -0.5; }
+  for (const x of [-0.125, 0.125]) K.add("chassis", box(0.006, 0.012, 0.19), "steel", ch).position.set(x, H + 0.004, 0.0); // louvre frame rails
   K.add("chassis", rbox(0.12, 0.03, 0.006, 0.01), "dark", ch).position.set(0, H - 0.06, D / 2 + 0.003);
-  for (let i = 0; i < 4; i++) K.add("chassis", cyl(0.016, 0.014, 16), "black", ch).position.set(i % 2 ? 0.14 : -0.14, 0.006, i < 2 ? 0.1 : -0.1);
-  // filter
+  for (let i = 0; i < 4; i++) K.add("chassis", rbox(0.018, 0.014, 0.003, 0.003), "steel", ch).position.set(-0.045 + i * 0.03, H - 0.06, D / 2 + 0.007); // touch buttons
+  for (const s of [-1, 1]) { K.add("chassis", rbox(0.012, 0.03, 0.12, 0.005), "dark", ch).position.set(s * (W / 2 + 0.002), H - 0.1, 0); } // recessed side handles
+  for (let i = 0; i < 4; i++) { const cx = i % 2 ? 0.14 : -0.14, cz = i < 2 ? 0.1 : -0.1;
+    K.add("chassis", cyl(0.016, 0.014, 16).rotateZ(Math.PI / 2), "black", ch).position.set(cx, 0.006, cz);
+    K.add("chassis", cyl(0.006, 0.02, 12), "steel", ch).position.set(cx, 0.018, cz); // castor swivel stem
+    K.add("chassis", box(0.022, 0.012, 0.003), "dark", ch).position.set(cx, 0.012, cz); }
+  for (const [x, y] of [[-0.15, 0.26], [0.15, 0.26], [-0.15, 0.58], [0.15, 0.58]]) screw71("chassis", ch, [x, y, -D / 2 - 0.001], "-z", 0.004); // rear panel screws
+  // internal divider shelf between the coil bay and the compressor / tank bay
+  K.add("chassis", box(W - 0.02, 0.006, D - 0.02), "steel", ch).position.set(0, 0.215, 0);
+  // ── rear intake filter: moulded frame with pull tab, mesh grid, retaining clips ──
   const fl = K.group("filter"); const fM = K.mat("filter", "wire", "mesh");
   K.add("filter", box(0.3, 0.32, 0.006), "dark", fl).position.set(0, 0.4, -D / 2 + 0.01);
   for (let i = 0; i < 12; i++) K.add("filter", box(0.29, 0.0015, 0.008), "steel", fl).position.set(0, 0.25 + i * 0.027, -D / 2 + 0.012);
-  // evaporator (cold) + condenser (warm)
+  for (let i = 0; i < 10; i++) K.add("filter", box(0.0015, 0.31, 0.008), "steel", fl).position.set(-0.135 + i * 0.03, 0.4, -D / 2 + 0.0125);
+  for (const s of [-1, 1]) { K.add("filter", box(0.012, 0.32, 0.01), "steel", fl).position.set(s * 0.15, 0.4, -D / 2 + 0.01); }
+  K.add("filter", box(0.3, 0.012, 0.01), "steel", fl).position.set(0, 0.56, -D / 2 + 0.01);
+  K.add("filter", box(0.3, 0.012, 0.01), "steel", fl).position.set(0, 0.24, -D / 2 + 0.01);
+  K.add("filter", rbox(0.05, 0.012, 0.012, 0.003), "dark", fl).position.set(0, 0.572, -D / 2 + 0.004); // pull tab
+  // ── evaporator (cold) + condenser (warm): aluminium fin packs, copper hairpin tubes with return bends, end plates ──
   const ev = K.group("evaporator"); const evM = K.mat("evaporator", "steel", "ev"); evM.color.set(0xb8d8f8);
   const eb = finBlock(K, "evaporator", ev, { w: 0.28, h: 0.28, d: 0.03, n: 26, tubes: 4, arg: "ev" }); eb.position.set(0, 0.4, -0.075);
   const cd = K.group("condenser"); const cdM = K.mat("condenser", "steel", "cd"); cdM.color.set(0xe8cdb0);
   const cb = finBlock(K, "condenser", cd, { w: 0.28, h: 0.28, d: 0.03, n: 26, tubes: 4, arg: "cd" }); cb.position.set(0, 0.4, -0.025);
+  for (const [grp, id, z] of [[ev, "evaporator", -0.075], [cd, "condenser", -0.025]]) {
+    for (const s of [-1, 1]) K.add(id, box(0.004, 0.29, 0.036), "steel", grp).position.set(s * 0.143, 0.4, z); // coil end plates
+    for (let k = 0; k < 4; k++) { const y = 0.29 + k * 0.073; const bend = K.add(id, new THREE.TorusGeometry(0.012, 0.003, 6, 16, Math.PI).rotateY(Math.PI / 2), "copper", grp); bend.position.set(0.145, y, z); bend.rotation.x = Math.PI / 2; }
+  }
   K.add("evaporator", box(0.3, 0.012, 0.08), "steel", ev).position.set(0, 0.245, -0.06);
+  for (const s of [-1, 1]) K.add("evaporator", box(0.006, 0.02, 0.08), "steel", ev).position.set(s * 0.15, 0.25, -0.06); // drain tray end walls
+  K.add("evaporator", cyl(0.007, 0.03, 12), "steel", ev).position.set(0.1, 0.228, 0.0); // drain spout down toward tank
   const drops = []; for (let i = 0; i < 18; i++) { const d = glow(ev, new THREE.SphereGeometry(0.0055, 8, 6), 0x5aa8ff, 0); d.userData = { x: -0.13 + (i % 9) * 0.033, ph: Math.random() }; drops.push(d); }
-  // fan (top centrifugal)
+  // ── top centrifugal blower: scroll housing with outlet throat, curved-blade wheel, motor on bracket ──
   const fn = K.group("fan"); const wheel = new THREE.Group(); wheel.position.set(0, 0.57, 0.0); fn.add(wheel);
   for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU; const b = K.add("fan", box(0.028, 0.05, 0.003), "white", wheel); b.position.set(Math.cos(a) * 0.055, 0, Math.sin(a) * 0.055); b.rotation.y = -a + 0.5; }
   K.add("fan", cyl(0.07, 0.004, 40), "white", wheel).position.y = -0.026; K.add("fan", cyl(0.025, 0.04, 24), "dark", fn).position.set(0, 0.6, 0);
-  // compressor + capillary
+  K.add("fan", new THREE.TorusGeometry(0.04, 0.003, 6, 32).rotateX(Math.PI / 2), "white", wheel).position.y = 0.026; // wheel inlet ring
+  const scrollM = K.mat("fan", "white", "scroll"); scrollM.side = THREE.DoubleSide; scrollM.transparent = true; scrollM.opacity = 0.45;
+  own(K, "fan", new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.07, 48, 1, true, Math.PI * 0.15, Math.PI * 1.6), scrollM), fn).position.set(0, 0.57, 0);
+  for (const y of [0.535, 0.605]) own(K, "fan", new THREE.Mesh(new THREE.RingGeometry(0.075, 0.1, 48, 1, Math.PI * 0.15, Math.PI * 1.6).rotateX(-Math.PI / 2), scrollM), fn).position.set(0, y, 0);
+  K.add("fan", box(0.07, 0.06, 0.004), "white", fn).position.set(0.035, 0.6, -0.095);
+  for (const s of [-1, 1]) K.add("fan", box(0.006, 0.05, 0.03), "steel", fn).position.set(s * 0.035, 0.6, 0); // motor bracket arms
+  // ── rotary compressor: welded shell, top terminal cap, suction accumulator, rubber mounts, copper discharge / capillary ──
   const cp = K.group("compressor"); const cpG = new THREE.Group(); cpG.position.set(-0.07, 0.11, -0.07); cp.add(cpG);
   K.add("compressor", lathe([[0, -0.05], [0.045, -0.048], [0.05, -0.03], [0.05, 0.03], [0.04, 0.05], [0, 0.055]], 40), "black", cpG);
+  K.add("compressor", new THREE.TorusGeometry(0.0505, 0.002, 6, 40).rotateX(Math.PI / 2), "steel", cpG); // shell weld seam
+  K.add("compressor", cyl(0.016, 0.012, 20), "dark", cpG).position.y = 0.058;
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU; K.add("compressor", cyl(0.002, 0.012, 6), "brass", cpG).position.set(Math.cos(a) * 0.008, 0.068, Math.sin(a) * 0.008); }
+  K.add("compressor", cyl(0.014, 0.06, 20), "black", cpG).position.set(0.062, 0.0, 0.0); // suction accumulator
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU; K.add("compressor", cyl(0.012, 0.012, 16), "black", cp).position.set(-0.07 + Math.cos(a) * 0.04, 0.045, -0.07 + Math.sin(a) * 0.04); K.add("compressor", cyl(0.004, 0.02, 8), "steel", cp).position.set(-0.07 + Math.cos(a) * 0.04, 0.05, -0.07 + Math.sin(a) * 0.04); }
   K.add("compressor", helix(0.014, 0.05, 6, 0.002), "copper", cp).position.set(0.09, 0.12, -0.08);
   K.add("compressor", tube([[-0.07, 0.165, -0.07], [-0.1, 0.22, -0.05], [-0.15, 0.3, -0.025]], 0.004, 30), "copper", cp);
   K.add("compressor", tube([[0.15, 0.3, -0.025], [0.12, 0.2, -0.05], [0.09, 0.17, -0.08]], 0.004, 30), "copper", cp);
   K.add("compressor", tube([[0.09, 0.12, -0.08], [0.15, 0.2, -0.075], [0.15, 0.3, -0.075]], 0.003, 30), "copper", cp);
-  // tank + float + micro-switch
+  // ── condensate tank: translucent bucket with moulded grip, slide rails; float arm on pivot bracket + micro-switch ──
   const tk = K.group("tank"); const tkM = K.mat("tank", "clearPlastic", "tk"); tkM.color.set(0xdfe9f5); tkM.opacity = 0.35;
   K.add("tank", rbox(0.3, 0.17, 0.1, 0.012), "clearPlastic", tk, "tk").position.set(0, 0.105, 0.075);
+  K.add("tank", rbox(0.1, 0.018, 0.012, 0.004), "steel", tk).position.set(0, 0.18, 0.128); // front grip
+  for (const s of [-1, 1]) K.add("tank", box(0.008, 0.01, 0.1), "steel", tk).position.set(s * 0.156, 0.03, 0.075); // tank rails
   const wM = K.mat("tank", "clearPlastic", "w"); wM.color.set(0x3a8cff); wM.opacity = 0.5;
   const water = K.add("tank", box(0.28, 1, 0.085), "clearPlastic", tk, "w");
   const flt = K.group("float"); const arm = new THREE.Group(); arm.position.set(0.12, 0.19, 0.03); flt.add(arm);
   K.add("float", box(0.004, 0.004, 0.06), "dark", arm).position.z = 0.03;
   K.add("float", new THREE.SphereGeometry(0.014, 16, 12), "white", arm).position.z = 0.065;
-  const msw = K.add("float", box(0.03, 0.018, 0.02), "black", flt); msw.position.set(0.12, 0.205, 0.02);
+  K.add("float", cyl(0.003, 0.02, 8).rotateZ(Math.PI / 2), "steel", flt).position.set(0.12, 0.19, 0.03); // pivot pin
+  for (const s of [-1, 1]) K.add("float", box(0.003, 0.02, 0.012), "steel", flt).position.set(0.12 + s * 0.008, 0.2, 0.03);
+  const msw = K.add("float", rbox(0.03, 0.018, 0.02, 0.003), "black", flt); msw.position.set(0.12, 0.205, 0.02);
+  for (const x of [0.108, 0.132]) screw71("float", flt, [x, 0.205, 0.009], "-z", 0.0025);
   const lever = K.add("float", box(0.004, 0.012, 0.004), "red", flt); lever.position.set(0.12, 0.196, 0.032);
   const st = { inn: 0, cond: 0, warm: 0, full: 0 };
   for (const x of [-0.08, 0.08]) { K.flow({ pts: [[x, 0.4, -0.36], [x, 0.4, -0.15], [x, 0.4, -0.09]], c0: 0xb06aff, c1: 0x8a9aff, n: 5, speed: 0.15, size: 0.022, active: () => st.inn });
@@ -760,12 +857,12 @@ export function buildDehumidifier() {
   K.flow({ pts: [[0.12, 0.23, 0.03], [0.12, 0.205, 0.03]], c0: 0xff4a2a, n: 2, speed: 0.06, size: 0.016, active: () => st.full });
   const hud = makeDehumidifierHud();
   const lb = [
-    mkLabel7(K.root, "1 · 80% RH IN", "#a855f7", 0, 0.54, -0.26, 0.28),
-    mkLabel7(K.root, "2 · COLD COIL 7°C", "#38bdf8", 0, 0.56, -0.10, 0.30),
-    mkLabel7(K.root, "3 · DEW CONDENSE", "#60a5fa", 0, 0.44, -0.06, 0.30),
-    mkLabel7(K.root, "4 · DRIP TO TANK", "#3b82f6", 0, 0.24, 0.14, 0.28),
-    mkLabel7(K.root, "5 · WARM 45% RH", "#fb923c", 0, 0.78, 0.0, 0.30),
-    mkLabel7(K.root, "6 · FLOAT SHUTOFF", "#ef4444", 0.14, 0.28, 0.18, 0.30),
+    mkLabel70(K.root, "1 · 80% RH IN", "#a855f7", 0, 0.92, 0.0, 0.28),
+    mkLabel70(K.root, "2 · COLD COIL 7°C", "#38bdf8", 0, 0.92, 0.0, 0.30),
+    mkLabel70(K.root, "3 · DEW CONDENSE", "#60a5fa", 0, 0.92, 0.0, 0.30),
+    mkLabel70(K.root, "4 · DRIP TO TANK", "#3b82f6", 0, 0.92, 0.0, 0.28),
+    mkLabel70(K.root, "5 · WARM 45% RH", "#fb923c", 0, 0.92, 0.0, 0.30),
+    mkLabel70(K.root, "6 · FLOAT SHUTOFF", "#ef4444", 0, 0.92, 0.0, 0.30),
   ];
   const CAMS = [
     [[0, 0.42, -0.10], 1.15, [0.85, 0.45, -1.45]],
@@ -792,6 +889,6 @@ export function buildDehumidifier() {
       st.full = S.full;
       setEm(evM, [0.3, 0.6, 1], S.cond ? 0.25 : 0);
       setEm(cdM, [1, 0.4, 0.1], S.warm ? 0.3 : 0);
-      fadeLb7(lb, ph); hud.draw(p);
+      fadeLb7(lb, ph); fitLabels70(lb, ph); hud.draw(p);
     } };
 }
