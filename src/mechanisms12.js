@@ -10,6 +10,92 @@ function mkLabel12(parent, text, color, x, y, z, w = 0.28) {
 }
 const fadeLb12 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
+// ── v75 auto-sized, viewport-fitted step labels (same behaviour as v74 mkLabel74 / fitLabels74) ──
+const LABEL_CAM75 = { cam: null };
+function mkLabel75(parent, text, color, x, y, z, w = 0.24) {
+  const m = document.createElement("canvas").getContext("2d"); m.font = "bold 44px system-ui, sans-serif";
+  const tw = m.measureText(text).width;
+  const cw = Math.ceil(tw + 64), ch = 104;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.84)"; g.strokeStyle = color; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 26); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 44px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, cw / 2, ch / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  const ww = w * (cw / 256) * 0.92;
+  s.scale.set(ww, ww * ch / cw, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {};
+  s.userData.aspect = cw / ch;
+  s.onBeforeRender = (renderer, scene, cam) => { LABEL_CAM75.cam = cam; };
+  parent.add(s); return s;
+}
+const _lv75 = new THREE.Vector3(), _lr75 = new THREE.Vector3(), _lu75 = new THREE.Vector3();
+function fitLabels75(arr, ph) {
+  const cam = LABEL_CAM75.cam;
+  if (!cam || typeof window === "undefined") return;
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
+  if (mob) {
+    const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+  }
+  for (const sel of [".topbar", "#mechbar"]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+  }
+  if (!mob) {
+    for (const sel of ["#sidebar", "#info"]) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+    }
+    const sb = document.getElementById("stepbar");
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+  }
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  _lr75.set(e[0], e[1], e[2]).normalize(); _lu75.set(e[4], e[5], e[6]).normalize();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+  arr.forEach((l, i) => {
+    if (!l.userData.base) l.userData.base = l.position.clone();
+    l.position.copy(l.userData.base);
+    if (i !== ph) return;
+    l.updateWorldMatrix(true, false);
+    l.getWorldPosition(_lv75);
+    const dist = cam.position.distanceTo(_lv75);
+    const wpp = (2 * dist * tanH) / H;
+    const aspect = l.userData.aspect || 2.6;
+    if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
+    l.scale.copy(l.userData.baseScale);
+    let sw = l.scale.x;
+    if (mob) { const want = Math.min(230, (x1 - x0) * 0.62) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
+    const maxW = (x1 - x0 - 6) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const hw = sw / 2, hh = sw / aspect / 2;
+    const p = _lv75.clone().project(cam);
+    const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+    let dx = 0, dy = 0;
+    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
+    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
+    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
+    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (dx || dy) {
+      const wp = l.parent;
+      const a = _lr75.clone().multiplyScalar(dx * wpp).addScaledVector(_lu75, dy * wpp);
+      if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
+      l.position.add(a);
+    }
+  });
+}
+
+
+
+
+
+
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
 function glowMat(c, o = 0.5) { return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); }
@@ -80,6 +166,62 @@ export function buildRobotVacuum() {
   K.mat("blower", "white", "f").color.set(0x2f6fd0); K.add("blower", cyl(0.016, 0.02, 24), "dark", bl).position.set(0, 0.09, -0.135);
   const cs = K.group("cliffSensors"); const irs = [];
   for (const [x, z] of [[-0.09, 0.13], [0.09, 0.13], [-0.15, 0.03], [0.15, 0.03]]) { K.add("cliffSensors", box(0.016, 0.006, 0.01), "black", cs).position.set(x, 0.01, z); const g = glow(cs, new THREE.ConeGeometry(0.008, 0.01, 10, 1, true).translate(0, -0.005, 0), 0xff4a4a, 0); g.position.set(x, 0.007, z); irs.push(g); }
+  // ── v75 realistic details: chassis deck & screws, bumper springs/sensors, LiDAR dome window, suspended wheels, caster, brushes, dustbin, blower ──
+  const screwR = (id, parent, pos, r = 0.0025) => { const g = new THREE.Group(); g.position.set(...pos); g.rotation.x = Math.PI; parent.add(g);
+    K.add(id, lathe([[0, 0], [r * 0.9, 0], [r, r * 0.35], [r, r * 0.7], [r * 0.8, r], [0, r]], 10), "steel", g); K.add(id, box(r * 1.7, r * 0.3, r * 0.25), "dark", g).position.y = r * 0.8; };
+  // chassis: lower deck plate, top cover seam ring, control buttons, charging contacts underneath
+  K.add("shell", cyl(0.166, 0.006, 64), "dark", sh, "deck").position.y = 0.02; K.mat("shell", "dark", "deck").color.set(0x2c3038);
+  K.add("shell", new THREE.TorusGeometry(0.169, 0.002, 6, 80).rotateX(Math.PI / 2), "dark", sh).position.y = 0.094;
+  for (const [x, z] of [[0.0, -0.06], [0.03, -0.06], [-0.03, -0.06]]) K.add("shell", cyl(0.009, 0.003, 20), "steel", sh).position.set(x, 0.096, z);
+  for (const s of [-1, 1]) K.add("shell", rbox(0.03, 0.002, 0.008, 0.001), "brass", sh).position.set(s * 0.025, 0.0165, -0.1);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.5; screwR("shell", sh, [Math.cos(a) * 0.12, 0.017, Math.sin(a) * 0.12]); }
+  K.add("shell", box(0.05, 0.003, 0.012), "dark", sh).position.set(0.1, 0.017, -0.1); // exhaust vent slots
+  // bumper: spring posts behind the wrap-around bumper, IR wall sensor windows
+  for (const a of [-0.9, -0.3, 0.3, 0.9]) { const sp2 = K.add("bumper", helix(0.004, 1, 4, 0.0008), "steel", bG); sp2.rotation.x = Math.PI / 2; sp2.rotation.z = -a; sp2.scale.y = 0.012; sp2.position.set(Math.sin(a) * 0.166, 0.055, Math.cos(a) * 0.166); }
+  for (const a of [-1.0, -0.5, 0, 0.5, 1.0]) { const w = K.add("bumper", box(0.012, 0.008, 0.002), "ruby", bG, "ir"); w.position.set(Math.sin(a) * 0.1775, 0.055, Math.cos(a) * 0.1775); w.rotation.y = a; }
+  K.add("bumper", new THREE.TorusGeometry(0.176, 0.002, 6, 48, 2.5).rotateX(Math.PI / 2).rotateZ(-1.25 - Math.PI / 2), "dark", bG).position.y = 0.08;
+  // LiDAR turret: domed cap, optical lens window band, base bearing ring
+  K.add("lidar", lathe([[0.036, 0.013], [0.034, 0.02], [0.026, 0.026], [0.012, 0.029], [0, 0.03]], 40), "dark", head, "cap");
+  K.add("lidar", cyl(0.0365, 0.012, 40, 0.0365, true), "glass", head, 0x301018).position.y = 0.0;
+  K.add("lidar", new THREE.TorusGeometry(0.04, 0.0025, 6, 48).rotateX(Math.PI / 2), "steel", ld).position.y = 0.096;
+  // drive wheels: suspension swing arms with springs, treaded tires with sidewalls, hub caps
+  for (const s of [-1, 1]) {
+    K.add("wheels", rbox(0.012, 0.012, 0.07, 0.004), "dark", wh).position.set(s * 0.1, 0.04, -0.03);
+    const ss = K.add("wheels", helix(0.006, 1, 5, 0.0012), "steel", wh); ss.scale.y = 0.03; ss.position.set(s * 0.1, 0.03, -0.055);
+    const wg = wheels[s < 0 ? 0 : 1];
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU + 0.2; const t = K.add("wheels", box(0.024, 0.003, 0.005), "dark", wg); t.position.set(0, Math.cos(a) * 0.0325, Math.sin(a) * 0.0325); t.rotation.x = -a + 0.4; }
+    for (const dx of [-0.0115, 0.0115]) K.add("wheels", new THREE.TorusGeometry(0.026, 0.002, 6, 32).rotateY(Math.PI / 2), "dark", wg).position.x = dx;
+    K.add("wheels", cyl(0.006, 0.026, 12).rotateZ(Math.PI / 2), "brass", wg);
+  }
+  // front caster wheel: swivel fork + wheel
+  K.add("wheels", cyl(0.014, 0.006, 24), "dark", wh).position.set(0, 0.024, 0.12);
+  for (const s of [-1, 1]) K.add("wheels", box(0.002, 0.016, 0.014), "dark", wh).position.set(s * 0.013, 0.013, 0.12);
+  K.add("wheels", cyl(0.011, 0.018, 20).rotateZ(Math.PI / 2), "black", wh, "cw").position.set(0, 0.011, 0.12);
+  // side brushes: second brush on the right, hub caps, bristle tufts
+  const sG2 = new THREE.Group(); sG2.position.set(0.11, 0.01, 0.11); sb.add(sG2); K.add("sideBrush", cyl(0.012, 0.01, 20), "dark", sG2);
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU; const b = K.add("sideBrush", box(0.075, 0.002, 0.004).translate(0.04, 0, 0), "red", sG2); b.rotation.y = a; b.rotation.z = -0.12;
+    for (let k = 0; k < 4; k++) { const t = K.add("sideBrush", box(0.002, 0.002, 0.012).translate(0.03 + k * 0.014, -0.002, 0), "red", sG2); t.rotation.y = a; } }
+  for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU; for (let k = 0; k < 4; k++) { const t = K.add("sideBrush", box(0.002, 0.002, 0.012).translate(0.03 + k * 0.014, -0.002, 0), "red", sG); t.rotation.y = a; } }
+  for (const g of [sG, sG2]) K.add("sideBrush", cyl(0.006, 0.004, 14), "steel", g).position.y = 0.006;
+  // main brush: V-bristle rubber fins alternating with bristle rows, end bearings, floating brush frame, suction inlet chute
+  for (let k = 0; k < 2; k++) for (let i = 0; i < 16; i++) { const x = -0.075 + i * 0.01, a = ((k + 0.5) / 2) * TAU + Math.abs(x) * 8; const b = K.add("mainBrush", box(0.009, 0.014, 0.0015), "orange", mG, "fin"); b.position.set(x, Math.cos(a) * 0.016, Math.sin(a) * 0.016); b.rotation.x = -a; }
+  K.mat("mainBrush", "orange", "fin").color.set(0xd8a040);
+  for (const s of [-1, 1]) { K.add("mainBrush", cyl(0.014, 0.008, 20).rotateZ(Math.PI / 2), "dark", mb).position.set(s * 0.086, 0.022, 0.04);
+    K.add("mainBrush", rbox(0.012, 0.03, 0.05, 0.004), "dark", mb).position.set(s * 0.094, 0.024, 0.04); }
+  K.add("mainBrush", box(0.17, 0.004, 0.006), "dark", mb).position.set(0, 0.044, 0.068);
+  K.add("mainBrush", box(0.15, 0.02, 0.003), "dark", mb).position.set(0, 0.03, 0.012);
+  // dustbin: snap-in latch handle, pleated HEPA frame, bin lid seam
+  K.add("dustbin", rbox(0.04, 0.006, 0.012, 0.002), "dark", db).position.set(0, 0.078, -0.1);
+  for (const s of [-1, 1]) K.add("dustbin", box(0.004, 0.044, 0.004), "white", db).position.set(s * 0.066, 0.055, -0.104);
+  K.add("dustbin", box(0.136, 0.003, 0.004), "white", db).position.set(0, 0.076, -0.104);
+  K.add("dustbin", box(0.136, 0.003, 0.004), "white", db).position.set(0, 0.034, -0.104);
+  // blower: centrifugal fan volute housing with outlet, motor can
+  K.add("blower", new THREE.TorusGeometry(0.026, 0.004, 8, 36).rotateX(Math.PI / 2), "dark", bl).position.set(0, 0.055, -0.135);
+  K.add("blower", cyl(0.03, 0.003, 28), "dark", bl).position.set(0, 0.038, -0.135);
+  K.add("blower", rbox(0.02, 0.02, 0.03, 0.004), "dark", bl).position.set(0.03, 0.055, -0.15);
+  K.add("blower", cyl(0.017, 0.022, 24), "steel", bl, "mot").position.set(0, 0.09, -0.135);
+  // cliff sensors: housings with lens windows
+  for (const [x, z] of [[-0.09, 0.13], [0.09, 0.13], [-0.15, 0.03], [0.15, 0.03]]) K.add("cliffSensors", rbox(0.02, 0.004, 0.014, 0.002), "dark", cs).position.set(x, 0.014, z);
   const st = { map: 0, drive: 0, sweep: 0, suck: 0 }; let ang = 0;
   const dusts = []; for (let i = 0; i < 4; i++) { const x = -0.12 + i * 0.08; dusts.push(x); K.flow({ pts: [[x, 0.004, 0.3], [x * 0.6, 0.006, 0.17], [x * 0.3, 0.01, 0.06], [0, 0.03, 0.04]], c0: 0x8a6a40, n: 4, speed: 0.08, size: 0.01, active: () => st.sweep + st.suck }); }
   K.flow({ pts: [[0, 0.03, 0.04], [0, 0.045, -0.02], [0, 0.05, -0.08], [0, 0.055, -0.13], [0, 0.11, -0.16]], c0: 0x8a6a40, c1: 0x6ac0ff, n: 8, speed: 0.12, size: 0.012, active: () => st.suck });
@@ -87,12 +229,12 @@ export function buildRobotVacuum() {
   K.flow({ pts: [[0.05, 0.08, 0.22], [0.05, 0.08, 0.32]], c0: 0x3ac46a, n: 3, speed: 0.08, size: 0.02, active: () => st.drive });
   const hud = makeRobotVacuumHud();
   const lb = [
-    mkLabel12(K.root, "1 · 360° LiDAR SLAM", "#ef4444", 0.14, 0.19, 0.06, 0.26),
-    mkLabel12(K.root, "2 · DIFF DRIVE + BUMPER", "#3ae07a", 0.14, 0.11, 0.16, 0.28),
-    mkLabel12(K.root, "3 · EDGE SIDE BRUSH", "#fb923c", -0.17, 0.07, 0.16, 0.26),
-    mkLabel12(K.root, "4 · V-ROLLER AGITATOR", "#f59e0b", 0.0, 0.09, 0.14, 0.28),
-    mkLabel12(K.root, "5 · 5000 Pa + HEPA", "#38bdf8", -0.14, 0.14, -0.12, 0.26),
-    mkLabel12(K.root, "6 · IR CLIFF GUARD", "#fb923c", 0.18, 0.06, 0.15, 0.26),
+    mkLabel75(K.root, "1 · 360° LiDAR SLAM", "#ef4444", 0.0, 0.27, 0.05, 0.26),
+    mkLabel75(K.root, "2 · DIFF DRIVE + BUMPER", "#3ae07a", 0.0, 0.27, 0.05, 0.28),
+    mkLabel75(K.root, "3 · EDGE SIDE BRUSH", "#fb923c", 0.0, 0.27, 0.05, 0.26),
+    mkLabel75(K.root, "4 · V-ROLLER AGITATOR", "#f59e0b", 0.0, 0.27, 0.05, 0.28),
+    mkLabel75(K.root, "5 · 5000 Pa + HEPA", "#38bdf8", 0.0, 0.27, 0.05, 0.26),
+    mkLabel75(K.root, "6 · IR CLIFF GUARD", "#fb923c", 0.0, 0.27, 0.05, 0.26),
   ];
   const CAMS = [
     [[0.0, 0.10, 0.0], 0.86, [0.8, 0.75, 1.3]],
@@ -117,13 +259,13 @@ export function buildRobotVacuum() {
       ring.material.opacity = (ph === 0 ? 0.42 : 0.08) * (0.5 + 0.5 * Math.sin(t * 5));
       const run = ph >= 1 ? 1 : 0.3; ang += 0.06 * run;
       wheels.forEach((w) => (w.rotation.x = ang * 2));
-      sG.rotation.y = t * (ph === 2 || ph === 3 ? 7 : 1.5);
+      sG.rotation.y = t * (ph === 2 || ph === 3 ? 7 : 1.5); sG2.rotation.y = -sG.rotation.y;
       mG.rotation.x = -t * (ph === 3 || ph === 4 ? 14 : 2);
       fG.rotation.y = t * (ph === 4 ? 32 : ph === 3 ? 16 : 3);
       bG.position.z = ph === 1 ? -0.009 * Math.max(0, Math.sin(t * 3.2)) : 0;
       irs.forEach((g) => (g.material.opacity = ph === 5 ? 0.9 : ph === 1 ? 0.35 : 0.1));
       dirt.scale.y = 0.25 + 0.85 * (S.binPct / 100);
-      fadeLb12(lb, ph); hud.draw(p);
+      fadeLb12(lb, ph); fitLabels75(lb, ph); hud.draw(p);
     } };
 }
 
