@@ -10,6 +10,87 @@ function mkLabel9(parent, text, color, x, y, z, w = 0.28) {
 }
 const fadeLb9 = (arr, ph) => arr.forEach((l, i) => { if (i === ph) l.material.opacity += (1 - l.material.opacity) * 0.18; else l.material.opacity = 0; });
 
+// ── v72 auto-sized, viewport-fitted step labels (same behaviour as v65 mkLabel65 / fitLabels65) ──
+const LABEL_CAM72 = { cam: null };
+function mkLabel72(parent, text, color, x, y, z, w = 0.24) {
+  const m = document.createElement("canvas").getContext("2d"); m.font = "bold 44px system-ui, sans-serif";
+  const tw = m.measureText(text).width;
+  const cw = Math.ceil(tw + 64), ch = 104;
+  const c = document.createElement("canvas"); c.width = cw; c.height = ch; const g = c.getContext("2d");
+  g.fillStyle = "rgba(10,16,28,0.84)"; g.strokeStyle = color; g.lineWidth = 6;
+  g.beginPath(); g.roundRect(4, 4, cw - 8, ch - 8, 26); g.fill(); g.stroke();
+  g.fillStyle = color; g.font = "bold 44px system-ui, sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, cw / 2, ch / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+  const ww = w * (cw / 256) * 0.92;
+  s.scale.set(ww, ww * ch / cw, 1); s.position.set(x, y, z); s.renderOrder = 31; s.raycast = () => {};
+  s.userData.aspect = cw / ch;
+  s.onBeforeRender = (renderer, scene, cam) => { LABEL_CAM72.cam = cam; };
+  parent.add(s); return s;
+}
+const _lv72 = new THREE.Vector3(), _lr72 = new THREE.Vector3(), _lu72 = new THREE.Vector3();
+function fitLabels72(arr, ph) {
+  const cam = LABEL_CAM72.cam;
+  if (!cam || typeof window === "undefined") return;
+  const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
+  let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
+  if (mob) {
+    const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+  }
+  for (const sel of [".topbar", "#mechbar"]) {
+    const el = document.querySelector(sel); if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+  }
+  if (!mob) {
+    for (const sel of ["#sidebar", "#info"]) {
+      const el = document.querySelector(sel); if (!el) continue;
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+      if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+    }
+    const sb = document.getElementById("stepbar");
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+  }
+  cam.updateMatrixWorld();
+  const e = cam.matrixWorld.elements;
+  _lr72.set(e[0], e[1], e[2]).normalize(); _lu72.set(e[4], e[5], e[6]).normalize();
+  const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+  arr.forEach((l, i) => {
+    if (!l.userData.base) l.userData.base = l.position.clone();
+    l.position.copy(l.userData.base);
+    if (i !== ph) return;
+    l.updateWorldMatrix(true, false);
+    l.getWorldPosition(_lv72);
+    const dist = cam.position.distanceTo(_lv72);
+    const wpp = (2 * dist * tanH) / H;
+    const aspect = l.userData.aspect || 2.6;
+    if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
+    l.scale.copy(l.userData.baseScale);
+    let sw = l.scale.x;
+    if (mob) { const want = Math.min(230, (x1 - x0) * 0.62) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
+    const maxW = (x1 - x0 - 6) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const hw = sw / 2, hh = sw / aspect / 2;
+    const p = _lv72.clone().project(cam);
+    const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
+    let dx = 0, dy = 0;
+    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
+    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
+    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
+    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (dx || dy) {
+      const wp = l.parent;
+      const a = _lr72.clone().multiplyScalar(dx * wpp).addScaledVector(_lu72, dy * wpp);
+      if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
+      l.position.add(a);
+    }
+  });
+}
+
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const S01 = (x) => sm(clamp(x, 0, 1));
 function glowMat(c, o = 0.5) { return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); }
@@ -50,45 +131,89 @@ function cutLatheX(pts, seg = 64) { const g = cutLathe(pts, seg); g.rotateZ(-Mat
 
 function digitTex(n = 10) { const c = document.createElement("canvas"); c.width = 64; c.height = 64 * n; const g = c.getContext("2d"); g.fillStyle = "#f8f8f4"; g.fillRect(0, 0, 64, 64 * n); g.fillStyle = "#111"; g.font = "bold 50px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; for (let i = 0; i < n; i++) g.fillText(String(i), 32, 64 * i + 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
-// =============== Smart bidet seat ===============
+// =============== Smart bidet seat (v72 realistic) ===============
 export function buildBidetSeat() {
   const K = new Kit(); const SY = 0.4;
+  const screw72 = (id, parent, pos, axis = "y", r = 0.004) => {
+    const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+    if (axis === "z") g.rotation.x = Math.PI / 2; else if (axis === "-z") g.rotation.x = -Math.PI / 2; else if (axis === "x") g.rotation.z = -Math.PI / 2; else if (axis === "-x") g.rotation.z = Math.PI / 2;
+    K.add(id, lathe([[0, 0], [r * 0.9, 0], [r, r * 0.35], [r, r * 0.7], [r * 0.8, r], [0, r]], 16), "steel", g);
+    K.add(id, box(r * 1.7, r * 0.3, r * 0.25), "dark", g).position.y = r * 0.8;
+  };
+  // ── seat ring with moulded underside ribs, bumpers, hinge barrels and capacitive sensor pad; vitreous bowl with rim ──
   const se = K.group("seat", K.root, true);
   K.add("seat", new THREE.TorusGeometry(0.17, 0.035, 20, 72).rotateX(Math.PI / 2).scale(0.85, 0.6, 1.15), "glass", se, 0xeef2f6).position.set(0, SY, 0.04);
+  K.add("seat", new THREE.TorusGeometry(0.17, 0.012, 10, 72).rotateX(Math.PI / 2).scale(0.85, 0.5, 1.15), "white", se, "under").position.set(0, SY - 0.022, 0.04);
+  for (let i = 0; i < 4; i++) { const a = Math.PI * 0.25 + i * Math.PI * 0.5; K.add("seat", lathe([[0, 0], [0.012, 0], [0.012, 0.008], [0, 0.008]], 12), "dark", se).position.set(Math.cos(a) * 0.17 * 0.85, SY - 0.03, 0.04 + Math.sin(a) * 0.17 * 1.15); }
+  for (const s of [-1, 1]) { K.add("seat", cyl(0.014, 0.03, 16).rotateZ(Math.PI / 2), "white", se).position.set(s * 0.07, SY + 0.005, -0.15); }
+  K.add("seat", cyl(0.006, 0.17, 10).rotateZ(Math.PI / 2), "steel", se).position.set(0, SY + 0.005, -0.15); // hinge pin
+  K.add("seat", rbox(0.03, 0.003, 0.05, 0.002), "steel", se, "sens").position.set(0.1, SY + 0.02, 0.0);
   K.add("seat", lathe([[0.1, 0.0], [0.14, 0.02], [0.2, 0.25], [0.21, 0.36], [0.19, 0.37]], 48).scale(0.85, 1, 1.15), "glass", se, 0xf4f4f0).position.set(0, 0.0, 0.04);
+  K.add("seat", new THREE.TorusGeometry(0.2, 0.018, 12, 64).rotateX(Math.PI / 2).scale(0.85, 1, 1.15), "glass", se, 0xf4f4f0).position.set(0, 0.365, 0.04);
+  // ── rear housing: moulded cover with parting line, ventilation slots, water inlet valve with strainer, mounting plate bolts ──
   const hs = K.group("housing", K.root, true);
   K.add("housing", rbox(0.42, 0.1, 0.17, 0.03), "glass", hs, 0xe6edf5).position.set(0, SY + 0.03, -0.23);
+  K.add("housing", rbox(0.424, 0.004, 0.174, 0.002), "steel", hs, "seam").position.set(0, SY + 0.005, -0.23);
+  for (let i = 0; i < 6; i++) K.add("housing", rbox(0.03, 0.005, 0.003, 0.002), "dark", hs).position.set(-0.16 + i * 0.025, SY + 0.05, -0.316);
+  for (const s of [-1, 1]) screw72("housing", hs, [s * 0.18, SY + 0.03, -0.316], "-z", 0.004);
+  K.add("housing", rbox(0.36, 0.008, 0.14, 0.004), "white", hs).position.set(0, SY - 0.025, -0.23); // base plate
+  // inlet solenoid valve + strainer on the right rear
+  K.add("housing", cyl(0.016, 0.04, 16), "white", hs).position.set(0.2, SY - 0.0, -0.3);
+  K.add("housing", rbox(0.026, 0.03, 0.026, 0.004), "black", hs).position.set(0.2, SY + 0.03, -0.3);
+  K.add("housing", cyl(0.01, 0.03, 12), "brass", hs).position.set(0.2, SY - 0.035, -0.3);
+  K.add("housing", tube([[0.32, 0.25, -0.3], [0.25, SY - 0.05, -0.3], [0.2, SY - 0.05, -0.3]], 0.007, 16), "clearPlastic", hs, "hose");
+  // ── side control panel: buttons with chrome bezels, LED indicators ──
   const pn = K.group("panel"); K.add("panel", rbox(0.06, 0.05, 0.22, 0.015), "white", pn).position.set(0.27, SY + 0.03, -0.08);
-  [0x2a5fc8, 0xc8352e, 0x3ac46a, 0xf0a030].forEach((c, i) => { const b = K.add("panel", cyl(0.009, 0.01, 16), "white", pn, "b" + i); b.position.set(0.27, SY + 0.058, -0.16 + i * 0.045); K.mat("panel", "white", "b" + i).color.set(c); });
-  // heater
+  [0x2a5fc8, 0xc8352e, 0x3ac46a, 0xf0a030].forEach((c, i) => { const b = K.add("panel", cyl(0.009, 0.01, 16), "white", pn, "b" + i); b.position.set(0.27, SY + 0.058, -0.16 + i * 0.045); K.mat("panel", "white", "b" + i).color.set(c);
+    K.add("panel", new THREE.TorusGeometry(0.011, 0.0018, 6, 20).rotateX(Math.PI / 2), "steel", pn).position.set(0.27, SY + 0.056, -0.16 + i * 0.045); });
+  for (let i = 0; i < 3; i++) K.add("panel", cyl(0.0025, 0.003, 8), "green", pn).position.set(0.292, SY + 0.056, -0.15 + i * 0.045);
+  screw72("panel", pn, [0.302, SY + 0.03, -0.08], "x", 0.003);
+  // ── instant ceramic heater: alumina tube, wound resistance wire, end caps with terminals, thermistor, mounting clips ──
   const ht = K.group("heater"); const hM = K.mat("heater", "white", "cer"); hM.color.set(0xe8dcc8);
   K.add("heater", cyl(0.025, 0.11, 32).rotateZ(Math.PI / 2), "white", ht, "cer").position.set(0.1, SY + 0.03, -0.26);
   const coil = K.add("heater", helix(0.027, 0.09, 9, 0.002).rotateZ(Math.PI / 2), "copper", ht); coil.position.set(0.145, SY + 0.03, -0.26);
   const hGlow = glow(ht, cyl(0.032, 0.1, 24).rotateZ(Math.PI / 2), 0xff5a2a, 0); hGlow.position.set(0.1, SY + 0.03, -0.26);
-  // bubble pump
+  for (const s of [-1, 1]) { K.add("heater", lathe([[0.006, 0], [0.028, 0], [0.028, 0.01], [0.012, 0.014], [0.006, 0.014]], 24).rotateZ(-s * Math.PI / 2), "white", ht).position.set(0.1 + s * 0.055, SY + 0.03, -0.26);
+    K.add("heater", box(0.012, 0.003, 0.006), "brass", ht).position.set(0.1 + s * 0.072, SY + 0.045, -0.26); }
+  K.add("heater", cyl(0.005, 0.012, 10), "steel", ht).position.set(0.1, SY + 0.058, -0.26); // thermistor
+  for (const s of [-1, 1]) K.add("heater", new THREE.TorusGeometry(0.027, 0.003, 6, 20, Math.PI * 1.4).rotateY(Math.PI / 2), "steel", ht).position.set(0.1 + s * 0.035, SY + 0.03, -0.26);
+  // ── bubble / aeration pump: motor can, pump volute with inlet & outlet, impeller ──
   const pp = K.group("pump"); const pR = new THREE.Group(); pR.position.set(-0.08, SY + 0.03, -0.26); pp.add(pR);
   K.add("pump", cyl(0.028, 0.05, 32), "blue", pp).position.set(-0.08, SY + 0.03, -0.26);
-  for (let i = 0; i < 4; i++) K.add("pump", box(0.05, 0.004, 0.006), "steel", pR).rotation.y = (i / 4) * Math.PI;
+  K.add("pump", lathe([[0, 0], [0.03, 0], [0.03, 0.012], [0.02, 0.016], [0, 0.016]], 24), "blue", pp, "vol").position.set(-0.08, SY + 0.056, -0.26);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; const bl = K.add("pump", box(0.022, 0.004, 0.004), "steel", pR); bl.position.set(Math.cos(a) * 0.014, 0, Math.sin(a) * 0.014); bl.rotation.y = -a + 0.5; }
+  K.add("pump", cyl(0.006, 0.02, 10), "steel", pR).position.y = 0.0;
   K.add("pump", cyl(0.008, 0.04, 12).rotateZ(Math.PI / 2), "white", pp).position.set(-0.12, SY + 0.03, -0.26);
   K.add("pump", tube([[0.04, SY + 0.03, -0.26], [-0.05, SY + 0.03, -0.26]], 0.007, 10), "clearPlastic", pp);
-  // nozzle with rack & pinion
+  for (const x of [-0.1, -0.06]) screw72("pump", pp, [x, SY + 0.072, -0.26], "y", 0.003);
+  // ── telescoping nozzle: outer sleeve, inner wand with spray tip, toothed rack, pinion, drive motor, splash guard ──
   const nz = K.group("nozzle"); const slide = new THREE.Group(); nz.add(slide); const NY = SY - 0.02;
   K.add("nozzle", cyl(0.014, 0.2, 24).rotateX(Math.PI / 2), "steel", slide).position.set(-0.01, NY, -0.18);
   K.add("nozzle", cyl(0.016, 0.02, 24).rotateX(Math.PI / 2), "white", slide).position.set(-0.01, NY, -0.08);
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; K.add("nozzle", cyl(0.0018, 0.003, 6).rotateX(Math.PI / 2), "dark", slide).position.set(-0.01 + Math.cos(a) * 0.008, NY + Math.sin(a) * 0.008, -0.069); } // spray holes
+  K.add("nozzle", cyl(0.018, 0.16, 24, 0.015, true).rotateX(Math.PI / 2), "white", nz, "sleeve").position.set(-0.01, NY, -0.2); // guide sleeve
+  K.add("nozzle", new THREE.TorusGeometry(0.017, 0.0025, 6, 20), "black", nz).position.set(-0.01, NY, -0.122); // wiper seal
   for (let i = 0; i < 12; i++) K.add("nozzle", box(0.008, 0.008, 0.008), "dark", slide).position.set(-0.01, NY + 0.018, -0.27 + i * 0.014);
+  K.add("nozzle", box(0.008, 0.004, 0.17), "dark", slide).position.set(-0.01, NY + 0.013, -0.193);
   const pin = new THREE.Group(); pin.position.set(-0.01, NY + 0.038, -0.22); nz.add(pin); K.add("nozzle", gear(10, 0.004, 0.01).rotateY(Math.PI / 2), "brass", pin);
+  K.add("nozzle", cyl(0.003, 0.03, 8).rotateX(Math.PI / 2), "steel", nz).position.set(-0.01, NY + 0.038, -0.22);
   K.add("nozzle", cyl(0.02, 0.03, 20).rotateZ(Math.PI / 2), "black", nz).position.set(-0.04, NY + 0.038, -0.22);
+  K.add("nozzle", cyl(0.021, 0.003, 20).rotateZ(Math.PI / 2), "steel", nz).position.set(-0.056, NY + 0.038, -0.22);
   K.add("nozzle", rbox(0.05, 0.03, 0.06, 0.01), "glass", nz, 0xd8e8f8).position.set(-0.01, NY, -0.12);
-  // dryer
+  // ── dryer: centrifugal blower housing with inlet grille, fan wheel, PTC heater grid, outlet louvres ──
   const dr = K.group("dryer"); const df = new THREE.Group(); df.position.set(0.14, SY - 0.01, -0.16); dr.add(df);
   K.add("dryer", rbox(0.07, 0.05, 0.07, 0.012), "white", dr, "dh").position.set(0.14, SY - 0.01, -0.18);
   K.mat("dryer", "white", "dh").transparent = true; K.mat("dryer", "white", "dh").opacity = 0.5;
   for (let i = 0; i < 6; i++) K.add("dryer", box(0.024, 0.02, 0.003), "blue", df).rotation.set(0, 0, (i / 6) * Math.PI);
+  K.add("dryer", cyl(0.006, 0.024, 10), "steel", df);
+  K.add("dryer", cyl(0.022, 0.003, 20).rotateZ(Math.PI / 2), "black", dr).position.set(0.176, SY - 0.01, -0.18); // motor
   for (let i = 0; i < 4; i++) K.add("dryer", box(0.06, 0.003, 0.012), "dark", dr).position.set(0.14, SY - 0.03 + i * 0.012, -0.142);
   K.add("dryer", box(0.05, 0.03, 0.006), "orange", dr, "ptc").position.set(0.14, SY - 0.01, -0.2);
+  for (let i = 0; i < 4; i++) K.add("dryer", box(0.046, 0.002, 0.008), "steel", dr).position.set(0.14, SY - 0.022 + i * 0.008, -0.2);
   // seat heating wire
   const sw = K.group("seatWire"); const wp = []; for (let i = 0; i <= 60; i++) { const a = (i / 60) * TAU; wp.push([Math.cos(a) * 0.17 * 0.85, SY - 0.005, 0.04 + Math.sin(a) * 0.17 * 1.15]); }
   const wM = K.mat("seatWire", "copper", "w"); K.add("seatWire", tube(wp, 0.003, 120), "copper", sw, "w");
+  const wp2 = wp.map(([x, y, z]) => [x * 0.86, y - 0.004, 0.04 + (z - 0.04) * 0.86]); K.add("seatWire", tube(wp2, 0.0022, 120), "copper", sw, "w");
   // flows
   const st = { heat: 0, mix: 0, spray: 0, dry: 0, ext: 0 };
   K.flow({ pts: [[0.32, 0.25, -0.3], [0.25, SY - 0.02, -0.28], [0.17, SY + 0.03, -0.26], [0.04, SY + 0.03, -0.26]], c0: 0x3a8aff, c1: 0xff6a3a, n: 8, speed: 0.2, size: 0.016, active: () => st.heat + st.mix * 0.6 + st.spray * 0.6 });
@@ -98,12 +223,12 @@ export function buildBidetSeat() {
   for (const x of [-0.03, 0, 0.03]) K.flow({ pts: [[0.14 + x, SY - 0.01, -0.14], [0.08 + x, SY - 0.04, -0.02], [0.02 + x, SY - 0.02, 0.06]], c0: 0xff9a3a, c1: 0xffd23a, n: 4, speed: 0.15, size: 0.014, active: () => st.dry });
   const hud = makeBidetHud();
   const lb = [
-    mkLabel9(K.root, "1 · SEAT SENSOR", "#3ae07a", 0.0, SY + 0.12, 0.16, 0.28),
-    mkLabel9(K.root, "2 · 38°C HEATER", "#f97316", 0.14, SY + 0.18, -0.22, 0.28),
-    mkLabel9(K.root, "3 · NOZZLE EXTEND", "#38bdf8", 0.0, SY + 0.12, 0.02, 0.30),
-    mkLabel9(K.root, "4 · AIR+H₂O JET", "#38bdf8", -0.04, SY + 0.16, 0.06, 0.28),
-    mkLabel9(K.root, "5 · SELF-RINSE", "#60a5fa", 0.0, SY + 0.14, -0.06, 0.28),
-    mkLabel9(K.root, "6 · WARM AIR DRY", "#fb923c", 0.18, SY + 0.12, 0.04, 0.30),
+    mkLabel72(K.root, "1 · SEAT SENSOR", "#3ae07a", 0.0, 0.66, 0.0, 0.28),
+    mkLabel72(K.root, "2 · 38°C HEATER", "#f97316", 0.0, 0.66, 0.0, 0.28),
+    mkLabel72(K.root, "3 · NOZZLE EXTEND", "#38bdf8", 0.0, 0.66, 0.0, 0.30),
+    mkLabel72(K.root, "4 · AIR+H₂O JET", "#38bdf8", 0.0, 0.66, 0.0, 0.28),
+    mkLabel72(K.root, "5 · SELF-RINSE", "#60a5fa", 0.0, 0.66, 0.0, 0.28),
+    mkLabel72(K.root, "6 · WARM AIR DRY", "#fb923c", 0.0, 0.66, 0.0, 0.30),
   ];
   const CAMS = [
     [[0.0, SY, 0.08], 1.15, [0.95, 0.70, 1.35]],
@@ -132,43 +257,80 @@ export function buildBidetSeat() {
       slide.position.z = S.ext * 0.13 + osc;
       pin.rotation.x = -(S.ext * 0.13 + osc) / 0.02;
       jet.position.set(-0.01, NY + 0.01, -0.08 + S.ext * 0.13 + osc);
-      fadeLb9(lb, ph); hud.draw(p);
+      fadeLb9(lb, ph); fitLabels72(lb, ph); hud.draw(p);
     } };
 }
 
-// =============== Thermostatic shower mixer ===============
+// =============== Thermostatic shower mixer (v72 realistic) ===============
 export function buildThermostaticFaucet() {
   const K = new Kit(); const Y = 0.3, R = 0.075, BL = 0.56;
+  const screw72 = (id, parent, pos, axis = "y", r = 0.004) => {
+    const g = new THREE.Group(); g.position.set(...pos); parent.add(g);
+    if (axis === "z") g.rotation.x = Math.PI / 2; else if (axis === "-z") g.rotation.x = -Math.PI / 2; else if (axis === "x") g.rotation.z = -Math.PI / 2; else if (axis === "-x") g.rotation.z = Math.PI / 2;
+    K.add(id, lathe([[0, 0], [r * 0.9, 0], [r, r * 0.35], [r, r * 0.7], [r * 0.8, r], [0, r]], 16), "steel", g);
+    K.add(id, box(r * 1.7, r * 0.3, r * 0.25), "dark", g).position.y = r * 0.8;
+  };
+  // ── chrome body (cutaway shell with wall thickness), internal brass seats, threaded end caps, wall escutcheons ──
   const bd = K.group("body"); const bM = K.mat("body", "steel", "chrome"); bM.side = THREE.DoubleSide; bM.transparent = true; bM.opacity = 0.55; bM.depthWrite = false; bM.roughness = 0.15;
-  own(K, "body", new THREE.Mesh(cutLatheX([[R, -BL / 2], [R, BL / 2]], 64), bM), bd).position.set(0, Y, 0); bd.children.at(-1).renderOrder = 2;
+  own(K, "body", new THREE.Mesh(cutLatheX([[R, -BL / 2], [R + 0.006, -BL / 2], [R + 0.006, BL / 2], [R, BL / 2], [R, -BL / 2]], 64), bM), bd).position.set(0, Y, 0); bd.children.at(-1).renderOrder = 2;
   for (const x of [-0.06, 0.06]) { const w = K.add("body", cyl(R - 0.003, 0.008, 48, R - 0.003, true).rotateZ(Math.PI / 2), "brass", bd, "seat"); w.position.set(x, Y, 0); }
+  // internal brass cartridge sleeve liner with port windows
+  const lnM = K.mat("body", "brass", "liner"); lnM.side = THREE.DoubleSide; lnM.transparent = true; lnM.opacity = 0.35;
+  own(K, "body", new THREE.Mesh(cutLatheX([[R - 0.004, -0.12], [R - 0.001, -0.12], [R - 0.001, 0.12], [R - 0.004, 0.12]]), lnM), bd).position.set(0, Y, 0);
   K.add("body", cyl(R + 0.004, 0.02, 48).rotateZ(Math.PI / 2), "steel", bd).position.set(-BL / 2, Y, 0);
-  // inlets
+  K.add("body", cyl(R + 0.01, 0.012, 6).rotateZ(Math.PI / 2), "steel", bd).position.set(-BL / 2 - 0.012, Y, 0); // hex end plug
+  for (const s of [-1, 1]) { // decorative rings near the ends
+    K.add("body", new THREE.TorusGeometry(R + 0.007, 0.003, 8, 48).rotateY(Math.PI / 2), "steel", bd).position.set(s * (BL / 2 - 0.03), Y, 0); }
+  // wall plate behind, with fixing screws
+  K.add("body", rbox(0.5, 0.3, 0.012, 0.01), "glass", bd, 0xe8edf3).position.set(0, Y - 0.08, -0.12);
+  for (const [x, y] of [[-0.22, 0.04], [0.22, 0.04], [-0.22, -0.2], [0.22, -0.2]]) screw72("body", bd, [x, Y + y, -0.113], "z", 0.004);
+  // ── inlets with union nuts, wall escutcheons and spring-loaded check valves ──
   const hi = K.group("hotInlet"); K.add("hotInlet", tube([[-0.14, Y - 0.25, -0.02], [-0.14, Y - 0.12, -0.02], [-0.14, Y - 0.07, 0]], 0.022, 20), "red", hi);
   K.add("hotInlet", cyl(0.03, 0.02, 24), "brass", hi).position.set(-0.14, Y - 0.2, -0.02);
+  K.add("hotInlet", cyl(0.033, 0.022, 6), "brass", hi).position.set(-0.14, Y - 0.17, -0.02);
+  K.add("hotInlet", lathe([[0.022, 0], [0.045, 0], [0.045, 0.006], [0.026, 0.014], [0.022, 0.014]], 32), "steel", hi).position.set(-0.14, Y - 0.25, -0.02);
+  K.add("hotInlet", cyl(0.012, 0.006, 16), "dark", hi).position.set(-0.14, Y - 0.1, -0.02); // check valve poppet
+  K.add("hotInlet", helix(0.008, 0.025, 4, 0.0015), "steel", hi).position.set(-0.14, Y - 0.13, -0.02);
   const ci = K.group("coldInlet"); K.add("coldInlet", tube([[0.14, Y - 0.25, -0.02], [0.14, Y - 0.12, -0.02], [0.14, Y - 0.07, 0]], 0.022, 20), "blue", ci);
   K.add("coldInlet", cyl(0.03, 0.02, 24), "brass", ci).position.set(0.14, Y - 0.2, -0.02);
+  K.add("coldInlet", cyl(0.033, 0.022, 6), "brass", ci).position.set(0.14, Y - 0.17, -0.02);
+  K.add("coldInlet", lathe([[0.022, 0], [0.045, 0], [0.045, 0.006], [0.026, 0.014], [0.022, 0.014]], 32), "steel", ci).position.set(0.14, Y - 0.25, -0.02);
+  K.add("coldInlet", cyl(0.012, 0.006, 16), "dark", ci).position.set(0.14, Y - 0.1, -0.02);
+  K.add("coldInlet", helix(0.008, 0.025, 4, 0.0015), "steel", ci).position.set(0.14, Y - 0.13, -0.02);
+  // ── mixed outlet: elbow, union nut, shower hose connector ──
   const ou = K.group("outlet"); K.add("outlet", tube([[0, Y - 0.06, 0], [0, Y - 0.14, 0.02], [0, Y - 0.2, 0.08]], 0.02, 20), "steel", ou);
   K.add("outlet", cyl(0.035, 0.012, 32), "steel", ou).position.set(0, Y - 0.2, 0.085);
-  // piston sleeve
+  K.add("outlet", cyl(0.026, 0.016, 6), "steel", ou).position.set(0, Y - 0.215, 0.088);
+  K.add("outlet", helix(0.021, 0.03, 3, 0.002), "steel", ou).position.set(0, Y - 0.25, 0.095);
+  // ── shuttle piston sleeve: brass spool with metering edges, O-ring grooves, flow slots ──
   const ps = K.group("piston"); const sleeve = new THREE.Group(); sleeve.position.set(0, Y, 0); ps.add(sleeve);
   K.add("piston", cyl(R - 0.006, 0.09, 48, R - 0.006, true).rotateZ(Math.PI / 2), "brass", sleeve, "sl");
   K.add("piston", cyl(R - 0.02, 0.012, 32).rotateZ(Math.PI / 2), "brass", sleeve, "sl");
   for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; K.add("piston", box(0.07, 0.008, 0.008), "dark", sleeve).position.set(0, Math.cos(a) * (R - 0.006), Math.sin(a) * (R - 0.006)); }
-  // wax element
+  for (const x of [-0.036, 0.036]) K.add("piston", new THREE.TorusGeometry(R - 0.006, 0.0025, 6, 40).rotateY(Math.PI / 2), "black", sleeve).position.x = x; // O-rings
+  for (const x of [-0.045, 0.045]) K.add("piston", lathe([[R - 0.02, 0], [R - 0.005, 0], [R - 0.005, 0.004], [R - 0.02, 0.004]], 40).rotateZ(-Math.PI / 2), "brass", sleeve, "sl").position.x = x; // end flanges / metering edges
+  // ── wax thermostatic element: copper cup, wax fill, rubber diaphragm, push rod, overload spring collar ──
   const wx = K.group("wax"); const wG = new THREE.Group(); wG.position.set(0.1, Y, 0); wx.add(wG);
   K.add("wax", cyl(0.022, 0.07, 32).rotateZ(Math.PI / 2), "copper", wG);
+  K.add("wax", lathe([[0, 0], [0.022, 0], [0.022, 0.006], [0, 0.006]], 32).rotateZ(Math.PI / 2), "copper", wG).position.x = 0.035;
+  K.add("wax", cyl(0.025, 0.008, 32).rotateZ(Math.PI / 2), "brass", wG).position.x = -0.036; // diaphragm cap
   const wM = K.mat("wax", "orange", "wax"); wM.color.set(0xf4e6b0);
   const waxCore = K.add("wax", cyl(0.016, 0.06, 24).rotateZ(Math.PI / 2), "orange", wG, "wax"); waxCore.position.x = 0.0;
   const push = K.add("wax", cyl(0.006, 0.08, 12).rotateZ(Math.PI / 2), "steel", wx); push.position.set(0.03, Y, 0);
-  // spring
+  K.add("wax", cyl(0.009, 0.012, 12).rotateZ(Math.PI / 2), "steel", wx).position.set(0.066, Y, 0);
+  // ── return spring with end seats ──
   const sp = K.group("spring"); const spr = K.add("spring", helix(0.03, 1, 8, 0.0035).rotateZ(Math.PI / 2), "steel", sp); spr.position.set(-0.05, Y, 0);
-  // knob
+  K.add("spring", lathe([[0.012, 0], [0.034, 0], [0.034, 0.005], [0.012, 0.005]], 32).rotateZ(-Math.PI / 2), "brass", sp).position.set(-0.2, Y, 0);
+  // ── temperature knob: knurled grip, index ring with scale ticks, 38°C safety stop button, spindle ──
   const kn = K.group("knob"); const knob = new THREE.Group(); knob.position.set(BL / 2 + 0.03, Y, 0); kn.add(knob);
   K.add("knob", cyl(0.07, 0.05, 48).rotateZ(Math.PI / 2), "steel", knob);
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; K.add("knob", box(0.045, 0.01, 0.01), "steel", knob, "rib").position.set(0, Math.cos(a) * 0.07, Math.sin(a) * 0.07); }
+  K.add("knob", lathe([[0.05, 0], [0.071, 0], [0.071, 0.006], [0.05, 0.006]], 48).rotateZ(-Math.PI / 2), "steel", knob).position.x = 0.025;
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU; K.add("knob", box(0.045, 0.006, 0.006), "steel", knob, "rib").position.set(0, Math.cos(a) * 0.07, Math.sin(a) * 0.07); }
   K.add("knob", box(0.004, 0.03, 0.008), "red", knob).position.set(0.027, 0.045, 0);
+  K.add("knob", rbox(0.012, 0.012, 0.018, 0.003), "red", knob).position.set(0.0, 0.074, 0); // safety stop button
   K.add("knob", cyl(0.01, 0.13, 16).rotateZ(Math.PI / 2), "brass", kn).position.set(0.2, Y, 0);
+  K.add("knob", new THREE.TorusGeometry(0.078, 0.004, 8, 48).rotateY(Math.PI / 2), "dark", kn).position.set(BL / 2 + 0.004, Y, 0); // index ring
+  for (let i = 0; i < 10; i++) { const a = -0.9 + i * 0.2; K.add("knob", box(0.002, 0.008, 0.002), "white", kn).position.set(BL / 2 + 0.004, Y + Math.cos(a) * 0.084, Math.sin(a) * 0.084); }
   // flows
   let hotK = 1, coldK = 1, outK = 1;
   K.flow({ pts: [[-0.14, Y - 0.25, -0.02], [-0.14, Y - 0.1, -0.01], [-0.11, Y - 0.03, 0], [-0.06, Y, 0.04], [-0.02, Y - 0.03, 0.03], [0, Y - 0.08, 0.01], [0, Y - 0.18, 0.06]], c0: 0xff3a2a, c1: 0xff9a5a, n: 12, speed: 0.22, size: 0.016, active: () => hotK });
@@ -176,12 +338,12 @@ export function buildThermostaticFaucet() {
   K.flow({ pts: [[0, Y - 0.1, 0.01], [0, Y - 0.16, 0.04], [0, Y - 0.21, 0.09], [0, Y - 0.32, 0.12]], c0: 0xff8aa8, c1: 0xffb08a, n: 6, speed: 0.25, size: 0.018, active: () => outK });
   const hud = makeThermostaticHud();
   const lb = [
-    mkLabel9(K.root, "1 · CHECK VALVES", "#38bdf8", 0.0, Y - 0.22, 0.06, 0.28),
-    mkLabel9(K.root, "2 · 38°C DIAL SET", "#f59e0b", 0.26, Y + 0.12, 0.04, 0.28),
-    mkLabel9(K.root, "3 · WAX SENSOR", "#fb923c", 0.10, Y + 0.13, 0.04, 0.26),
-    mkLabel9(K.root, "4 · COLD DROP!", "#38bdf8", 0.16, Y - 0.12, 0.08, 0.26),
-    mkLabel9(K.root, "5 · SHUTTLE CHOKE", "#ef4444", -0.05, Y + 0.13, 0.05, 0.30),
-    mkLabel9(K.root, "6 · 38°C ANTI-SCALD", "#3ae07a", 0.0, Y - 0.28, 0.14, 0.30),
+    mkLabel72(K.root, "1 · CHECK VALVES", "#38bdf8", 0.0, 0.58, 0.05, 0.28),
+    mkLabel72(K.root, "2 · 38°C DIAL SET", "#f59e0b", 0.0, 0.58, 0.05, 0.28),
+    mkLabel72(K.root, "3 · WAX SENSOR", "#fb923c", 0.0, 0.58, 0.05, 0.26),
+    mkLabel72(K.root, "4 · COLD DROP!", "#38bdf8", 0.0, 0.58, 0.05, 0.26),
+    mkLabel72(K.root, "5 · SHUTTLE CHOKE", "#ef4444", 0.0, 0.58, 0.05, 0.30),
+    mkLabel72(K.root, "6 · 38°C ANTI-SCALD", "#3ae07a", 0.0, 0.58, 0.05, 0.30),
   ];
   const CAMS = [
     [[0.0, Y - 0.06, 0.0], 0.96, [0.4, 0.55, 2.1]],
@@ -209,7 +371,7 @@ export function buildThermostaticFaucet() {
       coldK = S.coldP;
       hotK = S.shutoff ? 0 : Math.max(0.18, S.hotOpen * 1.8);
       outK = S.shutoff ? 0.08 : 1;
-      fadeLb9(lb, ph); hud.draw(p);
+      fadeLb9(lb, ph); fitLabels72(lb, ph); hud.draw(p);
     } };
 }
 
