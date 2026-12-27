@@ -12658,5 +12658,80 @@
   "file": "skew-ex2.mp3",
   "text": "A few very high scores can skew the average.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "octagonal-word.mp3",
+  "text": "octagonal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "octagonal-ex1.mp3",
+  "text": "The octagonal aluminium boiler holds the water and stands on the flame.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "octagonal-ex2.mp3",
+  "text": "They ate lunch at an octagonal picnic table in the park.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "saturate-word.mp3",
+  "text": "saturate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "saturate-ex1.mp3",
+  "text": "The water spreads out in the funnel and saturates the dry grounds from the bottom up.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "saturate-ex2.mp3",
+  "text": "Heavy rain had saturated the soil, so the field turned to mud.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gurgle-word.mp3",
+  "text": "gurgle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gurgle-ex1.mp3",
+  "text": "When the water falls below the end of the tube, steam rushes through and the pot gurgles and sputters.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gurgle-ex2.mp3",
+  "text": "The baby gurgled happily in her crib.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sputter-word.mp3",
+  "text": "sputter",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sputter-ex1.mp3",
+  "text": "The pot gurgles and sputters.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sputter-ex2.mp3",
+  "text": "The old engine sputtered twice and then stopped.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "spout-word.mp3",
+  "text": "spout",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spout-ex1.mp3",
+  "text": "The pointed spout lets you pour the coffee neatly into a cup.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spout-ex2.mp3",
+  "text": "Be careful, because hot steam comes out of the kettle's spout.",
+  "voice": "en-US-GuyNeural"
  }
 ]

@@ -7862,6 +7862,7 @@ export const HUD_REGISTRY = {
   turbofanJetEngine: makeTfjHud,
   helicopterSwashplate: makeHeliHud,
   controllablePitchPropeller: makeCppHud,
+  mokaPot: makeMokaHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -8806,3 +8807,67 @@ function paintCpp(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintCpp.cols = [0.38, 0.36, 0.26];
 export const makeCppHud = () => makeHud("controllablePitchPropeller", "cpp-hud", "🚲", "Hide / show diagram", paintCpp);
+
+// ═══════════════ v80 Everyday Life: stovetop moka pot ═══════════════
+
+export const MOKA_T = 36, MOKA_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+// one state for both the 3D model and the diagram. level / tube / pool are heights in model units; bar is gauge pressure
+export function mokaState(tc) {
+  const ph = stepIdx(MOKA_STEPS, tc), u = (tc - MOKA_STEPS[ph][0]) / 6;
+  const L0 = 0.138, TE = 0.036, P0 = 0.3632;
+  const o = { ph, u, flame: 1, temp: 95, bar: 1, boil: 0.9, level: L0, tube: L0, cone: 0, wet: 0, plenum: 0, col: 0, pour: 0, pool: 0, gurgle: 0, sputter: 0, steamPush: 0, lift: 0, extract: 0, rise: 0 };
+  if (ph === 0) { o.flame = sm(u * 5); o.temp = 25 + 45 * u; o.bar = 0.08 * sm(u); o.boil = 0.35 * sm((u - 0.25) / 0.75); }
+  else if (ph === 1) { o.temp = 70 + 18 * u; o.bar = 0.08 + 0.82 * sm(u); o.boil = 0.35 + 0.45 * u; o.tube = L0 + (0.19 - L0) * sm(u); o.level = L0 - 0.002 * sm(u); o.steamPush = sm(u * 3); }
+  else if (ph === 2) { o.temp = 88 + 4 * u; o.bar = 0.9 + 0.2 * u; o.boil = 0.8; o.level = L0 - 0.002 - 0.026 * sm(u); o.tube = 0.19 + 0.014 * sm(u * 5); o.cone = u > 0.16 ? 1 : 0; o.wet = sm((u - 0.22) / 0.78); o.steamPush = 1; o.lift = 1; o.extract = 0; }
+  else if (ph === 3) { o.temp = 92 + 2 * u; o.bar = 1.1 + 0.1 * u; o.level = 0.11 - 0.02 * u; o.tube = 0.204; o.cone = 1; o.wet = 1; o.plenum = u > 0.45 ? 1 : 0; o.col = 0.35 * sm((u - 0.5) / 0.5); o.steamPush = 1; o.lift = 1; o.extract = 1; }
+  else if (ph === 4) { o.temp = 95; o.bar = 1.2; o.level = 0.09 - 0.053 * u; o.tube = 0.204; o.cone = 1; o.wet = 1; o.plenum = 1; o.col = 0.35 + 0.65 * sm(u / 0.18); o.pour = sm((u - 0.16) / 0.1); o.pool = P0 + 0.082 * c01((u - 0.24) / 0.76); o.steamPush = 1; o.lift = 1; o.extract = 0.6; o.rise = 1; }
+  else { const off = sm((u - 0.45) / 0.12); o.flame = 1 - off; o.temp = 95 + 3 * sm(u * 2.5) - 6 * off * u; o.bar = 1.2 * (1 - sm(u / 0.75)); o.boil = 1 - 0.9 * sm((u - 0.5) / 0.4); o.level = 0.037 - 0.004 * sm(u * 3); o.tube = 0.204 - 0.05 * sm(u * 2); o.cone = u < 0.3 ? 1 : 0; o.wet = 1; o.plenum = 1; o.gurgle = sm(u * 6) * (1 - sm((u - 0.72) / 0.2)); o.sputter = o.gurgle; o.col = 1 - 0.6 * sm((u - 0.65) / 0.3); o.pour = 0.85 * (1 - sm((u - 0.6) / 0.2)); o.pool = P0 + 0.082 + 0.014 * sm(u / 0.75); o.steamPush = 0; o.rise = 0; }
+  return o;
+}
+const MOKAL = {
+  en: { a: "Inside the Pot", b: "Pressure & Temperature", c: "Active Stage", s0: "HEATING THE WATER", s1: "PRESSURE BUILDS", s2: "WATER CLIMBS THE TUBE", s3: "EXTRACTING FLAVOUR", s4: "COFFEE POURS OUT", s5: "GURGLE: HEAT OFF", w: "water", k: "coffee" },
+  "zh-TW": { a: "壺內剖面", b: "壓力與溫度", c: "運作階段", s0: "加熱下壺的水", s1: "壓力上升", s2: "熱水沿漏斗管上升", s3: "萃取咖啡風味", s4: "咖啡流入上壺", s5: "咕嚕聲：關火", w: "水", k: "咖啡" },
+  id: { a: "Bagian Dalam Teko", b: "Tekanan & Suhu", c: "Tahap Aktif", s0: "MEMANASKAN AIR", s1: "TEKANAN NAIK", s2: "AIR NAIK LEWAT TABUNG", s3: "EKSTRAKSI RASA KOPI", s4: "KOPI MENGALIR KELUAR", s5: "BERDEGUK: MATIKAN API", w: "air", k: "kopi" },
+  ja: { a: "ポットの内部", b: "圧力と温度", c: "動作段階", s0: "水を加熱", s1: "圧力が上がる", s2: "湯が管を上る", s3: "コーヒーを抽出", s4: "コーヒーが流れ出る", s5: "ゴボゴボ：火を止める", w: "水", k: "コーヒー" },
+  fr: { a: "L’intérieur de la cafetière", b: "Pression et température", c: "Étape active", s0: "L’EAU CHAUFFE", s1: "LA PRESSION MONTE", s2: "L’EAU MONTE DANS LE TUBE", s3: "EXTRACTION DU CAFÉ", s4: "LE CAFÉ SE DÉVERSE", s5: "GARGOUILLIS : COUPER LE FEU", w: "eau", k: "café" },
+};
+function paintMoka(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = MOKAL[lg] || MOKAL.en, S = mokaState(tc), st = S.ph, fs = small ? 9.5 : 11, fs2 = small ? 8.8 : 10;
+  frame(0, st >= 2 && st <= 4, T.a, fs); frame(1, st < 2 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  { // section drawing: same heights as the 3D model (y 0 … 0.6)
+    const [a, b] = cols[0], y0 = small ? 19 : 22, y1 = H - 9, k = Math.min((y1 - y0) / 0.66, (b - a - 60) / 0.36), cx = (a + b) / 2 - (small ? 8 : 14), X = (v) => cx + v * k, Y = (v) => y1 - 5 - v * k;
+    const poly = (pts, fill, stroke, lw = 1.4) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); if (fill) { g.closePath(); g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } };
+    const met = C.dark ? "#cbd5e1" : "#64748b", rl = (y) => 0.156 - (y / 0.23) * 0.031, ru = (y) => 0.1165 + ((y - 0.37) / 0.195) * 0.027;
+    if (S.steamPush > 0 || S.bar > 0.2) poly([[-rl(S.level), S.level], [rl(S.level), S.level], [0.125, 0.23], [-0.125, 0.23]], "rgba(245,158,11," + (0.06 + 0.26 * Math.min(1, S.bar)).toFixed(2) + ")");
+    poly([[-0.156, 0.005], [0.156, 0.005], [rl(S.level), S.level], [-rl(S.level), S.level]], "rgba(56,150,230,.55)");
+    poly([[-0.018, 0.034], [0.018, 0.034], [0.018, S.tube], [-0.018, S.tube]], "rgba(14,116,205,.8)");
+    if (S.cone) poly([[-0.02, 0.2], [0.02, 0.2], [0.083, 0.246], [-0.083, 0.246]], "rgba(56,150,230,.6)");
+    poly([[-0.085, 0.248], [0.085, 0.248], [0.085, 0.314], [-0.085, 0.314]], "#8a5a34");
+    if (S.wet > 0) poly([[-0.085, 0.248], [0.085, 0.248], [0.085, 0.248 + 0.066 * S.wet], [-0.085, 0.248 + 0.066 * S.wet]], "#3f1f0e");
+    if (S.plenum) poly([[-0.075, 0.33], [0.075, 0.33], [0.02, 0.38], [-0.02, 0.38]], "#6b3415");
+    if (S.col > 0) poly([[-0.016, 0.375], [0.016, 0.375], [0.016, 0.375 + 0.15 * S.col], [-0.016, 0.375 + 0.15 * S.col]], "#6b3415");
+    if (S.pool > 0.364) [-1, 1].forEach((d) => poly([[d * 0.03, 0.363], [d * 0.108, 0.363], [d * ru(S.pool), S.pool], [d * 0.026, S.pool]], "#4a230f"));
+    if (S.pour > 0.05) [-1, 1].forEach((d) => { g.strokeStyle = "#8a4a1f"; g.lineWidth = Math.max(1.4, 0.012 * k); g.beginPath(); g.moveTo(X(d * 0.018), Y(0.52)); g.quadraticCurveTo(X(d * 0.075), Y(0.53), X(d * 0.082), Y(Math.max(0.364, S.pool))); g.stroke(); });
+    if (S.gurgle > 0.1) for (let i = 0; i < 5; i++) { const v = (i / 5 + tc * 0.8) % 1; g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.arc(X(0.008 * Math.sin(i * 9 + tc * 7)), Y(0.03 + 0.18 * v), 1.5, 0, TAU); g.fill(); }
+    poly([[-0.1, 0.318], [-0.1, 0.265], [-0.13, 0.236], [-0.16, 0], [0.16, 0], [0.13, 0.236], [0.1, 0.265], [0.1, 0.318]], null, met, 1.8);
+    poly([[-0.018, 0.034], [-0.018, 0.2], [-0.086, 0.243], [-0.086, 0.318]], null, met, 1.1); poly([[0.018, 0.034], [0.018, 0.2], [0.086, 0.243], [0.086, 0.318]], null, met, 1.1);
+    poly([[-0.112, 0.27], [-0.112, 0.34], [-0.148, 0.566], [0.148, 0.566], [0.112, 0.34], [0.112, 0.27]], null, met, 1.8);
+    [-1, 1].forEach((d) => poly([[d * 0.108, 0.36], [d * 0.045, 0.36], [d * 0.021, 0.39], [d * 0.021, 0.505]], null, met, 1.1));
+    g.setLineDash([2, 2]); poly([[-0.084, 0.247], [0.084, 0.247]], null, C.ink, 1.3); poly([[-0.08, 0.327], [0.08, 0.327]], null, C.ink, 1.3); g.setLineDash([]);
+    poly([[-0.156, 0.566], [0, 0.625], [0.156, 0.566]], null, met, 1.6); g.fillStyle = "#1f2937"; g.fillRect(X(-0.02), Y(0.67), 0.04 * k, 0.045 * k);
+    g.fillStyle = "#c99a45"; g.fillRect(X(-0.155), Y(0.2), 0.026 * k, 0.018 * k); // safety valve
+    if (S.flame > 0.1) for (let i = -3; i <= 3; i++) { g.fillStyle = "#3b82f6"; g.beginPath(); g.moveTo(X(i * 0.04) - 2, y1 + 1); g.lineTo(X(i * 0.04), y1 - 5 + (Math.sin(tc * 14 + i) + 1) * 0.8); g.lineTo(X(i * 0.04) + 2, y1 + 1); g.fill(); }
+    fit(T.w, X(0.17), Y(0.05), b - X(0.17) - 4, fs2 - 1, true, "left", "#0ea5e9"); fit(T.k, X(0.17), Y(0.42), b - X(0.17) - 4, fs2 - 1, true, "left", "#b45309");
+  }
+  { const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = small ? 22 : 26, bot = H - (small ? 17 : 21), h = bot - top, X = (t) => x0 + (t / MOKA_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.9; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - f(mokaState(t)) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => (s.temp / 100) * 0.92, "#ef4444"); line((s) => (s.bar / 1.5) * 0.92, "#f59e0b");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(tc), top); g.lineTo(X(tc), bot); g.stroke();
+    fit("+" + S.bar.toFixed(1) + " bar", x0, H - 6, w * 0.5, fs2, true, "left", "#d97706"); fit(Math.round(S.temp) + " °C", x0 + w, H - 6, w * 0.45, fs2, true, "right", "#ef4444");
+  }
+  stagePanel26(g, cols, H, small, st, ["#38bdf8", "#eab308", "#3b82f6", "#fb923c", "#d97706", "#a855f7"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintMoka.cols = [0.38, 0.34, 0.28];
+export const makeMokaHud = () => makeHud("mokaPot", "moka-hud", "☕", "Hide / show diagram", paintMoka);
