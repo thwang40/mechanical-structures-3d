@@ -7806,6 +7806,7 @@ export const HUD_REGISTRY = {
   truckCrane: makeMCraneHud,
   mixerTruck: makeMixerHud,
   excavator: makeExcavatorHud,
+  bulldozer: makeDozerHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -9447,3 +9448,114 @@ function paintExcavator(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintExcavator.cols = [0.40, 0.32, 0.28];
 export const makeExcavatorHud = () => makeHud("excavator", "excavator-hud", "🚜", "Hide / show diagram", paintExcavator);
+
+
+// ═══ CRAWLER BULLDOZER HUD (v87) ═══════════════════════════════════════════
+export const DOZER_T = 36;
+export const DOZER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function dozerState(t) {
+  const p = ((t % DOZER_T) + DOZER_T) % DOZER_T;
+  const ph = Math.min(5, Math.floor(p / 6));
+  const u = (p - ph * 6) / 6;
+  const s = u * u * (3 - 2 * u);
+  let bladeY = 0.06, bladeTilt = 0, ripDrop = 0, driveX = 0, yaw = 0;
+  let trackL = 0, trackR = 0, pull = 40, soilRoll = 0, ripCrack = 0;
+  if (ph === 0) { // Engine -> torque converter -> powershift
+    bladeY = 0.07; pull = 35 + 45 * s;
+  } else if (ph === 1) { // Elevated sprockets drive tracks
+    bladeY = 0.07; driveX = -0.05 + 0.14 * s;
+    trackL = 0.45; trackR = 0.45; pull = 95 + 30 * Math.sin(u * Math.PI);
+  } else if (ph === 2) { // Lift cylinders lower semi-U blade to cut
+    bladeY = 0.07 - 0.085 * s; driveX = 0.09 - 0.12 * s;
+    trackL = 0.25; trackR = 0.25; pull = 125 + 65 * s;
+  } else if (ph === 3) { // Dozer pushes soil — moldboard rolls the load
+    bladeY = -0.015; driveX = -0.03 + 0.18 * s;
+    trackL = 0.55; trackR = 0.55; soilRoll = Math.min(1, s * 1.15);
+    pull = 210 + 75 * Math.sin(u * Math.PI);
+  } else if (ph === 4) { // Tilt cylinder angles blade & differential steer
+    bladeY = 0.005; bladeTilt = Math.sin(u * Math.PI * 2) * 0.22;
+    yaw = Math.sin(u * Math.PI) * 0.28;
+    driveX = 0.10 * (1 - s);
+    trackL = 0.55; trackR = 0.15; soilRoll = 0.65 * (1 - s);
+    pull = 165 + 40 * Math.sin(u * Math.PI);
+  } else { // Rear ripper shank drops and fractures hard ground
+    bladeY = 0.075; ripDrop = Math.sin(Math.min(1, u * 1.15) * Math.PI);
+    driveX = -0.04 + 0.16 * s;
+    trackL = 0.48; trackR = 0.48; ripCrack = ripDrop;
+    pull = 190 + 95 * ripDrop;
+  }
+  return { p, ph, u, s, bladeY, bladeTilt, ripDrop, driveX, yaw, trackL, trackR, pull, soilRoll, ripCrack };
+}
+const DOZER_TXT = {
+  en: { a: "High-Drive · Blade · Ripper", b: "Drawbar Pull & Blade/Ripper", c: "Active Stage", s0: "POWERSHIFT DRIVE", s1: "TRACKS & GROUSERS", s2: "LOWER SEMI-U BLADE", s3: "PUSH & ROLL SOIL", s4: "TILT & DIFF STEER", s5: "REAR RIPPER BREAK" },
+  "zh-TW": { a: "高驅動履帶・鏟刀・鬆土器", b: "牽引推力與切土深度", c: "運作階段", s0: "動力換檔傳動", s1: "履帶抓地前進", s2: "下放半U鏟切土", s3: "前推翻滾土方", s4: "傾鏟與差速轉向", s5: "後鬆土器破硬地" },
+  id: { a: "High-Drive · Bilah · Ripper", b: "Gaya Dorong & Kedalaman", c: "Tahap Aktif", s0: "TRANSMISI POWERSHIFT", s1: "RANTAI & GROUSER", s2: "TURUNKAN BILAH", s3: "DORONG & GULUNG", s4: "MIRING & KEMUDI", s5: "RIPPER PECAH TANAH" },
+  ja: { a: "高駆動・ブレード・リッパー", b: "牽引力・切土深度", c: "動作段階", s0: "パワーシフト駆動", s1: "履帯グリップ走行", s2: "ブレード降下切土", s3: "押土ローリング", s4: "チルト＆差動操向", s5: "後部リッパー破砕" },
+  fr: { a: "High-Drive · Lame · Ripper", b: "Effort & Profondeur", c: "Étape active", s0: "BOÎTE POWERSHIFT", s1: "CHENILLES EN PRISE", s2: "DESCENTE LAME", s3: "POUSSÉE TERRE", s4: "INCLINAISON & VIRAGE", s5: "RIPPER ARRIÈRE" },
+};
+function paintDozer(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DOZER_TXT[lg] || DOZER_TXT.en, S = dozerState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 2, T.a, fs); frame(1, st === 0 || st === 3 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  // Col 0: live 2D side profile of high-drive bulldozer (triangular track + blade + rolling dirt + ripper)
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, yB = H - 17, sc = Math.min(w * 0.0088, (H - 36) * 0.0155);
+    const cx = x0 + w * 0.46 + S.driveX * 26 * sc;
+    // Ground line
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, yB + 2); g.lineTo(x0 + w, yB + 2); g.stroke();
+    // Triangular high-drive crawler track
+    g.fillStyle = "#1e293b"; g.strokeStyle = "#475569"; g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(cx - 22 * sc, yB);
+    g.lineTo(cx + 22 * sc, yB);
+    g.lineTo(cx - 6 * sc, yB - 20 * sc);
+    g.closePath(); g.fill(); g.stroke();
+    // Elevated sprocket (top apex) + front/rear idlers
+    g.fillStyle = "#eab308"; g.beginPath(); g.arc(cx - 6 * sc, yB - 16 * sc, 4.5 * sc, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(cx + 19 * sc, yB - 3.5 * sc, 3.2 * sc, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(cx - 19 * sc, yB - 3.5 * sc, 3.2 * sc, 0, Math.PI * 2); g.fill();
+    // Engine hood (front right) + ROPS cab (center-back)
+    g.fillStyle = "#f59e0b"; g.fillRect(cx + 2 * sc, yB - 26 * sc, 22 * sc, 15 * sc);
+    g.fillStyle = "#334155"; g.fillRect(cx + 21 * sc, yB - 26 * sc, 4 * sc, 15 * sc);
+    g.fillStyle = "rgba(56,189,248,0.60)"; g.strokeStyle = "#1e293b"; g.lineWidth = 1.1;
+    g.fillRect(cx - 14 * sc, yB - 36 * sc, 16 * sc, 15 * sc); g.strokeRect(cx - 14 * sc, yB - 36 * sc, 16 * sc, 15 * sc);
+    // Push arm + semi-U curved blade (front right)
+    const by = yB - 2 * sc - S.bladeY * 95 * sc;
+    g.strokeStyle = "#334155"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(cx + 3 * sc, yB - 6 * sc); g.lineTo(cx + 33 * sc, by - 4 * sc); g.stroke();
+    g.strokeStyle = "#d97706"; g.lineWidth = 3.5;
+    g.beginPath(); g.moveTo(cx + 31 * sc, by - 19 * sc); g.quadraticCurveTo(cx + 35 * sc, by - 9 * sc, cx + 38 * sc, by + 2 * sc); g.stroke();
+    // Rolling soil wave in front of blade
+    if (S.soilRoll > 0.08) {
+      g.fillStyle = "rgba(146,64,14,0.82)";
+      g.beginPath(); g.arc(cx + (42 + S.soilRoll * 4) * sc, yB - 4 * sc * S.soilRoll, (6 + 5 * S.soilRoll) * sc, Math.PI, 0); g.fill();
+    }
+    // Rear parallelogram ripper + shank
+    const ry = yB - 12 * sc + S.ripDrop * 16 * sc;
+    g.strokeStyle = "#ea580c"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(cx - 22 * sc, yB - 14 * sc); g.lineTo(cx - 33 * sc, ry); g.lineTo(cx - 36 * sc, ry + 11 * sc); g.stroke();
+    if (S.ripCrack > 0.15) {
+      g.strokeStyle = "#dc2626"; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(cx - 36 * sc, yB + 2); g.lineTo(cx - 42 * sc, yB + 6); g.moveTo(cx - 36 * sc, yB + 2); g.lineTo(cx - 30 * sc, yB + 6); g.stroke();
+    }
+    fit(st === 5 ? "RIPPER DOWN" : st === 4 ? "TILT & STEER" : "PULL " + Math.round(S.pull) + " kN", x0 + w * 0.5, H - 5, w, fs2 - 0.5, true, "center", st === 5 ? "#dc2626" : "#d97706");
+  }
+  // Col 1: Drawbar Pull (kN) & Blade/Ripper Engagement across 36 s
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = small ? 22 : 26, bot = H - (small ? 17 : 21), h = bot - top;
+    const X = (t) => x0 + (t / DOZER_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(dozerState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => s.pull / 310, "#ea580c");
+    line((s) => Math.max(0, 0.5 - s.bladeY * 5 + s.ripDrop * 0.5), "#0284c7");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(tc), top); g.lineTo(X(tc), bot); g.stroke();
+    fit(Math.round(S.pull) + " kN", x0, H - 6, w * 0.52, fs2, true, "left", "#ea580c");
+    fit(S.ripDrop > 0.2 ? "RIP " + Math.round(S.ripDrop * 100) + "%" : "CUT", x0 + w, H - 6, w * 0.45, fs2, true, "right", "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#0284c7", "#16a34a", "#d97706", "#ea580c", "#7c3aed", "#dc2626"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintDozer.cols = [0.40, 0.32, 0.28];
+export const makeDozerHud = () => makeHud("bulldozer", "dozer-hud", "🚧", "Hide / show diagram", paintDozer);

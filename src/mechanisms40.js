@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud } from "./medviz.js";
+import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -2089,6 +2089,430 @@ export function buildExcavator() {
       }
 
       LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.86 + houseG.position.y * 0.5; });
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph);
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ═══ v87: CRAWLER BULLDOZER (履帶式推土機 — CAT D6 High-Drive Elevated Sprocket) ═══
+export function buildBulldozer() {
+  const K = new Kit();
+  const rootG = K.root;
+  const PI = Math.PI;
+  const P = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.42, roughness: 0.40, ...o });
+  const DMat = {
+    yellow:   P(0xf59e0b, { metalness: 0.26, roughness: 0.34 }),
+    gold:     P(0xeab308, { metalness: 0.28, roughness: 0.34 }),
+    amber:    P(0xd97706, { metalness: 0.32, roughness: 0.36 }),
+    dark:     P(0x1e293b, { metalness: 0.56, roughness: 0.44 }),
+    slate:    P(0x334155, { metalness: 0.58, roughness: 0.40 }),
+    steel:    P(0x64748b, { metalness: 0.68, roughness: 0.34 }),
+    chrome:   P(0xe2e8f0, { metalness: 0.90, roughness: 0.14 }),
+    track:    P(0x18181b, { metalness: 0.34, roughness: 0.72 }),
+    glass:    P(0x38bdf8, { metalness: 0.18, roughness: 0.12, transparent: true, opacity: 0.52 }),
+    hydBlue:  P(0x0284c7, { metalness: 0.44, roughness: 0.32 }),
+    hydRed:   P(0xdc2626, { metalness: 0.38, roughness: 0.36 }),
+    ripOrg:   P(0xea580c, { metalness: 0.38, roughness: 0.36 }),
+    dirt:     P(0x78350f, { metalness: 0.04, roughness: 0.92 }),
+    dirtLt:   P(0x92400e, { metalness: 0.04, roughness: 0.90 }),
+    beacon:   P(0xf97316, { emissive: 0xf97316, emissiveIntensity: 0.65, roughness: 0.2 }),
+  };
+
+  // Floor reference ring + hard-ground strip at rear for ripper
+  const floorRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.76, 0.78, 64),
+    new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.20, side: THREE.DoubleSide })
+  );
+  floorRing.rotation.x = -PI / 2; floorRing.position.y = 0.002;
+  rootG.add(floorRing);
+
+  const unitCyl = cyl(1, 1, 14);
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vDir = new THREE.Vector3(), vMid = new THREE.Vector3();
+  const upY = new THREE.Vector3(0, 1, 0);
+  function placeSpan(mesh, a, b, fixedLen = null) {
+    vDir.subVectors(b, a);
+    const L = fixedLen != null ? fixedLen : vDir.length();
+    if (L < 1e-5) return;
+    vDir.normalize();
+    if (fixedLen != null) vMid.copy(a).addScaledVector(vDir, L * 0.5);
+    else vMid.addVectors(a, b).multiplyScalar(0.5);
+    mesh.position.copy(vMid);
+    mesh.quaternion.setFromUnitVectors(upY, vDir);
+    mesh.scale.y = L;
+  }
+  function mkSpanCyl(parent, partId, r, mat) {
+    const m = addM(parent, K, partId, unitCyl, mat);
+    m.scale.set(r, 1, r);
+    return m;
+  }
+
+  // Whole tractor group (moves along X and yaws slightly during differential steer!)
+  const tractorG = new THREE.Group();
+  rootG.add(tractorG);
+
+  // ── 1. Track Roller Frames, Idlers & Recoil Springs ──
+  const tfG = K.group("trackFrame"); tractorG.add(tfG);
+  const idlers = [];
+  for (const sz of [-1, 1]) {
+    const tz = sz * 0.215;
+    // Main lower roller frame beam
+    addM(tfG, K, "trackFrame", box(0.52, 0.064, 0.066), DMat.slate, [0.00, 0.088, tz]);
+    // Front & rear steel idlers + recoil spring tube
+    addM(tfG, K, "trackFrame", cyl(0.022, 0.14, 12), DMat.steel, [0.14, 0.088, tz], [0, 0, PI / 2]);
+    for (const ix of [-0.265, 0.265]) {
+      const idG = new THREE.Group(); idG.position.set(ix, 0.080, tz); tfG.add(idG);
+      addM(idG, K, "trackFrame", cyl(0.058, 0.060, 18), DMat.steel, [0, 0, 0], [PI / 2, 0, 0]);
+      idlers.push({ g: idG, sz });
+    }
+    // 6 bottom track rollers per side
+    for (let i = 0; i < 6; i++) {
+      addM(tfG, K, "trackFrame", cyl(0.023, 0.062, 12), DMat.dark, [-0.185 + i * 0.074, 0.044, tz], [PI / 2, 0, 0]);
+    }
+    // Outer trunnion pivot ball for push arms
+    addM(tfG, K, "trackFrame", new THREE.SphereGeometry(0.028, 12, 12), DMat.chrome, [-0.04, 0.102, tz + sz * 0.055]);
+  }
+
+  // ── 3. Elevated Drive Sprockets & Planetary Final Drives (CAT D6 High-Drive Apex!) ──
+  const fdG = K.group("finalDrive"); tractorG.add(fdG);
+  const sprockets = [];
+  for (const sz of [-1, 1]) {
+    const tz = sz * 0.215;
+    // Heavy planetary final drive drum housing
+    addM(fdG, K, "finalDrive", cyl(0.062, 0.065, 18), DMat.dark, [-0.06, 0.255, tz - sz * 0.048], [PI / 2, 0, 0]);
+    // Elevated toothed drive sprocket at apex (-0.06, 0.255)
+    const sprG = new THREE.Group(); sprG.position.set(-0.06, 0.255, tz); fdG.add(sprG);
+    addM(sprG, K, "finalDrive", cyl(0.072, 0.056, 18), DMat.gold, [0, 0, 0], [PI / 2, 0, 0]);
+    addM(sprG, K, "finalDrive", cyl(0.040, 0.066, 14), DMat.dark, [0, 0, 0], [PI / 2, 0, 0]);
+    for (let t = 0; t < 12; t++) {
+      const a = (t / 12) * PI * 2;
+      addM(sprG, K, "finalDrive", box(0.016, 0.020, 0.048), DMat.dark, [Math.cos(a) * 0.074, Math.sin(a) * 0.074, 0], [0, 0, a]);
+    }
+    sprockets.push({ g: sprG, sz });
+  }
+
+  // ── 2. High-Drive Triangular Crawler Tracks & Grouser Shoes ──
+  const trkG = K.group("tracks"); tractorG.add(trkG);
+  // Build triangular perimeter waypoints (x, y) around: front idler (0.265, 0.080), rear idler (-0.265, 0.080), top sprocket (-0.06, 0.255)
+  const triPts = [];
+  const addArc = (cx, cy, r, a0, a1, steps) => {
+    for (let i = 0; i < steps; i++) {
+      const a = a0 + (a1 - a0) * (i / steps);
+      triPts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+  };
+  // Bottom run + rear idler arc + rear-up climb + top sprocket arc + front-down slope + front idler arc
+  addArc(0.265, 0.080, 0.068, -PI / 2, 0.85, 8);
+  addArc(-0.060, 0.255, 0.082, 0.85, 2.38, 10);
+  addArc(-0.265, 0.080, 0.068, 2.38, PI * 1.5, 8);
+  // Compute cumulative arc length
+  const cumLen = [0];
+  for (let i = 1; i <= triPts.length; i++) {
+    const p0 = triPts[i - 1], p1 = triPts[i % triPts.length];
+    cumLen.push(cumLen[i - 1] + Math.hypot(p1[0] - p0[0], p1[1] - p0[1]));
+  }
+  const totalPerim = cumLen[cumLen.length - 1];
+  function sampleTri(u) {
+    const d = ((u % 1) + 1) % 1 * totalPerim;
+    let idx = 0;
+    while (idx < triPts.length - 1 && cumLen[idx + 1] < d) idx++;
+    const p0 = triPts[idx], p1 = triPts[(idx + 1) % triPts.length];
+    const segL = Math.max(1e-5, cumLen[idx + 1] - cumLen[idx]);
+    const f = (d - cumLen[idx]) / segL;
+    return [p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f, Math.atan2(p1[1] - p0[1], p1[0] - p0[0])];
+  }
+  const trackSides = [];
+  for (const sz of [-1, 1]) {
+    const tz = sz * 0.215;
+    const sG = new THREE.Group(); sG.position.set(0, 0, tz); trkG.add(sG);
+    const shoes = [];
+    for (let i = 0; i < 32; i++) {
+      const sh = new THREE.Group();
+      addM(sh, K, "tracks", box(0.036, 0.011, 0.105), DMat.track);
+      // Tall single grouser cleat protruding outward
+      addM(sh, K, "tracks", box(0.009, 0.013, 0.102), DMat.slate, [0, -0.010, 0]);
+      sG.add(sh); shoes.push(sh);
+    }
+    trackSides.push({ sz, shoes });
+  }
+  function updateTracks(phL, phR) {
+    for (const { sz, shoes } of trackSides) {
+      const ph = sz < 0 ? phL : phR;
+      const n = shoes.length;
+      for (let i = 0; i < n; i++) {
+        const [x, y, ang] = sampleTri(i / n + ph);
+        shoes[i].position.set(x, y, 0);
+        shoes[i].rotation.z = ang + PI;
+      }
+    }
+  }
+  updateTracks(0, 0);
+
+  // ── 4. Welded Main Frame & Equalizer Bar ──
+  const mfG = K.group("mainFrame"); tractorG.add(mfG);
+  addM(mfG, K, "mainFrame", box(0.56, 0.085, 0.26), DMat.dark, [0.00, 0.175, 0]);
+  // Front equalizer bar bridging left & right track frames
+  addM(mfG, K, "mainFrame", box(0.065, 0.045, 0.44), DMat.steel, [0.16, 0.115, 0]);
+  // Rear drawbar/ripper mounting bolster
+  addM(mfG, K, "mainFrame", box(0.085, 0.165, 0.28), DMat.dark, [-0.275, 0.215, 0]);
+
+  // ── 5. Diesel Engine & Armored Radiator Grille ──
+  const engG = K.group("engine"); tractorG.add(engG);
+  // Sloped tapered CAT-style yellow engine hood + front armored radiator guard
+  addM(engG, K, "engine", box(0.28, 0.175, 0.22), DMat.yellow, [0.13, 0.305, 0], [0, 0, -0.08]);
+  // Visible red valve cover & turbo under side cutout
+  addM(engG, K, "engine", box(0.18, 0.045, 0.14), DMat.hydRed, [0.12, 0.34, 0]);
+  // Heavy perforated front radiator guard
+  addM(engG, K, "engine", box(0.055, 0.22, 0.235), DMat.dark, [0.285, 0.285, 0]);
+  for (let i = 0; i < 5; i++) {
+    addM(engG, K, "engine", box(0.010, 0.014, 0.185), DMat.steel, [0.315, 0.215 + i * 0.032, 0]);
+  }
+  // Vertical exhaust stack + air cleaner pre-filter
+  addM(engG, K, "engine", cyl(0.015, 0.19, 10), DMat.dark, [0.17, 0.465, -0.065]);
+  addM(engG, K, "engine", cyl(0.028, 0.075, 12), DMat.dark, [0.10, 0.425, 0.065]);
+
+  // ── 6. Torque Converter, Powershift Transmission & Differential Steer ──
+  const dtG = K.group("drivetrain"); tractorG.add(dtG);
+  // Torque converter bellhousing (front)
+  const tcMesh = addM(dtG, K, "drivetrain", cyl(0.058, 0.095, 16), DMat.hydBlue, [0.02, 0.235, 0], [0, 0, PI / 2]);
+  // 3-speed planetary powershift gearbox (center)
+  addM(dtG, K, "drivetrain", box(0.13, 0.11, 0.14), DMat.steel, [-0.08, 0.235, 0]);
+  // Rear bevel gear + differential steering cross-shaft linking both elevated final drives!
+  addM(dtG, K, "drivetrain", cyl(0.042, 0.34, 14), DMat.hydBlue, [-0.06, 0.255, 0], [PI / 2, 0, 0]);
+
+  // ── 7. ROPS / FOPS Operator Cab ──
+  const cabG = K.group("cab"); tractorG.add(cabG);
+  const cabX = -0.10;
+  addM(cabG, K, "cab", box(0.24, 0.032, 0.25), DMat.dark, [cabX, 0.32, 0]);
+  addM(cabG, K, "cab", box(0.21, 0.21, 0.21), DMat.glass, [cabX, 0.435, 0]);
+  addM(cabG, K, "cab", box(0.25, 0.026, 0.25), DMat.yellow, [cabX, 0.55, 0]);
+  for (const px of [-0.10, 0.10]) {
+    for (const pz of [-0.10, 0.10]) {
+      addM(cabG, K, "cab", box(0.020, 0.22, 0.020), DMat.dark, [cabX + px, 0.435, pz]);
+    }
+  }
+  // Operator seat + right blade joystick + left diff-steer tiller + amber beacon
+  addM(cabG, K, "cab", box(0.075, 0.11, 0.085), DMat.slate, [cabX - 0.03, 0.39, 0]);
+  addM(cabG, K, "cab", cyl(0.006, 0.065, 8), DMat.dark, [cabX + 0.04, 0.385, 0.055], [0, 0, -0.25]);
+  addM(cabG, K, "cab", cyl(0.006, 0.065, 8), DMat.dark, [cabX + 0.04, 0.385, -0.055], [0, 0, -0.25]);
+  const beaconMesh = addM(cabG, K, "cab", cyl(0.018, 0.034, 12), DMat.beacon, [cabX - 0.06, 0.58, 0]);
+  addM(cabG, K, "cab", box(0.016, 0.022, 0.034), DMat.chrome, [cabX + 0.125, 0.54, -0.07]);
+  addM(cabG, K, "cab", box(0.016, 0.022, 0.034), DMat.chrome, [cabX + 0.125, 0.54, 0.07]);
+
+  // ── 8. Hydraulic Oil Tank & Control Valve ──
+  const htG = K.group("hydTank"); tractorG.add(htG);
+  addM(htG, K, "hydTank", box(0.14, 0.12, 0.085), DMat.slate, [-0.14, 0.345, -0.175]);
+  addM(htG, K, "hydTank", cyl(0.016, 0.045, 10), DMat.chrome, [-0.14, 0.42, -0.175]);
+  addM(htG, K, "hydTank", box(0.09, 0.06, 0.065), DMat.hydBlue, [-0.03, 0.33, -0.175]);
+
+  // ── 9, 10, 11. Front Semi-U Blade, Push Arms & Lift/Tilt Cylinders ──
+  const bladePivot = new THREE.Group();
+  bladePivot.position.set(-0.04, 0.102, 0); // pivots around trunnion axis!
+  tractorG.add(bladePivot);
+
+  // 10. Push Arms & Diagonal Braces
+  const paG = K.group("pushArms"); bladePivot.add(paG);
+  for (const sz of [-1, 1]) {
+    addM(paG, K, "pushArms", box(0.46, 0.044, 0.040), DMat.dark, [0.23, 0.00, sz * 0.27]);
+    // Diagonal cross-brace from push arm to inner blade
+    addM(paG, K, "pushArms", box(0.28, 0.024, 0.024), DMat.slate, [0.34, 0.035, sz * 0.17], [0, sz * -0.55, 0]);
+  }
+
+  // 9. Semi-U Dozer Blade (Moldboard) — tilts around X inside bladePivot!
+  const bladeTiltG = new THREE.Group();
+  bladeTiltG.position.set(0.47, 0.03, 0);
+  bladePivot.add(bladeTiltG);
+
+  const blG = K.group("blade"); bladeTiltG.add(blG);
+  // Curved semi-U central moldboard (3 angled vertical facets for authentic curve!)
+  addM(blG, K, "blade", box(0.028, 0.105, 0.50), DMat.yellow, [0.00, 0.00, 0], [0, 0, -0.18]);
+  addM(blG, K, "blade", box(0.028, 0.110, 0.50), DMat.yellow, [-0.012, 0.095, 0], [0, 0, 0.12]);
+  addM(blG, K, "blade", box(0.024, 0.055, 0.50), DMat.dark, [-0.002, 0.165, 0], [0, 0, 0.35]); // top spill guard
+  // Semi-U angled side wings (angled forward ~22 deg!)
+  for (const sz of [-1, 1]) {
+    addM(blG, K, "blade", box(0.028, 0.215, 0.145), DMat.amber, [0.028, 0.052, sz * 0.305], [0, sz * -0.38, -0.05]);
+    addM(blG, K, "blade", box(0.055, 0.19, 0.016), DMat.dark, [0.068, 0.045, sz * 0.365]); // end-bit side cheek
+  }
+  // Replaceable hardened bottom cutting edge
+  addM(blG, K, "blade", box(0.034, 0.028, 0.72), DMat.steel, [0.022, -0.062, 0], [0, 0, -0.35]);
+  // Animated rolling earth mound pushed right in front of the moldboard!
+  const rollDirt = new THREE.Group();
+  rollDirt.position.set(0.11, -0.02, 0);
+  bladeTiltG.add(rollDirt);
+  const dirtClumps = [];
+  for (let i = 0; i < 8; i++) {
+    const cl = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.034 + (i % 3) * 0.012, 0),
+      i % 2 === 0 ? DMat.dirt : DMat.dirtLt
+    );
+    cl.position.set(0.02 + (i % 2) * 0.035, 0.01, -0.24 + (i / 7) * 0.48);
+    rollDirt.add(cl); dirtClumps.push(cl);
+  }
+
+  // 11. Twin Blade Lift Cylinders & Right-Side Tilt Cylinder (dynamically spanned!)
+  const bcG = K.group("bladeCyls"); tractorG.add(bcG);
+  const liftCyls = [];
+  for (const sz of [-1, 1]) {
+    const bar = mkSpanCyl(bcG, "bladeCyls", 0.020, DMat.dark);
+    const rod = mkSpanCyl(bcG, "bladeCyls", 0.012, DMat.chrome);
+    liftCyls.push({ sz, bar, rod });
+  }
+  const tiltBar = mkSpanCyl(bladePivot, "bladeCyls", 0.018, DMat.hydBlue);
+  const tiltRod = mkSpanCyl(bladePivot, "bladeCyls", 0.011, DMat.chrome);
+
+  // ── 12. Rear Parallelogram Ripper, Shank & Ripper Cylinders ──
+  const ripG = K.group("ripper"); tractorG.add(ripG);
+  // Parallelogram upper & lower links + rear carriage + curved forged shank + replaceable tip
+  const ripCarr = new THREE.Group();
+  ripCarr.position.set(-0.42, 0.19, 0);
+  ripG.add(ripCarr);
+  addM(ripCarr, K, "ripper", box(0.075, 0.13, 0.24), DMat.ripOrg, [0, 0, 0]);
+  // Curved heavy forged steel ripper shank + hardened tip
+  addM(ripCarr, K, "ripper", box(0.042, 0.19, 0.036), DMat.dark, [-0.015, -0.10, 0], [0, 0, 0.16]);
+  addM(ripCarr, K, "ripper", new THREE.ConeGeometry(0.022, 0.068, 6), DMat.yellow, [0.012, -0.205, 0], [0, 0, -PI / 2 - 0.35]);
+  // Dynamic parallelogram links & twin ripper lift cylinders
+  const ripUpperL = mkSpanCyl(ripG, "ripper", 0.014, DMat.dark);
+  const ripUpperR = mkSpanCyl(ripG, "ripper", 0.014, DMat.dark);
+  const ripLowerL = mkSpanCyl(ripG, "ripper", 0.014, DMat.dark);
+  const ripLowerR = mkSpanCyl(ripG, "ripper", 0.014, DMat.dark);
+  const ripCylLBar = mkSpanCyl(ripG, "ripper", 0.018, DMat.ripOrg);
+  const ripCylLRod = mkSpanCyl(ripG, "ripper", 0.011, DMat.chrome);
+  const ripCylRBar = mkSpanCyl(ripG, "ripper", 0.018, DMat.ripOrg);
+  const ripCylRRod = mkSpanCyl(ripG, "ripper", 0.011, DMat.chrome);
+
+  // Fractured hard-ground rock chunks behind the ripper during Step 6
+  const rockChunks = [];
+  for (let i = 0; i < 6; i++) {
+    const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.022 + (i % 2) * 0.008, 0), DMat.dirt);
+    rk.visible = false; rootG.add(rk); rockChunks.push(rk);
+  }
+
+  // ── 3D Auto-Sized Step Labels ──
+  const lbG = new THREE.Group(); rootG.add(lbG);
+  const LABELS = [
+    mkLabel40(lbG, "1 · ENGINE → TORQUE CONVERTER → POWERSHIFT", "#0284c7", 0.02, 0.78, 0, 0.28),
+    mkLabel40(lbG, "2 · ELEVATED SPROCKETS DRIVE TRACKS", "#16a34a", 0.02, 0.78, 0, 0.28),
+    mkLabel40(lbG, "3 · TWIN LIFT CYLINDERS LOWER SEMI-U BLADE", "#d97706", 0.02, 0.78, 0, 0.28),
+    mkLabel40(lbG, "4 · MOLDBOARD PUSHES & ROLLS SOIL LOAD", "#ea580c", 0.02, 0.78, 0, 0.28),
+    mkLabel40(lbG, "5 · TILT CYLINDER & DIFFERENTIAL STEERING", "#7c3aed", 0.02, 0.78, 0, 0.28),
+    mkLabel40(lbG, "6 · REAR RIPPER SHANK BREAKS HARD GROUND", "#dc2626", 0.02, 0.78, 0, 0.28),
+  ];
+
+  const hud = makeDozerHud();
+  // Whole bulldozer cleanly framed in EVERY step camera!
+  const CAMS = [
+    [[0.02, 0.24, 0], 1.00, [0.40, 0.38, 1.06]],  // Step 1: Engine & powershift drivetrain
+    [[0.02, 0.22, 0], 1.02, [0.18, 0.32, 1.10]],  // Step 2: Elevated sprockets & triangular tracks
+    [[0.08, 0.22, 0], 1.04, [0.58, 0.36, 0.98]],  // Step 3: Lift cylinders lower semi-U blade
+    [[0.10, 0.22, 0], 1.06, [0.52, 0.36, 1.00]],  // Step 4: Pushing & rolling soil
+    [[0.08, 0.24, 0], 1.06, [0.64, 0.42, 0.94]],  // Step 5: Blade tilt & differential steer
+    [[-0.04, 0.22, 0], 1.06, [-0.54, 0.38, 0.98]], // Step 6: Rear ripper shank drops & fractures
+  ];
+
+  let phL = 0, phR = 0, lastT = 0;
+  function updateLinkages(bladePitch, bladeTilt, ripDrop) {
+    // Twin vertical lift cylinders from radiator guard to top of blade
+    for (const { sz, bar, rod } of liftCyls) {
+      vA.set(0.30, 0.385, sz * 0.135);
+      // Blade top mount in bladePivot space -> tractorG space
+      const lx = 0.45, ly = 0.13 + sz * Math.sin(bladeTilt) * 0.14;
+      const ca = Math.cos(bladePitch), sa = Math.sin(bladePitch);
+      vB.set(bladePivot.position.x + lx * ca - ly * sa, bladePivot.position.y + lx * sa + ly * ca, sz * 0.145);
+      placeSpan(bar, vA, vB, 0.15);
+      placeSpan(rod, vA, vB);
+    }
+    // Right-side hydraulic tilt cylinder (in bladePivot space!)
+    vA.set(0.18, 0.035, 0.265);
+    vB.set(0.455, 0.135 + Math.sin(bladeTilt) * 0.18, 0.265);
+    placeSpan(tiltBar, vA, vB, 0.17);
+    placeSpan(tiltRod, vA, vB);
+
+    // Rear parallelogram ripper links + twin hydraulic lift cylinders
+    const ry = 0.24 - ripDrop * 0.135;
+    ripCarr.position.set(-0.42, ry, 0);
+    for (const [uL, lL, cB, cR, sz] of [
+      [ripUpperL, ripLowerL, ripCylLBar, ripCylLRod, -0.09],
+      [ripUpperR, ripLowerR, ripCylRBar, ripCylRRod,  0.09],
+    ]) {
+      vA.set(-0.29, 0.275, sz); vB.set(-0.40, ry + 0.045, sz); placeSpan(uL, vA, vB);
+      vA.set(-0.29, 0.185, sz); vB.set(-0.40, ry - 0.045, sz); placeSpan(lL, vA, vB);
+      vA.set(-0.29, 0.305, sz * 1.25); vB.set(-0.41, ry + 0.015, sz * 1.25);
+      placeSpan(cB, vA, vB, 0.11); placeSpan(cR, vA, vB);
+    }
+  }
+  updateLinkages(0.1, 0, 0);
+
+  return {
+    K, deskLift: 0.10, deskZoom: 1.32, closeup: "blade", closeDir: [0.62, 0.36, 0.96], steps: DOZER_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      trackFrame: [0, -0.14, 0.04],
+      tracks:     [0, -0.16, 0.16],
+      finalDrive: [-0.04, 0.06, 0.16],
+      mainFrame:  [0, -0.04, 0],
+      engine:     [0.10, 0.18, 0],
+      drivetrain: [0, 0.08, -0.14],
+      cab:        [-0.08, 0.22, 0],
+      hydTank:    [-0.12, 0.16, -0.18],
+      pushArms:   [0.16, -0.08, 0.10],
+      blade:      [0.28, 0.02, 0],
+      bladeCyls:  [0.16, 0.18, 0.08],
+      ripper:     [-0.24, 0.02, 0],
+    },
+    animate(t) {
+      const p = ((t % DOZER_T) + DOZER_T) % DOZER_T;
+      const S = dozerState(p);
+      const dt = Math.abs(t - lastT) < 0.25 ? Math.max(0.001, Math.abs(t - lastT)) : 0.016;
+      lastT = t;
+
+      tractorG.position.x = S.driveX;
+      tractorG.rotation.y = S.yaw;
+
+      // Blade pitch (height) and lateral tilt
+      const bladePitch = S.bladeY * 2.2;
+      bladePivot.rotation.z = bladePitch;
+      bladeTiltG.rotation.x = S.bladeTilt;
+
+      // Animate tracks, elevated sprockets, and idlers (different speeds during differential steer!)
+      if (S.trackL > 0.01 || S.trackR > 0.01) {
+        phL += dt * S.trackL * 0.65;
+        phR += dt * S.trackR * 0.65;
+        updateTracks(phL, phR);
+        for (const sp of sprockets) sp.g.rotation.z = -(sp.sz < 0 ? phL : phR) * PI * 4.5;
+        for (const id of idlers) id.g.rotation.z = -(id.sz < 0 ? phL : phR) * PI * 4.5;
+      }
+      tcMesh.rotation.x = t * (S.ph === 0 ? 12 : 7);
+      beaconMesh.material.emissiveIntensity = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 7));
+
+      // Rolling soil wave in front of semi-U blade
+      rollDirt.visible = S.soilRoll > 0.05;
+      if (rollDirt.visible) {
+        rollDirt.scale.setScalar(0.45 + 0.65 * S.soilRoll);
+        for (let i = 0; i < dirtClumps.length; i++) {
+          dirtClumps[i].rotation.z = -t * 5 - i;
+          dirtClumps[i].position.y = 0.01 + Math.abs(Math.sin(t * 4 + i)) * 0.025;
+        }
+      }
+
+      // Fractured ground chunks behind rear ripper shank
+      for (let i = 0; i < rockChunks.length; i++) {
+        const rk = rockChunks[i];
+        rk.visible = S.ripCrack > 0.15;
+        if (rk.visible) {
+          rk.position.set(
+            S.driveX - 0.44 - (i % 3) * 0.055,
+            0.02 + S.ripCrack * 0.025 * (i % 2),
+            (i % 2 === 0 ? 1 : -1) * (0.045 + (i % 3) * 0.025)
+          );
+          rk.rotation.set(i, t * 2, i * 1.4);
+        }
+      }
+
+      updateLinkages(bladePitch, S.bladeTilt, S.ripDrop);
+
+      LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.78 + cabG.position.y * 0.45; });
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph);
       hud.draw(p);

@@ -13183,5 +13183,80 @@
   "file": "breakout-ex2.mp3",
   "text": "Shorter dipper arms increase hydraulic breakout force when excavating dense clay or fractured rock.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ripper-word.mp3",
+  "text": "ripper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ripper-ex1.mp3",
+  "text": "The operator drops the rear hydraulic ripper to fracture hard shale before pushing it with the blade.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ripper-ex2.mp3",
+  "text": "A single-shank ripper concentrates full tractor weight onto one forged tip for deep rock breaking.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "shank-word.mp3",
+  "text": "shank",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shank-ex1.mp3",
+  "text": "Twin hydraulic cylinders force the curved steel ripper shank deep into compacted clay.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "shank-ex2.mp3",
+  "text": "Operators adjust the pin height on the ripper shank to match the desired ripping depth.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "moldboard-word.mp3",
+  "text": "moldboard",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "moldboard-ex1.mp3",
+  "text": "The curved semi-U moldboard curls sheared soil forward in a rolling wave that reduces pushing resistance.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "moldboard-ex2.mp3",
+  "text": "Hardened steel wear plates protect the moldboard face from abrasive gravel and quartz sand.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "grading-word.mp3",
+  "text": "grading",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grading-ex1.mp3",
+  "text": "Fine blade tilt control lets a crawler bulldozer perform rough earthmoving and finish grading alike.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grading-ex2.mp3",
+  "text": "Laser receivers mounted on the blade guide automatic hydraulic grading across the highway bed.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "powershift-word.mp3",
+  "text": "powershift",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "powershift-ex1.mp3",
+  "text": "The torque converter feeds a three-speed powershift transmission so the dozer can shift gears while pushing soil.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "powershift-ex2.mp3",
+  "text": "Hydraulically actuated clutch packs inside a powershift gearbox engage ratios in milliseconds.",
+  "voice": "en-US-GuyNeural"
  }
 ]
