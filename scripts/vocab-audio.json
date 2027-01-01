@@ -13858,5 +13858,80 @@
   "file": "gradient-ex2.mp3",
   "text": "The railway climbs a steep gradient through the mountains.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "wrecker-word.mp3",
+  "text": "wrecker",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wrecker-ex1.mp3",
+  "text": "The wrecker lifted the broken-down car by its front wheels.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "wrecker-ex2.mp3",
+  "text": "A heavy wrecker can recover an overturned lorry.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "snatch-word.mp3",
+  "text": "snatch",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "snatch-ex1.mp3",
+  "text": "A snatch block lets the winch pull the stranded car from a better angle.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "snatch-ex2.mp3",
+  "text": "He snatched the rope before it slid off the hook.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stabilizer-word.mp3",
+  "text": "stabilizer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stabilizer-ex1.mp3",
+  "text": "The rear stabilizer legs press on the road so the truck stays steady while lifting.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stabilizer-ex2.mp3",
+  "text": "Some ships use stabilizers to reduce rolling in rough seas.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stranded-word.mp3",
+  "text": "stranded",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stranded-ex1.mp3",
+  "text": "The tow truck was sent to help a stranded driver on the motorway.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stranded-ex2.mp3",
+  "text": "Stranded passengers waited for the next train.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "recovery-word.mp3",
+  "text": "recovery",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "recovery-ex1.mp3",
+  "text": "The boom and winch are used for recovery when a car has left the road.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "recovery-ex2.mp3",
+  "text": "Data recovery can restore files from a damaged disk.",
+  "voice": "en-US-GuyNeural"
  }
 ]

@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -10555,3 +10555,90 @@ function paintMotorGrader(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintMotorGrader.cols = [0.40, 0.32, 0.28];
 export const makeMotorGraderHud = () => makeHud("motorGrader", "grader-hud", "🚜", "Hide / show diagram", paintMotorGrader);
+
+// ── v96: Tow Truck HUD ──
+export const TOW_T = 36;
+export const TOW_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function towState(t) {
+  const tc = ((t % TOW_T) + TOW_T) % TOW_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const lights = ph === 0 ? sm(0.05, 0.3, u) : 1;
+  const spade = ph === 1 ? sm(0.1, 0.85, u) : ph > 1 ? 1 : 0;
+  const ulDown = ph === 2 ? sm(0.05, 0.45, u) : ph > 2 ? 1 : 0;
+  const ulExt = ph === 2 ? sm(0.4, 0.95, u) : ph > 2 ? 1 : 0;
+  const arms = ph === 3 ? sm(0.1, 0.85, u) : ph > 3 ? 1 : 0;
+  const ulLift = ph === 4 ? sm(0.1, 0.9, u) : ph > 4 ? 1 : 0;
+  const carLift = ulLift;
+  const boom = ph === 5 ? sm(0.05, 0.6, u) : 0;
+  const boomExt = ph === 5 ? sm(0.4, 0.9, u) : 0;
+  const hookUp = ph === 5 ? 1 - sm(0.3, 0.9, u) * 0.0 : 1;
+  const load = ulLift * 0.9;
+  return { tc, ph, u, lights, spade, ulDown, ulExt, arms, ulLift, carLift, boom, boomExt, hookUp, load };
+}
+const TOW_TXT = {
+  "zh-TW": { t0: "側視：托臂與故障車", t1: "托舉高度與負荷", s0: "抵達並開啟警示燈", s1: "後支撐腳撐地", s2: "托臂伸出並放下", s3: "L 型輪架托住前輪", s4: "托臂抬起故障車", s5: "吊臂、絞盤與吊鉤" },
+  en: { t0: "Side View · Underlift & Car", t1: "Lift Height & Load", s0: "LIGHT BAR ON", s1: "SPADES DOWN", s2: "UNDERLIFT OUT", s3: "L-ARMS CRADLE", s4: "CAR LIFTED", s5: "BOOM & WINCH" },
+  id: { t0: "Tampak Samping · Lengan & Mobil", t1: "Tinggi Angkat & Beban", s0: "LAMPU PERINGATAN", s1: "KAKI PENOPANG", s2: "LENGAN KELUAR", s3: "LENGAN-L", s4: "MOBIL TERANGKAT", s5: "BOOM & WINCH" },
+  ja: { t0: "側面図・アンダーリフトと故障車", t1: "持ち上げ高さと荷重", s0: "警告灯を点灯", s1: "後部スパッツ接地", s2: "アンダーリフト伸長", s3: "L アームで前輪保持", s4: "故障車を持ち上げ", s5: "ブームとウインチ" },
+  fr: { t0: "Vue de côté · Bras & voiture", t1: "Hauteur de levage & charge", s0: "GYROPHARES", s1: "BÊCHES AU SOL", s2: "BRAS SORTI", s3: "BRAS EN L", s4: "VOITURE LEVÉE", s5: "FLÈCHE & TREUIL" },
+};
+function paintTowTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TOW_TXT[lg] || TOW_TXT.en, S = towState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 2 && st <= 4, T.t0, fs);
+  frame(1, st === 4 || st === 5, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+  // Col 0: side view of wrecker and towed car
+  {
+    const [a, b] = cols[0], w = b - a - 12, gy = H - 22;
+    const sc = Math.min(w / 250, (H - 50) / 90);
+    const cx = a + (b - a) * 0.5 + 40 * sc;
+    g.fillStyle = "#9ca3af"; g.fillRect(a + 6, gy, w, 3);
+    // truck
+    g.fillStyle = "#d62828"; g.fillRect(cx - 10 * sc, gy - 62 * sc, 40 * sc, 34 * sc);   // cab
+    g.fillStyle = "#bae6fd"; g.fillRect(cx + 14 * sc, gy - 58 * sc, 14 * sc, 14 * sc);
+    g.fillStyle = "#b91c1c"; g.fillRect(cx - 80 * sc, gy - 50 * sc, 70 * sc, 22 * sc);  // body
+    g.fillStyle = "#f59e0b"; if (S.lights > 0.1) g.fillRect(cx + 2 * sc, gy - 68 * sc, 20 * sc, 5 * sc);
+    for (const x of [cx + 12 * sc, cx - 62 * sc]) { g.fillStyle = "#27272a"; g.beginPath(); g.arc(x, gy - 13 * sc, 13 * sc, 0, Math.PI * 2); g.fill(); g.fillStyle = "#9ca3af"; g.beginPath(); g.arc(x, gy - 13 * sc, 6 * sc, 0, Math.PI * 2); g.fill(); }
+    // spades
+    g.fillStyle = S.spade > 0.1 ? "#f2b705" : "#a16207"; g.fillRect(cx - 80 * sc, gy - 30 * sc, 6 * sc, (12 + 18 * S.spade) * sc);
+    // boom
+    g.save(); g.translate(cx - 40 * sc, gy - 62 * sc); g.rotate(-(0.1 + S.boom * 0.55));
+    g.fillStyle = "#f2b705"; g.fillRect(-(60 + S.boomExt * 18) * sc, -4 * sc, (60 + S.boomExt * 18) * sc, 8 * sc);
+    g.restore();
+    // underlift
+    const tilt = -0.20 * S.ulDown + 0.16 * S.ulLift;
+    g.save(); g.translate(cx - 84 * sc, gy - 22 * sc); g.rotate(-tilt);
+    g.fillStyle = "#ea580c"; g.fillRect(-(50 + S.ulExt * 14) * sc, -3 * sc, (50 + S.ulExt * 14) * sc, 6 * sc);
+    g.restore();
+    // towed car
+    const carRear = cx - 190 * sc;
+    g.save(); g.translate(carRear, gy - 8 * sc); g.rotate(S.carLift * 0.13);
+    g.fillStyle = "#2563eb"; g.fillRect(0, -18 * sc, 86 * sc, 14 * sc);
+    g.fillRect(18 * sc, -32 * sc, 42 * sc, 14 * sc);
+    for (const x of [12 * sc, 72 * sc]) { g.fillStyle = "#27272a"; g.beginPath(); g.arc(x, -7 * sc + 0, 7 * sc, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+    fit(st >= 4 ? "lift " + (S.ulLift * 0.45).toFixed(2) + " m" : "ready", cx - 40 * sc, H - 6, w, fs2, true, "center", "#b45309");
+  }
+  // Col 1: lift height curve
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = 26, bot = H - 20, h = Math.max(24, bot - top);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const X = (t) => x0 + (t / 36) * w;
+    g.strokeStyle = "#0ea5e9"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - towState(t).carLift * 0.8 * h - 2; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+    g.stroke();
+    g.strokeStyle = "#ea580c"; g.lineWidth = 1.2; g.beginPath();
+    for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - towState(t).load * 0.6 * h - 2; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+    g.stroke();
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(S.tc), top); g.lineTo(X(S.tc), bot); g.stroke();
+    fit((S.carLift * 0.45).toFixed(2) + " m", x0, H - 6, w * 0.48, fs2, true, "left", "#0ea5e9");
+    fit((S.load * 1.4).toFixed(1) + " t", x0 + w, H - 6, w * 0.5, fs2, true, "right", "#ea580c");
+  }
+  stagePanel26(g, cols, H, small, st, ["#f59e0b", "#0284c7", "#16a34a", "#ea580c", "#0ea5e9", "#dc2626"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintTowTruck.cols = [0.40, 0.32, 0.28];
+export const makeTowTruckHud = () => makeHud("towTruck", "tow-hud", "🛻", "Hide / show diagram", paintTowTruck);

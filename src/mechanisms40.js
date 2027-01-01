@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -5698,6 +5698,345 @@ export function buildMotorGrader() {
       pitchG.rotation.z = S.pitch * 0.30;
       scarG.position.y = -S.scar * 0.22;
       ripBeam.position.y = -S.rip * 0.30;
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 26);
+      hud.draw(p);
+    },
+  };
+}
+
+// ── v96: Roadside Recovery Tow Truck (道路救援拖吊車 — integrated wrecker, Jerr-Dan / Miller style) ──
+export function buildTowTruck() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.15;
+  const RG = new THREE.Group();
+  RG.scale.setScalar(SC);
+  root.add(RG);
+  const M = {
+    red:     new THREE.MeshStandardMaterial({ color: 0xd62828, roughness: 0.34, metalness: 0.25 }),
+    redD:    new THREE.MeshStandardMaterial({ color: 0x9f1d1d, roughness: 0.40, metalness: 0.25 }),
+    white:   new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.40, metalness: 0.15 }),
+    yellow:  new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.36, metalness: 0.22 }),
+    dark:    new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.62, metalness: 0.30 }),
+    black:   new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.80, metalness: 0.10 }),
+    frame:   new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.55, metalness: 0.45 }),
+    steel:   new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.32, metalness: 0.78 }),
+    chrome:  new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.14, metalness: 0.92 }),
+    blue:    new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.32, metalness: 0.42 }),
+    orange:  new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.36, metalness: 0.30 }),
+    rubber:  new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.92, metalness: 0.02 }),
+    glass:   new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.10, metalness: 0.15, transparent: true, opacity: 0.45 }),
+    lamp:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.10, emissive: 0xf59e0b, emissiveIntensity: 0.2 }),
+    rope:    new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.45, metalness: 0.70 }),
+    car:     new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.30, metalness: 0.35 }),
+    carD:    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.34, metalness: 0.35 }),
+    seat:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.80, metalness: 0.05 }),
+    road:    new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.96, metalness: 0.02 }),
+  };
+  const reg = (k, parent) => { const g = K.group(k); parent.add(g); return g; };
+  const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const bx = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const cy = (r, h, s = 24) => new THREE.CylinderGeometry(r, r, h, s);
+  const bolt = (parent, x, y, z, axis = "z", r = 0.035) => { const b = mesh(cy(r, 0.03, 6), M.steel, parent, x, y, z); if (axis === "z") b.rotation.x = Math.PI / 2; else if (axis === "x") b.rotation.z = Math.PI / 2; return b; };
+  const rod = (parent, mat, a, b, r, seg = 12) => {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B);
+    const m = mesh(cy(r, L, seg), mat, parent);
+    m.position.copy(A).add(B).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+    return m;
+  };
+  // hydraulic cylinder: barrel group at A, rod group at B (re-aimed every frame by place)
+  const hydCyl = (parent, a, b, r = 0.07) => {
+    const barrelG = new THREE.Group(); parent.add(barrelG);
+    const rodG = new THREE.Group(); parent.add(rodG);
+    const L = new THREE.Vector3(...a).distanceTo(new THREE.Vector3(...b));
+    mesh(cy(r, L * 0.62, 18), M.blue, barrelG, 0, L * 0.31, 0);
+    mesh(cy(r * 1.18, 0.06, 18), M.dark, barrelG, 0, L * 0.62, 0);
+    const eye = mesh(cy(r * 0.9, r * 2.2, 14), M.dark, barrelG, 0, -0.04, 0); eye.rotation.x = Math.PI / 2;
+    const pin = mesh(cy(r * 0.38, r * 3.0, 10), M.chrome, barrelG, 0, -0.04, 0); pin.rotation.x = Math.PI / 2;
+    mesh(cy(r * 0.48, L * 0.95, 14), M.chrome, rodG, 0, -L * 0.47, 0);
+    const eye2 = mesh(cy(r * 0.85, r * 2.2, 14), M.dark, rodG, 0, 0, 0); eye2.rotation.x = Math.PI / 2;
+    const pin2 = mesh(cy(r * 0.36, r * 3.0, 10), M.chrome, rodG, 0, 0, 0); pin2.rotation.x = Math.PI / 2;
+    const place = (A, B) => {
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+      barrelG.position.copy(A); barrelG.quaternion.copy(q);
+      rodG.position.copy(B); rodG.quaternion.copy(q);
+    };
+    place(new THREE.Vector3(...a), new THREE.Vector3(...b));
+    return { place };
+  };
+  const wheel = (parent, r, w, rimMat = M.steel) => {
+    const g = new THREE.Group(); parent.add(g);
+    const tire = mesh(cy(r, w, 30), M.rubber, g); tire.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; const lug = mesh(bx(0.07, 0.05, w * 0.86), M.black, g, Math.cos(a) * (r + 0.005), Math.sin(a) * (r + 0.005), 0); lug.rotation.z = a + 0.5; }
+    for (const s of [-1, 1]) {
+      const rim = mesh(cy(r * 0.60, 0.04, 26), rimMat, g, 0, 0, s * (w / 2 + 0.004)); rim.rotation.x = Math.PI / 2;
+      const hub = mesh(cy(r * 0.20, 0.08, 16), M.chrome, g, 0, 0, s * (w / 2 + 0.04)); hub.rotation.x = Math.PI / 2;
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; bolt(g, Math.cos(a) * r * 0.34, Math.sin(a) * r * 0.34, s * (w / 2 + 0.035), "z", 0.026); }
+    }
+    return g;
+  };
+
+  // road (scenery, not clickable)
+  mesh(bx(13.0, 0.04, 4.6), M.road, RG, -1.2, -0.02, 0);
+
+  const WR = 0.50;   // truck wheel radius
+  const FZ = 1.00;   // wheel z
+
+  // ── chassis + cab ──
+  const chG = reg("chassisCab", RG);
+  for (const s of [-1, 1]) mesh(bx(6.6, 0.26, 0.12), M.frame, chG, 0.55, 0.78, s * 0.42);
+  for (const x of [-2.2, -0.6, 1.0, 2.6]) mesh(bx(0.10, 0.10, 0.84), M.frame, chG, x, 0.78, 0);
+  // front axle & rear axle
+  for (const [x, dual] of [[2.95, false], [-1.55, true]]) {
+    const ax = mesh(cy(0.09, 2.0, 14), M.frame, chG, x, WR, 0); ax.rotation.x = Math.PI / 2;
+    mesh(bx(0.30, 0.26, 0.34), M.frame, chG, x, WR, 0);
+    for (const s of [-1, 1]) {
+      const wg = new THREE.Group(); wg.position.set(x, WR, s * (dual ? 0.86 : 0.98)); chG.add(wg);
+      wheel(wg, WR, 0.30);
+      if (dual) { const wg2 = new THREE.Group(); wg2.position.set(x, WR, s * 1.18); chG.add(wg2); wheel(wg2, WR, 0.30); }
+      // leaf springs
+      mesh(bx(1.10, 0.06, 0.10), M.dark, chG, x, WR + 0.16, s * 0.42);
+      mesh(bx(0.90, 0.05, 0.10), M.dark, chG, x, WR + 0.10, s * 0.42);
+    }
+  }
+  // cab
+  mesh(bx(1.70, 1.30, 2.10), M.red, chG, 2.75, 1.62, 0);
+  mesh(bx(1.72, 0.10, 2.12), M.redD, chG, 2.75, 2.30, 0);
+  mesh(bx(0.04, 0.70, 1.80), M.glass, chG, 3.61, 1.92, 0);          // windscreen
+  for (const s of [-1, 1]) {
+    mesh(bx(1.00, 0.62, 0.03), M.glass, chG, 2.85, 1.92, s * 1.06);
+    mesh(bx(0.10, 0.16, 0.10), M.dark, chG, 2.30, 2.05, s * 1.14);  // mirror arm
+    mesh(bx(0.06, 0.30, 0.16), M.dark, chG, 2.30, 1.92, s * 1.22);
+    mesh(bx(0.70, 0.05, 0.30), M.steel, chG, 2.10, 0.92, s * 1.02); // step
+  }
+  mesh(bx(0.16, 0.36, 2.10), M.chrome, chG, 3.66, 0.78, 0);         // front bumper
+  for (const s of [-1, 1]) mesh(bx(0.05, 0.20, 0.34), M.white, chG, 3.62, 1.20, s * 0.78); // headlamps
+  mesh(bx(0.04, 0.40, 1.10), M.dark, chG, 3.62, 1.50, 0);           // grille
+  mesh(bx(0.50, 0.50, 0.50), M.seat, chG, 2.55, 1.30, 0.50);
+
+  // ── light bar ──
+  const lbG = reg("lightBar", chG);
+  mesh(bx(0.30, 0.06, 1.50), M.dark, lbG, 2.75, 2.39, 0);
+  const lamps = [];
+  for (let i = 0; i < 6; i++) { const l = mesh(bx(0.24, 0.12, 0.21), M.lamp, lbG, 2.75, 2.47, -0.62 + i * 0.25); lamps.push(l); }
+  for (const s of [-1, 1]) mesh(bx(0.06, 0.10, 0.06), M.dark, lbG, 2.75, 2.36, s * 0.62);
+
+  // ── body with toolboxes ──
+  const bodyG = reg("bodyToolboxes", RG);
+  for (const s of [-1, 1]) {
+    mesh(bx(3.70, 1.05, 0.62), M.red, bodyG, 0.05, 1.45, s * 0.78);
+    mesh(bx(3.74, 0.06, 0.66), M.white, bodyG, 0.05, 1.99, s * 0.78);
+    // compartment doors with handles & hinges
+    for (let i = 0; i < 3; i++) {
+      const dx = -1.25 + i * 1.25;
+      mesh(bx(1.08, 0.82, 0.02), M.redD, bodyG, dx, 1.45, s * 1.10);
+      mesh(bx(0.16, 0.05, 0.04), M.chrome, bodyG, dx + 0.36, 1.50, s * 1.12);
+      for (const hy of [1.18, 1.72]) mesh(bx(0.05, 0.10, 0.04), M.steel, bodyG, dx - 0.50, hy, s * 1.12);
+    }
+    // mud flaps behind rear wheels
+    mesh(bx(0.03, 0.40, 0.60), M.black, bodyG, -2.25, 0.40, s * 1.02);
+  }
+  mesh(bx(3.70, 0.08, 0.96), M.dark, bodyG, 0.05, 1.94, 0);          // deck between boxes
+  mesh(bx(0.10, 0.90, 2.10), M.red, bodyG, 1.86, 1.40, 0);           // front bulkhead behind cab
+  // tail panel with lights
+  mesh(bx(0.10, 0.60, 2.16), M.redD, bodyG, -1.82, 1.30, 0);
+  for (const s of [-1, 1]) { mesh(bx(0.03, 0.16, 0.30), M.lamp, bodyG, -1.88, 1.40, s * 0.82); }
+
+  // ── boom pedestal, winch & boom ──
+  const pedX = -0.55;
+  mesh(bx(0.70, 0.70, 0.90), M.redD, bodyG, pedX, 2.30, 0);
+  for (const s of [-1, 1]) for (const dx of [-0.25, 0.25]) bolt(bodyG, pedX + dx, 1.98, s * 0.40, "y", 0.03);
+
+  // winch: drum between two side plates on the pedestal, hydraulic motor
+  const winG = reg("winch", RG);
+  const winX = -0.25, winY = 2.78;
+  for (const s of [-1, 1]) { mesh(bx(0.46, 0.50, 0.06), M.frame, winG, winX, winY, s * 0.34); }
+  const drumSpin = new THREE.Group(); drumSpin.position.set(winX, winY, 0); winG.add(drumSpin);
+  const drum = mesh(cy(0.17, 0.56, 24), M.steel, drumSpin); drum.rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) { const fl = mesh(cy(0.27, 0.04, 24), M.dark, drumSpin, 0, 0, s * 0.29); fl.rotation.x = Math.PI / 2; }
+  for (let i = 0; i < 7; i++) { const t = mesh(new THREE.TorusGeometry(0.19, 0.018, 6, 24), M.rope, drumSpin, 0, 0, -0.24 + i * 0.08); }
+  const shaft = mesh(cy(0.05, 0.86, 12), M.chrome, winG, winX, winY, 0); shaft.rotation.x = Math.PI / 2;
+  const wm = mesh(cy(0.12, 0.24, 16), M.blue, winG, winX, winY, 0.50); wm.rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) bolt(winG, winX - 0.16 + i * 0.11, winY + 0.20, s * 0.38, "z", 0.02);
+
+  // boom: pivot at pedestal top, elevation about z; telescoping second stage
+  const boomG = reg("boom", RG);
+  const pivX = -0.75, pivY = 2.72;
+  const boomPiv = new THREE.Group(); boomPiv.position.set(pivX, pivY, 0); boomG.add(boomPiv);
+  const pivotPin = mesh(cy(0.07, 0.80, 14), M.chrome, boomG, pivX, pivY, 0); pivotPin.rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) { const brg = mesh(cy(0.13, 0.08, 18), M.dark, boomG, pivX, pivY, s * 0.36); brg.rotation.x = Math.PI / 2; }
+  // boom local axis: along -x (rearward) when stowed horizontal
+  const base = mesh(bx(2.30, 0.30, 0.34), M.yellow, boomPiv, -1.05, 0, 0);
+  mesh(bx(0.40, 0.36, 0.40), M.yellowD || M.yellow, boomPiv, -0.10, 0, 0);
+  const tele = new THREE.Group(); boomPiv.add(tele);
+  mesh(bx(1.70, 0.22, 0.25), M.yellow, tele, -2.55, 0, 0);
+  // boom head with sheave
+  const headG = new THREE.Group(); tele.add(headG); headG.position.set(-3.45, 0, 0);
+  for (const s of [-1, 1]) mesh(bx(0.34, 0.40, 0.04), M.frame, headG, 0, -0.06, s * 0.15);
+  const sheave = mesh(cy(0.14, 0.06, 22), M.steel, headG, 0, -0.10, 0); sheave.rotation.x = Math.PI / 2;
+  const shPin = mesh(cy(0.035, 0.36, 10), M.chrome, headG, 0, -0.10, 0); shPin.rotation.x = Math.PI / 2;
+
+  // boom lift cylinders from body to underside of boom
+  const cylG = reg("boomCyls", RG);
+  const boomCyls = [-1, 1].map((s) => hydCyl(cylG, [-1.75, 1.98, s * 0.30], [-1.95, 2.62, s * 0.30], 0.065));
+  for (const s of [-1, 1]) mesh(bx(0.16, 0.14, 0.12), M.frame, cylG, -1.75, 1.96, s * 0.30);
+
+  // wire rope: winch -> along boom top -> over sheave -> down to hook block
+  const ropeG = reg("wireRope", RG);
+  const ropeSegs = [0, 1, 2].map(() => mesh(cy(0.018, 1, 8), M.rope, ropeG));
+  const placeRope = (m, A, B) => { const L = A.distanceTo(B); m.scale.set(1, L, 1); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); };
+
+  // hook / snatch block hanging from boom head
+  const hookG = reg("hookBlock", RG);
+  const block = new THREE.Group(); hookG.add(block);
+  for (const s of [-1, 1]) mesh(bx(0.05, 0.34, 0.22), M.orange, block, 0, 0, s * 0.08);
+  const bsh = mesh(cy(0.11, 0.08, 20), M.steel, block); bsh.rotation.x = Math.PI / 2;
+  mesh(cy(0.04, 0.10, 12), M.steel, block, 0, -0.22, 0);
+  const hook = mesh(new THREE.TorusGeometry(0.10, 0.03, 8, 20, Math.PI * 1.5), M.steel, block, 0.02, -0.36, 0);
+  hook.rotation.z = -Math.PI * 0.75;
+
+  // ── underlift (wheel-lift) ──
+  const undG = reg("underlift", RG);
+  // tilt housing under the tail
+  mesh(bx(0.70, 0.30, 0.60), M.frame, undG, -2.10, 0.62, 0);
+  const tiltPiv = new THREE.Group(); tiltPiv.position.set(-2.25, 0.58, 0); undG.add(tiltPiv);
+  const tpin = mesh(cy(0.05, 0.70, 12), M.chrome, undG, -2.25, 0.58, 0); tpin.rotation.x = Math.PI / 2;
+  mesh(bx(1.30, 0.20, 0.26), M.orange, tiltPiv, -0.65, 0, 0);          // outer tube
+  const ustage = new THREE.Group(); tiltPiv.add(ustage);
+  mesh(bx(1.20, 0.15, 0.19), M.steel, ustage, -1.55, 0, 0);            // inner telescoping tube
+  const crossX = -2.20;
+  const cross = new THREE.Group(); ustage.add(cross); cross.position.set(crossX, 0, 0);
+  mesh(bx(0.22, 0.18, 0.70), M.orange, cross, 0, 0, 0);                // crossbar pivot block
+  const tiltCyl = hydCyl(undG, [-1.95, 0.92, 0], [-2.95, 0.50, 0], 0.055);
+
+  // wheel grids: L-arms on the crossbar, slide out sideways
+  const gridG = reg("wheelGrids", cross);
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const slide = new THREE.Group(); gridG.add(slide);
+    mesh(bx(0.16, 0.13, 0.80), M.steel, slide, 0, 0, s * 0.62);         // sliding arm
+    const L = new THREE.Group(); slide.add(L); L.position.set(0, 0, s * 1.00);
+    mesh(bx(0.14, 0.14, 0.12), M.orange, L, 0, 0, 0);
+    // L-arm: rearward receiver that cradles the tyre
+    mesh(bx(0.62, 0.10, 0.12), M.orange, L, -0.30, -0.02, s * 0.02);
+    mesh(bx(0.10, 0.26, 0.12), M.orange, L, -0.58, 0.08, s * 0.02);
+    // strap ratchet
+    mesh(bx(0.10, 0.10, 0.08), M.dark, L, -0.20, 0.08, s * 0.02);
+    arms.push({ slide, s });
+  }
+
+  // ── rear stabilizers / spades ──
+  const stabG = reg("stabilizers", RG);
+  const spades = [];
+  for (const s of [-1, 1]) {
+    mesh(bx(0.30, 0.50, 0.26), M.frame, stabG, -1.95, 0.95, s * 0.98);
+    const leg = new THREE.Group(); stabG.add(leg); leg.position.set(-1.95, 1.15, s * 0.98);
+    mesh(bx(0.20, 0.80, 0.18), M.yellow, leg, 0, -0.40, 0);
+    const inner = new THREE.Group(); leg.add(inner);
+    mesh(bx(0.14, 0.60, 0.12), M.steel, inner, 0, -0.70, 0);
+    mesh(bx(0.36, 0.06, 0.30), M.dark, inner, 0, -1.02, 0);            // foot pad
+    spades.push({ leg, inner, s });
+    for (let i = 0; i < 4; i++) bolt(stabG, -2.06 + (i % 2) * 0.22, 0.80 + Math.floor(i / 2) * 0.30, s * 1.12, "z", 0.022);
+  }
+
+  // ── towed car ──
+  const carG = reg("towedCar", RG);
+  const carPiv = new THREE.Group(); RG.add(carPiv);   // pivot holder (not a part)
+  carG.removeFromParent(); carPiv.add(carG);
+  const carRearX = -8.05;                              // rear axle x
+  carPiv.position.set(carRearX, 0.32, 0);
+  const cwr = 0.32;
+  mesh(bx(3.90, 0.55, 1.70), M.car, carG, 1.55, 0.36, 0);             // body
+  mesh(bx(1.90, 0.55, 1.56), M.carD, carG, 1.45, 0.90, 0);            // cabin
+  mesh(bx(1.70, 0.42, 1.58), M.glass, carG, 1.45, 0.90, 0);
+  mesh(bx(1.94, 0.06, 1.58), M.car, carG, 1.45, 1.19, 0);
+  for (const s of [-1, 1]) mesh(bx(0.05, 0.12, 0.30), M.white, carG, 3.50, 0.42, s * 0.60);
+  mesh(bx(0.08, 0.16, 1.72), M.dark, carG, 3.52, 0.20, 0);
+  const carWheels = [];
+  for (const x of [0, 2.55]) for (const s of [-1, 1]) {
+    const wg = new THREE.Group(); wg.position.set(x, 0, s * 0.86); carG.add(wg);
+    carWheels.push(wheel(wg, cwr, 0.22, M.chrome));
+  }
+
+  RG.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+
+  // assign meshes to nearest registered part group
+  const partGroups = new Map();
+  for (const id of Object.keys(K.parts)) { const g = K.parts[id].obj; if (g) partGroups.set(g, id); }
+  RG.traverse((o) => {
+    if (!o.isMesh) return;
+    let q = o.parent, id = null;
+    while (q) { if (partGroups.has(q)) { id = partGroups.get(q); break; } q = q.parent; }
+    if (!id) return;
+    o.userData.part = id; o.userData.partId = id;
+    K.parts[id].meshes.push(o);
+  });
+
+  // step labels
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · ARRIVE & SWITCH ON LIGHT BAR", "#f59e0b", 0, 0.92, 0, 0.26),
+    mkLabel40(lbL, "2 · REAR SPADES BRACE THE TRUCK", "#0284c7", 0, 0.92, 0, 0.26),
+    mkLabel40(lbL, "3 · UNDERLIFT EXTENDS & LOWERS", "#16a34a", 0, 0.92, 0, 0.26),
+    mkLabel40(lbL, "4 · L-ARMS CRADLE THE FRONT WHEELS", "#ea580c", 0, 0.92, 0, 0.26),
+    mkLabel40(lbL, "5 · UNDERLIFT RAISES THE CAR", "#0ea5e9", 0, 0.92, 0, 0.26),
+    mkLabel40(lbL, "6 · BOOM, WINCH & HOOK FOR RECOVERY", "#dc2626", 0, 0.92, 0, 0.26),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+  const hud = makeTowTruckHud();
+  const CAMS = [0, 1, 2, 3, 4, 5].map((i) => (i === 5 ? [[-0.30, 0.62, 0], 1.46, [0.55, 0.38, 1.0]] : [[-0.30, 0.24, 0], 1.36, [0.55, 0.38, 1.0]]));
+  const MCAMS = [0, 1, 2, 3, 4, 5].map(() => [[-0.30, 0.30, 0], 0.70, [0.55, 0.38, 1.0]]);
+
+  const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+  return {
+    K, deskLift: 0.10, deskZoom: 1.45, mobZoom: 1.0, stepBox: 1.7, closeup: "underlift", closeDir: [0.55, 0.38, 1.0], steps: TOW_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      chassisCab: [0.30, -0.10, 0.30], lightBar: [0.20, 0.50, 0], bodyToolboxes: [0.0, 0.30, 0.45], winch: [0.10, 0.55, -0.30],
+      boom: [-0.30, 0.50, 0.10], boomCyls: [-0.10, 0.20, 0.50], wireRope: [-0.30, 0.30, -0.40], hookBlock: [-0.45, -0.10, -0.45],
+      underlift: [-0.30, -0.30, 0.20], wheelGrids: [-0.45, -0.30, 0.40], stabilizers: [-0.10, -0.30, -0.50], towedCar: [-0.50, 0.10, 0],
+    },
+    animate(t) {
+      const p = ((t % TOW_T) + TOW_T) % TOW_T;
+      const S = towState(p);
+      // light bar flash
+      lamps.forEach((l, i) => { l.material = M.lamp; l.visible = true; l.scale.y = S.lights ? (Math.sin(S.tc * 14 + i * 1.3) > 0 ? 1 : 0.7) : 0.85; });
+      // stabilizers extend down
+      for (const sp of spades) sp.inner.position.y = -S.spade * 0.30;
+      // underlift: tilt down to reach under car, extend, then lift
+      const tilt = -0.20 * S.ulDown + 0.16 * S.ulLift;
+      tiltPiv.rotation.z = tilt;
+      ustage.position.x = -S.ulExt * 0.55;
+      for (const a of arms) a.slide.position.z = a.s * S.arms * 0.22;
+      // towed car: pivot about rear axle when lifted
+      carPiv.rotation.z = -S.carLift * 0.13;
+      // boom elevation & telescope
+      const elev = 0.10 + S.boom * 0.55;
+      boomPiv.rotation.z = -elev;
+      tele.position.x = -S.boomExt * 0.70;
+      drumSpin.rotation.z = S.tc * 1.2 * (S.ph === 5 ? 1 : 0.1);
+      // boom cylinders follow
+      // boom-local point -> truck coordinates (boomPiv rotation about z only)
+      const bcz = Math.cos(boomPiv.rotation.z), bsz = Math.sin(boomPiv.rotation.z);
+      const bp = (x, y, z = 0) => new THREE.Vector3(pivX + x * bcz - y * bsz, pivY + x * bsz + y * bcz, z);
+      for (const s of [-1, 1]) {
+        const A = new THREE.Vector3(-1.75, 1.98, s * 0.30);
+        const B = bp(-1.20, -0.16, s * 0.30);
+        boomCyls[s === -1 ? 0 : 1].place(A, B);
+      }
+      // rope path
+      const hx = -3.45 + tele.position.x;
+      const top0 = new THREE.Vector3(winX, winY + 0.20, 0);
+      const headW = bp(hx, 0.12);
+      const sheW = bp(hx, -0.10);
+      const drop = 0.55 + (1 - S.hookUp) * 0.9;
+      block.position.set(sheW.x, sheW.y - drop, 0);
+      placeRope(ropeSegs[0], top0, headW);
+      placeRope(ropeSegs[1], headW, new THREE.Vector3(sheW.x, sheW.y - drop + 0.12, 0));
+      placeRope(ropeSegs[2], sheW, sheW);
+      ropeSegs[2].visible = false;
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph, 26);
       hud.draw(p);
