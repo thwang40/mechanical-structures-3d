@@ -7808,6 +7808,7 @@ export const HUD_REGISTRY = {
   excavator: makeExcavatorHud,
   bulldozer: makeDozerHud,
   forklift: makeForkliftHud,
+  dumpTruck: makeDumpHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -9673,3 +9674,160 @@ function paintForklift(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintForklift.cols = [0.40, 0.32, 0.28];
 export const makeForkliftHud = () => makeHud("forklift", "forklift-hud", "🏗️", "Hide / show diagram", paintForklift);
+
+
+// ═══════════════ v89: Dump Truck / Rear Tipper (傾卸車・砂石車) HUD ═══════════════
+export const DUMP_T = 36, DUMP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function dumpState(t) {
+  const tc = ((t % DUMP_T) + DUMP_T) % DUMP_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+  let tip = 0, pressure = 12, latchOpen = 0, gravelIn = 1, gravelOut = 0, tarpClosed = 0, ptoSpin = 0, loadFill = 1;
+  if (ph === 0) {
+    // Step 1: tarp retracts open, gravel fills into body
+    tarpClosed = 0.25 * (1 - sm(u * 2));
+    loadFill = 0.18 + 0.82 * sm(u);
+    gravelIn = loadFill;
+    pressure = 12;
+  } else if (ph === 1) {
+    // Step 2: PTO engages & pump pressurizes hoist circuit up to 165 bar
+    ptoSpin = 1;
+    pressure = 12 + 153 * sm(u);
+    tip = 0.04 * sm(Math.max(0, (u - 0.65) / 0.35));
+    gravelIn = 1;
+  } else if (ph === 2) {
+    // Step 3: 4-stage telescopic hoist extends sequentially (0.04 -> 0.56 of 48 deg)
+    ptoSpin = 1;
+    tip = 0.04 + 0.52 * sm(u);
+    pressure = 165 + 24 * Math.sin(u * Math.PI);
+    gravelIn = 1;
+  } else if (ph === 3) {
+    // Step 4: body pivots at rear hinge to 48 deg, tailgate unlatches & swings open
+    ptoSpin = 1;
+    tip = 0.56 + 0.44 * sm(u);
+    latchOpen = sm((u - 0.15) / 0.65);
+    pressure = 185 - 28 * sm(u);
+    gravelIn = 1 - 0.14 * sm(Math.max(0, (u - 0.6) / 0.4));
+    gravelOut = 0.14 * sm(Math.max(0, (u - 0.6) / 0.4));
+  } else if (ph === 4) {
+    // Step 5: peak 48 deg angle — gravel slides out onto ground pile
+    ptoSpin = 0.4;
+    tip = 1;
+    latchOpen = 1;
+    pressure = 157 - 72 * sm(u);
+    const slide = sm(u);
+    gravelIn = Math.max(0.02, 0.86 * (1 - slide));
+    gravelOut = 0.14 + 0.86 * slide;
+  } else {
+    // Step 6: valve returns oil, body lowers smoothly, tailgate latches, tarp closes
+    ptoSpin = 0;
+    tip = 1 - sm(u / 0.78);
+    latchOpen = Math.max(0, 1 - sm((u - 0.55) / 0.25));
+    pressure = 85 * (1 - sm(u / 0.5)) + 12;
+    gravelIn = 0.02;
+    gravelOut = Math.max(0, 1 - sm((u - 0.65) / 0.35));
+    tarpClosed = sm(Math.max(0, (u - 0.76) / 0.24));
+  }
+  const tipDeg = tip * 48;
+  return { tc, ph, u, tip, tipDeg, pressure, latchOpen, gravelIn, gravelOut, tarpClosed, ptoSpin, loadFill };
+}
+const DUMP_TXT = {
+  en: {
+    t0: "Rear Hinge · 4-Stage Hoist", t1: "Tip Angle & Hoist Pressure",
+    s0: "LOAD GRAVEL", s1: "PTO PRESSURIZE", s2: "TELESCOPIC EXTEND", s3: "PIVOT & UNLATCH", s4: "48° DUMP SLIDE", s5: "LOWER & LATCH",
+  },
+  "zh-TW": {
+    t0: "車尾樞軸・四節舉升缸", t1: "舉斗傾角與液壓壓力",
+    s0: "裝載砂石入斗", s1: "PTO 泵浦加壓", s2: "四節伸縮頂升", s3: "樞軸翻揚開門", s4: "48° 砂石滑落", s5: "回油降斗鎖門",
+  },
+  id: {
+    t0: "Engsel · Silinder 4 Tahap", t1: "Sudut Jungkit & Tekanan Oli",
+    s0: "MUAT KERIKIL", s1: "PTO TEKAN OLI", s2: "TELESKOPIK NAIK", s3: "PUTAR & BUKA", s4: "48° TUANG BATU", s5: "TURUN & KUNCI",
+  },
+  ja: {
+    t0: "後端ヒンジ・4段ホイスト", t1: "ダンプ角・油圧圧力",
+    s0: "砕石積込", s1: "PTO加圧", s2: "4段伸縮上昇", s3: "傾倒・尾門開放", s4: "48° 排出滑落", s5: "戻油下降・施錠",
+  },
+  fr: {
+    t0: "Pivot arrière · Vérin 4 étages", t1: "Angle benne & Pression huile",
+    s0: "CHARGER GRAVIER", s1: "PTO PRESSION", s2: "VÉRIN 4 ÉTAGES", s3: "PIVOT & PORTE", s4: "48° DÉCHARGE", s5: "DESCENTE & VERROU",
+  },
+};
+function paintDumpTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = DUMP_TXT[lg] || DUMP_TXT.en, S = dumpState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 2 && st <= 4, T.t0, fs);
+  frame(1, st === 1 || st === 2 || st === 3 || st === 4, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+
+  // Col 0: Live side-view schematic of 3-axle dump truck, rear hinge, 4-stage hoist, swinging gate
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, cx = a + (b - a) * 0.50, gy = H - 20;
+    const sc = Math.min(w / 165, (H - 42) / 86);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, gy); g.lineTo(x0 + w, gy); g.stroke();
+    const fx0 = cx - 56 * sc, fx1 = cx + 62 * sc, fy = gy - 15 * sc;
+    g.fillStyle = "#334155"; g.fillRect(fx0, fy, fx1 - fx0, 5.2 * sc);
+    // Cab (right side, +X)
+    g.fillStyle = "#1d4ed8"; g.fillRect(cx + 28 * sc, fy - 27 * sc, 31 * sc, 27 * sc);
+    g.fillStyle = "#bae6fd"; g.fillRect(cx + 44 * sc, fy - 22 * sc, 12 * sc, 11 * sc);
+    // 3 axles
+    for (const x of [cx - 40 * sc, cx - 19 * sc, cx + 44 * sc]) {
+      g.fillStyle = "#111827"; g.beginPath(); g.arc(x, gy - 8.5 * sc, 8.5 * sc, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(x, gy - 8.5 * sc, 3.4 * sc, 0, Math.PI * 2); g.fill();
+    }
+    const px = cx - 50 * sc, py = fy;
+    const ang = -(S.tipDeg * Math.PI) / 180;
+    const bx = cx + 21 * sc, by = fy + 2 * sc;
+    const ux = px + 72 * sc * Math.cos(ang) - (-21 * sc) * Math.sin(ang);
+    const uy = py + 72 * sc * Math.sin(ang) + (-21 * sc) * Math.cos(ang);
+    g.strokeStyle = "#0ea5e9"; g.lineWidth = Math.max(2.2, 3.4 * sc);
+    g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + (ux - bx) * 0.45, by + (uy - by) * 0.45); g.stroke();
+    g.strokeStyle = "#94a3b8"; g.lineWidth = Math.max(1.5, 2.0 * sc);
+    g.beginPath(); g.moveTo(bx + (ux - bx) * 0.42, by + (uy - by) * 0.42); g.lineTo(ux, uy); g.stroke();
+    g.save(); g.translate(px, py); g.rotate(ang);
+    if (S.gravelIn > 0.04) {
+      g.fillStyle = "#a8a29e";
+      g.beginPath();
+      g.moveTo(4 * sc, -3 * sc);
+      g.lineTo(72 * sc, -3 * sc);
+      g.lineTo(64 * sc, -(6 + 22 * S.gravelIn) * sc);
+      g.lineTo(20 * sc, -(8 + 24 * S.gravelIn) * sc);
+      g.closePath(); g.fill();
+    }
+    g.fillStyle = "#f59e0b"; g.fillRect(0, -23 * sc, 76 * sc, 21 * sc);
+    g.fillStyle = "#d97706"; g.fillRect(72 * sc, -29 * sc, 19 * sc, 4 * sc);
+    g.save(); g.translate(2 * sc, -23 * sc); g.rotate(-ang * S.latchOpen);
+    g.fillStyle = "#ea580c"; g.fillRect(-3.4 * sc, 0, 3.4 * sc, 21 * sc);
+    g.restore();
+    g.restore();
+    if (S.gravelOut > 0.03) {
+      g.fillStyle = "#a8a29e";
+      g.beginPath();
+      g.moveTo(px - 32 * sc, gy);
+      g.quadraticCurveTo(px - 13 * sc, gy - 20 * S.gravelOut * sc, px + 4 * sc, gy);
+      g.closePath(); g.fill();
+    }
+    g.fillStyle = "#dc2626"; g.beginPath(); g.arc(px, py, 3.2 * sc, 0, Math.PI * 2); g.fill();
+    fit("● HINGE · " + Math.round(S.tipDeg) + "°", cx, H - 6, w, fs2 - 0.5, true, "center", "#d97706");
+  }
+
+  // Col 1: 36 s Dual Chart — Tip Angle & Hoist Pressure
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = 26, bot = H - 20, h = bot - top;
+    const X = (t) => x0 + (t / DUMP_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(dumpState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => s.tip, "#d97706");
+    line((s) => s.pressure / 210, "#0284c7");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(S.tc), top); g.lineTo(X(S.tc), bot); g.stroke();
+    fit(Math.round(S.tipDeg) + "° tip", x0, H - 6, w * 0.48, fs2, true, "left", "#d97706");
+    fit(Math.round(S.pressure) + " bar", x0 + w, H - 6, w * 0.50, fs2, true, "right", "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#16a34a", "#0284c7", "#0ea5e9", "#d97706", "#ea580c", "#dc2626"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintDumpTruck.cols = [0.40, 0.32, 0.28];
+export const makeDumpHud = () => makeHud("dumpTruck", "dump-hud", "🚚", "Hide / show diagram", paintDumpTruck);

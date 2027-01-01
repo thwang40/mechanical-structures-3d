@@ -13333,5 +13333,80 @@
   "file": "stacking-ex2.mp3",
   "text": "Tight rear-wheel steering lets a forklift maneuver cleanly during narrow-aisle stacking.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tipper-word.mp3",
+  "text": "tipper",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tipper-ex1.mp3",
+  "text": "A three-axle rear tipper raises its steel bed to nearly fifty degrees so crushed stone slides out cleanly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tipper-ex2.mp3",
+  "text": "Operators always park a tipper on firm, level ground before extending the telescopic hoist.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "subframe-word.mp3",
+  "text": "subframe",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "subframe-ex1.mp3",
+  "text": "The heavy steel subframe spreads rear hinge pivot forces evenly along both ladder frame rails.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "subframe-ex2.mp3",
+  "text": "Bolting the tipping cylinder cradle to a full-length subframe prevents the main chassis from twisting.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tarp-word.mp3",
+  "text": "tarp",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tarp-ex1.mp3",
+  "text": "The driver rolls the electric mesh tarp closed over the gravel mound before entering the highway.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tarp-ex2.mp3",
+  "text": "Always retract the front tarp roller fully before loading aggregate or tipping the steel body.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gravel-word.mp3",
+  "text": "gravel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gravel-ex1.mp3",
+  "text": "An excavator loads tons of washed river gravel evenly into the ribbed steel dump body.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gravel-ex2.mp3",
+  "text": "Once the tailgate unlatches at steep tilt, wet gravel slides swiftly out beneath the swinging gate.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ribbed-word.mp3",
+  "text": "ribbed",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ribbed-ex1.mp3",
+  "text": "The ribbed steel dump body resists flexing when an excavator drops tons of rock inside.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ribbed-ex2.mp3",
+  "text": "Vertical ribs welded along the dump sides let thinner wear plates carry heavy gravel loads.",
+  "voice": "en-US-GuyNeural"
  }
 ]
