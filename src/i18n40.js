@@ -2733,3 +2733,161 @@ MECHS.articulatingLadder = {
     ),
   },
 };
+
+// ── v94: Tandem Vibratory Road Roller (壓路機 — HAMM HD / BOMAG BW style) ──
+{
+  const cat = CATEGORIES.find((c) => c.id === "transport");
+  if (cat && !cat.mechanisms.includes("roadRoller")) cat.mechanisms.push("roadRoller");
+}
+MECHS.roadRoller = {
+  icon: "🚧", color: "#eab308",
+  name: L("Tandem Vibratory Road Roller", "雙鋼輪振動壓路機（壓路機）", "Mesin Gilas Getar Tandem", "タンデム振動ローラー（ロードローラー）", "Compacteur tandem vibrant"),
+  summary: L("A tandem vibratory road roller (HAMM HD / BOMAG BW style) compacts fresh asphalt with two wide steel drums. Its heavy drums provide ballast, and repeated passes raise the compaction of the asphalt and of the subgrade below it. A diesel engine drives hydrostatic pumps, and hydraulic drum motors turn the drums to move the machine. Steering is done at an articulated centre joint pushed by two hydraulic cylinders. Inside the front drum an eccentric shaft spins fast, so the drum vibrates and shakes the asphalt grains into a dense, smooth layer, while water spray and scrapers keep the drums clean.", "雙鋼輪振動壓路機（如 HAMM HD、BOMAG BW 構型）用前後兩個寬鋼輪壓實剛鋪好的瀝青。柴油引擎驅動靜液壓泵，再由鋼輪旁的液壓馬達帶動鋼輪前進。轉向靠車身中間的鉸接關節，由兩支轉向油壓缸推動前後車架折轉。前鋼輪內有一根偏心軸高速旋轉，使鋼輪振動，把瀝青顆粒震緊成密實平整的路面；灑水系統和刮泥板則讓鋼輪保持乾淨、不黏料。", "Mesin gilas getar tandem (tipe HAMM HD / BOMAG BW) memadatkan aspal baru dengan dua drum baja lebar. Mesin diesel menggerakkan pompa hidrostatik, dan motor hidrolik memutar drum untuk menjalankan mesin. Kemudi dilakukan pada sambungan artikulasi tengah yang didorong dua silinder hidrolik. Di dalam drum depan, poros eksentrik berputar cepat sehingga drum bergetar dan memadatkan butiran aspal, sementara semprotan air dan pengikis menjaga drum tetap bersih.", "タンデム振動ローラー（HAMM HD / BOMAG BW 型）は、前後2本の幅広スチール・ドラムで舗装したてのアスファルトを締め固めます。ディーゼルエンジンが油圧ポンプを駆動し、ドラムの油圧モーターがドラムを回して走行します。操舵は車体中央の中折れ関節を2本の油圧シリンダーで曲げて行います。前ドラム内の偏心軸が高速回転してドラムを振動させ、アスファルトの粒を密に締め固めます。散水とスクレーパーがドラムをきれいに保ちます。", "Un compacteur tandem vibrant (type HAMM HD / BOMAG BW) compacte l'enrobé frais avec deux larges billes en acier. Un moteur diesel entraîne des pompes hydrostatiques, et des moteurs hydrauliques font tourner les billes pour déplacer la machine. La direction se fait par une articulation centrale poussée par deux vérins. Dans la bille avant, un arbre excentrique tourne vite et fait vibrer la bille, ce qui serre les grains d'enrobé en une couche dense, tandis que l'arrosage et les racleurs gardent les billes propres."),
+  facts: [
+    L("Both drums are driven and both can vibrate on many tandem rollers, so the asphalt is compacted evenly from the front and the rear, and ballast inside the drums can add weight. Extra ballast raises the static load, and a firm subgrade helps every layer above it. Good compaction matters most on the subgrade and base layers below the asphalt.", "許多雙鋼輪壓路機的前後鋼輪都能驅動也能振動，讓瀝青從前後兩端都被均勻壓實。", "Pada banyak mesin gilas tandem, kedua drum digerakkan dan dapat bergetar sehingga aspal dipadatkan merata dari depan dan belakang.", "多くのタンデムローラーでは前後のドラムがともに駆動・振動でき、アスファルトを前後から均一に締め固めます。", "Sur beaucoup de compacteurs tandem, les deux billes sont motrices et peuvent vibrer, ce qui compacte l'enrobé uniformément à l'avant et à l'arrière."),
+    L("Changing the position of the movable eccentric weight switches between a large amplitude for thick layers and a small amplitude for thin surface layers.", "改變可動偏心配重的位置，就能在厚層用的大振幅和薄面層用的小振幅之間切換。", "Mengubah posisi beban eksentrik yang dapat digerakkan beralih antara amplitudo besar untuk lapisan tebal dan amplitudo kecil untuk lapisan permukaan tipis.", "可動偏心ウェイトの位置を変えることで、厚い層向けの大振幅と薄い表層向けの小振幅を切り替えられます。", "Changer la position de la masse excentrique mobile fait passer d'une grande amplitude pour les couches épaisses à une petite amplitude pour les couches minces."),
+    L("Water sprayed on the drums stops hot asphalt from sticking, and spring-loaded scrapers wipe off anything that still clings.", "噴在鋼輪上的水能防止熱瀝青黏住鋼輪，彈簧壓緊的刮泥板再把仍然黏上的料刮掉。", "Air yang disemprotkan ke drum mencegah aspal panas menempel, dan pengikis berpegas menyeka sisa yang masih melekat.", "ドラムに噴霧される水が熱いアスファルトの付着を防ぎ、ばねで押し付けられたスクレーパーが残った付着材をかき落とします。", "L'eau pulvérisée sur les billes empêche l'enrobé chaud de coller, et des racleurs à ressort enlèvent ce qui adhère encore.")
+  ],
+  steps: [
+    S(
+      ["Diesel Engine Drives the Hydrostatic Pumps", "柴油引擎驅動靜液壓泵", "Mesin Diesel Menggerakkan Pompa Hidrostatik", "ディーゼルエンジンが油圧ポンプを駆動", "Le moteur diesel entraîne les pompes hydrostatiques"],
+      ["The diesel engine under the rear hood turns the hydrostatic travel pump and the vibration pump, sending high-pressure oil to the drum motors and the exciter motor.", "後引擎蓋下的柴油引擎帶動靜液壓行走泵和振動泵，把高壓油送到鋼輪馬達和起振馬達。", "Mesin diesel di bawah kap belakang memutar pompa jalan hidrostatik dan pompa getar, mengalirkan oli bertekanan tinggi ke motor drum dan motor eksiter.", "後部ボンネット下のディーゼルエンジンが走行用油圧ポンプと起振用ポンプを回し、高圧油をドラムモーターと起振モーターへ送ります。", "Le moteur diesel sous le capot arrière entraîne la pompe hydrostatique d'avancement et la pompe de vibration, qui envoient l'huile sous pression aux moteurs de bille et au moteur d'excitateur."]
+    ),
+    S(
+      ["Hydrostatic Drum Motors Move the Roller", "靜液壓鋼輪馬達驅動壓路機前進", "Motor Drum Hidrostatik Menjalankan Mesin Gilas", "油圧ドラムモーターで走行", "Les moteurs hydrostatiques font avancer le compacteur"],
+      ["Hydraulic drum motors bolted to the yoke cheeks turn the drums smoothly. Changing the oil flow changes speed, and reversing the flow makes the roller go backwards without jerks.", "鎖在輪架側板上的液壓鋼輪馬達平順地轉動鋼輪。改變油流量就能改變速度，反向送油則讓壓路機平順倒退。", "Motor drum hidrolik yang dibaut pada pipi rangka memutar drum dengan halus. Mengubah aliran oli mengubah kecepatan, dan membalik aliran membuat mesin mundur tanpa sentakan.", "ヨーク側板にボルト止めされた油圧ドラムモーターがドラムを滑らかに回します。油の流量で速度が変わり、流れを逆にすると衝撃なく後退します。", "Des moteurs hydrauliques boulonnés sur les joues des chapes font tourner les billes en douceur. Le débit d'huile règle la vitesse, et l'inversion du flux fait reculer le compacteur sans à-coups."]
+    ),
+    S(
+      ["Articulated Steering at the Centre Joint", "中間鉸接關節轉向", "Kemudi Artikulasi pada Sambungan Tengah", "中央関節の中折れ操舵", "Direction articulée par l'articulation centrale"],
+      ["Good maneuverability comes from the articulated joint: two steering cylinders between the front and rear frames push and pull, so the frames pivot around the vertical pin of the centre joint and the roller turns, giving it high maneuverability.", "前後車架之間的兩支轉向油壓缸一推一拉，讓車架繞著中間關節的垂直銷軸折轉，壓路機就能轉彎。", "Dua silinder kemudi di antara rangka depan dan belakang mendorong dan menarik, sehingga rangka berputar pada pin vertikal sambungan tengah dan mesin gilas berbelok.", "前後フレーム間の2本のステアリングシリンダーが押し引きし、フレームが中央関節の垂直ピンを中心に折れ曲がって旋回します。", "Deux vérins de direction entre les châssis avant et arrière poussent et tirent, de sorte que les châssis pivotent autour de l'axe vertical de l'articulation centrale et que le compacteur tourne."]
+    ),
+    S(
+      ["Eccentric Shaft Vibrates the Drum", "偏心軸使鋼輪振動", "Poros Eksentrik Menggetarkan Drum", "偏心軸がドラムを振動させる", "L'arbre excentrique fait vibrer la bille"],
+      ["A hydraulic motor spins the eccentric shaft inside the front drum at about 50 Hz. The off-centre weights create a centrifugal force that makes the drum bounce rapidly, while rubber mounts keep the vibration away from the frame and driver.", "液壓馬達讓前鋼輪內的偏心軸以約 50 Hz 旋轉。偏心配重產生離心力，使鋼輪快速上下振動；橡膠避震座則把振動和車架、駕駛隔開。", "Motor hidrolik memutar poros eksentrik di dalam drum depan sekitar 50 Hz. Beban yang tidak berada di pusat menghasilkan gaya sentrifugal yang membuat drum bergetar cepat, sementara dudukan karet menjauhkan getaran dari rangka dan pengemudi.", "油圧モーターが前ドラム内の偏心軸を約50 Hzで回します。中心からずれたウェイトが遠心力を生み、ドラムを速く振動させます。ゴムマウントが振動をフレームや運転者に伝えないようにします。", "Un moteur hydraulique fait tourner l'arbre excentrique dans la bille avant à environ 50 Hz. Les masses décentrées créent une force centrifuge qui fait vibrer rapidement la bille, tandis que des supports en caoutchouc isolent le châssis et le conducteur."]
+    ),
+    S(
+      ["Water Spray and Drum Scrapers", "灑水與鋼輪刮泥板", "Semprotan Air dan Pengikis Drum", "散水とスクレーパー", "Arrosage et racleurs de bille"],
+      ["The water pump feeds spray bars that wet each drum, and spring-loaded polyurethane scrapers wipe the drum surface so hot asphalt does not stick and mark the mat.", "水泵把水送到灑水管淋濕每個鋼輪，彈簧壓緊的聚氨酯刮泥板刮淨輪面，避免熱瀝青黏住而在路面留下痕跡。", "Pompa air mengalirkan air ke pipa semprot yang membasahi tiap drum, dan pengikis poliuretan berpegas menyeka permukaan drum agar aspal panas tidak menempel dan merusak permukaan.", "水ポンプが散水パイプに水を送り各ドラムを濡らし、ばね付きポリウレタン・スクレーパーがドラム表面をぬぐって、熱いアスファルトの付着や路面の傷を防ぎます。", "La pompe à eau alimente des rampes qui mouillent chaque bille, et des racleurs en polyuréthane à ressort essuient la surface pour que l'enrobé chaud ne colle pas et ne marque pas le revêtement."]
+    ),
+    S(
+      ["Several Passes Compact the Asphalt Dense", "多次來回把瀝青壓實", "Beberapa Lintasan Memadatkan Aspal", "複数回の転圧で密に締め固め", "Plusieurs passes compactent l'enrobé"],
+      ["The roller drives back and forth over the mat, and earlier it compacted the subgrade, so the finished compaction meets the specification. With each pass the vibrating drum rearranges the aggregate, air voids shrink, and the asphalt reaches its target density with a smooth surface.", "壓路機在路面上來回行駛。每壓過一遍，振動的鋼輪就讓骨材重新排列、空隙變小，瀝青達到目標壓實度並形成平整表面。", "Mesin gilas berjalan maju mundur di atas hamparan. Setiap lintasan, drum yang bergetar menyusun ulang agregat, rongga udara mengecil, dan aspal mencapai kepadatan target dengan permukaan rata.", "ローラーは舗装面を前後に走行します。通過するたびに振動するドラムが骨材を並べ替え、空隙が減り、アスファルトは目標の締固め度に達して平らな表面になります。", "Le compacteur fait des allers-retours sur le revêtement. À chaque passe, la bille vibrante réarrange les granulats, les vides d'air diminuent, et l'enrobé atteint la densité visée avec une surface lisse."]
+    )
+  ],
+  bi: {
+    analogy: [
+      "把壓路機想像成「一邊抖一邊壓的大擀麵棍」：媽媽擀麵團時來回滾動，麵團就被壓平；壓路機的鋼輪像兩根很重的擀麵棍，再加上裡面偏心配重快速旋轉帶來的抖動，把鬆鬆的瀝青抖緊、壓平。",
+      "Think of a road roller as a heavy rolling pin that also shakes: when you roll dough back and forth it gets flat, and the roller's drums are two very heavy rolling pins whose spinning eccentric weights add a rapid shake that packs the loose asphalt tight and smooth."
+    ],
+    glossary: [
+      ["雙鋼輪壓路機", "tandem roller", "前後各有一個鋼輪的壓路機", "road roller with a steel drum at the front and another at the rear"],
+      ["振動鋼輪", "vibratory drum", "內部有偏心軸、能振動的鋼輪", "steel drum that vibrates thanks to an internal eccentric shaft"],
+      ["偏心軸", "eccentric shaft", "配重偏離軸心、旋轉時產生離心力的軸", "shaft carrying off-centre weights that create centrifugal force when spinning"],
+      ["振幅", "amplitude", "鋼輪振動時上下移動的距離", "distance the drum moves up and down while vibrating"],
+      ["振動頻率", "vibration frequency", "鋼輪每秒振動的次數，以赫茲表示", "number of drum vibrations per second, measured in hertz"],
+      ["鉸接關節", "articulated joint", "連接前後車架、讓車身中間折轉的垂直銷軸關節", "vertical-pin joint between front and rear frames that lets the machine bend to steer"],
+      ["靜液壓傳動", "hydrostatic drive", "用液壓泵和液壓馬達傳遞動力的無段傳動", "transmission that transfers power through a hydraulic pump and motors"],
+      ["刮泥板", "drum scraper", "刮除鋼輪表面黏附瀝青的刮板", "blade that wipes asphalt stuck to the drum surface"],
+      ["灑水桿", "spray bar", "在鋼輪上方把水均勻噴到輪面的多孔水管", "pipe with nozzles that sprays water evenly onto the drum"],
+      ["壓實度", "degree of compaction", "壓實後密度與最大密度的百分比", "density after compaction expressed as a percentage of maximum density"]
+    ],
+  },
+  parts: {
+    frontDrum: P("#b8c0c9",
+      ["Front Vibratory Drum", "前振動鋼輪", "Drum Getar Depan", "前部振動ドラム", "Bille vibrante avant"],
+      ["Smooth wide steel drum at the front, carried in bearings in the yoke cheeks through rubber shock mounts, with the vibration exciter inside.", "前方寬而平滑的鋼輪，透過橡膠避震座裝在輪架側板的軸承上，內部裝有起振器。", "Drum baja lebar dan halus di depan, ditumpu bantalan pada pipi rangka melalui dudukan karet, dengan eksiter getar di dalamnya.", "前方の幅広で滑らかなスチールドラム。ゴムマウントを介してヨーク側板の軸受に支えられ、内部に起振装置があります。", "Large bille avant lisse en acier, portée par des paliers dans les joues via des supports en caoutchouc, avec l'excitateur de vibration à l'intérieur."],
+      [
+        ["Smooth wide steel drum at the front, carried in bearings in the yoke cheeks through rubber shock mounts, with the vibration exciter inside.", "前方寬而平滑的鋼輪，透過橡膠避震座裝在輪架側板的軸承上，內部裝有起振器。"],
+        ["Drum baja lebar dan halus di depan, ditumpu bantalan pada pipi rangka melalui dudukan karet, dengan eksiter getar di dalamnya.", "前方の幅広で滑らかなスチールドラム。ゴムマウントを介してヨーク側板の軸受に支えられ、内部に起振装置があります。"]
+      ]
+    ),
+    rearDrum: P("#b8c0c9",
+      ["Rear Drum", "後鋼輪", "Drum Belakang", "後部ドラム", "Bille arrière"],
+      ["The rear steel drum follows in the track of the front drum, driven by its own hydrostatic motor, and gives the mat a second compaction and a smooth finish.", "後鋼輪沿著前鋼輪的軌跡前進，由自己的靜液壓馬達驅動，對路面再壓一次並收平成光滑表面。", "Drum baja belakang mengikuti jejak drum depan, digerakkan motor hidrostatik sendiri, dan memberi pemadatan kedua serta hasil akhir yang halus.", "後部スチールドラムは前ドラムの跡を追い、専用の油圧モーターで駆動され、二度目の締固めと平滑な仕上げを行います。", "La bille arrière en acier suit la trace de la bille avant, entraînée par son propre moteur hydrostatique, et donne un second compactage et une finition lisse."],
+      [
+        ["The rear steel drum follows in the track of the front drum, driven by its own hydrostatic motor, and gives the mat a second compaction and a smooth finish.", "後鋼輪沿著前鋼輪的軌跡前進，由自己的靜液壓馬達驅動，對路面再壓一次並收平成光滑表面。"],
+        ["Drum baja belakang mengikuti jejak drum depan, digerakkan motor hidrostatik sendiri, dan memberi pemadatan kedua serta hasil akhir yang halus.", "後部スチールドラムは前ドラムの跡を追い、専用の油圧モーターで駆動され、二度目の締固めと平滑な仕上げを行います。"]
+      ]
+    ),
+    centerJoint: P("#e5e7eb",
+      ["Articulated Centre Joint", "中間鉸接關節", "Sambungan Artikulasi Tengah", "中央中折れ関節", "Articulation centrale"],
+      ["Vertical pivot pin with upper and lower bearings joining the front and rear frames, plus an oscillation bearing that lets the frames roll relative to each other.", "以垂直銷軸和上下軸承連接前後車架，另有擺動軸承讓前後車架能相對左右傾斜。", "Pin pivot vertikal dengan bantalan atas dan bawah yang menyambung rangka depan dan belakang, serta bantalan osilasi yang memungkinkan rangka miring relatif.", "前後フレームをつなぐ垂直ピボットピンと上下の軸受、さらにフレーム同士の相対的な傾きを許すオシレーション軸受。", "Axe de pivot vertical avec paliers haut et bas reliant les châssis avant et arrière, plus un palier d'oscillation qui permet aux châssis de rouler l'un par rapport à l'autre."],
+      [
+        ["Vertical pivot pin with upper and lower bearings joining the front and rear frames, plus an oscillation bearing that lets the frames roll relative to each other.", "以垂直銷軸和上下軸承連接前後車架，另有擺動軸承讓前後車架能相對左右傾斜。"],
+        ["Pin pivot vertikal dengan bantalan atas dan bawah yang menyambung rangka depan dan belakang, serta bantalan osilasi yang memungkinkan rangka miring relatif.", "前後フレームをつなぐ垂直ピボットピンと上下の軸受、さらにフレーム同士の相対的な傾きを許すオシレーション軸受。"]
+      ]
+    ),
+    steeringCyls: P("#2563eb",
+      ["Steering Cylinders", "轉向油壓缸", "Silinder Kemudi", "ステアリングシリンダー", "Vérins de direction"],
+      ["Two double-acting hydraulic cylinders mounted on each side of the centre joint; extending one and retracting the other bends the machine to steer.", "裝在中間關節兩側的兩支雙作用油壓缸；一支伸出、另一支縮回，車身就折轉而轉向。", "Dua silinder hidrolik kerja ganda di kedua sisi sambungan tengah; satu memanjang dan lainnya memendek sehingga mesin menekuk untuk berbelok.", "中央関節の両側に取り付けられた2本の複動油圧シリンダー。一方が伸び他方が縮むことで車体が折れ曲がり操舵します。", "Deux vérins hydrauliques à double effet montés de chaque côté de l'articulation centrale ; l'un s'allonge et l'autre se rétracte pour plier la machine et la diriger."],
+      [
+        ["Two double-acting hydraulic cylinders mounted on each side of the centre joint; extending one and retracting the other bends the machine to steer.", "裝在中間關節兩側的兩支雙作用油壓缸；一支伸出、另一支縮回，車身就折轉而轉向。"],
+        ["Dua silinder hidrolik kerja ganda di kedua sisi sambungan tengah; satu memanjang dan lainnya memendek sehingga mesin menekuk untuk berbelok.", "中央関節の両側に取り付けられた2本の複動油圧シリンダー。一方が伸び他方が縮むことで車体が折れ曲がり操舵します。"]
+      ]
+    ),
+    vibExciter: P("#ea580c",
+      ["Vibration Exciter (Eccentric Shaft)", "振動起振器（偏心軸）", "Eksiter Getar (Poros Eksentrik)", "起振装置（偏心軸）", "Excitateur de vibration (arbre excentrique)"],
+      ["Eccentric shaft inside the front drum with fixed and movable weights, spun by a hydraulic motor; the centrifugal force vibrates the drum at about 50 Hz.", "前鋼輪內的偏心軸，帶有固定和可動配重，由液壓馬達帶動旋轉；離心力使鋼輪以約 50 Hz 振動。", "Poros eksentrik di dalam drum depan dengan beban tetap dan bergerak, diputar motor hidrolik; gaya sentrifugal menggetarkan drum sekitar 50 Hz.", "前ドラム内の偏心軸で、固定と可動のウェイトを持ち、油圧モーターで回転します。遠心力によりドラムが約50 Hzで振動します。", "Arbre excentrique dans la bille avant avec masses fixes et mobiles, entraîné par un moteur hydraulique ; la force centrifuge fait vibrer la bille à environ 50 Hz."],
+      [
+        ["Eccentric shaft inside the front drum with fixed and movable weights, spun by a hydraulic motor; the centrifugal force vibrates the drum at about 50 Hz.", "前鋼輪內的偏心軸，帶有固定和可動配重，由液壓馬達帶動旋轉；離心力使鋼輪以約 50 Hz 振動。"],
+        ["Poros eksentrik di dalam drum depan dengan beban tetap dan bergerak, diputar motor hidrolik; gaya sentrifugal menggetarkan drum sekitar 50 Hz.", "前ドラム内の偏心軸で、固定と可動のウェイトを持ち、油圧モーターで回転します。遠心力によりドラムが約50 Hzで振動します。"]
+      ]
+    ),
+    drumScrapers: P("#f97316",
+      ["Drum Scrapers", "鋼輪刮泥板", "Pengikis Drum", "ドラムスクレーパー", "Racleurs de bille"],
+      ["Spring-loaded polyurethane scraper blades in front of and behind each drum, held on arms bolted to the yoke cheeks, wiping asphalt off the drum surface.", "每個鋼輪前後各有彈簧壓緊的聚氨酯刮板，由鎖在輪架側板上的支臂固定，刮除輪面黏附的瀝青。", "Bilah pengikis poliuretan berpegas di depan dan belakang tiap drum, ditahan lengan yang dibaut pada pipi rangka, menyeka aspal dari permukaan drum.", "各ドラムの前後にあるばね付きポリウレタン製スクレーパー。ヨーク側板にボルト止めされたアームで支えられ、ドラム表面のアスファルトをかき落とします。", "Lames racleuses en polyuréthane à ressort devant et derrière chaque bille, tenues par des bras boulonnés aux joues, qui essuient l'enrobé de la surface."],
+      [
+        ["Spring-loaded polyurethane scraper blades in front of and behind each drum, held on arms bolted to the yoke cheeks, wiping asphalt off the drum surface.", "每個鋼輪前後各有彈簧壓緊的聚氨酯刮板，由鎖在輪架側板上的支臂固定，刮除輪面黏附的瀝青。"],
+        ["Bilah pengikis poliuretan berpegas di depan dan belakang tiap drum, ditahan lengan yang dibaut pada pipi rangka, menyeka aspal dari permukaan drum.", "各ドラムの前後にあるばね付きポリウレタン製スクレーパー。ヨーク側板にボルト止めされたアームで支えられ、ドラム表面のアスファルトをかき落とします。"]
+      ]
+    ),
+    waterSpray: P("#38bdf8",
+      ["Water Tank, Pump & Spray Bars", "水箱、水泵與灑水管", "Tangki Air, Pompa & Pipa Semprot", "水タンク・ポンプ・散水パイプ", "Réservoir, pompe et rampes d'arrosage"],
+      ["Plastic water tank at the rear, a water pump, and spray bars with brass nozzles above each drum that keep the drums wet so asphalt does not stick.", "車尾的塑膠水箱、水泵，以及每個鋼輪上方帶銅噴嘴的灑水管，讓鋼輪保持濕潤、瀝青不黏輪。", "Tangki air plastik di belakang, pompa air, dan pipa semprot dengan nosel kuningan di atas tiap drum yang menjaga drum tetap basah agar aspal tidak menempel.", "後部の樹脂製水タンク、水ポンプ、各ドラム上の真ちゅうノズル付き散水パイプがドラムを湿らせ、アスファルトの付着を防ぎます。", "Réservoir d'eau en plastique à l'arrière, pompe à eau et rampes à buses en laiton au-dessus de chaque bille qui gardent les billes humides pour que l'enrobé ne colle pas."],
+      [
+        ["Plastic water tank at the rear, a water pump, and spray bars with brass nozzles above each drum that keep the drums wet so asphalt does not stick.", "車尾的塑膠水箱、水泵，以及每個鋼輪上方帶銅噴嘴的灑水管，讓鋼輪保持濕潤、瀝青不黏輪。"],
+        ["Tangki air plastik di belakang, pompa air, dan pipa semprot dengan nosel kuningan di atas tiap drum yang menjaga drum tetap basah agar aspal tidak menempel.", "後部の樹脂製水タンク、水ポンプ、各ドラム上の真ちゅうノズル付き散水パイプがドラムを湿らせ、アスファルトの付着を防ぎます。"]
+      ]
+    ),
+    ropsCab: P("#f2b705",
+      ["ROPS Frame & Operator Platform", "ROPS 防滾架與操作平台", "Rangka ROPS & Platform Operator", "ROPSフレームと運転台", "Arceau ROPS et plateforme de conduite"],
+      ["Operator platform with floor plate, handrails and access steps, protected by a bolted rollover protective structure (ROPS) with a roof.", "操作平台有地板、扶手和踏階，上方是用螺栓固定、附頂棚的防滾保護架（ROPS）。", "Platform operator dengan lantai, pegangan, dan tangga akses, dilindungi struktur pelindung terguling (ROPS) beratap yang dibaut.", "床板・手すり・昇降ステップを備えた運転台で、屋根付きの転倒時保護構造（ROPS）がボルトで固定されています。", "Plateforme de conduite avec plancher, mains courantes et marches, protégée par un arceau de sécurité (ROPS) boulonné avec toit."],
+      [
+        ["Operator platform with floor plate, handrails and access steps, protected by a bolted rollover protective structure (ROPS) with a roof.", "操作平台有地板、扶手和踏階，上方是用螺栓固定、附頂棚的防滾保護架（ROPS）。"],
+        ["Platform operator dengan lantai, pegangan, dan tangga akses, dilindungi struktur pelindung terguling (ROPS) beratap yang dibaut.", "床板・手すり・昇降ステップを備えた運転台で、屋根付きの転倒時保護構造（ROPS）がボルトで固定されています。"]
+      ]
+    ),
+    engineHood: P("#d99a04",
+      ["Engine Hood & Diesel Engine", "引擎蓋與柴油引擎", "Kap Mesin & Mesin Diesel", "エンジンフードとディーゼルエンジン", "Capot et moteur diesel"],
+      ["Hinged rear hood with cooling louvres covering the diesel engine, radiator and fan, with the exhaust stack on top.", "鉸接式後引擎蓋，有散熱百葉，蓋住柴油引擎、水箱和風扇，頂部有排氣管。", "Kap belakang berengsel dengan kisi pendingin yang menutupi mesin diesel, radiator, dan kipas, dengan pipa knalpot di atasnya.", "冷却ルーバー付きの後開きフードがディーゼルエンジン、ラジエーター、ファンを覆い、上部に排気管があります。", "Capot arrière à charnières avec ouïes de refroidissement couvrant le moteur diesel, le radiateur et le ventilateur, avec l'échappement sur le dessus."],
+      [
+        ["Hinged rear hood with cooling louvres covering the diesel engine, radiator and fan, with the exhaust stack on top.", "鉸接式後引擎蓋，有散熱百葉，蓋住柴油引擎、水箱和風扇，頂部有排氣管。"],
+        ["Kap belakang berengsel dengan kisi pendingin yang menutupi mesin diesel, radiator, dan kipas, dengan pipa knalpot di atasnya.", "冷却ルーバー付きの後開きフードがディーゼルエンジン、ラジエーター、ファンを覆い、上部に排気管があります。"]
+      ]
+    ),
+    hydroMotor: P("#1f2937",
+      ["Hydrostatic Drive Motors & Pump", "靜液壓驅動馬達與泵", "Motor & Pompa Penggerak Hidrostatik", "油圧駆動モーターとポンプ", "Moteurs et pompe hydrostatiques"],
+      ["Hydraulic drum-drive motors flanged to the yoke cheeks and coupled to the drum hubs, fed by the hydrostatic travel pump through hoses.", "以法蘭鎖在輪架側板上、連到鋼輪輪轂的液壓驅動馬達，由靜液壓行走泵經油管供油。", "Motor penggerak drum hidrolik yang dipasang flensa pada pipi rangka dan dikopel ke hub drum, disuplai pompa jalan hidrostatik melalui selang.", "ヨーク側板にフランジ止めされドラムハブに連結された油圧ドラム駆動モーター。ホースを通じて走行用油圧ポンプから油が供給されます。", "Moteurs hydrauliques d'entraînement des billes bridés sur les joues et accouplés aux moyeux, alimentés par la pompe hydrostatique via des flexibles."],
+      [
+        ["Hydraulic drum-drive motors flanged to the yoke cheeks and coupled to the drum hubs, fed by the hydrostatic travel pump through hoses.", "以法蘭鎖在輪架側板上、連到鋼輪輪轂的液壓驅動馬達，由靜液壓行走泵經油管供油。"],
+        ["Motor penggerak drum hidrolik yang dipasang flensa pada pipi rangka dan dikopel ke hub drum, disuplai pompa jalan hidrostatik melalui selang.", "ヨーク側板にフランジ止めされドラムハブに連結された油圧ドラム駆動モーター。ホースを通じて走行用油圧ポンプから油が供給されます。"]
+      ]
+    ),
+    drumYokes: P("#f2b705",
+      ["Front & Rear Frames and Drum Yokes", "前後車架與鋼輪輪架", "Rangka Depan & Belakang dan Rangka Drum", "前後フレームとドラムヨーク", "Châssis avant et arrière et chapes de bille"],
+      ["Welded steel front and rear frames with fork-shaped yokes whose side cheeks carry the drum bearings, cross beams, bumpers and tow eyes.", "焊接鋼製前後車架，叉形輪架的側板承載鋼輪軸承，並有橫樑、保險桿和拖曳環。", "Rangka baja las depan dan belakang dengan rangka garpu yang pipi sampingnya menumpu bantalan drum, balok silang, bemper, dan mata derek.", "溶接鋼製の前後フレームとフォーク状ヨーク。側板がドラム軸受を支え、クロスビーム、バンパー、牽引フックを備えます。", "Châssis avant et arrière en acier soudé avec chapes en fourche dont les joues portent les paliers de bille, traverses, pare-chocs et anneaux de remorquage."],
+      [
+        ["Welded steel front and rear frames with fork-shaped yokes whose side cheeks carry the drum bearings, cross beams, bumpers and tow eyes.", "焊接鋼製前後車架，叉形輪架的側板承載鋼輪軸承，並有橫樑、保險桿和拖曳環。"],
+        ["Rangka baja las depan dan belakang dengan rangka garpu yang pipi sampingnya menumpu bantalan drum, balok silang, bemper, dan mata derek.", "溶接鋼製の前後フレームとフォーク状ヨーク。側板がドラム軸受を支え、クロスビーム、バンパー、牽引フックを備えます。"]
+      ]
+    ),
+    operatorStation: P("#334155",
+      ["Operator Seat, Steering Wheel & Controls", "駕駛座、方向盤與操縱裝置", "Kursi Operator, Roda Kemudi & Kontrol", "運転席・ステアリング・操作レバー", "Siège, volant et commandes"],
+      ["Cushioned seat on slide rails, steering wheel on a column, travel lever and console; turning the wheel moves the steering cylinders at the centre joint.", "滑軌上的軟墊座椅、轉向柱上的方向盤、行走操縱桿和控制台；轉動方向盤就會推動中間關節的轉向油壓缸。", "Kursi empuk di atas rel geser, roda kemudi pada kolom, tuas jalan, dan konsol; memutar roda menggerakkan silinder kemudi di sambungan tengah.", "スライドレール上のクッション付き座席、コラム上のステアリングホイール、走行レバーとコンソール。ハンドルを回すと中央関節のステアリングシリンダーが動きます。", "Siège rembourré sur glissières, volant sur colonne, levier d'avancement et console ; tourner le volant actionne les vérins de direction de l'articulation centrale."],
+      [
+        ["Cushioned seat on slide rails, steering wheel on a column, travel lever and console; turning the wheel moves the steering cylinders at the centre joint.", "滑軌上的軟墊座椅、轉向柱上的方向盤、行走操縱桿和控制台；轉動方向盤就會推動中間關節的轉向油壓缸。"],
+        ["Kursi empuk di atas rel geser, roda kemudi pada kolom, tuas jalan, dan konsol; memutar roda menggerakkan silinder kemudi di sambungan tengah.", "スライドレール上のクッション付き座席、コラム上のステアリングホイール、走行レバーとコンソール。ハンドルを回すと中央関節のステアリングシリンダーが動きます。"]
+      ]
+    )
+  },
+};

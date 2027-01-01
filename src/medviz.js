@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -10386,3 +10386,85 @@ function paintArticLadder(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintArticLadder.cols = [0.40, 0.32, 0.28];
 export const makeArticLadderHud = () => makeHud("articulatingLadder", "artic-hud", "🚒", "Hide / show diagram", paintArticLadder);
+
+// ── v94: Tandem Vibratory Road Roller (壓路機) live 2D schematic + vibration / compaction HUD ──
+export const ROLLER_T = 36;
+export const ROLLER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function rollerState(t) {
+  const tc = ((t % ROLLER_T) + ROLLER_T) % ROLLER_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const engine = ph === 0 ? sm(0.1, 0.8, u) : 1;
+  const travel = Math.max(0, tc - 6) * 0.55 * (ph >= 1 ? 1 : 0);
+  const steer = ph === 2 ? Math.sin(u * Math.PI * 2) : 0;
+  const vib = ph >= 3 ? (ph === 3 ? sm(0.05, 0.5, u) : 1) : 0;
+  const spray = ph === 4 ? sm(0.05, 0.4, u) : ph === 5 ? 1 : 0;
+  const passes = ph === 5 ? 1 + Math.floor(u * 4) : ph > 5 ? 4 : 0;
+  const density = 90 + (ph >= 3 ? 3 * vib : 0) + (ph === 5 ? 5 * sm(0, 1, u) : 0);
+  const freq = vib * 50, amp = vib * 0.8;
+  return { tc, ph, u, engine, travel, steer, vib, spray, passes, density, freq, amp };
+}
+const ROLLER_TXT = {
+  "zh-TW": { t0: "雙鋼輪・鉸接轉向", t1: "振幅・頻率與壓實度", s0: "柴油引擎驅動泵", s1: "靜液壓驅動鋼輪", s2: "鉸接轉向", s3: "偏心軸起振", s4: "灑水與刮泥板", s5: "多遍壓實密實" },
+  en: { t0: "Tandem Drums · Articulated", t1: "Amplitude · Frequency · Density", s0: "ENGINE & PUMPS", s1: "DRUM DRIVE", s2: "ARTICULATED STEER", s3: "ECCENTRIC VIBRATION", s4: "SPRAY & SCRAPERS", s5: "COMPACTION PASSES" },
+  id: { t0: "Drum Ganda · Artikulasi", t1: "Amplitudo · Frekuensi · Kepadatan", s0: "MESIN & POMPA", s1: "PENGGERAK DRUM", s2: "KEMUDI ARTIKULASI", s3: "GETARAN EKSENTRIK", s4: "SEMPROT & PENGIKIS", s5: "LINTASAN PEMADATAN" },
+  ja: { t0: "タンデム・中折れ操舵", t1: "振幅・振動数と締固め度", s0: "エンジンとポンプ", s1: "ドラム駆動", s2: "中折れステアリング", s3: "偏心軸の起振", s4: "散水とスクレーパ", s5: "転圧パス" },
+  fr: { t0: "Tandem · Articulé", t1: "Amplitude · Fréquence · Densité", s0: "MOTEUR & POMPES", s1: "ENTRAÎNEMENT", s2: "DIRECTION ARTICULÉE", s3: "VIBRATION EXCENTRIQUE", s4: "ARROSAGE & RACLEURS", s5: "PASSES DE COMPACTAGE" },
+};
+function paintRoadRoller(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ROLLER_TXT[lg] || ROLLER_TXT.en, S = rollerState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 2 || st === 3, T.t0, fs);
+  frame(1, st >= 3, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+  // Col 0: side view of tandem roller with articulated joint, eccentric weight and asphalt layers
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, cx = a + (b - a) * 0.5, gy = H - 22;
+    const sc = Math.min(w / 200, (H - 44) / 90);
+    // asphalt: loose layer, compacted darker after roller passes
+    g.fillStyle = "#9ca3af"; g.fillRect(x0, gy, w, 5);
+    g.fillStyle = S.ph >= 5 ? "#1f2937" : "#4b5563"; g.fillRect(x0, gy, w * (S.ph >= 5 ? 0.5 + 0.5 * S.u : S.ph >= 3 ? 0.45 : 0.2), 5);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    const drum = (x, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, gy - 17 * sc, 17 * sc, 0, Math.PI * 2); g.fill(); g.fillStyle = "#374151"; g.beginPath(); g.arc(x, gy - 17 * sc, 4 * sc, 0, Math.PI * 2); g.fill(); };
+    const steer = S.steer * 6 * sc;
+    drum(cx - 44 * sc, "#b8c0c9"); drum(cx + 44 * sc + steer, "#cbd5e1");
+    // frames
+    g.fillStyle = "#f2b705";
+    g.fillRect(cx - 70 * sc, gy - 50 * sc, 58 * sc, 16 * sc);
+    g.fillRect(cx + 14 * sc + steer, gy - 46 * sc, 52 * sc, 12 * sc);
+    g.fillRect(cx - 40 * sc, gy - 70 * sc, 40 * sc, 22 * sc);   // cab
+    g.strokeStyle = "#f2b705"; g.lineWidth = Math.max(1.5, 3 * sc);
+    g.beginPath(); g.moveTo(cx - 36 * sc, gy - 70 * sc); g.lineTo(cx - 36 * sc, gy - 92 * sc); g.lineTo(cx - 6 * sc, gy - 92 * sc); g.lineTo(cx - 6 * sc, gy - 70 * sc); g.stroke();
+    // joint
+    g.fillStyle = "#e5e7eb"; g.fillRect(cx - 2 * sc, gy - 52 * sc, 4 * sc, 22 * sc);
+    g.fillStyle = "#2563eb"; g.fillRect(cx - 14 * sc, gy - 40 * sc, 28 * sc, 3 * sc);
+    // eccentric weight inside front drum
+    const ang = S.tc * (S.vib > 0.05 ? 14 : 1);
+    const ex = cx + 44 * sc + steer + Math.cos(ang) * 8 * sc, ey = gy - 17 * sc + Math.sin(ang) * 8 * sc;
+    g.fillStyle = S.vib > 0.05 ? "#ea580c" : "#6b7280"; g.beginPath(); g.arc(ex, ey, 4.5 * sc, 0, Math.PI * 2); g.fill();
+    if (S.vib > 0.05) { g.strokeStyle = "#ea580c"; g.lineWidth = 1.2; for (const k of [-1, 1]) { g.beginPath(); g.arc(cx + 44 * sc + steer, gy - 17 * sc, (20 + k * 0) * sc + 3, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } }
+    // spray
+    if (S.spray > 0.05) { g.fillStyle = "#0ea5e9"; for (let i = -3; i <= 3; i++) { g.beginPath(); g.arc(cx + 44 * sc + steer + i * 4 * sc, gy - 38 * sc + ((S.tc * 20 + i * 3) % 8) * sc, 1.3 * sc, 0, Math.PI * 2); g.fill(); } }
+    fit(S.steer ? "steer " + (S.steer * 32).toFixed(0) + "°" : (S.vib > 0.05 ? S.freq.toFixed(0) + " Hz" : "static"), cx, H - 6, w, fs2, true, "center", "#b45309");
+  }
+  // Col 1: density vs passes + vibration wave
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = 26, bot = H - 20, h = Math.max(24, bot - top);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const X = (t) => x0 + (t / 36) * w;
+    g.strokeStyle = "#16a34a"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - ((rollerState(t).density - 88) / 12) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+    g.stroke();
+    g.strokeStyle = "#ea580c"; g.lineWidth = 1.2; g.beginPath();
+    for (let i = 0; i <= 180; i++) { const t = (i / 180) * 35.99, s = rollerState(t), y = bot - (0.5 + 0.42 * s.vib * Math.sin(t * 9)) * h * 0.5 - h * 0.0; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+    g.stroke();
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(S.tc), top); g.lineTo(X(S.tc), bot); g.stroke();
+    fit(S.density.toFixed(1) + " %", x0, H - 6, w * 0.48, fs2, true, "left", "#16a34a");
+    fit(S.amp.toFixed(2) + " mm", x0 + w, H - 6, w * 0.5, fs2, true, "right", "#ea580c");
+  }
+  stagePanel26(g, cols, H, small, st, ["#0284c7", "#16a34a", "#eab308", "#ea580c", "#0ea5e9", "#dc2626"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintRoadRoller.cols = [0.40, 0.32, 0.28];
+export const makeRoadRollerHud = () => makeHud("roadRoller", "roller-hud", "🚧", "Hide / show diagram", paintRoadRoller);

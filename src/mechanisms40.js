@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -27,7 +27,7 @@ const fadeLb40 = (arr, ph) => arr.forEach((l, i) => {
   else l.material.opacity = 0;
 });
 const _lv = new THREE.Vector3(), _lr = new THREE.Vector3(), _lu = new THREE.Vector3();
-function fitLabels40(arr, ph) {
+function fitLabels40(arr, ph, minDeskH = 0) {
   const cam = LABEL_CAM.cam;
   if (!cam || typeof window === "undefined") return;
   const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
@@ -68,6 +68,8 @@ function fitLabels40(arr, ph) {
     if (!l.userData.baseScale) l.userData.baseScale = l.scale.clone();
     l.scale.copy(l.userData.baseScale);
     let sw = l.scale.x;
+    // v94: desktop minimum readable label height (screen px), still clamped to the visible area below
+    if (!mob && minDeskH > 0) { const vk0 = cam.view && cam.view.enabled && cam.view.width ? cam.view.fullWidth / cam.view.width : 1; const wantH = minDeskH * aspect * wpp * (vk0 > 0 ? vk0 : 1); if (sw < wantH) { const k = wantH / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
     if (mob) { const want = Math.min(240, (x1 - x0) * 0.68) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
     // v93.1: account for the mobile view-offset zoom so the label's pixel size matches what is rendered
     const vk = cam.view && cam.view.enabled && cam.view.width ? cam.view.fullWidth / cam.view.width : 1;
@@ -4947,7 +4949,377 @@ export function buildArticulatingLadder() {
 
       LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.72 + S.elev * 0.16 + S.ext * 0.14; });
       fadeLb40(LABELS, S.ph);
-      fitLabels40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 26);
+      hud.draw(p);
+    },
+  };
+}
+
+// ── v94: Tandem Vibratory Road Roller (壓路機 — HAMM HD / BOMAG BW style) — 12 clickable parts ──
+export function buildRoadRoller() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.21;
+  const RG = new THREE.Group();
+  RG.scale.setScalar(SC);
+  root.add(RG);
+  const M = {
+    yellow:  new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.36, metalness: 0.22 }),
+    yellowD: new THREE.MeshStandardMaterial({ color: 0xd99a04, roughness: 0.40, metalness: 0.22 }),
+    drum:    new THREE.MeshStandardMaterial({ color: 0xb8c0c9, roughness: 0.30, metalness: 0.85 }),
+    drumEnd: new THREE.MeshStandardMaterial({ color: 0x8d98a5, roughness: 0.36, metalness: 0.80 }),
+    dark:    new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.62, metalness: 0.30 }),
+    black:   new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.80, metalness: 0.10 }),
+    frame:   new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.55, metalness: 0.45 }),
+    steel:   new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.32, metalness: 0.78 }),
+    chrome:  new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.14, metalness: 0.92 }),
+    blue:    new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.32, metalness: 0.42 }),
+    orange:  new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.36, metalness: 0.30 }),
+    red:     new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.36, metalness: 0.28 }),
+    rubber:  new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.92, metalness: 0.02 }),
+    tank:    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.30, metalness: 0.05, transparent: true, opacity: 0.62 }),
+    water:   new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.20, metalness: 0.05, transparent: true, opacity: 0.80 }),
+    glass:   new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.10, metalness: 0.15, transparent: true, opacity: 0.45 }),
+    brass:   new THREE.MeshStandardMaterial({ color: 0xd4a017, roughness: 0.30, metalness: 0.80 }),
+    seat:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.80, metalness: 0.05 }),
+    asphalt: new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.95, metalness: 0.02 }),
+    fresh:   new THREE.MeshStandardMaterial({ color: 0x1f2329, roughness: 0.85, metalness: 0.04 }),
+  };
+  const reg = (k, parent) => { const g = K.group(k); parent.add(g); return g; };
+  const mesh = (geo, mat, parent, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const bx = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const cy = (r, h, s = 24) => new THREE.CylinderGeometry(r, r, h, s);
+  const bolt = (parent, x, y, z, axis = "z", r = 0.035) => { const b = mesh(cy(r, 0.03, 6), M.steel, parent, x, y, z); if (axis === "z") b.rotation.x = Math.PI / 2; else if (axis === "x") b.rotation.z = Math.PI / 2; return b; };
+  // cylinder between two points (for hydraulic rods / hoses)
+  const rod = (parent, mat, a, b, r, seg = 14) => {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B);
+    const m = mesh(cy(r, L, seg), mat, parent);
+    m.position.copy(A).add(B).multiplyScalar(0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+    return m;
+  };
+
+  const DR = 0.60, DW = 1.68, DY = DR;           // drum radius, width, axle height
+  const FX = 1.55, RX = -1.55;                    // drum axle x positions
+  const SIDE = DW / 2 + 0.07;                     // yoke side-plate z
+
+  // ground: fresh asphalt strip (loose in front, compacted behind) — belongs to the frame part visually as scenery, not clickable separately
+  const groundG = new THREE.Group(); RG.add(groundG);
+
+  // ── Articulated centre joint (centerJoint) at x = 0 ──
+  const jointG = reg("centerJoint", RG);
+  // vertical pivot pin with upper & lower spherical bearings, hitch plates
+  mesh(cy(0.075, 1.10, 20), M.chrome, jointG, 0, 0.98, 0);
+  for (const y of [0.52, 1.44]) {
+    mesh(cy(0.17, 0.12, 24), M.steel, jointG, 0, y, 0);
+    mesh(new THREE.TorusGeometry(0.17, 0.035, 8, 24), M.dark, jointG, 0, y, 0).rotation.x = Math.PI / 2;
+  }
+  mesh(cy(0.12, 0.06, 6), M.steel, jointG, 0, 1.56, 0);            // top lock nut
+  // oscillation bearing housing (allows front/rear frame roll) behind the pivot
+  const oscH = mesh(cy(0.26, 0.30, 28), M.frame, jointG, -0.02, 0.98, 0);
+  oscH.rotation.z = Math.PI / 2;
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; bolt(jointG, 0.14, 0.98 + Math.cos(a) * 0.20, Math.sin(a) * 0.20, "x", 0.025); }
+
+  // ── Front frame & drum yoke (drumYokes) ──
+  const yokeG = reg("drumYokes", RG);
+  const frontFrame = new THREE.Group(); yokeG.add(frontFrame);
+  // front hitch: two plates from joint to the front yoke cross beam
+  for (const y of [0.56, 1.40]) { mesh(bx(0.62, 0.07, 0.50), M.yellow, frontFrame, 0.30, y, 0); }
+  mesh(bx(0.50, 0.80, 0.40), M.yellow, frontFrame, 0.36, 0.98, 0);
+  // front yoke cross beam above the drum
+  mesh(bx(0.34, 0.26, SIDE * 2 + 0.10), M.yellow, frontFrame, 0.86, 1.36, 0);
+  mesh(bx(0.80, 0.22, 0.46), M.yellow, frontFrame, 0.62, 1.30, 0);
+  // front hood over drum (engine-less front frame cover) with chamfered nose
+  const fHood = mesh(bx(0.95, 0.30, 1.30), M.yellow, frontFrame, 1.30, 1.50, 0);
+  mesh(bx(0.30, 0.22, 1.30), M.yellowD, frontFrame, 1.86, 1.44, 0).rotation.z = -0.35;
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) mesh(bx(0.10, 0.012, 0.22), M.dark, frontFrame, 1.05 + i * 0.16, 1.655, s * 0.40);
+  // yoke side plates (cheeks) with drum bearing housings
+  const cheek = (parent, x, z, mat, len = 1.55) => {
+    const c = mesh(bx(len, 0.92, 0.07), mat, parent, x, 0.86, z);
+    mesh(cy(0.20, 0.10, 24), M.frame, parent, x, DY, z + Math.sign(z) * 0.05).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; bolt(parent, x + Math.cos(a) * 0.15, DY + Math.sin(a) * 0.15, z + Math.sign(z) * 0.105, "z", 0.022); }
+    return c;
+  };
+  for (const s of [-1, 1]) {
+    cheek(frontFrame, FX, s * SIDE, M.yellow);
+    // cheek top connects to cross beam
+    mesh(bx(0.36, 0.22, 0.12), M.yellow, frontFrame, 0.90, 1.30, s * SIDE);
+    // rubber shock mounts between drum bearing and cheek (vibration isolation)
+    for (const [dx, dy] of [[-0.24, 0.10], [0.24, 0.10], [0, -0.25]]) mesh(cy(0.055, 0.06, 14), M.rubber, frontFrame, FX + dx, DY + dy, s * (SIDE + 0.07)).rotation.x = Math.PI / 2;
+  }
+  // front bumper / tow eye
+  mesh(bx(0.10, 0.16, SIDE * 2), M.frame, frontFrame, FX + 0.86, 0.98, 0);
+  mesh(new THREE.TorusGeometry(0.07, 0.022, 8, 18), M.steel, frontFrame, FX + 0.94, 0.98, 0).rotation.y = Math.PI / 2;
+
+  // rear frame (also drumYokes): rear hitch + rear yoke cheeks + platform supports
+  const rearFrame = new THREE.Group(); yokeG.add(rearFrame);
+  for (const y of [0.56, 1.40]) mesh(bx(0.62, 0.07, 0.50), M.yellow, rearFrame, -0.30, y, 0);
+  mesh(bx(0.50, 0.80, 0.40), M.yellow, rearFrame, -0.36, 0.98, 0);
+  mesh(bx(0.36, 0.26, SIDE * 2 + 0.10), M.yellow, rearFrame, -0.86, 1.36, 0);
+  for (const s of [-1, 1]) {
+    cheek(rearFrame, RX, s * SIDE, M.yellow);
+    mesh(bx(0.36, 0.22, 0.12), M.yellow, rearFrame, -0.90, 1.30, s * SIDE);
+    for (const [dx, dy] of [[-0.24, 0.10], [0.24, 0.10], [0, -0.25]]) mesh(cy(0.055, 0.06, 14), M.rubber, rearFrame, RX + dx, DY + dy, s * (SIDE + 0.07)).rotation.x = Math.PI / 2;
+    // chassis rails from rear yoke to engine bay
+    mesh(bx(1.30, 0.20, 0.10), M.frame, rearFrame, -1.55, 1.22, s * 0.62);
+  }
+  mesh(bx(0.10, 0.16, SIDE * 2), M.frame, rearFrame, RX - 0.86, 0.98, 0);
+  mesh(new THREE.TorusGeometry(0.07, 0.022, 8, 18), M.steel, rearFrame, RX - 0.94, 0.98, 0).rotation.y = Math.PI / 2;
+
+  // ── Drums ──
+  const drumMesh = (parent, mat) => {
+    const spin = new THREE.Group(); parent.add(spin);
+    const d = mesh(cy(DR, DW, 64), mat, spin); d.rotation.x = Math.PI / 2;
+    for (const s of [-1, 1]) {
+      const e = mesh(cy(DR - 0.015, 0.03, 64), M.drumEnd, spin, 0, 0, s * (DW / 2 - 0.005)); e.rotation.x = Math.PI / 2;
+      const rim = mesh(new THREE.TorusGeometry(DR - 0.03, 0.025, 8, 64), M.drumEnd, spin, 0, 0, s * (DW / 2 + 0.012));
+      // chamfered drum edge
+      const ch = mesh(new THREE.CylinderGeometry(DR - 0.05, DR, 0.05, 64), mat, spin, 0, 0, s * (DW / 2 + 0.02)); ch.rotation.x = s > 0 ? Math.PI / 2 : -Math.PI / 2;
+      // hub & axle stub into the bearing
+      const hub = mesh(cy(0.17, 0.10, 24), M.frame, spin, 0, 0, s * (DW / 2 + 0.05)); hub.rotation.x = Math.PI / 2;
+      const stub = mesh(cy(0.08, 0.16, 18), M.chrome, spin, 0, 0, s * (DW / 2 + 0.12)); stub.rotation.x = Math.PI / 2;
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; bolt(spin, Math.cos(a) * 0.12, Math.sin(a) * 0.12, s * (DW / 2 + 0.10), "z", 0.018); }
+    }
+    return spin;
+  };
+  const frontDrumP = reg("frontDrum", frontFrame); const frontDrumG = new THREE.Group(); frontDrumP.add(frontDrumG); frontDrumG.position.set(FX, DY, 0); // inner group: applyExplode resets part-group positions
+  const frontSpin = drumMesh(frontDrumG, M.drum);
+  const rearDrumP = reg("rearDrum", rearFrame); const rearDrumG = new THREE.Group(); rearDrumP.add(rearDrumG); rearDrumG.position.set(RX, DY, 0);
+  const rearSpin = drumMesh(rearDrumG, M.drum);
+
+  // ── Vibration exciter: eccentric shaft inside the front drum, driven by a hydraulic vibrator motor ──
+  const excG = reg("vibExciter", frontDrumG);
+  const excSpin = new THREE.Group(); excG.add(excSpin);
+  const shaft = mesh(cy(0.055, DW - 0.10, 18), M.chrome, excSpin); shaft.rotation.x = Math.PI / 2;
+  const eccs = [];
+  for (const z of [-0.45, 0.45]) {
+    // fixed eccentric weight + movable counterweight (two amplitudes)
+    const w1 = mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.12, 24, 1, false, 0, Math.PI), M.orange, excSpin, 0, 0, z); w1.rotation.x = Math.PI / 2; w1.rotation.y = Math.PI / 2;
+    const w2 = mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.08, 24, 1, false, Math.PI, Math.PI), M.red, excSpin, 0, 0, z + 0.11); w2.rotation.x = Math.PI / 2; w2.rotation.y = Math.PI / 2;
+    eccs.push(w1);
+  }
+  // shaft bearings in the drum end plates
+  for (const s of [-1, 1]) { const b = mesh(new THREE.TorusGeometry(0.10, 0.03, 8, 24), M.steel, excG, 0, 0, s * (DW / 2 - 0.08)); }
+  // vibrator drive motor on the right cheek, coupled to the shaft
+  const vm = mesh(cy(0.12, 0.26, 20), M.blue, excG, 0, 0, SIDE + 0.20); vm.rotation.x = Math.PI / 2;
+  const vmEnd = mesh(cy(0.09, 0.06, 20), M.dark, excG, 0, 0, SIDE + 0.36); vmEnd.rotation.x = Math.PI / 2;
+  rod(excG, M.chrome, [0, 0, DW / 2 + 0.12], [0, 0, SIDE + 0.08], 0.045);
+  rod(excG, M.black, [0.08, 0.10, SIDE + 0.22], [0.30, 0.62, SIDE + 0.10], 0.025);   // hydraulic hose to motor
+  rod(excG, M.black, [-0.08, 0.10, SIDE + 0.22], [-0.20, 0.62, SIDE + 0.10], 0.025);
+
+  // ── Hydrostatic drive motors (hydroMotor): drum drive motors on the left cheeks ──
+  const hydG = reg("hydroMotor", rearFrame);
+  const driveMotor = (parent, x, z) => {
+    const m = mesh(cy(0.15, 0.30, 22), M.dark, parent, x, DY, z); m.rotation.x = Math.PI / 2;
+    const fl = mesh(cy(0.19, 0.04, 22), M.steel, parent, x, DY, z + 0.13); fl.rotation.x = Math.PI / 2;
+    const cap = mesh(cy(0.10, 0.08, 18), M.blue, parent, x, DY, z - 0.18); cap.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + 0.78; bolt(parent, x + Math.cos(a) * 0.165, DY + Math.sin(a) * 0.165, z + 0.155, "z", 0.02); }
+    rod(parent, M.black, [x - 0.06, DY - 0.14, z - 0.10], [x - 0.30, DY - 0.50, z + 0.05], 0.028);
+    rod(parent, M.black, [x + 0.06, DY - 0.14, z - 0.10], [x + 0.10, DY - 0.56, z + 0.05], 0.028);
+  };
+  driveMotor(hydG, RX, -(SIDE + 0.22));
+  const hydF = new THREE.Group(); hydG.add(hydF); hydF.position.set(FX - RX, 0, 0);
+  driveMotor(hydF, RX, -(SIDE + 0.22));
+  // travel pump & valve block under the platform
+  mesh(bx(0.40, 0.30, 0.36), M.blue, hydG, -0.95, 1.05, 0.30);
+  rod(hydG, M.black, [-0.95, 0.92, 0.40], [-1.40, 0.30, SIDE + 0.10], 0.026);
+
+  // ── Steering cylinders across the articulation joint ──
+  const stG = reg("steeringCyls", rearFrame);
+  const steerCyls = [];
+  for (const s of [-1, 1]) {
+    // rear bracket on rear frame, front bracket on front frame
+    mesh(bx(0.14, 0.10, 0.10), M.frame, rearFrame, -0.62, 0.98, s * 0.30);
+    mesh(bx(0.14, 0.10, 0.10), M.frame, frontFrame, 0.62, 0.98, s * 0.30);
+    const piv = new THREE.Group(); piv.position.set(-0.62, 0.98, s * 0.30); stG.add(piv);
+    const barrel = mesh(cy(0.055, 0.62, 16), M.blue, piv, 0.31, 0, 0); barrel.rotation.z = -Math.PI / 2;
+    const gland = mesh(cy(0.065, 0.05, 16), M.dark, piv, 0.60, 0, 0); gland.rotation.z = -Math.PI / 2;
+    const rodG = new THREE.Group(); piv.add(rodG);
+    const pr = mesh(cy(0.03, 0.62, 12), M.chrome, rodG, 0.62, 0, 0); pr.rotation.z = -Math.PI / 2;
+    mesh(cy(0.045, 0.08, 12), M.steel, rodG, 0.93, 0, 0).rotation.x = Math.PI / 2;
+    mesh(cy(0.05, 0.08, 12), M.steel, piv, 0, 0, 0).rotation.x = Math.PI / 2;
+    rod(piv, M.black, [0.10, 0.05, 0], [0.10, 0.30, -s * 0.10], 0.016);
+    steerCyls.push({ piv, rodG, s });
+  }
+
+  // ── Drum scrapers (drumScrapers): spring-loaded polyurethane blades front & rear of each drum ──
+  const scrG = reg("drumScrapers", RG);
+  const SCRAPER_MESHES = [];
+  const scraper = (parent, x, dir, z0 = 0) => {
+    const before = new Set(); parent.traverse((o) => before.add(o));
+    const sx = x + dir * (DR + 0.03);
+    const bar = mesh(bx(0.05, 0.07, DW - 0.04), M.frame, parent, sx + dir * 0.08, DY + 0.30, z0);
+    const blade = mesh(bx(0.025, 0.16, DW - 0.06), M.orange, parent, sx, DY + 0.24, z0); blade.rotation.z = dir * 0.35;
+    for (const s of [-1, 1]) {
+      // support arms from the yoke cheeks down to the bar, with coil spring
+      rod(parent, M.steel, [x + dir * 0.55, 1.22, s * SIDE], [sx + dir * 0.08, DY + 0.32, s * (DW / 2 - 0.10)], 0.025);
+      const spr = mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 14), M.steel, parent, sx + dir * 0.10, DY + 0.40, s * 0.50); spr.rotation.x = Math.PI / 2;
+      mesh(cy(0.012, 0.12, 8), M.chrome, parent, sx + dir * 0.10, DY + 0.40, s * 0.50);
+    }
+    parent.traverse((o) => { if (!before.has(o)) SCRAPER_MESHES.push(o); });
+  };
+  const scrF = new THREE.Group(); scrG.add(scrF); frontFrame.add(scrF); scrG.remove(scrF);
+  scraper(frontFrame, FX, 1); scraper(frontFrame, FX, -1);
+  scraper(rearFrame, RX, 1); scraper(rearFrame, RX, -1);
+  // move scraper meshes into scrG? They are parented to frames; register by traversal below with explicit lists.
+  const scraperSet = new Set(SCRAPER_MESHES);
+
+  // ── Water tank & spray bars (waterSpray) ──
+  const watG = reg("waterSpray", RG);
+  const tank = mesh(bx(0.95, 0.42, 1.20), M.tank, rearFrame, -2.05, 1.62, 0);
+  const waterFill = mesh(bx(0.90, 0.26, 1.15), M.water, rearFrame, -2.05, 1.56, 0);
+  mesh(cy(0.07, 0.06, 16), M.black, rearFrame, -2.05, 1.86, 0.0);
+  // tank straps bolted to the frame
+  for (const x of [-2.35, -1.75]) { mesh(bx(0.05, 0.46, 1.24), M.frame, rearFrame, x, 1.62, 0); }
+  const sprayBar = (parent, x, y) => {
+    const b = mesh(cy(0.028, DW - 0.02, 12), M.steel, parent, x, y, 0); b.rotation.x = Math.PI / 2;
+    for (let i = -4; i <= 4; i++) { const n = mesh(cy(0.018, 0.05, 8), M.brass, parent, x, y - 0.04, i * 0.18); }
+    for (const s of [-1, 1]) rod(parent, M.steel, [x, y, s * (DW / 2 - 0.01)], [x - Math.sign(x - FX) * 0.0 + (x > 0 ? -0.25 : 0.25), y + 0.30, s * SIDE], 0.018);
+  };
+  sprayBar(frontFrame, FX + DR + 0.22, DY + 0.62);
+  sprayBar(frontFrame, FX - DR - 0.22, DY + 0.62);
+  sprayBar(rearFrame, RX + DR + 0.22, DY + 0.62);
+  sprayBar(rearFrame, RX - DR - 0.22, DY + 0.62);
+  // water pump + feed hose from tank along the frame, across the joint with a flexible loop
+  mesh(cy(0.08, 0.16, 16), M.blue, rearFrame, -1.70, 1.30, 0.50);
+  rod(rearFrame, M.black, [-1.70, 1.40, 0.50], [-0.70, 1.30, 0.42], 0.022);
+  rod(frontFrame, M.black, [0.70, 1.30, 0.42], [FX - DR - 0.22, DY + 0.64, 0.42], 0.022);
+  const drops = [];
+  for (const [px, dir] of [[FX + DR + 0.22, 1], [FX - DR - 0.22, -1], [RX + DR + 0.22, 1], [RX - DR - 0.22, -1]]) {
+    for (let i = -4; i <= 4; i++) { const d = mesh(new THREE.SphereGeometry(0.022, 8, 6), M.water, watG, px + dir * 0.02, DY + 0.55, i * 0.18); d.userData.sx = px; d.userData.dir = dir; d.userData.k = (i + 4) / 9; drops.push(d); }
+  }
+
+  // ── Engine hood & diesel engine (engineHood) ──
+  const engG = reg("engineHood", rearFrame);
+  mesh(bx(1.10, 0.62, 1.30), M.yellow, engG, -1.55, 1.62, 0);
+  const hoodTop = mesh(bx(1.14, 0.06, 1.34), M.yellowD, engG, -1.55, 1.95, 0);
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) mesh(bx(0.06, 0.30, 0.012), M.dark, engG, -1.95 + i * 0.15, 1.62, s * 0.655);   // side louvres
+  for (let i = 0; i < 5; i++) mesh(bx(0.012, 0.36, 0.05), M.dark, engG, -2.105, 1.62, -0.40 + i * 0.20);  // rear grille
+  mesh(cy(0.045, 0.40, 12), M.dark, engG, -1.30, 2.15, -0.42);   // exhaust stack
+  mesh(cy(0.06, 0.05, 12), M.dark, engG, -1.30, 2.36, -0.42);
+  mesh(bx(0.30, 0.02, 0.30), M.dark, engG, -1.70, 1.985, 0.30);  // inspection hatch
+  // diesel engine block, visible as part of engineHood (under hood)
+  mesh(bx(0.70, 0.42, 0.50), M.frame, engG, -1.55, 1.55, 0);
+  mesh(cy(0.12, 0.30, 16), M.steel, engG, -1.25, 1.80, 0.30).rotation.z = Math.PI / 2;  // air filter
+  mesh(cy(0.16, 0.06, 20), M.dark, engG, -1.92, 1.55, 0).rotation.z = Math.PI / 2;      // radiator fan
+
+  // ── ROPS cab / operator platform (ropsCab) ──
+  const cabG = reg("ropsCab", rearFrame);
+  mesh(bx(1.20, 0.08, 1.50), M.frame, cabG, -0.55, 1.46, 0);          // platform floor
+  for (const s of [-1, 1]) {
+    mesh(bx(1.20, 0.16, 0.04), M.yellow, cabG, -0.55, 1.40, s * 0.76);  // platform side skirts
+    // two-post ROPS with rear braces
+    mesh(bx(0.09, 1.55, 0.09), M.yellow, cabG, -0.95, 2.25, s * 0.66);
+    mesh(bx(0.09, 0.80, 0.09), M.yellow, cabG, -1.10, 1.85, s * 0.66).rotation.z = 0.18;
+    mesh(bx(0.10, 0.10, 0.10), M.frame, cabG, -0.95, 1.52, s * 0.66);
+    for (const y of [1.55]) for (const dx of [-0.06, 0.06]) bolt(cabG, -0.95 + dx, y, s * 0.715, "z", 0.02);
+  }
+  mesh(bx(0.70, 0.08, 1.50), M.yellow, cabG, -0.80, 3.02, 0);          // ROPS roof
+  mesh(bx(0.09, 0.09, 1.40), M.yellow, cabG, -0.95, 2.98, 0);
+  // handrails
+  for (const s of [-1, 1]) { rod(cabG, M.yellow, [-0.05, 1.50, s * 0.72], [-0.05, 2.20, s * 0.72], 0.025); rod(cabG, M.yellow, [-0.05, 2.20, s * 0.72], [-0.90, 2.20, s * 0.72], 0.025); }
+  // access steps on the right side
+  for (const [y, x] of [[0.55, -0.30], [0.95, -0.36]]) mesh(bx(0.26, 0.03, 0.12), M.steel, cabG, x, y, 0.82);
+  // beacon on roof
+  mesh(cy(0.05, 0.10, 14), M.orange, cabG, -0.80, 3.11, 0.55);
+
+  // ── Operator seat, steering wheel & console (operatorStation) ──
+  const opG = reg("operatorStation", rearFrame);
+  mesh(bx(0.46, 0.10, 0.48), M.seat, opG, -0.62, 1.86, 0);
+  const back = mesh(bx(0.10, 0.50, 0.46), M.seat, opG, -0.86, 2.12, 0);
+  mesh(bx(0.30, 0.36, 0.40), M.frame, opG, -0.62, 1.66, 0);           // seat pedestal on slide rails
+  for (const s of [-1, 1]) mesh(bx(0.40, 0.03, 0.04), M.steel, opG, -0.62, 1.51, s * 0.16);
+  for (const s of [-1, 1]) mesh(bx(0.36, 0.05, 0.08), M.seat, opG, -0.64, 2.02, s * 0.27);  // armrests
+  // steering column & wheel
+  const col = mesh(cy(0.035, 0.62, 12), M.dark, opG, -0.22, 1.78, 0); col.rotation.z = 0.45;
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 10, 28), M.black); wheel.position.set(-0.09, 2.06, 0); wheel.rotation.y = Math.PI / 2; wheel.rotation.x = 0; opG.add(wheel);
+  wheel.rotation.z = -0.45;
+  for (let i = 0; i < 3; i++) { const sp = mesh(bx(0.02, 0.16, 0.02), M.dark, opG, -0.09, 2.06, 0); sp.rotation.x = (i / 3) * TAU; }
+  mesh(bx(0.16, 0.30, 0.50), M.dark, opG, -0.12, 1.64, 0);            // front console
+  // travel lever on right console
+  mesh(bx(0.30, 0.16, 0.16), M.dark, opG, -0.55, 2.00, 0.36);
+  rod(opG, M.dark, [-0.55, 2.08, 0.36], [-0.50, 2.30, 0.36], 0.018);
+  mesh(new THREE.SphereGeometry(0.035, 10, 8), M.red, opG, -0.50, 2.31, 0.36);
+
+  // Register meshes to parts
+  const waterSet = new Set();
+  RG.traverse((o) => { if (o.isMesh && (o.material === M.tank || o.material === M.water || o.material === M.brass)) waterSet.add(o); });
+  const lists = [
+    ["centerJoint", jointG], ["drumYokes", yokeG], ["frontDrum", frontDrumG], ["rearDrum", rearDrumG],
+    ["vibExciter", excG], ["hydroMotor", hydG], ["steeringCyls", stG], ["engineHood", engG],
+    ["ropsCab", cabG], ["operatorStation", opG],
+  ];
+  const claimed = new Set();
+  for (const [pk, grp] of lists) grp.traverse((o) => { if (o.isMesh) claimed.add(o); });
+  for (const [pk, grp] of lists) grp.traverse((o) => {
+    if (!o.isMesh) return;
+    let id = pk;
+    if (pk === "drumYokes" && waterSet.has(o)) id = "waterSpray";
+    if (pk === "drumYokes" && scraperSet.has(o)) id = "drumScrapers";
+    o.userData.part = id; o.userData.partId = id;
+    o.castShadow = true; o.receiveShadow = true;
+    K.parts[id].meshes.push(o);
+  });
+  // scrapers & water parts live inside the frames: assign explicitly
+  for (const fr of [frontFrame, rearFrame]) fr.traverse((o) => {
+    if (!o.isMesh || claimed.has(o)) return;
+    const id = waterSet.has(o) ? "waterSpray" : "drumScrapers";
+    o.userData.part = id; o.userData.partId = id; o.castShadow = true; o.receiveShadow = true;
+    K.parts[id].meshes.push(o);
+  });
+  drops.forEach((d) => { d.userData.part = "waterSpray"; });
+
+  // v94: invisible raycastable pick proxies so the exciter motor and ROPS posts stay clickable on phones
+  {
+    const pm = new THREE.MeshBasicMaterial({ visible: false });
+    const proxy = (pid, parent, geo, x, y, z) => { const m = new THREE.Mesh(geo, pm); m.position.set(x, y, z); m.userData.part = pid; m.userData.partId = pid; m.userData.pickProxy = true; parent.add(m); K.parts[pid].meshes.push(m); };
+    proxy("vibExciter", excG, new THREE.BoxGeometry(0.44, 0.44, 0.36), 0, 0, SIDE + 0.24);
+    proxy("ropsCab", cabG, new THREE.BoxGeometry(0.80, 1.55, 1.44), -0.78, 2.25, 0);
+  }
+
+  // step labels
+  const lbG = new THREE.Group(); root.add(lbG);
+  const LABELS = [
+    mkLabel40(lbG, "1 · DIESEL ENGINE & HYDROSTATIC PUMPS", "#0284c7", 0, 0.86, 0, 0.26),
+    mkLabel40(lbG, "2 · HYDROSTATIC DRUM DRIVE MOVES ROLLER", "#16a34a", 0, 0.86, 0, 0.26),
+    mkLabel40(lbG, "3 · ARTICULATED STEERING AT CENTRE JOINT", "#eab308", 0, 0.86, 0, 0.26),
+    mkLabel40(lbG, "4 · ECCENTRIC SHAFT VIBRATES DRUM", "#ea580c", 0, 0.86, 0, 0.26),
+    mkLabel40(lbG, "5 · WATER SPRAY & DRUM SCRAPERS", "#0ea5e9", 0, 0.86, 0, 0.26),
+    mkLabel40(lbG, "6 · PASSES COMPACT ASPHALT DENSE", "#dc2626", 0, 0.86, 0, 0.26),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+  const hud = makeRoadRollerHud();
+  const CAMS = [0, 1, 2, 3, 4, 5].map(() => [[0, 0.24, 0], 1.24, [0.62, 0.42, 1.0]]);
+  const MCAMS = [0, 1, 2, 3, 4, 5].map(() => [[0, 0.34, 0], 0.62, [0.62, 0.42, 1.0]]);
+
+  return {
+    K, deskLift: 0.10, deskZoom: 1.55, mobZoom: 1.0, stepBox: 1.6, closeup: "centerJoint", closeDir: [0.62, 0.42, 1.0], steps: ROLLER_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      frontDrum: [0.42, -0.04, 0.10], rearDrum: [-0.42, -0.04, 0.10], centerJoint: [0, 0.30, 0.12], steeringCyls: [0, 0.16, 0.40],
+      vibExciter: [0.22, 0.10, 0.46], drumScrapers: [0.12, -0.22, 0.36], waterSpray: [-0.16, 0.34, -0.30], ropsCab: [-0.08, 0.40, 0],
+      engineHood: [-0.34, 0.30, -0.10], hydroMotor: [-0.12, -0.06, -0.44], drumYokes: [0, -0.16, -0.06], operatorStation: [-0.02, 0.30, 0.34],
+    },
+    animate(t) {
+      const p = ((t % ROLLER_T) + ROLLER_T) % ROLLER_T;
+      const S = rollerState(p);
+      frontSpin.rotation.z = S.travel * 9;
+      rearSpin.rotation.z = S.travel * 9;
+      excSpin.rotation.z = S.tc * 40 * (0.15 + 0.85 * S.vib);
+      // articulated steering: front frame yaws about the joint
+      frontFrame.rotation.y = S.steer * 0.55;
+      for (const c of steerCyls) {
+        // simple visual: extend one cylinder, retract the other
+        c.rodG.position.x = c.s * S.steer * 0.16;
+      }
+      drops.forEach((d) => {
+        d.visible = S.spray > 0.05;
+        const ft = ((S.tc * 1.6 + d.userData.k) % 1);
+        d.position.y = DY + 0.55 - ft * 0.50;
+        d.position.x = d.userData.sx + d.userData.dir * ft * 0.10;
+      });
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 26);
       hud.draw(p);
     },
   };

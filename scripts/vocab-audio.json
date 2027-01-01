@@ -13708,5 +13708,80 @@
   "file": "gable-ex2.mp3",
   "text": "Steep gable roofs make conventional ladder rescues hazardous without a bending upper arm.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "compaction-word.mp3",
+  "text": "compaction",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compaction-ex1.mp3",
+  "text": "Several passes of the vibratory roller achieve the required compaction of the fresh asphalt.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compaction-ex2.mp3",
+  "text": "Poor compaction leaves air voids that let water seep in and crack the road.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "asphalt-word.mp3",
+  "text": "asphalt",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "asphalt-ex1.mp3",
+  "text": "The tandem roller follows the paver while the asphalt is still hot.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "asphalt-ex2.mp3",
+  "text": "Hot asphalt can stick to a dry drum, so the spray bars keep the drums wet.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ballast-word.mp3",
+  "text": "ballast",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ballast-ex1.mp3",
+  "text": "Water or steel ballast inside the drums adds weight for static compaction.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ballast-ex2.mp3",
+  "text": "Ships carry ballast to stay stable when they are not carrying cargo.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "maneuverability-word.mp3",
+  "text": "maneuverability",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "maneuverability-ex1.mp3",
+  "text": "The articulated centre joint gives the roller excellent maneuverability on narrow streets.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "maneuverability-ex2.mp3",
+  "text": "A short wheelbase improves the maneuverability of a small construction vehicle.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "subgrade-word.mp3",
+  "text": "subgrade",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "subgrade-ex1.mp3",
+  "text": "Before asphalt is laid, rollers compact the subgrade and the base course.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "subgrade-ex2.mp3",
+  "text": "A weak subgrade can make the pavement above it sink and crack.",
+  "voice": "en-US-GuyNeural"
  }
 ]
