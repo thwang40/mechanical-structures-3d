@@ -5,18 +5,18 @@ const S = (title, text) => ({ title: L(...title), text: L(...text) });
 
 // v81: Everyday Life — portable butane cassette stove (Iwatani-style with magnet lock & heat-feedback plate)
 {
-  const cat = CATEGORIES[0], at = cat.mechanisms.indexOf("butaneStove");
+  const cat = CATEGORIES[0], at = cat.mechanisms.indexOf("powerBank");
   cat.mechanisms.splice(at < 0 ? cat.mechanisms.length : at + 1, 0, "cassetteStove");
 }
 
 MECHS.cassetteStove = {
   icon: "🔥", color: "#ea580c",
   name: L(
-    "Cassette Stove (Portable Butane)",
-    "卡式爐（磁吸＋熱回饋）",
-    "Kompor Gas Kaset Portabel",
-    "カセットコンロ（マグネット式・ヒートパネル付）",
-    "Réchaud à cartouche de butane"
+    "Portable Butane Stove (Cassette)",
+    "卡式爐",
+    "Kompor Gas Portabel",
+    "カセットコンロ",
+    "Réchaud à butane"
   ),
   summary: L(
     "A portable butane cassette stove turns a horizontal canister of liquefied butane into a steady blue cooking flame inside a low enamelled steel body. You lay the canister into the side compartment with its collar notch facing up, so only gas from the top space enters the valve, never liquid. Pushing down the lock lever slides the canister mouth into the regulator seal, where a strong magnet snaps it tight. Turning the control knob opens the pressure regulator and trips a piezo igniter that fires a spark beside the burner. Pressurized butane jets from a tiny brass nozzle into a venturi mixing tube, drawing in primary air through side slots so the mixture burns cleanly as a blue flame ring under the four-arm trivet. A thin metal heat-feedback plate conducts gentle warmth from the burner back to the canister so the butane keeps vaporizing steadily even in cool weather. If an oversized pot covers the canister bay and makes the canister overheat, rising pressure pushes a safety diaphragm that pops the canister off the magnet and shuts off the gas immediately.",

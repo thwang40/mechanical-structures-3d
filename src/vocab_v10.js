@@ -160,5 +160,5 @@ export const UI4 = {
   ttsFallback: M("Device voice", "裝置語音", "Suara perangkat", "端末の音声", "Voix de l’appareil"),
 };
 // explicit topic fallbacks (words that matter for a mechanism even if its overview doesn't literally say them)
-const TOPICS = { anode: ["xrayMachine"], cathode: ["xrayMachine"], glucose: ["bloodGlucoseMeter"], enzyme: ["bloodGlucoseMeter"], detergent: ["washingMachine", "dishwasher"], burner: ["gasStove"], ignite: ["gasStove", "butaneStove"], thermocouple: ["gasStove"], anvil: ["stapler"], trigger: ["sprayBottle"], leverage: ["nailClipper"], quartz: ["clock"], graphite: ["mechanicalPencil"], cuff: ["bloodPressureMonitor"], ultrasound: ["ultrasoundMachine"] };
+const TOPICS = { anode: ["xrayMachine"], cathode: ["xrayMachine"], glucose: ["bloodGlucoseMeter"], enzyme: ["bloodGlucoseMeter"], detergent: ["washingMachine", "dishwasher"], burner: ["gasStove"], ignite: ["gasStove", "cassetteStove"], thermocouple: ["gasStove"], anvil: ["stapler"], trigger: ["sprayBottle"], leverage: ["nailClipper"], quartz: ["clock"], graphite: ["mechanicalPencil"], cuff: ["bloodPressureMonitor"], ultrasound: ["ultrasoundMachine"] };
 for (const v of VOCAB) if (TOPICS[v.word]) v.topics = TOPICS[v.word].map((id) => "mech:" + id);

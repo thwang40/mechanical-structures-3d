@@ -1966,68 +1966,6 @@ function paintPb(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 paintPb.cols = [0.44, 0.30, 0.26];
 export const makePowerBankHud = () => makeHud("powerBank", "powerbank-hud", "🔋", "Hide / show diagram", paintPb);
 
-// ---- 27. Portable butane stove (Regulator, Venturi, Piezo & Auto-Eject) ----
-export const BS_T = 36, BS_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
-const BSL = {
-  en: { a: "Canister vs regulated pressure", b: "Venturi gas + air mix", c: "Piezo & safety eject", can: "Canister", reg: "Burner 28 mbar", air: "Primary air", spark: "⚡ PIEZO SPARK", flame: "BLUE FLAME 🔥", eject: "AUTO-EJECT CUT!", safe: "Sealed OK" },
-  "zh-TW": { a: "罐內高壓 vs 穩壓輸出", b: "文氏管混合一次空氣", c: "壓電點火與過壓斷氣", can: "瓦斯罐壓", reg: "爐頭穩壓 28 mbar", air: "一次空氣", spark: "⚡ 壓電火花點火", flame: "藍焰燃燒 🔥", eject: "過壓自動彈罐斷氣！", safe: "鎖定密合" },
-  id: { a: "Tekanan tabung vs regulator", b: "Campuran gas + udara", c: "Piezo & pengaman", can: "Tabung", reg: "Tungku 28 mbar", air: "Udara primer", spark: "⚡ PERCIKAN PIEZO", flame: "API BIRU 🔥", eject: "LEPAS OTOMATIS!", safe: "Terkunci aman" },
-  ja: { a: "缶内圧 vs 減圧後ガス圧", b: "ベンチュリー空気混合", c: "圧電着火と安全離脱", can: "缶内圧", reg: "減圧後 28 mbar", air: "一次空気", spark: "⚡ 圧電スパーク", flame: "青火燃焼 🔥", eject: "過圧自動離脱！", safe: "密閉ロック" },
-  fr: { a: "Pression cartouche vs détendeur", b: "Mélange Venturi gaz + air", c: "Piézo & éjection sûre", can: "Cartouche", reg: "Brûleur 28 mbar", air: "Air primaire", spark: "⚡ ÉTINCELLE PIÉZO", flame: "FLAMME BLEUE 🔥", eject: "ÉJECTION AUTO !", safe: "Verrouillé" },
-};
-export function butaneState(tc) {
-  let seat = 1, canBar = 3.2, regMbar = 0, airMix = 0, spark = 0, flame = 0, eject = 0;
-  if (tc < 6) { seat = sm(tc / 4.2); canBar = 3.0 * seat; }
-  else if (tc < 12) { canBar = 3.0 + 0.6 * sm((tc - 6) / 4.8); }
-  else if (tc < 18) { canBar = 3.6; regMbar = 28 * sm((tc - 12) / 3.8); }
-  else if (tc < 24) { canBar = 3.6; regMbar = 28; airMix = sm((tc - 18) / 4.0); }
-  else if (tc < 30) { canBar = 3.6; regMbar = 28; airMix = 1; spark = tc < 26.2 ? 1 : 0; flame = sm((tc - 25.0) / 1.5); }
-  else {
-    const spike = sm((tc - 30) / 2.2);
-    if (tc < 32.5) { canBar = 3.6 + 2.6 * spike; regMbar = 28; airMix = 1; flame = 1; }
-    else { eject = sm((tc - 32.5) / 0.8); canBar = 6.2 * (1 - 0.5 * eject); regMbar = 28 * (1 - eject); airMix = 1 - eject; flame = 1 - eject; }
-  }
-  return { seat, canBar: +canBar.toFixed(1), regMbar: Math.round(regMbar), airMix, spark, flame, eject };
-}
-function paintBs(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
-  const T = BSL[lg] || BSL.en, st = stepIdx(BS_STEPS, tc), fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
-  frame(0, st === 1 || st === 2 || st === 5, T.a, fs); frame(1, st === 3 || st === 4, T.b, fs); frame(2, st === 0 || st === 4 || st === 5, T.c, fs);
-  const S = butaneState(tc);
-  // A: Canister pressure curve vs 5 bar safety threshold
-  { const [a, b] = cols[0], x0 = a + 8, x1 = b - 8, w = x1 - x0, top = small ? 24 : 28, bot = H - (small ? 18 : 22), ch = bot - top;
-    const yOf = (v) => bot - (v / 7) * ch;
-    g.strokeStyle = "#ef4444"; g.lineWidth = 1; g.setLineDash([3, 3]);
-    g.beginPath(); g.moveTo(x0, yOf(5.0)); g.lineTo(x1, yOf(5.0)); g.stroke(); g.setLineDash([]);
-    g.strokeStyle = S.canBar >= 5 ? "#ef4444" : "#f59e0b"; g.lineWidth = 2; g.beginPath();
-    for (let i = 0; i <= 72; i++) { const u = i / 72, px = x0 + u * w, py = yOf(butaneState(u * BS_T).canBar); i ? g.lineTo(px, py) : g.moveTo(px, py); }
-    g.stroke();
-    g.fillStyle = C.hl; g.beginPath(); g.arc(x0 + (tc / BS_T) * w, yOf(S.canBar), 3.4, 0, TAU); g.fill();
-    fit(S.canBar.toFixed(1) + " bar → " + S.regMbar + " mbar", (x0 + x1) / 2, H - (small ? 5 : 7), w, fs2 - 0.5, true, "center", S.canBar >= 5 ? "#ef4444" : "#f59e0b");
-  }
-  // B: Venturi gas + primary air mix bars
-  { const [a, b] = cols[1], x0 = a + 7, w = b - a - 14;
-    const bar = (y, lbl, frac, col) => {
-      fit(lbl, x0, y - 3, w * 0.72, fs2 - 0.8, false, "left", C.mute);
-      fit(Math.round(frac * 100) + "%", x0 + w, y - 3, w * 0.28, fs2 - 0.8, true, "right", col);
-      g.fillStyle = C.grid; g.fillRect(x0, y, w, small ? 6 : 8);
-      g.fillStyle = col; g.fillRect(x0, y, w * c01(frac), small ? 6 : 8);
-    };
-    bar(small ? 36 : 43, T.reg, S.regMbar / 28, "#f59e0b");
-    bar(small ? 62 : 73, T.air, S.airMix, "#38bdf8");
-  }
-  // C: Piezo / Flame / Auto-Eject pill
-  { const [a, b] = cols[2], x0 = a + 7, w = b - a - 14, cx = (a + b) / 2;
-    const isEj = S.eject > 0.1 || S.canBar >= 5, isSp = S.spark > 0, isFl = S.flame > 0.2 && !isEj;
-    const col = isEj ? "#ef4444" : isSp ? "#e0f2fe" : isFl ? "#3b82f6" : "#3ae07a";
-    const lbl = isEj ? T.eject : isSp ? T.spark : isFl ? T.flame : T.safe;
-    g.fillStyle = col + "26"; g.strokeStyle = col; g.lineWidth = 1.3;
-    g.beginPath(); g.roundRect(x0, small ? 32 : 38, w, small ? 24 : 28, 6); g.fill(); g.stroke();
-    fit(lbl, cx, small ? 48 : 56, w - 6, fs2 - 0.6, true, "center", col);
-  }
-}
-paintBs.cols = [0.42, 0.30, 0.28];
-export const makeButaneHud = () => makeHud("butaneStove", "butane-hud", "🔥", "Hide / show diagram", paintBs);
-
 // ---- 28. Split air conditioner (4-stage refrigeration heat-pump loop) ----
 export const AC_T = 36, AC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
 const ACL = {
@@ -7755,7 +7693,6 @@ export const HUD_REGISTRY = {
   electricOven: makeOvenHud,
   espressoMachine: makeEspressoHud,
   powerBank: makePowerBankHud,
-  butaneStove: makeButaneHud,
   airConditioner: makeAcHud,
   refrigerator: makeFridgeHud,
   thermosFlask: makeThermosHud,
