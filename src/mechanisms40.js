@@ -34,24 +34,24 @@ function fitLabels40(arr, ph) {
   let x0 = 8, x1 = W - 8, y0 = 8, y1 = H - 8;
   if (mob) {
     const mb = document.getElementById("mechbar"), sb = document.getElementById("stepbar");
-    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 6; }
-    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 6; }
+    if (mb) { const r = mb.getBoundingClientRect(); if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.5) y0 = r.bottom + 16; }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = r.top - 12; }
   }
   for (const sel of [".topbar", "#mechbar"]) {
     const el = document.querySelector(sel); if (!el) continue;
     const r = el.getBoundingClientRect();
-    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 6);
+    if (r.height > 0 && r.bottom > 0 && r.bottom < H * 0.45 && r.width > W * 0.3) y0 = Math.max(y0, r.bottom + 16);
   }
   if (!mob) {
     for (const sel of ["#sidebar", "#info"]) {
       const el = document.querySelector(sel); if (!el) continue;
       const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
       if (r.width < 20 || r.height < 20 || cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
-      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 8);
-      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 8);
+      if (r.left < W * 0.3 && r.right < W * 0.5) x0 = Math.max(x0, r.right + 12);
+      if (r.right > W * 0.7 && r.left > W * 0.5) x1 = Math.min(x1, r.left - 12);
     }
     const sb = document.getElementById("stepbar");
-    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 6); }
+    if (sb) { const r = sb.getBoundingClientRect(); if (r.height > 0 && r.top > H * 0.4) y1 = Math.min(y1, r.top - 12); }
   }
   cam.updateMatrixWorld();
   const e = cam.matrixWorld.elements;
@@ -69,18 +69,23 @@ function fitLabels40(arr, ph) {
     l.scale.copy(l.userData.baseScale);
     let sw = l.scale.x;
     if (mob) { const want = Math.min(240, (x1 - x0) * 0.68) * wpp; if (sw < want) { const k = want / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; } }
-    const maxW = (x1 - x0 - 8) * wpp; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    // v93.1: account for the mobile view-offset zoom so the label's pixel size matches what is rendered
+    const vk = cam.view && cam.view.enabled && cam.view.width ? cam.view.fullWidth / cam.view.width : 1;
+    const wppE = wpp * (vk > 0 ? vk : 1);
+    const maxW = (x1 - x0) * wppE; if (sw > maxW) { const k = maxW / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
+    const maxH = (y1 - y0) * wppE * aspect; if (sw > maxH) { const k = maxH / sw; l.scale.x *= k; l.scale.y *= k; sw = l.scale.x; }
     const hw = sw / 2, hh = sw / aspect / 2;
     const p = _lv.clone().project(cam);
     const sx = (p.x + 1) / 2 * W, sy = (1 - p.y) / 2 * H;
     let dx = 0, dy = 0;
-    if (sx - hw / wpp < x0) dx = x0 - (sx - hw / wpp);
-    if (sx + hw / wpp > x1) dx = x1 - (sx + hw / wpp);
-    if (sy - hh / wpp < y0) dy = (sy - hh / wpp) - y0;
-    if (sy + hh / wpp > y1) dy = (sy + hh / wpp) - y1;
+    if (sx - hw / wppE < x0) dx = x0 - (sx - hw / wppE);
+    if (sx + hw / wppE > x1) dx = x1 - (sx + hw / wppE);
+    if (sy - hh / wppE < y0) dy = (sy - hh / wppE) - y0;
+    if (sy + hh / wppE > y1) dy = (sy + hh / wppE) - y1;
+    const wppUse = wppE;
     if (dx || dy) {
       const wp = l.parent;
-      const a = _lr.clone().multiplyScalar(dx * wpp).addScaledVector(_lu, dy * wpp);
+      const a = _lr.clone().multiplyScalar(dx * wppUse).addScaledVector(_lu, dy * wppUse);
       if (wp) { wp.updateWorldMatrix(true, false); const q = wp.getWorldQuaternion(new THREE.Quaternion()).invert(); a.applyQuaternion(q); const sc = wp.getWorldScale(new THREE.Vector3()); a.divide(sc); }
       l.position.add(a);
     }
@@ -4821,6 +4826,15 @@ export function buildArticulatingLadder() {
     });
   }
 
+  // v93.1: invisible, raycastable pick proxies so the thin stowed ladder / articulation cylinder / cage stay clickable on phones
+  {
+    const pm = new THREE.MeshBasicMaterial({ visible: false });
+    const proxy = (pid, parent, geo, x, y, z) => { const m = new THREE.Mesh(geo, pm); m.position.set(x, y, z); m.userData.part = pid; m.userData.partId = pid; m.userData.pickProxy = true; m.castShadow = false; m.receiveShadow = false; parent.add(m); K.parts[pid].meshes.push(m); };
+    proxy("mainLadder", mainLadG, new THREE.BoxGeometry(1.72, 0.24, 0.36), 0.86, 0.10, 0);
+    proxy("articCyl", artCylPivot, new THREE.BoxGeometry(0.80, 0.13, 0.13), 0.36, 0, 0);
+    proxy("rescueCage", cageG, new THREE.BoxGeometry(0.44, 0.34, 0.48), 0.22, 0.15, 0);
+  }
+
   // Floating 3D step badges
   const lbG = new THREE.Group(); root.add(lbG);
   const LABELS = [
@@ -4835,12 +4849,20 @@ export function buildArticulatingLadder() {
   const hud = makeArticLadderHud();
   // Whole truck + extended main ladder + bent orange upper arm + rescue cage + water jet framed on desktop & mobile!
   const CAMS = [
-    [[0.00, 0.24, 0], 0.96, [0.52, 0.34, 1.00]], // Step 1: Outriggers
-    [[0.02, 0.36, 0], 1.18, [0.46, 0.28, 1.04]], // Step 2: Elevation
-    [[0.10, 0.48, 0], 1.44, [0.40, 0.22, 1.08]], // Step 3: Slew & telescope
-    [[0.12, 0.46, 0], 1.40, [0.40, 0.22, 1.08]], // Step 4: Upper arm bends downward!
-    [[0.12, 0.46, 0], 1.40, [0.38, 0.22, 1.08]], // Step 5: Cage auto-levels
-    [[0.15, 0.46, 0], 1.48, [0.38, 0.22, 1.08]], // Step 6: Monitor spray
+    [[0.00, 0.30, 0], 0.70, [0.52, 0.34, 1.00]], // Step 1
+    [[0.02, 0.30, 0], 0.86, [0.46, 0.28, 1.04]], // Step 2
+    [[0.10, 0.42, 0], 1.02, [0.40, 0.22, 1.08]], // Step 3
+    [[0.12, 0.42, 0], 1.02, [0.40, 0.22, 1.08]], // Step 4
+    [[0.12, 0.36, 0], 1.02, [0.38, 0.22, 1.08]], // Step 5
+    [[0.15, 0.36, 0], 1.06, [0.38, 0.22, 1.08]], // Step 6
+  ];
+  const MCAMS = [
+    [[-0.02, 0.10, 0], 0.40, [0.52, 0.34, 1.00]],
+    [[-0.02, 0.30, 0], 0.52, [0.46, 0.28, 1.04]],
+    [[0.02, 0.46, 0], 0.58, [0.40, 0.22, 1.08]],
+    [[0.02, 0.46, 0], 0.56, [0.40, 0.22, 1.08]],
+    [[0.02, 0.24, 0], 0.50, [0.38, 0.22, 1.08]],
+    [[0.02, 0.24, 0], 0.52, [0.38, 0.22, 1.08]],
   ];
 
   const updateElev = (elevRad) => {
@@ -4867,8 +4889,8 @@ export function buildArticulatingLadder() {
   updateElev(0); updateArtCyl(0);
 
   return {
-    K, deskLift: 0.05, deskZoom: 1.72, mobZoom: 1.32, closeup: "knuckleJoint", closeDir: [0.46, 0.30, 1.08], steps: ARTIC_STEPS, hud: hud.el,
-    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    K, deskLift: 0.035, deskZoom: 1.76, mobZoom: 1.08, stepBox: 1.25, closeup: "knuckleJoint", closeDir: [0.46, 0.30, 1.08], steps: ARTIC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: {
       chassisCab:    [0.16, -0.16, 0],
       equipmentBody: [-0.08, -0.04, 0],

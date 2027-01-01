@@ -589,7 +589,7 @@ function updateMobileFrame(now) {
   if (key !== mf.key) {
     mf.key = key;
     let half = 0; const tsy = H / 2;
-    const box = state.stepMode && M.stepCam ? new THREE.Box3().setFromCenterAndSize(controls.target, new THREE.Vector3(1, 1, 1).multiplyScalar((M.stepCam(state.step)?.r || 0.1) * 2.4)) : bbox;
+    const box = state.stepMode && M.stepCam ? new THREE.Box3().setFromCenterAndSize(controls.target, new THREE.Vector3(1, 1, 1).multiplyScalar((M.stepCam(state.step)?.r || 0.1) * (M.stepBox || 2.4))) : bbox;
     for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) { const sy = (-_mfV.set(x, y, z).project(camera).y * 0.5 + 0.5) * H; half = Math.max(half, Math.abs(sy - tsy)); }
     const lim = ch * 0.5 * 0.94; mf.tK = half > lim ? Math.min(2.4, half / lim) : 1; mf.half = half;
   }
@@ -609,6 +609,8 @@ function frame() { try { narrTick(); } catch (e) {}
   let mt;
   if (state.stepMode && M.steps) { const [a, b] = M.steps[state.step]; if (state.animate) state.stepT += dt; mt = a + (state.stepT % Math.max(0.05, b - a)); state.mt = mt; }
   else { if (state.animate) state.mt += dt; mt = state.mt; }
+  // v93.1: apply the orbit max-distance clamp before mechanisms fit their step labels, so labels are sized for the camera that is actually rendered
+  { const off = camera.position.clone().sub(controls.target), dl = off.length(); if (dl > controls.maxDistance) camera.position.copy(controls.target).add(off.multiplyScalar(controls.maxDistance / dl)); }
   M.animate(mt, state.animate ? dt : 0);
   M.K.updateFlows(mt, state.rt, state.flows && state.explode < 0.05);
   if (state.labels) updateLabels();
