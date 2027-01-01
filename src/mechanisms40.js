@@ -3986,8 +3986,8 @@ export function buildBoomPump() {
   for (const s of [-1, 1]) {
     const z = s * 0.17;
     // Outer concrete delivery cylinder (blue) + rear hydraulic drive cylinder
-    const cCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.68, 16), M.blue);
-    cCyl.rotation.z = Math.PI / 2; cCyl.position.set(-0.98, -0.10, z); pumpG.add(cCyl);
+    const cCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.72, 16), M.blue);
+    cCyl.rotation.z = Math.PI / 2; cCyl.position.set(-0.98, -0.06, z); pumpG.add(cCyl);
     const hCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.56, 14), M.frame);
     hCyl.rotation.z = Math.PI / 2; hCyl.position.set(-0.08, -0.10, z); pumpG.add(hCyl);
     // Reciprocating chrome rod + orange piston head visible through water box & rear port
@@ -3995,6 +3995,9 @@ export function buildBoomPump() {
     pHead.rotation.z = Math.PI / 2; pHead.position.set(-0.54, -0.10, z); pumpG.add(pHead);
     pistons.push(pHead);
   }
+  // Prominent top manifold bridge over the twin concrete cylinders for unmistakable silhouette & mobile clicking
+  const pBridge = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.14, 0.56), M.blue);
+  pBridge.position.set(-0.98, 0.06, 0); pumpG.add(pBridge);
 
   // 10. S-Tube Swing Valve & Wear Plate (sTubeValve) inside hopper rear face
   const sTubeG = reg("sTubeValve", truckG);
@@ -4010,8 +4013,10 @@ export function buildBoomPump() {
   sTubeG.add(sPivot);
   // Twin external S-tube swing plunger cylinders on hopper sides
   for (const s of [-1, 1]) {
-    const swC = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.34, 10), M.red);
-    swC.position.set(-1.52, -0.26, s * 0.45); sTubeG.add(swC);
+    const swC = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.42, 12), M.red);
+    swC.position.set(-1.56, -0.12, s * 0.50); sTubeG.add(swC);
+    const swCap = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.12), M.red);
+    swCap.position.set(-1.56, 0.12, s * 0.50); sTubeG.add(swCap);
   }
 
   // 11. Flushing Water Box & Hydraulic Oil Tank (waterBox)
@@ -4087,7 +4092,7 @@ export function buildBoomPump() {
   };
 
   return {
-    K, deskLift: 0.06, deskZoom: 1.98, closeup: "sTubeValve", closeDir: [-0.85, 0.45, 1.15], steps: BOOM_STEPS, hud: hud.el,
+    K, deskLift: 0.06, deskZoom: 1.98, mobZoom: 1.50, closeup: "sTubeValve", closeDir: [-0.85, 0.45, 1.15], steps: BOOM_STEPS, hud: hud.el,
     stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: {
       chassisCab:  [0.14, -0.16, 0],

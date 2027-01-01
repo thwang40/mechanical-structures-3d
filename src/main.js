@@ -238,7 +238,7 @@ function isShown(obj) { for (let o = obj; o; o = o.parent) if (!o.visible) retur
 // ---------- camera ----------
 function views() {
   const c = bbox.getCenter(new THREE.Vector3()), r = bbox.getSize(new THREE.Vector3()).length() * 0.5;
-  const fv = THREE.MathUtils.degToRad(camera.fov) / 2, fh = Math.atan(Math.tan(fv) * camera.aspect), ui = window.innerWidth > 860 ? 1.12 * (M.deskZoom || 1) : 1.0; // v80: optional per-mechanism desktop zoom-out for tall models
+  const fv = THREE.MathUtils.degToRad(camera.fov) / 2, fh = Math.atan(Math.tan(fv) * camera.aspect), ui = window.innerWidth > 860 ? 1.12 * (M.deskZoom || 1) : (M.mobZoom || 1.0); // v80: optional per-mechanism desktop zoom-out for tall models
   const d = (r / Math.sin(Math.min(fv, fh))) * 1.08 * ui;
   const cl = M.K.parts[M.closeup]?.obj; let cc = c.clone(), cr = r * 0.5;
   if (cl) { const b = new THREE.Box3().setFromObject(cl); if (!b.isEmpty()) { cc = b.getCenter(new THREE.Vector3()); cr = Math.max(b.getSize(new THREE.Vector3()).length() * 0.5, 0.08); } }
