@@ -7805,6 +7805,7 @@ export const HUD_REGISTRY = {
   skidSteer: makeSkidHud,
   truckCrane: makeMCraneHud,
   mixerTruck: makeMixerHud,
+  excavator: makeExcavatorHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -9322,3 +9323,127 @@ function paintMixer(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintMixer.cols = [0.40, 0.32, 0.28];
 export const makeMixerHud = () => makeHud("mixerTruck", "mixer-hud", "🚚", "Hide / show diagram", paintMixer);
+
+
+// ═══ HYDRAULIC CRAWLER EXCAVATOR HUD (v86) ═════════════════════════════════
+export const EXC_T = 36;
+export const EXC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function excState(t) {
+  const p = ((t % EXC_T) + EXC_T) % EXC_T;
+  const ph = Math.min(5, Math.floor(p / 6));
+  const u = (p - ph * 6) / 6;
+  const s = u * u * (3 - 2 * u);
+  let boomA = 0.28, stickA = 0.35, buckA = 0.20, swingRad = 0, baseX = 0;
+  let press = 120, soil = 0, dump = 0, trackSpd = 0;
+  if (ph === 0) {
+    boomA = 0.28 + 0.03 * Math.sin(u * Math.PI * 2);
+    press = 90 + 115 * s;
+  } else if (ph === 1) {
+    boomA = 0.34; stickA = 0.22; buckA = 0.15;
+    baseX = Math.sin(u * Math.PI) * 0.10;
+    trackSpd = Math.cos(u * Math.PI) * 0.38;
+    press = 215 + 35 * Math.sin(u * Math.PI);
+  } else if (ph === 2) {
+    boomA = 0.34 - 0.34 * Math.sin(u * Math.PI);
+    stickA = 0.22 + 0.42 * s;
+    buckA = 0.15 + 0.45 * s;
+    press = 245 + 45 * Math.sin(u * Math.PI);
+  } else if (ph === 3) {
+    boomA = 0.04 + 0.20 * s;
+    stickA = 0.64 - 0.92 * s;
+    buckA = 0.60 - 1.38 * s;
+    soil = Math.min(1, s * 1.15);
+    press = 290 + 55 * Math.sin(u * Math.PI);
+  } else if (ph === 4) {
+    boomA = 0.24 + 0.22 * s;
+    stickA = -0.28 + 0.32 * s;
+    buckA = -0.78 + 0.08 * s;
+    swingRad = 1.25 * s;
+    soil = 1;
+    press = 235 + 30 * Math.sin(u * Math.PI);
+  } else {
+    boomA = 0.46 - 0.08 * s;
+    stickA = 0.04 + 0.48 * s;
+    buckA = -0.70 + 1.45 * s;
+    swingRad = 1.25 * (1 - 0.08 * s);
+    soil = Math.max(0, 1 - s * 1.45);
+    dump = Math.sin(Math.min(1, u * 1.25) * Math.PI);
+    press = 195 + 45 * dump;
+  }
+  return { p, ph, u, s, boomA, stickA, buckA, swingRad, swingDeg: swingRad * 180 / Math.PI, baseX, press, soil, dump, trackSpd };
+}
+const EXC_TXT = {
+  en: { a: "Boom · Stick · H-Link Bucket", b: "Manifold Pressure & Swing", c: "Active Stage", s0: "PUMP PRESSURIZE", s1: "TRACKS DRIVE", s2: "BOOM LIFT / LOWER", s3: "DIG & CURL BUCKET", s4: "SWING 360° HOUSE", s5: "DUMP & BALANCE" },
+  "zh-TW": { a: "大小臂・H連桿・鏟斗", b: "閥塊油壓與迴轉角", c: "運作階段", s0: "油壓泵加壓", s1: "履帶驅動行走", s2: "雙缸舉升大臂", s3: "小臂挖掘收斗", s4: "轉台迴轉對位", s5: "張斗卸土平衡" },
+  id: { a: "Boom · Lengan · Bucket", b: "Tekanan & Putaran", c: "Tahap Aktif", s0: "POMPA BERTEKANAN", s1: "RANTAI BERGERAK", s2: "ANGKAT BOOM", s3: "GALI & GULUNG", s4: "PUTAR RUMAH ATAS", s5: "TUANG & SEIMBANG" },
+  ja: { a: "ブーム・アーム・バケット", b: "油圧圧力・旋回角", c: "動作段階", s0: "ポンプ加圧", s1: "履帯走行", s2: "ブーム昇降", s3: "アーム掘削", s4: "上部旋回", s5: "バケット排土" },
+  fr: { a: "Flèche · Balancier · Godet", b: "Pression & Orientation", c: "Étape active", s0: "PRESSION POMPE", s1: "CHENILLES", s2: "LEVAGE FLÈCHE", s3: "EXCAVATION", s4: "ROTATION 360°", s5: "DÉVERSEMENT" },
+};
+function paintExcavator(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = EXC_TXT[lg] || EXC_TXT.en, S = excState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 2, T.a, fs); frame(1, st === 0 || st === 3 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  // Col 0: live 2D side-profile kinematic excavator diagram
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, yB = H - 17, sc = Math.min(w * 0.0086, (H - 36) * 0.0155);
+    const cx = x0 + w * 0.34 + S.baseX * 36 * sc;
+    // Ground line + dirt mound
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, yB + 2); g.lineTo(x0 + w, yB + 2); g.stroke();
+    g.fillStyle = "rgba(146,64,14,0.45)";
+    g.beginPath(); g.moveTo(x0 + w * 0.64, yB + 2); g.quadraticCurveTo(x0 + w * 0.78, yB - 10 * sc, x0 + w * 0.94, yB + 2); g.closePath(); g.fill();
+    // Crawler track
+    g.fillStyle = "#1e293b"; g.strokeStyle = "#475569"; g.lineWidth = 1.2;
+    g.beginPath(); g.roundRect(cx - 22 * sc, yB - 9 * sc, 44 * sc, 10 * sc, 5 * sc); g.fill(); g.stroke();
+    g.fillStyle = "#eab308"; g.beginPath(); g.arc(cx - 16 * sc, yB - 4 * sc, 3.2 * sc, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(cx + 16 * sc, yB - 4 * sc, 3.2 * sc, 0, Math.PI * 2); g.fill();
+    // Swing bearing + Counterweight + House + Cab
+    g.fillStyle = "#64748b"; g.fillRect(cx - 7 * sc, yB - 12.5 * sc, 14 * sc, 3.5 * sc);
+    g.fillStyle = "#334155"; g.fillRect(cx - 23 * sc, yB - 24 * sc, 10 * sc, 11.5 * sc);
+    g.fillStyle = "#eab308"; g.fillRect(cx - 13 * sc, yB - 24 * sc, 25 * sc, 11.5 * sc);
+    g.fillStyle = "rgba(56,189,248,0.62)"; g.strokeStyle = "#1e293b"; g.lineWidth = 1;
+    g.fillRect(cx + 1 * sc, yB - 33 * sc, 12 * sc, 11 * sc); g.strokeRect(cx + 1 * sc, yB - 33 * sc, 12 * sc, 11 * sc);
+    // Articulated Boom -> Stick -> Bucket
+    const bx = cx + 12 * sc, by = yB - 19 * sc;
+    const bAng = 0.45 + S.boomA;
+    const j1x = bx + Math.cos(bAng) * 32 * sc, j1y = by - Math.sin(bAng) * 32 * sc;
+    const sAng = bAng - 1.55 + S.stickA;
+    const j2x = j1x + Math.cos(sAng) * 24 * sc, j2y = j1y - Math.sin(sAng) * 24 * sc;
+    const kAng = sAng - 0.55 + S.buckA;
+    const j3x = j2x + Math.cos(kAng) * 11 * sc, j3y = j2y - Math.sin(kAng) * 11 * sc;
+    const tpx = j3x + Math.cos(kAng - 1.1) * 9 * sc, tpy = j3y - Math.sin(kAng - 1.1) * 9 * sc;
+    g.strokeStyle = "#eab308"; g.lineWidth = 4.2; g.lineCap = "round";
+    g.beginPath(); g.moveTo(bx, by); g.lineTo(j1x, j1y); g.stroke();
+    g.strokeStyle = "#0284c7"; g.lineWidth = 1.8;
+    g.beginPath(); g.moveTo(bx + 2 * sc, by + 5 * sc); g.lineTo(bx + (j1x - bx) * 0.55, by + (j1y - by) * 0.55); g.stroke();
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 3.2;
+    g.beginPath(); g.moveTo(j1x, j1y); g.lineTo(j2x, j2y); g.stroke();
+    g.fillStyle = "#334155"; g.strokeStyle = "#0f172a"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(j2x, j2y); g.lineTo(j3x, j3y); g.lineTo(tpx, tpy); g.closePath(); g.fill(); g.stroke();
+    if (S.soil > 0.1) {
+      g.fillStyle = "#78350f"; g.beginPath(); g.arc((j2x + j3x + tpx) / 3, (j2y + j3y + tpy) / 3, 3.2 * S.soil * sc, 0, Math.PI * 2); g.fill();
+    }
+    if (S.dump > 0.1) {
+      g.fillStyle = "#92400e";
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(tpx + (i - 1) * 3, tpy + 6 + i * 5 * S.dump, 2.0, 0, Math.PI * 2); g.fill(); }
+    }
+    fit("SWING " + Math.round(S.swingDeg) + "°", x0 + w * 0.5, H - 5, w, fs2 - 0.5, true, "center", st >= 4 ? "#7c3aed" : "#d97706");
+  }
+  // Col 1: Manifold Hydraulic Pressure (bar) & Upper House Swing Angle (deg) across 36 s
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = small ? 22 : 26, bot = H - (small ? 17 : 21), h = bot - top;
+    const X = (t) => x0 + (t / EXC_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(excState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => (s.press - 60) / 300, "#ea580c");
+    line((s) => s.swingDeg / 85, "#0284c7");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(tc), top); g.lineTo(X(tc), bot); g.stroke();
+    fit(Math.round(S.press) + " bar", x0, H - 6, w * 0.52, fs2, true, "left", "#ea580c");
+    fit(Math.round(S.swingDeg) + "°", x0 + w, H - 6, w * 0.45, fs2, true, "right", "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#0284c7", "#16a34a", "#d97706", "#ea580c", "#7c3aed", "#dc2626"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintExcavator.cols = [0.40, 0.32, 0.28];
+export const makeExcavatorHud = () => makeHud("excavator", "excavator-hud", "🚜", "Hide / show diagram", paintExcavator);

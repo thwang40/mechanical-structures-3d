@@ -13108,5 +13108,80 @@
   "file": "transit-ex2.mp3",
   "text": "Fragile laboratory instruments are packed in foam to prevent damage in transit.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "undercarriage-word.mp3",
+  "text": "undercarriage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "undercarriage-ex1.mp3",
+  "text": "The excavator's welded steel undercarriage carries the full weight of the revolving house and digging loads.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "undercarriage-ex2.mp3",
+  "text": "Operators clean packed mud from the undercarriage after working in soft clay trenches.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "crawler-word.mp3",
+  "text": "crawler",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crawler-ex1.mp3",
+  "text": "A hydraulic crawler spreads twenty tons over wide steel tracks so it will not sink in wet mud.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "crawler-ex2.mp3",
+  "text": "The heavy crawler climbed the steep quarry haul ramp without losing traction.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "idler-word.mp3",
+  "text": "idler",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "idler-ex1.mp3",
+  "text": "A spring-loaded front idler keeps the steel crawler track chain taut while absorbing rock impacts.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "idler-ex2.mp3",
+  "text": "Worn idler bushings can allow a steel track chain to slip off during tight turns.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "grouser-word.mp3",
+  "text": "grouser",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grouser-ex1.mp3",
+  "text": "Wide steel track shoes fitted with triple grousers bite firmly into muddy slopes for climbing grip.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grouser-ex2.mp3",
+  "text": "Severely worn grousers reduce pulling traction when grading heavy wet soil.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "breakout-word.mp3",
+  "text": "breakout",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "breakout-ex1.mp3",
+  "text": "A 20-ton crawler excavator delivers over 140 kN of bucket tooth breakout force through its H-link linkage.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "breakout-ex2.mp3",
+  "text": "Shorter dipper arms increase hydraulic breakout force when excavating dense clay or fractured rock.",
+  "voice": "en-US-GuyNeural"
  }
 ]

@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud } from "./medviz.js";
+import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -1678,6 +1678,417 @@ export function buildMixerTruck() {
 
       // 8. Step labels + 2D HUD
       LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.70 + drumG.position.y * 0.6; });
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph);
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ═══ v86: HYDRAULIC CRAWLER EXCAVATOR (挖土機 / 液壓履帶式挖掘機) ═══════════════
+export function buildExcavator() {
+  const K = new Kit();
+  const rootG = K.root;
+  const PI = Math.PI;
+  const P = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.42, roughness: 0.40, ...o });
+  const EMat = {
+    yellow:   P(0xeab308, { metalness: 0.26, roughness: 0.34 }),
+    amber:    P(0xd97706, { metalness: 0.30, roughness: 0.36 }),
+    dark:     P(0x1e293b, { metalness: 0.56, roughness: 0.44 }),
+    slate:    P(0x334155, { metalness: 0.58, roughness: 0.40 }),
+    steel:    P(0x64748b, { metalness: 0.68, roughness: 0.34 }),
+    chrome:   P(0xe2e8f0, { metalness: 0.90, roughness: 0.14 }),
+    track:    P(0x18181b, { metalness: 0.32, roughness: 0.72 }),
+    glass:    P(0x38bdf8, { metalness: 0.18, roughness: 0.12, transparent: true, opacity: 0.52 }),
+    hose:     P(0x0f172a, { metalness: 0.18, roughness: 0.76 }),
+    hydBlue:  P(0x0284c7, { metalness: 0.44, roughness: 0.32 }),
+    hydRed:   P(0xdc2626, { metalness: 0.38, roughness: 0.36 }),
+    brass:    P(0xf59e0b, { metalness: 0.74, roughness: 0.26 }),
+    dirt:     P(0x78350f, { metalness: 0.04, roughness: 0.92 }),
+    dirtLt:   P(0x92400e, { metalness: 0.04, roughness: 0.90 }),
+    beacon:   P(0xf97316, { emissive: 0xf97316, emissiveIntensity: 0.65, roughness: 0.2 }),
+  };
+
+  // Floor reference ring + dig earth mound (+X) & dump pile (-Z)
+  const floorRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.76, 0.78, 64),
+    new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.20, side: THREE.DoubleSide })
+  );
+  floorRing.rotation.x = -PI / 2; floorRing.position.y = 0.002;
+  rootG.add(floorRing);
+
+  const digMound = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 10, 0, PI * 2, 0, PI * 0.5), EMat.dirt);
+  digMound.scale.set(1.15, 0.38, 1.0); digMound.position.set(0.64, 0.0, 0.0); rootG.add(digMound);
+
+  const dumpPile = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10, 0, PI * 2, 0, PI * 0.5), EMat.dirtLt);
+  dumpPile.scale.set(1.0, 0.34, 1.0); dumpPile.position.set(0.20, 0.0, -0.58); rootG.add(dumpPile);
+
+  const unitCyl = cyl(1, 1, 14);
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vDir = new THREE.Vector3(), vMid = new THREE.Vector3();
+  const upY = new THREE.Vector3(0, 1, 0);
+  function placeSpan(mesh, a, b, fixedLen = null) {
+    vDir.subVectors(b, a);
+    const L = fixedLen != null ? fixedLen : vDir.length();
+    if (L < 1e-5) return;
+    vDir.normalize();
+    if (fixedLen != null) vMid.copy(a).addScaledVector(vDir, L * 0.5);
+    else vMid.addVectors(a, b).multiplyScalar(0.5);
+    mesh.position.copy(vMid);
+    mesh.quaternion.setFromUnitVectors(upY, vDir);
+    mesh.scale.y = L;
+  }
+  function mkSpanCyl(parent, partId, r, mat) {
+    const m = addM(parent, K, partId, unitCyl, mat);
+    m.scale.set(r, 1, r);
+    return m;
+  }
+
+  // Base group (crawls along X in Step 2)
+  const baseG = new THREE.Group();
+  rootG.add(baseG);
+
+  // ── 1. Crawler Undercarriage & Track Frame ──
+  const underG = K.group("undercarriage"); baseG.add(underG);
+  addM(underG, K, "undercarriage", box(0.24, 0.065, 0.28), EMat.dark, [0, 0.115, 0]);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      addM(underG, K, "undercarriage", box(0.18, 0.052, 0.065), EMat.dark, [sx * 0.09, 0.105, sz * 0.12], [0, sx * sz * -0.45, 0]);
+    }
+  }
+  const idlerMeshes = [];
+  for (const sz of [-1, 1]) {
+    const tz = sz * 0.21;
+    addM(underG, K, "undercarriage", box(0.50, 0.068, 0.068), EMat.slate, [0, 0.095, tz]);
+    addM(underG, K, "undercarriage", box(0.08, 0.044, 0.042), EMat.steel, [0.22, 0.092, tz]);
+    const idG = new THREE.Group(); idG.position.set(0.275, 0.086, tz); underG.add(idG);
+    addM(idG, K, "undercarriage", cyl(0.062, 0.058, 18), EMat.steel, [0, 0, 0], [PI / 2, 0, 0]);
+    idlerMeshes.push(idG);
+    for (let i = 0; i < 6; i++) {
+      addM(underG, K, "undercarriage", cyl(0.025, 0.064, 12), EMat.dark, [-0.19 + i * 0.076, 0.046, tz], [PI / 2, 0, 0]);
+    }
+    for (const cx of [-0.09, 0.11]) {
+      addM(underG, K, "undercarriage", cyl(0.020, 0.060, 12), EMat.steel, [cx, 0.145, tz], [PI / 2, 0, 0]);
+    }
+  }
+
+  // ── 2. Crawler Tracks & Travel Motors ──
+  const tracksG = K.group("tracks"); baseG.add(tracksG);
+  const sprocketMeshes = [];
+  const trackShoeGroups = [];
+  for (const sz of [-1, 1]) {
+    const tz = sz * 0.21;
+    addM(tracksG, K, "tracks", cyl(0.050, 0.055, 16), EMat.dark, [-0.265, 0.086, tz - sz * 0.04], [PI / 2, 0, 0]);
+    const sprG = new THREE.Group(); sprG.position.set(-0.265, 0.086, tz); tracksG.add(sprG);
+    addM(sprG, K, "tracks", cyl(0.064, 0.056, 16), EMat.yellow, [0, 0, 0], [PI / 2, 0, 0]);
+    for (let t = 0; t < 10; t++) {
+      const a = (t / 10) * PI * 2;
+      addM(sprG, K, "tracks", box(0.016, 0.018, 0.048), EMat.dark, [Math.cos(a) * 0.067, Math.sin(a) * 0.067, 0], [0, 0, a]);
+    }
+    sprocketMeshes.push(sprG);
+
+    const shoeG = new THREE.Group(); shoeG.position.set(0, 0, tz); tracksG.add(shoeG);
+    const shoes = [];
+    for (let i = 0; i < 28; i++) {
+      const s = new THREE.Group();
+      addM(s, K, "tracks", box(0.036, 0.012, 0.096), EMat.track);
+      addM(s, K, "tracks", box(0.008, 0.007, 0.094), EMat.slate, [0, -0.008, 0]);
+      shoeG.add(s); shoes.push(s);
+    }
+    trackShoeGroups.push(shoes);
+  }
+  function placeTrackShoes(phase) {
+    const L = 0.54, R = 0.072, perim = 2 * L + 2 * PI * R;
+    for (const shoes of trackShoeGroups) {
+      const n = shoes.length;
+      for (let i = 0; i < n; i++) {
+        const d = (((i / n) + phase) % 1 + 1) % 1 * perim;
+        let x, y, rotZ;
+        if (d < L) { x = 0.275 - d; y = 0.086 - R; rotZ = 0; }
+        else if (d < L + PI * R) { const a = -PI / 2 - (d - L) / R; x = -0.265 + Math.cos(a) * R; y = 0.086 + Math.sin(a) * R; rotZ = a + PI / 2; }
+        else if (d < 2 * L + PI * R) { x = -0.265 + (d - L - PI * R); y = 0.086 + R; rotZ = PI; }
+        else { const a = PI / 2 - (d - 2 * L - PI * R) / R; x = 0.275 + Math.cos(a) * R; y = 0.086 + Math.sin(a) * R; rotZ = a + PI / 2; }
+        shoes[i].position.set(x, y, 0);
+        shoes[i].rotation.z = rotZ;
+      }
+    }
+  }
+  placeTrackShoes(0);
+
+  // ── 3. Center Swing Bearing & Swing Drive ──
+  const swingBearG = K.group("swingBearing"); baseG.add(swingBearG);
+  addM(swingBearG, K, "swingBearing", cyl(0.178, 0.046, 28), EMat.steel, [0, 0.168, 0]);
+  addM(swingBearG, K, "swingBearing", cyl(0.118, 0.046, 24), EMat.dark, [0, 0.166, 0]);
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * PI * 2;
+    addM(swingBearG, K, "swingBearing", box(0.012, 0.024, 0.016), EMat.brass, [Math.cos(a) * 0.105, 0.168, Math.sin(a) * 0.105], [0, -a, 0]);
+  }
+  addM(swingBearG, K, "swingBearing", cyl(0.036, 0.085, 16), EMat.hydBlue, [0, 0.172, 0]);
+
+  // Revolving Upper Structure pivot (rotates around Y!)
+  const swingG = new THREE.Group();
+  swingG.position.set(0, 0.19, 0);
+  baseG.add(swingG);
+
+  // Vertical hydraulic swing motor + pinion (tagged as swingBearing!)
+  const swingMotorPinion = new THREE.Group();
+  swingMotorPinion.position.set(-0.075, 0.055, 0.065);
+  swingG.add(swingMotorPinion);
+  addM(swingMotorPinion, K, "swingBearing", cyl(0.034, 0.085, 16), EMat.hydBlue);
+  addM(swingMotorPinion, K, "swingBearing", cyl(0.022, 0.040, 12), EMat.brass, [0, -0.055, 0]);
+
+  // ── 4. Upper Structure (House) & Cab ──
+  const houseG = K.group("house"); swingG.add(houseG);
+  addM(houseG, K, "house", box(0.56, 0.045, 0.42), EMat.dark, [-0.04, 0.022, 0]);
+  addM(houseG, K, "house", box(0.38, 0.14, 0.24), EMat.yellow, [-0.06, 0.115, -0.08]);
+  for (const sz of [-1, 1]) {
+    addM(houseG, K, "house", box(0.14, 0.13, 0.028), EMat.dark, [0.16, 0.105, -0.02 + sz * 0.055]);
+  }
+  const cabX = 0.08, cabZ = 0.115;
+  addM(houseG, K, "house", box(0.24, 0.030, 0.17), EMat.dark, [cabX, 0.058, cabZ]);
+  addM(houseG, K, "house", box(0.22, 0.20, 0.155), EMat.glass, [cabX, 0.17, cabZ]);
+  addM(houseG, K, "house", box(0.245, 0.024, 0.175), EMat.yellow, [cabX, 0.278, cabZ]);
+  for (const px of [-0.105, 0.105]) {
+    for (const pz of [-0.074, 0.074]) {
+      addM(houseG, K, "house", box(0.018, 0.21, 0.018), EMat.dark, [cabX + px, 0.17, cabZ + pz]);
+    }
+  }
+  addM(houseG, K, "house", box(0.07, 0.11, 0.07), EMat.slate, [cabX - 0.03, 0.125, cabZ]);
+  addM(houseG, K, "house", cyl(0.006, 0.06, 8), EMat.dark, [cabX + 0.04, 0.12, cabZ - 0.035], [0, 0, -0.25]);
+  addM(houseG, K, "house", cyl(0.006, 0.06, 8), EMat.dark, [cabX + 0.04, 0.12, cabZ + 0.035], [0, 0, -0.25]);
+  const beaconMesh = addM(houseG, K, "house", cyl(0.018, 0.034, 12), EMat.beacon, [cabX - 0.07, 0.305, cabZ]);
+  addM(houseG, K, "house", box(0.016, 0.022, 0.032), EMat.chrome, [cabX + 0.12, 0.272, cabZ - 0.05]);
+  addM(houseG, K, "house", box(0.016, 0.022, 0.032), EMat.chrome, [cabX + 0.12, 0.272, cabZ + 0.05]);
+
+  // ── 5. Diesel Engine & Variable Hydraulic Pump ──
+  const engG = K.group("enginePump"); swingG.add(engG);
+  addM(engG, K, "enginePump", box(0.18, 0.11, 0.12), EMat.slate, [-0.16, 0.12, -0.02]);
+  addM(engG, K, "enginePump", box(0.15, 0.032, 0.095), EMat.hydRed, [-0.16, 0.188, -0.02]);
+  addM(engG, K, "enginePump", cyl(0.024, 0.09, 12), EMat.dark, [-0.21, 0.225, -0.05]);
+  addM(engG, K, "enginePump", cyl(0.012, 0.10, 10), EMat.steel, [-0.21, 0.295, -0.05]);
+  const pumpRotor = addM(engG, K, "enginePump", cyl(0.038, 0.095, 16), EMat.hydBlue, [-0.045, 0.115, -0.08], [0, 0, PI / 2]);
+  addM(engG, K, "enginePump", cyl(0.032, 0.065, 14), EMat.chrome, [-0.045, 0.115, -0.01], [0, 0, PI / 2]);
+
+  // ── 6. Cast-Iron Counterweight ──
+  const cwG = K.group("counterweight"); swingG.add(cwG);
+  addM(cwG, K, "counterweight", box(0.115, 0.175, 0.42), EMat.dark, [-0.34, 0.125, 0]);
+  addM(cwG, K, "counterweight", cyl(0.058, 0.175, 16), EMat.dark, [-0.34, 0.125, 0.205]);
+  addM(cwG, K, "counterweight", cyl(0.058, 0.175, 16), EMat.dark, [-0.34, 0.125, -0.205]);
+  addM(cwG, K, "counterweight", box(0.012, 0.042, 0.36), EMat.yellow, [-0.40, 0.125, 0]);
+
+  // ── 7. Main Control Valve Manifold ──
+  const valveG = K.group("controlValve"); swingG.add(valveG);
+  addM(valveG, K, "controlValve", box(0.12, 0.085, 0.11), EMat.hydBlue, [0.08, 0.155, -0.155]);
+  for (let i = 0; i < 5; i++) {
+    addM(valveG, K, "controlValve", cyl(0.009, 0.040, 10), EMat.brass, [0.04 + i * 0.02, 0.210, -0.155]);
+    addM(valveG, K, "controlValve", cyl(0.007, 0.038, 8), EMat.hydRed, [0.04 + i * 0.02, 0.155, -0.22], [PI / 2, 0, 0]);
+  }
+
+  // ── 8. Main Boom & Twin Boom Cylinders ──
+  const boomPivot = new THREE.Group();
+  boomPivot.position.set(0.17, 0.135, -0.02);
+  swingG.add(boomPivot);
+
+  const boomG = K.group("boom"); boomPivot.add(boomG);
+  const bKnee = new THREE.Vector3(0.35, 0.19, 0);
+  const bTip  = new THREE.Vector3(0.67, 0.08, 0);
+  addM(boomG, K, "boom", box(0.41, 0.086, 0.082), EMat.yellow, [0.175, 0.095, 0], [0, 0, Math.atan2(0.19, 0.35)]);
+  addM(boomG, K, "boom", box(0.35, 0.070, 0.074), EMat.yellow, [(bKnee.x + bTip.x) / 2, (bKnee.y + bTip.y) / 2, 0], [0, 0, Math.atan2(bTip.y - bKnee.y, bTip.x - bKnee.x)]);
+  addM(boomG, K, "boom", cyl(0.026, 0.115, 14), EMat.dark, [0, 0, 0], [PI / 2, 0, 0]);
+  addM(boomG, K, "boom", cyl(0.022, 0.105, 14), EMat.dark, [bKnee.x, bKnee.y, 0], [PI / 2, 0, 0]);
+  addM(boomG, K, "boom", cyl(0.022, 0.102, 14), EMat.dark, [bTip.x, bTip.y, 0], [PI / 2, 0, 0]);
+
+  const boomCyls = [];
+  for (const sz of [-1, 1]) {
+    const barrel = mkSpanCyl(swingG, "boom", 0.022, EMat.dark);
+    const rod = mkSpanCyl(swingG, "boom", 0.013, EMat.chrome);
+    boomCyls.push({ sz, barrel, rod });
+  }
+
+  // ── 12. Boom Hydraulic Piping & Flexible Hoses ──
+  const hosesG = K.group("hydHoses"); boomPivot.add(hosesG);
+  for (const sz of [-1, 1]) {
+    const p1 = new THREE.Vector3(0.04, 0.055, sz * 0.046);
+    const p2 = new THREE.Vector3(bKnee.x, bKnee.y + 0.050, sz * 0.042);
+    const p3 = new THREE.Vector3(bTip.x - 0.04, bTip.y + 0.044, sz * 0.040);
+    const pipe1 = mkSpanCyl(hosesG, "hydHoses", 0.010, EMat.steel);
+    placeSpan(pipe1, p1, p2);
+    const pipe2 = mkSpanCyl(hosesG, "hydHoses", 0.010, EMat.hose);
+    placeSpan(pipe2, p2, p3);
+    addM(hosesG, K, "hydHoses", box(0.020, 0.026, 0.024), EMat.hydRed, [0.19, 0.148, sz * 0.044]);
+    addM(hosesG, K, "hydHoses", box(0.020, 0.026, 0.024), EMat.hydBlue, [0.49, 0.182, sz * 0.041]);
+    addM(hosesG, K, "hydHoses", new THREE.TorusGeometry(0.046, 0.009, 8, 16, PI * 1.15), EMat.hose, [0.01, 0.02, sz * 0.054], [0, 0, 1.3]);
+  }
+
+  // ── 9. Dipper Arm (Stick) & Arm Cylinder ──
+  const stickPivot = new THREE.Group();
+  stickPivot.position.copy(bTip);
+  boomPivot.add(stickPivot);
+
+  const stickG = K.group("stick"); stickPivot.add(stickG);
+  const stickLen = 0.42;
+  addM(stickG, K, "stick", box(0.062, stickLen + 0.12, 0.064), EMat.amber, [0, -stickLen / 2 + 0.06, 0]);
+  addM(stickG, K, "stick", cyl(0.018, 0.088, 12), EMat.dark, [-0.015, 0.105, 0], [PI / 2, 0, 0]);
+  addM(stickG, K, "stick", cyl(0.018, 0.088, 12), EMat.dark, [0, -stickLen, 0], [PI / 2, 0, 0]);
+
+  const armCylBarrel = mkSpanCyl(boomPivot, "stick", 0.021, EMat.dark);
+  const armCylRod = mkSpanCyl(boomPivot, "stick", 0.012, EMat.chrome);
+
+  // ── 10. Bucket Cylinder & H-Link / Dogbone Linkage ──
+  const bCylG = K.group("bucketCyl"); stickPivot.add(bCylG);
+  const buckCylBarrel = mkSpanCyl(bCylG, "bucketCyl", 0.019, EMat.dark);
+  const buckCylRod = mkSpanCyl(bCylG, "bucketCyl", 0.011, EMat.chrome);
+  const dogboneL = mkSpanCyl(bCylG, "bucketCyl", 0.009, EMat.steel);
+  const dogboneR = mkSpanCyl(bCylG, "bucketCyl", 0.009, EMat.steel);
+  const hLinkL = mkSpanCyl(bCylG, "bucketCyl", 0.0095, EMat.yellow);
+  const hLinkR = mkSpanCyl(bCylG, "bucketCyl", 0.0095, EMat.yellow);
+  const hLinkPin = addM(bCylG, K, "bucketCyl", cyl(0.015, 0.088, 12), EMat.dark, [0, 0, 0], [PI / 2, 0, 0]);
+
+  // ── 11. Digging Bucket & Forged Teeth ──
+  const bucketPivot = new THREE.Group();
+  bucketPivot.position.set(0, -stickLen, 0);
+  stickPivot.add(bucketPivot);
+
+  const bucketG = K.group("bucket"); bucketPivot.add(bucketG);
+  addM(bucketG, K, "bucket", box(0.145, 0.020, 0.135), EMat.dark, [-0.07, -0.115, 0], [0, 0, 0.22]);
+  addM(bucketG, K, "bucket", box(0.022, 0.125, 0.135), EMat.dark, [0.005, -0.055, 0], [0, 0, -0.12]);
+  addM(bucketG, K, "bucket", box(0.110, 0.022, 0.135), EMat.slate, [-0.042, 0.012, 0], [0, 0, -0.15]);
+  for (const sz of [-1, 1]) {
+    addM(bucketG, K, "bucket", box(0.140, 0.125, 0.016), EMat.dark, [-0.058, -0.052, sz * 0.068]);
+  }
+  const toothGeo = new THREE.ConeGeometry(0.013, 0.048, 6);
+  for (let i = 0; i < 4; i++) {
+    addM(bucketG, K, "bucket", toothGeo, EMat.yellow, [-0.155, -0.134, -0.048 + i * 0.032], [0, 0, PI / 2 + 0.22]);
+  }
+  const soilLoad = addM(bucketG, K, "bucket", new THREE.SphereGeometry(0.065, 12, 10), EMat.dirt, [-0.065, -0.062, 0]);
+  soilLoad.scale.set(1.05, 0.82, 0.95);
+
+  const dumpClumps = [];
+  for (let i = 0; i < 10; i++) {
+    const c = new THREE.Mesh(new THREE.DodecahedronGeometry(0.018 + (i % 3) * 0.005, 0), i % 2 === 0 ? EMat.dirt : EMat.dirtLt);
+    c.visible = false; rootG.add(c); dumpClumps.push(c);
+  }
+
+  // ── 3D Auto-Sized Step Labels ──
+  const lbG = new THREE.Group(); rootG.add(lbG);
+  const LABELS = [
+    mkLabel40(lbG, "1 · ENGINE DRIVES HYDRAULIC PUMPS", "#0284c7", 0.06, 0.86, 0, 0.28),
+    mkLabel40(lbG, "2 · TRAVEL MOTORS DRIVE CRAWLER TRACKS", "#16a34a", 0.06, 0.86, 0, 0.28),
+    mkLabel40(lbG, "3 · TWIN BOOM CYLINDERS RAISE & LOWER", "#d97706", 0.06, 0.86, 0, 0.28),
+    mkLabel40(lbG, "4 · STICK DIGS & H-LINK CURLS BUCKET", "#ea580c", 0.06, 0.86, 0, 0.28),
+    mkLabel40(lbG, "5 · SWING MOTOR ROTATES UPPER HOUSE", "#7c3aed", 0.06, 0.86, 0, 0.28),
+    mkLabel40(lbG, "6 · BUCKET DUMPS · COUNTERWEIGHT BALANCES", "#dc2626", 0.06, 0.86, 0, 0.28),
+  ];
+
+  const hud = makeExcavatorHud();
+  // Whole excavator stays comfortably framed in EVERY step camera!
+  const CAMS = [
+    [[0.10, 0.20, -0.02], 1.08, [-0.28, 0.40, 1.05]], // Step 1: Engine & pumps
+    [[0.12, 0.18,  0.00], 1.08, [0.42, 0.34, 1.04]],  // Step 2: Crawler tracks
+    [[0.18, 0.22,  0.00], 1.12, [0.32, 0.36, 1.08]],  // Step 3: Boom cylinders
+    [[0.20, 0.20,  0.00], 1.12, [0.40, 0.36, 1.06]],  // Step 4: Stick & bucket dig
+    [[0.10, 0.22, -0.14], 1.14, [0.56, 0.44, 0.96]],  // Step 5: Swing upper house
+    [[0.10, 0.20, -0.16], 1.14, [0.62, 0.40, 0.94]],  // Step 6: Bucket dump & counterweight
+  ];
+
+  const _pH = new THREE.Vector3(), _pE = new THREE.Vector3(), _pD = new THREE.Vector3(), _worldBucket = new THREE.Vector3();
+  let trackPhase = 0, lastT = 0;
+
+  function updateCylinders() {
+    for (const { sz, barrel, rod } of boomCyls) {
+      vA.set(0.145, 0.055, -0.02 + sz * 0.068);
+      const ca = Math.cos(boomPivot.rotation.z), sa = Math.sin(boomPivot.rotation.z);
+      vB.set(boomPivot.position.x + 0.28 * ca - 0.125 * sa, boomPivot.position.y + 0.28 * sa + 0.125 * ca, boomPivot.position.z + sz * 0.068);
+      placeSpan(barrel, vA, vB, 0.22);
+      placeSpan(rod, vA, vB);
+    }
+    vA.set(0.24, 0.235, 0);
+    const ca2 = Math.cos(stickPivot.rotation.z), sa2 = Math.sin(stickPivot.rotation.z);
+    vB.set(stickPivot.position.x + (-0.015) * ca2 - 0.105 * sa2, stickPivot.position.y + (-0.015) * sa2 + 0.105 * ca2, 0);
+    placeSpan(armCylBarrel, vA, vB, 0.24);
+    placeSpan(armCylRod, vA, vB);
+
+    vA.set(0.048, -0.02, 0);
+    const ba = bucketPivot.rotation.z;
+    const earX = 0.045 * Math.cos(ba) - 0.025 * Math.sin(ba);
+    const earY = -stickLen + 0.045 * Math.sin(ba) + 0.025 * Math.cos(ba);
+    const hAng = 0.25 + ba * 0.55;
+    _pH.set(0.072 * Math.cos(hAng) + 0.015, -stickLen + 0.095 - 0.072 * Math.sin(hAng), 0);
+    placeSpan(buckCylBarrel, vA, _pH, 0.20);
+    placeSpan(buckCylRod, vA, _pH);
+    hLinkPin.position.copy(_pH);
+    for (const [dMesh, hMesh, sz] of [[dogboneL, hLinkL, -0.036], [dogboneR, hLinkR, 0.036]]) {
+      _pD.set(0, -stickLen + 0.095, sz);
+      _pE.set(_pH.x, _pH.y, sz);
+      placeSpan(dMesh, _pD, _pE);
+      _pD.set(earX, earY, sz);
+      placeSpan(hMesh, _pE, _pD);
+    }
+  }
+  updateCylinders();
+
+  return {
+    K, deskLift: 0.11, deskZoom: 1.34, closeup: "bucketCyl", closeDir: [0.42, 0.36, 1.04], steps: EXC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      undercarriage: [0, -0.14, 0],
+      tracks:        [0, -0.16, 0.14],
+      swingBearing:  [0, 0.02, 0.08],
+      house:         [0, 0.16, 0.12],
+      enginePump:    [-0.16, 0.24, -0.14],
+      counterweight: [-0.24, 0.10, 0],
+      controlValve:  [0.10, 0.24, -0.22],
+      boom:          [0.08, 0.14, 0],
+      hydHoses:      [0.06, 0.22, -0.08],
+      stick:         [0.14, 0.08, 0],
+      bucketCyl:     [0.12, 0.14, 0.08],
+      bucket:        [0.18, -0.10, 0],
+    },
+    animate(t) {
+      const p = ((t % EXC_T) + EXC_T) % EXC_T;
+      const S = excState(p);
+      const dt = Math.abs(t - lastT) < 0.25 ? Math.max(0.001, Math.abs(t - lastT)) : 0.016;
+      lastT = t;
+
+      baseG.position.x = S.baseX;
+      swingG.rotation.y = S.swingRad;
+      boomPivot.rotation.z = S.boomA;
+      stickPivot.rotation.z = S.stickA;
+      bucketPivot.rotation.z = S.buckA;
+
+      if (Math.abs(S.trackSpd) > 0.01) {
+        trackPhase += dt * S.trackSpd;
+        for (const sp of sprocketMeshes) sp.rotation.z = -trackPhase * PI * 4;
+        for (const id of idlerMeshes) id.rotation.z = -trackPhase * PI * 4;
+        placeTrackShoes(trackPhase);
+      }
+      pumpRotor.rotation.x = t * (S.ph === 0 ? 12 : 6);
+      swingMotorPinion.rotation.y = S.swingRad * 5;
+      beaconMesh.material.emissiveIntensity = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 7));
+
+      soilLoad.visible = S.soil > 0.05;
+      soilLoad.scale.set(1.05 * S.soil, 0.82 * S.soil, 0.95 * S.soil);
+
+      updateCylinders();
+
+      if (S.dump > 0.08) {
+        bucketPivot.getWorldPosition(_worldBucket);
+        for (let i = 0; i < dumpClumps.length; i++) {
+          const c = dumpClumps[i];
+          c.visible = true;
+          const pr = (S.u * 2.2 + i * 0.14) % 1;
+          c.position.set(
+            _worldBucket.x + Math.sin(i * 2.1) * 0.045,
+            Math.max(0.03, _worldBucket.y - 0.08 - pr * (_worldBucket.y - 0.05)),
+            _worldBucket.z + Math.cos(i * 1.7) * 0.045
+          );
+          c.rotation.set(t * 3 + i, t * 2, i);
+        }
+      } else {
+        for (const c of dumpClumps) c.visible = false;
+      }
+
+      LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.86 + houseG.position.y * 0.5; });
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph);
       hud.draw(p);
