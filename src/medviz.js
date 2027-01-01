@@ -7863,6 +7863,7 @@ export const HUD_REGISTRY = {
   helicopterSwashplate: makeHeliHud,
   controllablePitchPropeller: makeCppHud,
   mokaPot: makeMokaHud,
+  cassetteStove: makeStoveHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -8871,3 +8872,102 @@ function paintMoka(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintMoka.cols = [0.38, 0.34, 0.28];
 export const makeMokaHud = () => makeHud("mokaPot", "moka-hud", "☕", "Hide / show diagram", paintMoka);
+
+// ── v81: Cassette Stove (卡式爐) live 2D schematic + pressure/temp curve ──
+export const STOVE_T = 36;
+export const STOVE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const _sc01 = (x) => Math.max(0, Math.min(1, x));
+const _sstep = (a, b, x) => { const u = _sc01((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+export function stoveState(p) {
+  const ph = Math.min(5, Math.floor(p / 6));
+  // 0..6: canister slides into bay (notch up)
+  // 6..12: lever pushes down, canister seats into regulator & magnet locks
+  // 12..18: knob turns to IGNITE, valve opens, piezo sparks, initial flame lights
+  // 18..24: nozzle jets gas, venturi draws air and mixes
+  // 24..30: steady blue flame + heat-feedback plate glows warm & conducts heat back
+  // 30..36: overheat! pressure spikes -> diaphragm flexes -> latch trips -> canister ejects & flame cuts off
+  const insert = _sstep(0.6, 4.6, p);
+  const lever = _sstep(6.6, 10.2, p) * (1 - _sstep(33.2, 34.0, p));
+  const seated = _sstep(7.2, 10.5, p) * (1 - _sstep(33.2, 34.1, p));
+  const eject = _sstep(33.2, 34.5, p);
+  const knob = _sstep(12.5, 15.5, p) * (1 - _sstep(33.4, 34.4, p));
+  const spark = p >= 14.4 && p <= 16.8 ? Math.pow(Math.max(0, Math.sin((p - 14.4) * Math.PI * 3.5)), 2) : 0;
+  const gasFlow = _sstep(14.8, 17.2, p) * (1 - _sstep(33.2, 33.7, p));
+  const airMix = _sstep(18.2, 21.0, p) * (1 - _sstep(33.2, 33.7, p));
+  const flame = _sstep(15.2, 17.6, p) * (1 - _sstep(33.2, 33.7, p));
+  const heatBack = _sstep(24.5, 28.5, p) * (1 - _sstep(33.3, 35.0, p));
+  const overheat = _sstep(30.4, 33.3, p);
+  const diaph = _sstep(31.2, 33.4, p) * (1 - _sstep(34.6, 35.8, p) * 0.5);
+  // Canister pressure (bar) & temperature (°C)
+  const bar = 2.4 + 0.3 * _sstep(14, 24, p) - 0.25 * _sstep(20, 25, p) + 0.35 * heatBack + 3.4 * overheat * (1 - 0.45 * eject);
+  const temp = 22 - 4 * _sstep(16, 24.5, p) + 6 * heatBack + 34 * overheat * (1 - 0.2 * eject);
+  return { ph, insert, lever, seated, eject, knob, spark, gasFlow, airMix, flame, heatBack, overheat, diaph, bar, temp };
+}
+const STOVE_TXT = {
+  en: { a: "Gas · Venturi · Safety", b: "Pressure & Temp", c: "Active Stage", s0: "NOTCH UP", s1: "MAGNET LOCK", s2: "PIEZO SPARK", s3: "VENTURI MIX", s4: "HEAT FEEDBACK", s5: "SAFETY EJECT", can: "Canister", burn: "Burner", safe: "EJECT!" },
+  "zh-TW": { a: "供氣・混氣・防爆", b: "壓力與溫度", c: "運作階段", s0: "缺口朝上裝罐", s1: "壓桿磁吸鎖定", s2: "開閥壓電點火", s3: "文氏管混氣", s4: "藍焰與熱回饋", s5: "過熱感壓彈罐", can: "瓦斯罐", burn: "爐頭", safe: "彈開!" },
+  id: { a: "Gas · Venturi · Aman", b: "Tekanan & Suhu", c: "Tahap Aktif", s0: "CELAH ATAS", s1: "KUNCI MAGNET", s2: "PERCIK PIEZO", s3: "CAMPUR UDARA", s4: "UMPAN PANAS", s5: "LEPAS AMAN", can: "Kaleng", burn: "Tungku", safe: "LEPAS!" },
+  ja: { a: "ガス・混合・安全", b: "圧力と温度", c: "動作段階", s0: "切り欠き上", s1: "マグネット固定", s2: "圧電点火", s3: "空気混合", s4: "ヒートパネル", s5: "過熱自動脱着", can: "ボンベ", burn: "バーナー", safe: "遮断!" },
+  fr: { a: "Gaz · Venturi · Sécurité", b: "Pression & Temp.", c: "Étape active", s0: "ENCOCHE HAUT", s1: "AIMANT", s2: "ÉTINCELLE", s3: "VENTURI", s4: "RETOUR CHAUD", s5: "ÉJECTION", can: "Cartouche", burn: "Brûleur", safe: "COUPÉ!" },
+};
+function paintStove(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = STOVE_TXT[lg] || STOVE_TXT.en, S = stoveState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 2 && st <= 4, T.a, fs); frame(1, st >= 4, T.b, fs); frame(2, false, T.c, fs);
+  // Col 0: live 2D schematic (Burner -> Venturi -> Regulator/Safety <- Canister + Heat Plate)
+  {
+    const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, cy = H * 0.56;
+    const bx = x0 + w * 0.16, bw = w * 0.22, bh = H * 0.17;
+    g.fillStyle = "#334155"; g.strokeStyle = C.mute; g.lineWidth = 1.2;
+    g.fillRect(bx - bw / 2, cy - bh * 0.5, bw, bh); g.strokeRect(bx - bw / 2, cy - bh * 0.5, bw, bh);
+    if (S.flame > 0.05) {
+      g.fillStyle = "#38bdf8";
+      for (let i = -2; i <= 2; i++) {
+        const fx = bx + i * (bw * 0.19), fh = (8 + 3.5 * Math.sin(tc * 18 + i)) * S.flame;
+        g.beginPath(); g.moveTo(fx - 2.4, cy - bh * 0.5); g.lineTo(fx, cy - bh * 0.5 - fh); g.lineTo(fx + 2.4, cy - bh * 0.5); g.closePath(); g.fill();
+      }
+    }
+    if (S.spark > 0.15) {
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(bx + bw * 0.5 + 3, cy - bh * 0.4); g.lineTo(bx + bw * 0.42, cy - bh * 0.85); g.lineTo(bx + bw * 0.54, cy - bh * 1.15); g.stroke();
+    }
+    const vx0 = bx + bw * 0.5, vx1 = x0 + w * 0.50;
+    g.fillStyle = S.airMix > 0.05 ? "rgba(56,189,248,0.28)" : "rgba(148,163,184,0.22)";
+    g.strokeStyle = "#64748b"; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(vx0, cy - 4.5); g.lineTo(vx1, cy - 2.8); g.lineTo(vx1, cy + 2.8); g.lineTo(vx0, cy + 4.5); g.closePath(); g.fill(); g.stroke();
+    const rx = vx1 + 2, rw = w * 0.13;
+    g.fillStyle = S.diaph > 0.25 ? "#ef4444" : "#64748b";
+    g.fillRect(rx, cy - 7, rw, 14); g.strokeStyle = C.ink; g.lineWidth = 1; g.strokeRect(rx, cy - 7, rw, 14);
+    const cx = rx + rw + 4 + (1 - S.seated) * 6 + S.eject * 9, cw = Math.max(18, x0 + w - cx - 2), ch = H * 0.30;
+    g.fillStyle = S.overheat > 0.25 ? "rgba(239,68,68,0.28)" : "rgba(220,38,38,0.16)";
+    g.strokeStyle = S.overheat > 0.25 ? "#ef4444" : "#dc2626"; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx, cy - ch / 2, cw, ch, 4); g.fill(); g.stroke();
+    g.fillStyle = "rgba(56,189,248,0.5)";
+    g.fillRect(cx + 1.5, cy + 1, cw - 3, ch / 2 - 2.5);
+    g.strokeStyle = S.heatBack > 0.1 ? "#f59e0b" : "#94a3b8"; g.lineWidth = S.heatBack > 0.1 ? 2.2 : 1.3;
+    g.beginPath(); g.moveTo(bx, cy + bh * 0.5 + 2); g.lineTo(bx, cy + ch * 0.5 + 5); g.lineTo(cx + cw * 0.45, cy + ch * 0.5 + 5); g.lineTo(cx + cw * 0.45, cy + ch * 0.5); g.stroke();
+    if (S.eject > 0.2) fit(T.safe, rx + rw * 0.5, cy - 13, 46, fs2 - 1, true, "center", "#ef4444");
+    fit(T.burn, bx, H - 7, bw + 12, fs2 - 1, false, "center", C.mute);
+    fit(T.can, cx + cw / 2, H - 7, cw + 8, fs2 - 1, false, "center", C.mute);
+  }
+  // Col 1: Canister pressure (bar) & temperature (°C) curve across 36 s
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = small ? 22 : 26, bot = H - (small ? 17 : 21), h = bot - top;
+    const X = (t) => x0 + (t / STOVE_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const yLim = bot - (5.0 / 6.5) * h;
+    g.strokeStyle = "rgba(239,68,68,0.45)"; g.setLineDash([3, 3]); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, yLim); g.lineTo(x0 + w, yLim); g.stroke(); g.setLineDash([]);
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _sc01(f(stoveState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => s.bar / 6.5, "#f59e0b");
+    line((s) => s.temp / 65, "#ef4444");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(tc), top); g.lineTo(X(tc), bot); g.stroke();
+    fit(S.bar.toFixed(1) + " bar", x0, H - 6, w * 0.5, fs2, true, "left", "#d97706");
+    fit(Math.round(S.temp) + " °C", x0 + w, H - 6, w * 0.45, fs2, true, "right", "#ef4444");
+  }
+  stagePanel26(g, cols, H, small, st, ["#38bdf8", "#f97316", "#60a5fa", "#14b8a6", "#f59e0b", "#ef4444"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintStove.cols = [0.40, 0.32, 0.28];
+export const makeStoveHud = () => makeHud("cassetteStove", "stove-hud", "🔥", "Hide / show diagram", paintStove);

@@ -12733,5 +12733,80 @@
   "file": "spout-ex2.mp3",
   "text": "Be careful, because hot steam comes out of the kettle's spout.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "trivet-word.mp3",
+  "text": "trivet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trivet-ex1.mp3",
+  "text": "The four-arm enamelled steel trivet holds pots steady above the blue flame tips.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trivet-ex2.mp3",
+  "text": "Set the hot Dutch oven on an iron trivet so it does not scorch the table.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "enamel-word.mp3",
+  "text": "enamel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "enamel-ex1.mp3",
+  "text": "A low rectangular enamelled steel body holds the burner well and canister bay.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "enamel-ex2.mp3",
+  "text": "The enamel coating keeps the cast-iron pot from rusting and makes it easy to wipe clean.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "liquefied-word.mp3",
+  "text": "liquefied",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "liquefied-ex1.mp3",
+  "text": "A portable butane cassette stove turns a canister of liquefied butane into a steady blue flame.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "liquefied-ex2.mp3",
+  "text": "Natural gas is often liquefied at very low temperatures so ships can carry it across oceans.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "griddle-word.mp3",
+  "text": "griddle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "griddle-ex1.mp3",
+  "text": "Never place an oversized pot or griddle over the canister bay, or the canister can overheat.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "griddle-ex2.mp3",
+  "text": "He poured pancake batter onto the hot griddle and waited for bubbles to form.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "igniter-word.mp3",
+  "text": "igniter",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "igniter-ex1.mp3",
+  "text": "Turning the control knob opens the regulator and trips a piezo igniter beside the burner.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "igniter-ex2.mp3",
+  "text": "Click the stove's igniter twice if the gas does not catch on the first try.",
+  "voice": "en-US-GuyNeural"
  }
 ]
