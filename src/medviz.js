@@ -7812,6 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
+  articulatingLadder: makeArticLadderHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -10253,3 +10254,135 @@ function paintTowerCrane(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintTowerCrane.cols = [0.40, 0.32, 0.28];
 export const makeTowerCraneHud = () => makeHud("towerCrane", "tower-hud", "🏗️", "Hide / show diagram", paintTowerCrane);
+
+// ── v93: Articulating Aerial Ladder Truck (曲折雲梯消防車) live 2D schematic + Knuckle Bend & Pump HUD ──
+export const ARTIC_T = 36;
+export const ARTIC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function articState(t) {
+  const tc = ((t % ARTIC_T) + ARTIC_T) % ARTIC_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+  let outrig = 0, jack = 0, elev = 0, slew = 0, ext = 0, bend = 0, pumpBar = 0, spray = 0;
+  if (ph === 0) {
+    outrig = sm(u / 0.55);
+    jack = sm((u - 0.45) / 0.50);
+  } else if (ph === 1) {
+    outrig = 1; jack = 1;
+    elev = sm(u);
+  } else if (ph === 2) {
+    outrig = 1; jack = 1; elev = 1;
+    slew = sm(u * 0.9);
+    ext = sm(u);
+  } else if (ph === 3) {
+    // Step 4: Articulation cylinder bends the upper ladder arm downward up to 72°!
+    outrig = 1; jack = 1; elev = 1; slew = 1; ext = 1;
+    bend = sm(u);
+  } else if (ph === 4) {
+    // Step 5: Cage auto-levels while upper arm trims slightly over roof parapet into courtyard
+    outrig = 1; jack = 1; elev = 1; slew = 1; ext = 1;
+    bend = 1 - 0.14 * Math.sin(u * Math.PI);
+  } else {
+    // Step 6: Mid-ship PTO fire pump ramps to 10 bar & cage monitor sprays downward over parapet!
+    outrig = 1; jack = 1; elev = 1; slew = 1; ext = 1; bend = 1;
+    pumpBar = 10.5 * sm(u / 0.25) * (1 - 0.12 * sm((u - 0.88) / 0.12));
+    spray = sm((u - 0.12) / 0.18) * (1 - sm((u - 0.90) / 0.10));
+  }
+  const elevDeg = elev * 50;
+  const bendDeg = bend * 72; // downward articulation relative to main ladder!
+  return { tc, ph, u, outrig, jack, elev, slew, ext, bend, pumpBar, spray, elevDeg, bendDeg };
+}
+const ARTIC_TXT = {
+  "zh-TW": {
+    t0: "曲折關節・越牆救援", t1: "曲折角 (°) & 水壓",
+    s0: "Vario 支腿調平", s1: "雙缸舉升主梯", s2: "迴轉並伸展主梯", s3: "曲折臂下彎 72°", s4: "吊籃自動水平", s5: "曲折幹管射水",
+  },
+  en: {
+    t0: "Knuckle Bend · Parapet", t1: "Bend (°) & Pump (bar)",
+    s0: "VARIO OUTRIGGERS", s1: "RAISE MAIN TRUSS", s2: "SLEW & TELESCOPE", s3: "BEND UPPER ARM", s4: "CAGE AUTO-LEVEL", s5: "MONITOR SPRAY",
+  },
+  id: {
+    t0: "Sendi Tekuk · Atap", t1: "Sudut Tekuk & Tekanan",
+    s0: "KAKI PENSTABIL", s1: "ANGKAT TANGGA", s2: "PUTAR & ULUR", s3: "TEKUK LENGAN ATAS", s4: "RATA OTOMATIS", s5: "SEMPROT NOSEL",
+  },
+  ja: {
+    t0: "屈折関節・屋上越え", t1: "屈折角 (°) & 放水圧",
+    s0: "アウトリガー水平", s1: "主はしご起立", s2: "旋回・伸長", s3: "先端アーム屈折", s4: "バスケット水平", s5: "モニター放水",
+  },
+  fr: {
+    t0: "Bras brisé · Acrotère", t1: "Angle (°) & Pression",
+    s0: "STABILISATEURS", s1: "DRESSAGE ÉCHELLE", s2: "ORIENT. & TÉLESC.", s3: "PLIAGE BRAS SUP.", s4: "NIVEAU NACELLE", s5: "LANCE MONITOR",
+  },
+};
+function paintArticLadder(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ARTIC_TXT[lg] || ARTIC_TXT.en, S = articState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st === 3 || st === 5, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+
+  // Col 0: Side-view fire truck + main ladder + bending orange upper arm clearing a roof parapet + auto-level cage!
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, cx = a + (b - a) * 0.40, gy = H - 19;
+    const sc = Math.min(w / 185, (H - 42) / 96);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, gy); g.lineTo(x0 + w, gy); g.stroke();
+    // Building parapet silhouette on right to illustrate clearing the roof barrier!
+    const wallX = cx + 52 * sc;
+    g.fillStyle = C.grid; g.fillRect(wallX, gy - 48 * sc, 7 * sc, 48 * sc);
+    // Truck body
+    const bx = cx - 54 * sc, by = gy - 25 * sc;
+    g.fillStyle = "#dc2626"; g.fillRect(bx, by, 70 * sc, 15 * sc);
+    g.fillStyle = "#f8fafc"; g.fillRect(bx, by + 6 * sc, 70 * sc, 3 * sc);
+    g.fillStyle = "#bae6fd"; g.fillRect(bx + 54 * sc, by + 2 * sc, 13 * sc, 7 * sc);
+    if (S.outrig > 0.05) {
+      g.fillStyle = "#eab308";
+      for (const ox of [bx + 8 * sc, bx + 46 * sc]) g.fillRect(ox, gy - 10 * sc, 4 * sc, 10 * sc * S.jack);
+    }
+    for (const wx of [bx + 10 * sc, bx + 24 * sc, bx + 56 * sc]) {
+      g.fillStyle = "#111827"; g.beginPath(); g.arc(wx, gy - 6 * sc, 6 * sc, 0, Math.PI * 2); g.fill();
+    }
+    // Main telescoping ladder from rear turntable
+    const px = bx + 12 * sc, py = by - 2 * sc;
+    const a1 = -(S.elevDeg * Math.PI) / 180;
+    const L1 = (46 + 44 * S.ext) * sc;
+    const kx = px + L1 * Math.cos(a1), ky = py + L1 * Math.sin(a1);
+    g.strokeStyle = "#94a3b8"; g.lineWidth = Math.max(2.2, 3.6 * sc); g.lineCap = "round";
+    g.beginPath(); g.moveTo(px, py); g.lineTo(kx, ky); g.stroke();
+    // Knuckle joint dot (amber)
+    g.fillStyle = "#f59e0b"; g.beginPath(); g.arc(kx, ky, 3.2 * sc, 0, Math.PI * 2); g.fill();
+    // Articulating upper arm bending downward by bendDeg!
+    const a2 = a1 + (S.bendDeg * Math.PI) / 180;
+    const L2 = 26 * sc;
+    const tx = kx + L2 * Math.cos(a2), ty = ky + L2 * Math.sin(a2);
+    g.strokeStyle = "#f97316"; g.lineWidth = Math.max(2.2, 3.4 * sc);
+    g.beginPath(); g.moveTo(kx, ky); g.lineTo(tx, ty); g.stroke();
+    // Auto-leveled rescue cage (stays 0° flat!)
+    g.fillStyle = "#ea580c"; g.fillRect(tx - 4 * sc, ty - 6 * sc, 10 * sc, 8 * sc);
+    // Water spray arc in Step 6
+    if (S.spray > 0.08) {
+      g.strokeStyle = "#06b6d4"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(tx + 6 * sc, ty - 3 * sc);
+      g.quadraticCurveTo(tx + 18 * sc, ty - 6 * sc, tx + 24 * sc, Math.min(gy - 2, ty + 18 * sc));
+      g.stroke();
+    }
+    fit(`Elev ${S.elevDeg.toFixed(0)}° · Bend -${S.bendDeg.toFixed(0)}°`, a + (b - a) * 0.5, H - 6, w, fs2, true, "center", "#ea580c");
+  }
+
+  // Col 1: 36 s Articulation Bend Angle (°) & Water Pump Pressure (bar)
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = 26, bot = H - 20, h = Math.max(24, bot - top);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const X = (t) => x0 + (t / 36) * w;
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(articState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => s.bendDeg / 80, "#f97316");
+    line((s) => s.pumpBar / 12, "#0284c7");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(S.tc), top); g.lineTo(X(S.tc), bot); g.stroke();
+    fit("-" + S.bendDeg.toFixed(0) + "°", x0, H - 6, w * 0.48, fs2, true, "left", "#f97316");
+    fit(S.pumpBar.toFixed(1) + " bar", x0 + w, H - 6, w * 0.50, fs2, true, "right", "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#eab308", "#0284c7", "#475569", "#f97316", "#ea580c", "#06b6d4"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintArticLadder.cols = [0.40, 0.32, 0.28];
+export const makeArticLadderHud = () => makeHud("articulatingLadder", "artic-hud", "🚒", "Hide / show diagram", paintArticLadder);

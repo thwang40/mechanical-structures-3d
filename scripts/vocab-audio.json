@@ -13633,5 +13633,80 @@
   "file": "splice-ex2.mp3",
   "text": "Crews insert a new mast section through the climbing cage and pin every splice before lowering the jack.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "parapet-word.mp3",
+  "text": "parapet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "parapet-ex1.mp3",
+  "text": "The articulating upper ladder bends cleanly over a tall roof parapet to reach evacuees behind it.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "parapet-ex2.mp3",
+  "text": "Straight aerial ladders often collide with roof parapets when approaching a building from a narrow street.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "courtyard-word.mp3",
+  "text": "courtyard",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "courtyard-ex1.mp3",
+  "text": "By bending its hinged upper arm downward, the rescue cage drops straight into an inner courtyard.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "courtyard-ex2.mp3",
+  "text": "Firefighters use articulating aerial ladders to access rear windows facing an enclosed courtyard.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "overhang-word.mp3",
+  "text": "overhang",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "overhang-ex1.mp3",
+  "text": "The knuckle joint lets the rescue basket tuck neatly beneath a deep roof overhang.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "overhang-ex2.mp3",
+  "text": "Deep architectural overhangs block straight-line ladder approaches to upper-story windows.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "obstruction-word.mp3",
+  "text": "obstruction",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "obstruction-ex1.mp3",
+  "text": "Articulating the top ladder section clears overhead tree branches and utility obstructions safely.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "obstruction-ex2.mp3",
+  "text": "Operators fold the upper arm downward once the main ladder clears the roofline obstruction.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gable-word.mp3",
+  "text": "gable",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gable-ex1.mp3",
+  "text": "An articulating aerial jib bends parallel to a steep gable roof so crews can reach attic skylights.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gable-ex2.mp3",
+  "text": "Steep gable roofs make conventional ladder rescues hazardous without a bending upper arm.",
+  "voice": "en-US-GuyNeural"
  }
 ]
