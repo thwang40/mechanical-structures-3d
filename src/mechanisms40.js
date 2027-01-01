@@ -6342,7 +6342,7 @@ export function buildCarCarrier() {
   ];
   LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
   const hud = makeCarCarrierHud();
-  const CAMS = [0, 1, 2, 3, 4, 5].map(() => [[-0.12, 0.95, 0], 1.85, [0.45, 0.34, 1.0]]);
+  const CAMS = [0, 1, 2, 3, 4, 5].map(() => [[-0.14, 0.18, 0], 0.76, [0.45, 0.34, 1.0]]);
   const MCAMS = [0, 1, 2, 3, 4, 5].map(() => [[-0.12, 0.22, 0], 0.53, [0.45, 0.34, 1.0]]);
   const TILT = 0.19;
   const down = -Math.asin(RHY / 2.60);
@@ -6383,7 +6383,7 @@ export function buildCarCarrier() {
       loadCar.position.set(lx, ly, 0);
       loadCar.rotation.z = lr;
       fadeLb40(LABELS, S.ph);
-      fitLabels40(LABELS, S.ph, 26);
+      fitLabels40(LABELS, S.ph, 42);
       hud.draw(p);
     },
   };
