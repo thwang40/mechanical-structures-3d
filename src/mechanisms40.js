@@ -4842,7 +4842,7 @@ export function buildArticulatingLadder() {
   const LABELS = [
     mkLabel40(lbG, "1 · VARIO H-OUTRIGGERS", "#eab308", 0, 0.72, 0, 0.24),
     mkLabel40(lbG, "2 · ELEVATION CYLINDERS", "#0284c7", 0, 0.86, 0, 0.24),
-    mkLabel40(lbG, "3 · SLEW & TELESCOPE", "#475569", 0, 0.96, 0, 0.24),
+    mkLabel40(lbG, "3 · SLEW & TELESCOPE", "#cbd5e1", 0, 0.96, 0, 0.24),
     mkLabel40(lbG, "4 · UPPER ARM BENDS -72°", "#f97316", 0, 0.96, 0, 0.24),
     mkLabel40(lbG, "5 · CAGE AUTO-LEVELS", "#ea580c", 0, 0.96, 0, 0.24),
     mkLabel40(lbG, "6 · ARTICULATING WATERWAY", "#06b6d4", 0, 0.96, 0, 0.24),
@@ -5274,6 +5274,14 @@ export function buildRoadRoller() {
     const pm = new THREE.MeshBasicMaterial({ visible: false });
     const proxy = (pid, parent, geo, x, y, z) => { const m = new THREE.Mesh(geo, pm); m.position.set(x, y, z); m.userData.part = pid; m.userData.partId = pid; m.userData.pickProxy = true; parent.add(m); K.parts[pid].meshes.push(m); };
     proxy("vibExciter", excG, new THREE.BoxGeometry(0.44, 0.44, 0.36), 0, 0, SIDE + 0.24);
+    // v94.1: the near yoke cheeks hide most of each drum on phones; a disc just outside the near cheek,
+    // sized to the drum circle, lets a tap on the drum's outline select the drum (visible geometry unchanged)
+    for (const [pid, grp] of [["frontDrum", frontDrumG], ["rearDrum", rearDrumG]]) {
+      const d = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.57, 0.02, 40), pm);
+      d.rotation.x = Math.PI / 2; d.position.set(0, 0, SIDE + 0.2);
+      d.userData.part = pid; d.userData.partId = pid; d.userData.pickProxy = true; d.castShadow = false; d.receiveShadow = false;
+      grp.add(d); K.parts[pid].meshes.push(d);
+    }
     proxy("ropsCab", cabG, new THREE.BoxGeometry(0.80, 1.55, 1.44), -0.78, 2.25, 0);
   }
 
