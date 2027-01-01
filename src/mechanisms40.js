@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud } from "./medviz.js";
+import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -3703,6 +3703,469 @@ export function buildLadderTruck() {
       }
 
       LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.86 + S.elev * 0.26 + S.ext * 0.38 + baseLadG.position.y * 0.16; });
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph);
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ── v91: Truck-Mounted Concrete Boom Pump (混凝土泵浦車 / 泵送車) — 12 clickable parts ──
+export function buildBoomPump() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.19;
+  const truckG = new THREE.Group();
+  truckG.scale.setScalar(SC);
+  truckG.position.set(0, 0.16, 0);
+  root.add(truckG);
+
+  const M = {
+    amber:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.34, metalness: 0.25 }),
+    orange:   new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.34, metalness: 0.28 }),
+    orangeLt: new THREE.MeshStandardMaterial({ color: 0xfb923c, roughness: 0.36, metalness: 0.25 }),
+    yellow:   new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.36, metalness: 0.24 }),
+    frame:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.45 }),
+    dark:     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.25 }),
+    tire:     new THREE.MeshStandardMaterial({ color: 0x171717, roughness: 0.88, metalness: 0.05 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.72 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.14, metalness: 0.92 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.12, metalness: 0.15, transparent: true, opacity: 0.72 }),
+    blue:     new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.34, metalness: 0.36 }),
+    sky:      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.30, metalness: 0.48 }),
+    cyan:     new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.28, metalness: 0.25, transparent: true, opacity: 0.78 }),
+    red:      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.34, metalness: 0.34 }),
+    green:    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.36, metalness: 0.26 }),
+    concrete: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85, metalness: 0.05 }),
+    slurry:   new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.72, metalness: 0.08 }),
+    hose:     new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.82, metalness: 0.12 }),
+    white:    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.38, metalness: 0.10 }),
+  };
+
+  const reg = (pid, parent) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[pid] = { obj: g, meshes: [], home: g.position.clone() };
+    return g;
+  };
+
+  // 1. 4-Axle Heavy Chassis & Cab (chassisCab)
+  const cabG = reg("chassisCab", truckG);
+  for (const s of [-1, 1]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.14, 0.10), M.frame);
+    rail.position.set(0.05, -0.36, s * 0.28); cabG.add(rail);
+  }
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.09, 1.02), M.steel);
+  deck.position.set(-0.28, -0.24, 0); cabG.add(deck);
+  // Orange cab at +X
+  const cabBody = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.76, 1.00), M.amber);
+  cabBody.position.set(1.38, 0.04, 0); cabG.add(cabBody);
+  const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.09, 0.96), M.white);
+  cabRoof.position.set(1.36, 0.45, 0); cabG.add(cabRoof);
+  const wind = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32, 0.86), M.glass);
+  wind.position.set(1.83, 0.16, 0); cabG.add(wind);
+  for (const s of [-1, 1]) {
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.04), M.glass);
+    sw.position.set(1.48, 0.16, s * 0.50); cabG.add(sw);
+    const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.09, 10), M.orange);
+    beacon.position.set(1.45, 0.53, s * 0.32); cabG.add(beacon);
+  }
+  const bumper = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 1.06), M.dark);
+  bumper.position.set(1.88, -0.32, 0); cabG.add(bumper);
+  // 4 Axles (8 wheels)
+  for (const ax of [1.46, 0.86, -0.58, -1.16]) {
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.06, 10), M.dark);
+    axle.rotation.x = Math.PI / 2; axle.position.set(ax, -0.54, 0); cabG.add(axle);
+    for (const s of [-1, 1]) {
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.17, 18), M.tire);
+      tire.rotation.x = Math.PI / 2; tire.position.set(ax, -0.54, s * 0.50); cabG.add(tire);
+      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.19, 12), M.steel);
+      rim.rotation.x = Math.PI / 2; rim.position.set(ax, -0.54, s * 0.50); cabG.add(rim);
+    }
+  }
+
+  // 2. Front X-Style & Rear Swing-Out Outriggers (outriggers)
+  const outG = reg("outriggers", truckG);
+  const frontOut = [], rearOut = [], allJacks = [];
+  // Front X-style telescopic diagonal beams behind cab
+  for (const s of [-1, 1]) {
+    const pivot = new THREE.Group();
+    pivot.position.set(0.62, -0.28, s * 0.44);
+    pivot.rotation.y = -s * 0.58; // diagonal X-pattern forward-outward
+    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.44), M.frame);
+    sleeve.position.set(0, 0, s * 0.10); pivot.add(sleeve);
+    const beamG = new THREE.Group();
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.88), M.yellow);
+    beam.position.set(0, 0, s * 0.40); beamG.add(beam);
+    const legOut = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.36, 0.12), M.yellow);
+    legOut.position.set(0, -0.10, s * 0.82); beamG.add(legOut);
+    const jackG = new THREE.Group();
+    jackG.position.set(0, -0.22, s * 0.82);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.30, 10), M.chrome);
+    rod.position.y = -0.09; jackG.add(rod);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.24), M.dark);
+    pad.position.y = -0.24; jackG.add(pad);
+    beamG.add(jackG);
+    pivot.add(beamG);
+    outG.add(pivot);
+    frontOut.push({ beamG, s });
+    allJacks.push(jackG);
+  }
+  // Rear swing-out outrigger legs
+  for (const s of [-1, 1]) {
+    const swPiv = new THREE.Group();
+    swPiv.position.set(-1.32, -0.28, s * 0.46);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.12, 0.12), M.yellow);
+    arm.position.set(0.36, 0, 0); swPiv.add(arm);
+    const legOut = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.36, 0.12), M.yellow);
+    legOut.position.set(0.72, -0.10, 0); swPiv.add(legOut);
+    const jackG = new THREE.Group();
+    jackG.position.set(0.72, -0.22, 0);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.30, 10), M.chrome);
+    rod.position.y = -0.09; jackG.add(rod);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.24), M.dark);
+    pad.position.y = -0.24; jackG.add(pad);
+    swPiv.add(jackG);
+    outG.add(swPiv);
+    rearOut.push({ swPiv, s });
+    allJacks.push(jackG);
+  }
+
+  // 3. Slewing Turret Pedestal & Ring Gear (turret) at (0.58, -0.18, 0)
+  const slewPivot = new THREE.Group();
+  slewPivot.position.set(0.58, -0.18, 0);
+  truckG.add(slewPivot);
+  const turretG = reg("turret", slewPivot);
+  const slewRing = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.11, 24), M.frame);
+  slewRing.position.y = 0.06; turretG.add(slewRing);
+  const pedBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.44), M.frame);
+  pedBox.position.y = 0.38; turretG.add(pedBox);
+  const slewMotor = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.22, 12), M.blue);
+  slewMotor.position.set(0.28, 0.22, 0.24); turretG.add(slewMotor);
+
+  // Helper to build a tapered steel box boom section along +X from (0,0,0) to (len,0,0)
+  const mkBoomSeg = (len, h0, h1, w, mat) => {
+    const g = new THREE.Group();
+    const mid = new THREE.Mesh(new THREE.BoxGeometry(len, (h0 + h1) * 0.5, w), mat);
+    mid.position.set(len * 0.5, 0, 0); g.add(mid);
+    // Pin bosses at both ends
+    for (const px of [0, len]) {
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, w + 0.06, 12), M.chrome);
+      pin.rotation.x = Math.PI / 2; pin.position.set(px, 0, 0); g.add(pin);
+    }
+    return g;
+  };
+  const mkPipeSeg = (len, zOff) => {
+    const g = new THREE.Group();
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, len, 10), M.sky);
+    pipe.rotation.z = Math.PI / 2; pipe.position.set(len * 0.5, -0.02, zOff); g.add(pipe);
+    for (const fx of [0.22, 0.52, 0.80]) {
+      const cl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.11, 0.10), M.dark);
+      cl.position.set(len * fx, -0.02, zOff); g.add(cl);
+    }
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), M.red);
+    elbow.position.set(len, -0.02, zOff); g.add(elbow);
+    return g;
+  };
+
+  // 4 & 5. 4-Section Articulated Z-Fold Placing Boom (boomSec12 + boomSec34) & 6. Pipeline (pipeline)
+  const L1 = 1.48, L2 = 1.24, L3 = 1.06, L4 = 0.88;
+  const piv1 = new THREE.Group(); piv1.position.set(0, 0.62, 0); slewPivot.add(piv1);
+  const boom12G = reg("boomSec12", piv1);
+  const sec1 = mkBoomSeg(L1, 0.20, 0.16, 0.18, M.orange);
+  boom12G.add(sec1);
+  // Main lift cylinder 1 between turret & sec1
+  const cyl1P = new THREE.Group(); cyl1P.position.set(-0.18, 0.22, 0); slewPivot.add(cyl1P);
+  const cyl1Bar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.058, 0.56, 12), M.blue);
+  cyl1Bar.position.y = 0.28; cyl1P.add(cyl1Bar);
+  const cyl1Rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.62, 10), M.chrome);
+  cyl1Rod.position.y = 0.55; cyl1P.add(cyl1Rod);
+
+  const piv2 = new THREE.Group(); piv2.position.set(L1, 0, 0); piv1.add(piv2);
+  const sec2 = mkBoomSeg(L2, 0.16, 0.13, 0.16, M.orange);
+  piv2.add(sec2);
+  // Knuckle cylinder + linkage at joint 2
+  const cyl2Bar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.044, 0.52, 10), M.blue);
+  cyl2Bar.rotation.z = Math.PI / 2; cyl2Bar.position.set(L1 - 0.36, -0.14, 0); boom12G.add(cyl2Bar);
+  const link2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.18), M.chrome);
+  link2.position.set(0.08, -0.10, 0); piv2.add(link2);
+
+  // Outer Z-fold sections 3 & 4 (boomSec34)
+  const piv3 = new THREE.Group(); piv3.position.set(L2, 0, 0); piv2.add(piv3);
+  const boom34G = reg("boomSec34", piv3);
+  const sec3 = mkBoomSeg(L3, 0.13, 0.10, 0.14, M.orangeLt);
+  boom34G.add(sec3);
+  const cyl3Bar = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.038, 0.44, 10), M.blue);
+  cyl3Bar.rotation.z = Math.PI / 2; cyl3Bar.position.set(L2 - 0.32, 0.12, 0); sec2.add(cyl3Bar);
+  const link3 = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.05, 0.15), M.chrome);
+  link3.position.set(0.06, 0.09, 0); boom34G.add(link3);
+
+  const piv4 = new THREE.Group(); piv4.position.set(L3, 0, 0); piv3.add(piv4);
+  const sec4 = mkBoomSeg(L4, 0.10, 0.08, 0.12, M.orangeLt);
+  piv4.add(sec4);
+  const cyl4Bar = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.032, 0.38, 10), M.blue);
+  cyl4Bar.rotation.z = Math.PI / 2; cyl4Bar.position.set(L3 - 0.28, -0.10, 0); boom34G.add(cyl4Bar);
+  const link4 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.13), M.chrome);
+  link4.position.set(0.05, -0.07, 0); piv4.add(link4);
+
+  // 6. Delivery Pipeline, Clamps & Swivel Elbows (pipeline)
+  const pipeG = reg("pipeline", truckG);
+  const deckPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 2.15, 12), M.sky);
+  deckPipe.rotation.z = Math.PI / 2; deckPipe.position.set(-0.48, -0.10, 0.22); pipeG.add(deckPipe);
+  const riserPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.86, 12), M.sky);
+  riserPipe.position.set(0, 0.26, 0.14); slewPivot.add(riserPipe);
+  const pSeg1 = mkPipeSeg(L1, 0.13); piv1.add(pSeg1);
+  const pSeg2 = mkPipeSeg(L2, 0.12); piv2.add(pSeg2);
+  const pSeg3 = mkPipeSeg(L3, 0.11); piv3.add(pSeg3);
+  const pSeg4 = mkPipeSeg(L4, 0.10); piv4.add(pSeg4);
+  // Concrete flow pulse beads along pipeline in Step 6
+  const flowBeads = [];
+  for (const [segP, len, zOff] of [[piv1, L1, 0.13], [piv2, L2, 0.12], [piv3, L3, 0.11], [piv4, L4, 0.10]]) {
+    for (let i = 0; i < 3; i++) {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), M.white);
+      b.position.set(0, -0.02, zOff);
+      segP.add(b);
+      flowBeads.push({ m: b, len, idx: i });
+    }
+  }
+
+  // 7. Flexible Rubber End Hose (endHose) hanging vertically from tip of sec4
+  const hoseMount = new THREE.Group();
+  hoseMount.position.set(L4, -0.02, 0.08);
+  piv4.add(hoseMount);
+  const hoseG = reg("endHose", hoseMount);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.10, 12), M.red);
+  collar.position.y = -0.04; hoseG.add(collar);
+  const hoseTube = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.036, 0.72, 12), M.hose);
+  hoseTube.position.y = -0.44; hoseG.add(hoseTube);
+  const pourDrops = [];
+  for (let i = 0; i < 8; i++) {
+    const dr = new THREE.Mesh(new THREE.SphereGeometry(0.036 + (i % 3) * 0.008, 8, 8), M.slurry);
+    hoseG.add(dr); pourDrops.push(dr);
+  }
+
+  // 8. Rear Receiving Hopper & Agitator (hopper) at x = -1.66
+  const hopG = reg("hopper", truckG);
+  const hopLeft = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.44, 0.06), M.frame);
+  hopLeft.position.set(-1.66, -0.06, 0.40); hopG.add(hopLeft);
+  const hopRight = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.44, 0.06), M.frame);
+  hopRight.position.set(-1.66, -0.06, -0.40); hopG.add(hopRight);
+  const hopBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.44, 0.86), M.frame);
+  hopBack.position.set(-1.98, -0.06, 0); hopG.add(hopBack);
+  const hopFloor = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.84), M.dark);
+  hopFloor.position.set(-1.66, -0.26, 0); hopG.add(hopFloor);
+  // Safety grate bars on top
+  for (const gx of [-1.86, -1.72, -1.58, -1.44]) {
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.80, 6), M.yellow);
+    bar.rotation.x = Math.PI / 2; bar.position.set(gx, 0.16, 0); hopG.add(bar);
+  }
+  // Rising wet concrete slurry level inside hopper
+  const hopPool = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.28, 0.72), M.slurry);
+  hopPool.position.set(-1.66, -0.14, 0); hopG.add(hopPool);
+  // Rotating agitator shaft & paddles
+  const agShaft = new THREE.Group();
+  agShaft.position.set(-1.66, -0.02, 0);
+  const shaftBar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.84, 10), M.chrome);
+  shaftBar.rotation.x = Math.PI / 2; agShaft.add(shaftBar);
+  for (const pz of [-0.24, -0.08, 0.08, 0.24]) {
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.06), M.orange);
+    pad.position.set(0, 0, pz); pad.rotation.z = pz * 4; agShaft.add(pad);
+  }
+  hopG.add(agShaft);
+  // Step 4 incoming concrete discharge drops from mixer into hopper
+  const feedDrops = [];
+  for (let i = 0; i < 6; i++) {
+    const fd = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), M.slurry);
+    hopG.add(fd); feedDrops.push(fd);
+  }
+
+  // 9. Twin-Cylinder Concrete Piston Pump (pistonPump) at x = -0.78..-1.32
+  const pumpG = reg("pistonPump", truckG);
+  const pistons = [];
+  for (const s of [-1, 1]) {
+    const z = s * 0.17;
+    // Outer concrete delivery cylinder (blue) + rear hydraulic drive cylinder
+    const cCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.68, 16), M.blue);
+    cCyl.rotation.z = Math.PI / 2; cCyl.position.set(-0.98, -0.10, z); pumpG.add(cCyl);
+    const hCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.56, 14), M.frame);
+    hCyl.rotation.z = Math.PI / 2; hCyl.position.set(-0.08, -0.10, z); pumpG.add(hCyl);
+    // Reciprocating chrome rod + orange piston head visible through water box & rear port
+    const pHead = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.52, 12), M.chrome);
+    pHead.rotation.z = Math.PI / 2; pHead.position.set(-0.54, -0.10, z); pumpG.add(pHead);
+    pistons.push(pHead);
+  }
+
+  // 10. S-Tube Swing Valve & Wear Plate (sTubeValve) inside hopper rear face
+  const sTubeG = reg("sTubeValve", truckG);
+  const wearPlate = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.58), M.chrome);
+  wearPlate.position.set(-1.34, -0.10, 0); sTubeG.add(wearPlate);
+  // Swinging S-tube assembly pivoted around rear outlet (-1.88, -0.06, 0)
+  const sPivot = new THREE.Group();
+  sPivot.position.set(-1.82, -0.08, 0);
+  const sPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.082, 0.52, 14), M.red);
+  sPipe.rotation.z = Math.PI / 2; sPipe.position.set(0.24, 0, 0); sPivot.add(sPipe);
+  const sRing = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.06, 14), M.yellow);
+  sRing.rotation.z = Math.PI / 2; sRing.position.set(0.47, 0, 0); sPivot.add(sRing);
+  sTubeG.add(sPivot);
+  // Twin external S-tube swing plunger cylinders on hopper sides
+  for (const s of [-1, 1]) {
+    const swC = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.34, 10), M.red);
+    swC.position.set(-1.52, -0.26, s * 0.45); sTubeG.add(swC);
+  }
+
+  // 11. Flushing Water Box & Hydraulic Oil Tank (waterBox)
+  const wbG = reg("waterBox", truckG);
+  const wBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.58), M.cyan);
+  wBox.position.set(-0.50, -0.10, 0); wbG.add(wBox);
+  const oilTank = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.32, 0.26), M.cyan);
+  oilTank.position.set(0.06, -0.06, 0.46); wbG.add(oilTank);
+  const cooler = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.22), M.steel);
+  cooler.position.set(0.06, -0.06, -0.44); wbG.add(cooler);
+
+  // 12. Wireless Remote Control Box & Proportional Valve Bank (remoteBox)
+  const remG = reg("remoteBox", truckG);
+  const valveBank = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.16), M.green);
+  valveBank.position.set(-0.56, -0.06, 0.52); remG.add(valveBank);
+  const remBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.18), M.dark);
+  remBox.position.set(-0.56, 0.16, 0.56); remG.add(remBox);
+  for (const dx of [-0.05, 0.05]) {
+    const joy = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 8), M.yellow);
+    joy.position.set(-0.56 + dx, 0.26, 0.56); remG.add(joy);
+  }
+  const remLed = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), M.green);
+  remLed.position.set(-0.47, 0.23, 0.62); remG.add(remLed);
+
+  // Register every mesh for raycast clicking & highlighting
+  for (const [pk, grp] of [
+    ["chassisCab", cabG], ["outriggers", outG], ["turret", turretG],
+    ["boomSec12", boom12G], ["boomSec12", sec2], ["boomSec12", cyl1P], ["boomSec12", link2],
+    ["boomSec34", boom34G], ["boomSec34", sec4], ["boomSec34", link4],
+    ["pipeline", pipeG], ["pipeline", riserPipe], ["pipeline", pSeg1], ["pipeline", pSeg2], ["pipeline", pSeg3], ["pipeline", pSeg4],
+    ["endHose", hoseG], ["hopper", hopG], ["pistonPump", pumpG], ["sTubeValve", sTubeG],
+    ["waterBox", wbG], ["remoteBox", remG],
+  ]) {
+    grp.traverse((o) => {
+      if (o.isMesh) {
+        o.userData.part = pk;
+        o.userData.partId = pk;
+        o.castShadow = true; o.receiveShadow = true;
+        K.parts[pk].meshes.push(o);
+      }
+    });
+  }
+
+  // Floating 3D step badges
+  const lbG = new THREE.Group(); root.add(lbG);
+  const LABELS = [
+    mkLabel40(lbG, "1 · X-OUTRIGGERS & SWING LEGS LEVEL TRUCK", "#eab308", 0, 0.88, 0, 0.28),
+    mkLabel40(lbG, "2 · 4-SECTION Z-FOLD BOOM UNFOLDS", "#f97316", 0, 1.38, 0, 0.28),
+    mkLabel40(lbG, "3 · 360° TURRET SLEWS OVER POUR ZONE", "#475569", 0, 1.38, 0, 0.28),
+    mkLabel40(lbG, "4 · HOPPER RECEIVES SLURRY & AGITATOR STIRS", "#64748b", 0, 1.38, 0, 0.28),
+    mkLabel40(lbG, "5 · TWIN PISTONS ALTERNATE & S-TUBE SWINGS", "#dc2626", 0, 1.38, 0, 0.28),
+    mkLabel40(lbG, "6 · CONCRETE FLOWS UP PIPELINE & END HOSE", "#0ea5e9", 0, 1.38, 0, 0.28),
+  ];
+
+  const hud = makeBoomPumpHud();
+  // Whole 4-axle truck + unfolded 4-section Z-fold boom + end hose framed cleanly below strip & badge in EVERY step!
+  const CAMS = [
+    [[0.00, 0.44, 0], 1.24, [0.48, 0.36, 1.02]], // Step 1: X-outriggers & jacks
+    [[0.18, 0.94, 0], 1.76, [0.36, 0.24, 1.08]], // Step 2: Z-fold boom unfolds
+    [[0.18, 0.96, 0], 1.82, [0.36, 0.24, 1.08]], // Step 3: Turret slews
+    [[0.10, 0.94, 0], 1.80, [0.34, 0.26, 1.08]], // Step 4: Hopper & agitator
+    [[0.10, 0.94, 0], 1.80, [0.34, 0.26, 1.08]], // Step 5: Twin pistons & S-tube
+    [[0.18, 0.96, 0], 1.84, [0.36, 0.24, 1.08]], // Step 6: Pipeline & end hose pour
+  ];
+
+  const updateCyl1 = (a1) => {
+    const ux = 0.62 * Math.cos(a1), uy = 0.62 + 0.62 * Math.sin(a1);
+    const vx = ux - (-0.18), vy = uy - 0.22;
+    const L = Math.hypot(vx, vy);
+    cyl1P.rotation.z = Math.atan2(vy, vx) - Math.PI / 2;
+    cyl1Rod.scale.y = Math.max(0.2, (L - 0.14) / 0.62);
+    cyl1Rod.position.y = 0.14 + (L - 0.14) / 2;
+  };
+
+  return {
+    K, deskLift: 0.06, deskZoom: 1.98, closeup: "sTubeValve", closeDir: [-0.85, 0.45, 1.15], steps: BOOM_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      chassisCab:  [0.14, -0.16, 0],
+      outriggers:  [0, -0.22, 0.32],
+      turret:      [0.16, 0.08, 0],
+      boomSec12:   [0.12, 0.22, 0],
+      boomSec34:   [0.24, 0.30, 0],
+      pipeline:    [0, 0.16, 0.24],
+      endHose:     [0.22, -0.12, 0.18],
+      hopper:      [-0.28, 0.02, 0],
+      pistonPump:  [-0.14, 0.12, -0.20],
+      sTubeValve:  [-0.32, 0.14, 0.16],
+      waterBox:    [0, 0.08, -0.26],
+      remoteBox:   [-0.08, 0.06, 0.30],
+    },
+    animate(t) {
+      const p = ((t % BOOM_T) + BOOM_T) % BOOM_T;
+      const S = boomState(p);
+
+      // 1. Front X-outriggers telescope & rear outriggers swing out; jacks drop to ground
+      for (const f of frontOut) f.beamG.position.z = f.s * 0.46 * S.outrig;
+      for (const r of rearOut) r.swPiv.rotation.y = r.s * (-Math.PI + 1.05 * S.outrig);
+      for (const j of allJacks) j.position.y = -0.14 - 0.18 * S.jack;
+
+      // 2. 4-Section Z-fold boom sequential unfolding
+      const u = S.unfold;
+      const a1 = Math.PI - 0.06 - 2.02 * u;           // stowed (-X, ~177°) -> raised up-right (+61°)
+      const a2 = -Math.PI + 0.10 + 2.38 * u;          // Z-fold knuckle 2 opens
+      const a3 = Math.PI - 0.12 - 2.66 * u;           // Z-fold knuckle 3 opens
+      const a4 = -Math.PI + 0.18 + 2.22 * u;          // tip section arches out over pour
+      piv1.rotation.z = a1;
+      piv2.rotation.z = a2;
+      piv3.rotation.z = a3;
+      piv4.rotation.z = a4;
+      updateCyl1(a1);
+      // End hose always hangs straight down under gravity!
+      hoseMount.rotation.z = -(a1 + a2 + a3 + a4);
+
+      // 3. Turret slews smoothly toward pour zone (-28 deg yaw)
+      slewPivot.rotation.y = -0.48 * S.slew;
+
+      // 4. Hopper fill, agitator paddle rotation, & Step 4 feed stream
+      hopPool.scale.y = Math.max(0.08, S.hopFill);
+      hopPool.position.y = -0.22 + 0.14 * Math.max(0.08, S.hopFill);
+      agShaft.rotation.z = p * (S.agSpin > 0.1 ? 3.5 : 0);
+      for (let i = 0; i < feedDrops.length; i++) {
+        const fd = feedDrops[i];
+        fd.visible = S.ph === 3;
+        if (fd.visible) {
+          const ft = ((S.tc * 1.8 + i / feedDrops.length) % 1);
+          fd.position.set(-1.66 + Math.sin(i * 2.1) * 0.10, 0.56 - ft * 0.58, Math.cos(i * 1.7) * 0.14);
+        }
+      }
+
+      // 5. Twin alternating pistons & S-tube valve swinging between Cyl A (-0.17) and Cyl B (+0.17)
+      pistons[0].position.x = -0.68 + 0.30 * S.pA;
+      pistons[1].position.x = -0.68 + 0.30 * S.pB;
+      sPivot.rotation.y = S.sSide * 0.34;
+
+      // 6. Concrete pulse beads along pipeline & vertical concrete pour out end hose
+      for (const b of flowBeads) {
+        b.m.visible = S.flow > 0.1;
+        if (b.m.visible) {
+          const ft = ((S.tc * 1.6 + b.idx / 3) % 1);
+          b.m.position.x = ft * b.len;
+        }
+      }
+      for (let i = 0; i < pourDrops.length; i++) {
+        const dr = pourDrops[i];
+        dr.visible = S.flow > 0.15;
+        if (dr.visible) {
+          const ft = ((S.tc * 2.4 + i / pourDrops.length) % 1);
+          dr.position.set(Math.sin(ft * 8 + i) * 0.025, -0.80 - ft * 0.85, Math.cos(ft * 7 + i) * 0.025);
+          dr.scale.setScalar(S.flow);
+        }
+      }
+
+      LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.86 + S.unfold * 0.52 + cabG.position.y * 0.16; });
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph);
       hud.draw(p);

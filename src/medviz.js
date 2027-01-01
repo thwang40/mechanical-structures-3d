@@ -7810,6 +7810,7 @@ export const HUD_REGISTRY = {
   forklift: makeForkliftHud,
   dumpTruck: makeDumpHud,
   ladderTruck: makeLadderHud,
+  boomPump: makeBoomPumpHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -9970,3 +9971,138 @@ function paintLadderTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintLadderTruck.cols = [0.40, 0.32, 0.28];
 export const makeLadderHud = () => makeHud("ladderTruck", "ladder-hud", "🚒", "Hide / show diagram", paintLadderTruck);
+
+// ── v91: Truck-Mounted Concrete Boom Pump (混凝土泵浦車) live 2D schematic + twin-piston S-tube & flow HUD ──
+export const BOOM_T = 36;
+export const BOOM_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function boomState(t) {
+  const tc = ((t % BOOM_T) + BOOM_T) % BOOM_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+  let outrig = 0, jack = 0, unfold = 0, slew = 0, hopFill = 0, agSpin = 0, pumpOn = 0, flow = 0;
+  if (ph === 0) {
+    outrig = sm(u / 0.55);
+    jack = sm((u - 0.45) / 0.50);
+  } else if (ph === 1) {
+    outrig = 1; jack = 1;
+    unfold = sm(u);
+  } else if (ph === 2) {
+    outrig = 1; jack = 1; unfold = 1;
+    slew = sm(u);
+  } else if (ph === 3) {
+    outrig = 1; jack = 1; unfold = 1; slew = 1;
+    hopFill = sm(u / 0.70);
+    agSpin = 1;
+  } else if (ph === 4) {
+    outrig = 1; jack = 1; unfold = 1; slew = 1; hopFill = 1; agSpin = 1;
+    pumpOn = sm(u / 0.15);
+    flow = 0.35 * sm((u - 0.30) / 0.50);
+  } else {
+    outrig = 1; jack = 1; unfold = 1; slew = 1; hopFill = 1; agSpin = 1;
+    pumpOn = 1;
+    flow = 0.35 + 0.65 * sm(u / 0.25) * (1 - 0.10 * sm((u - 0.90) / 0.10));
+  }
+  const strokePhase = pumpOn > 0.05 ? (tc * 1.6) % 2 : 0;
+  const sSide = strokePhase < 1 ? -1 : 1;
+  const strokeU = strokePhase < 1 ? strokePhase : strokePhase - 1;
+  const pA = pumpOn > 0.05 ? (strokePhase < 1 ? strokeU : 1 - strokeU) : 0.2;
+  const pB = pumpOn > 0.05 ? (strokePhase < 1 ? 1 - strokeU : strokeU) : 0.8;
+  const pressBar = pumpOn * (68 + 14 * Math.sin(strokeU * Math.PI));
+  const rateM3h = flow * 145;
+  return { tc, ph, u, outrig, jack, unfold, slew, hopFill, agSpin, pumpOn, flow, sSide, pA, pB, pressBar, rateM3h };
+}
+const BOOM_TXT = {
+  "zh-TW": {
+    t0: "Z 型折臂・S 閥雙缸", t1: "泵壓 (bar) & 排量",
+    s0: "支腿展開調平", s1: "Z 型折臂展開", s2: "轉台迴轉定位", s3: "料斗進料攪拌", s4: "雙缸 S 閥交替", s5: "管路壓送澆置",
+  },
+  en: {
+    t0: "Z-Boom · S-Tube Pump", t1: "Pressure (bar) & Flow",
+    s0: "OUTRIGGERS LEVEL", s1: "Z-BOOM UNFOLD", s2: "TURRET SLEW", s3: "HOPPER AGITATE", s4: "S-TUBE & PISTONS", s5: "END HOSE POUR",
+  },
+  id: {
+    t0: "Lengan Z · Katup S", t1: "Tekanan & Aliran",
+    s0: "KAKI PENSTABIL", s1: "BUKA LENGAN Z", s2: "PUTAR MENARA", s3: "ADUK CORONG", s4: "PISTON & KATUP S", s5: "TUANG SELANG",
+  },
+  ja: {
+    t0: "Z型ブーム・Sチューブ", t1: "圧送圧 & 吐出量",
+    s0: "アウトリガー水平", s1: "Z型ブーム展開", s2: "ターレット旋回", s3: "ホッパー撹拌", s4: "2連ピストン/S弁", s5: "先端ホース打設",
+  },
+  fr: {
+    t0: "Flèche Z · Tube en S", t1: "Pression & Débit",
+    s0: "STABILISATEURS", s1: "DÉPLIAGE EN Z", s2: "ORIENTATION", s3: "TRÉMIE & BRASSAGE", s4: "PISTONS & TUBE S", s5: "COULAGE TUYAU",
+  },
+};
+function paintBoomPump(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = BOOM_TXT[lg] || BOOM_TXT.en, S = boomState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st === 4 || st === 5, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+
+  // Col 0: Live side-view Z-fold boom + 4-axle truck + hopper + end hose concrete pour
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, cx = a + (b - a) * 0.42, gy = H - 19;
+    const sc = Math.min(w / 185, (H - 42) / 92);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, gy); g.lineTo(x0 + w, gy); g.stroke();
+    const bx = cx - 44 * sc, by = gy - 25 * sc;
+    // 4-axle chassis + cab + rear hopper
+    g.fillStyle = "#f59e0b"; g.fillRect(bx, by, 72 * sc, 13 * sc);
+    g.fillStyle = "#ea580c"; g.fillRect(bx + 54 * sc, by - 9 * sc, 18 * sc, 21 * sc);
+    g.fillStyle = "#bae6fd"; g.fillRect(bx + 60 * sc, by - 6 * sc, 10 * sc, 8 * sc);
+    g.fillStyle = "#64748b"; g.fillRect(bx - 12 * sc, by - 2 * sc, 13 * sc, 15 * sc);
+    if (S.hopFill > 0.05) {
+      g.fillStyle = "#94a3b8"; g.fillRect(bx - 10 * sc, by + (11 - 10 * S.hopFill) * sc, 9 * sc, 10 * S.hopFill * sc);
+    }
+    if (S.outrig > 0.05) {
+      g.fillStyle = "#eab308";
+      for (const ox of [bx + 6 * sc, bx + 48 * sc]) g.fillRect(ox, gy - 11 * sc, 4 * sc, 11 * sc * S.jack);
+    }
+    for (const wx of [bx + 8 * sc, bx + 20 * sc, bx + 46 * sc, bx + 58 * sc]) {
+      g.fillStyle = "#111827"; g.beginPath(); g.arc(wx, gy - 6 * sc, 6 * sc, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(wx, gy - 6 * sc, 2.2 * sc, 0, Math.PI * 2); g.fill();
+    }
+    // 4-section Z-fold articulated boom
+    const px0 = bx + 42 * sc, py0 = by - 4 * sc, u = S.unfold;
+    const th1 = -Math.PI + 0.08 + 1.92 * u; // stowed pointing left (-PI) -> raised up-right (-1.14)
+    const L1 = 36 * sc, L2 = 30 * sc, L3 = 26 * sc, L4 = 22 * sc;
+    const x1 = px0 + L1 * Math.cos(th1), y1 = py0 + L1 * Math.sin(th1);
+    const th2 = th1 + Math.PI * (0.96 - 0.72 * u);
+    const x2 = x1 + L2 * Math.cos(th2), y2 = y1 + L2 * Math.sin(th2);
+    const th3 = th2 - Math.PI * (0.94 - 0.76 * u);
+    const x3 = x2 + L3 * Math.cos(th3), y3 = y2 + L3 * Math.sin(th3);
+    const th4 = th3 + Math.PI * (0.86 - 0.58 * u);
+    const x4 = x3 + L4 * Math.cos(th4), y4 = y3 + L4 * Math.sin(th4);
+    g.strokeStyle = "#f97316"; g.lineWidth = Math.max(2.2, 3.6 * sc); g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); g.moveTo(px0, py0); g.lineTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.lineTo(x4, y4); g.stroke();
+    g.strokeStyle = S.flow > 0.1 ? "#0ea5e9" : "#cbd5e1"; g.lineWidth = Math.max(1.1, 1.5 * sc);
+    g.beginPath(); g.moveTo(px0, py0 + 2 * sc); g.lineTo(x1, y1 + 2 * sc); g.lineTo(x2, y2 + 2 * sc); g.lineTo(x3, y3 + 2 * sc); g.lineTo(x4, y4 + 2 * sc); g.stroke();
+    // End hose & concrete pour stream
+    g.strokeStyle = "#334155"; g.lineWidth = Math.max(1.8, 2.5 * sc);
+    g.beginPath(); g.moveTo(x4, y4); g.lineTo(x4, Math.min(gy - 2, y4 + 14 * sc)); g.stroke();
+    if (S.flow > 0.1) {
+      g.strokeStyle = "#64748b"; g.lineWidth = Math.max(2.2, 3.2 * sc);
+      g.beginPath(); g.moveTo(x4, y4 + 14 * sc); g.lineTo(x4, Math.min(gy - 1, y4 + (14 + 24 * S.flow) * sc)); g.stroke();
+    }
+    fit(`S-Tube: ${S.sSide < 0 ? "Cyl A" : "Cyl B"} · ${Math.round(S.rateM3h)} m³/h`, cx, H - 6, w, fs2, true, "center", "#f97316");
+  }
+
+  // Col 1: 36 s Pumping Pressure (bar) & Flow Rate (m³/h)
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = 26, bot = H - 20, h = Math.max(24, bot - top);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const X = (t) => x0 + (t / 36) * w;
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(boomState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => s.pressBar / 95, "#dc2626");
+    line((s) => s.rateM3h / 160, "#0284c7");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(S.tc), top); g.lineTo(X(S.tc), bot); g.stroke();
+    fit(S.pressBar.toFixed(0) + " bar", x0, H - 6, w * 0.48, fs2, true, "left", "#dc2626");
+    fit(S.rateM3h.toFixed(0) + " m³/h", x0 + w, H - 6, w * 0.50, fs2, true, "right", "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#eab308", "#f97316", "#475569", "#64748b", "#dc2626", "#0ea5e9"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintBoomPump.cols = [0.40, 0.32, 0.28];
+export const makeBoomPumpHud = () => makeHud("boomPump", "boom-hud", "🏗️", "Hide / show diagram", paintBoomPump);

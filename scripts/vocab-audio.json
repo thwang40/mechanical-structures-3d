@@ -13483,5 +13483,80 @@
   "file": "elevation-ex2.mp3",
   "text": "Auto-leveling cylinders continuously compensate as ladder elevation changes so the rescue basket stays flat.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slurry-word.mp3",
+  "text": "slurry",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slurry-ex1.mp3",
+  "text": "Fresh concrete slurry flows from the mixer chute into the rear receiving hopper.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slurry-ex2.mp3",
+  "text": "Maintaining uniform slurry consistency prevents blockages inside the steel delivery pipeline.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "segregation-word.mp3",
+  "text": "segregation",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "segregation-ex1.mp3",
+  "text": "Continuous agitator paddles stir the hopper to prevent aggregate segregation before suction.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "segregation-ex2.mp3",
+  "text": "Severe segregation causes dry stone plugs that can jam the concrete pump pipeline.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "conduit-word.mp3",
+  "text": "conduit",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "conduit-ex1.mp3",
+  "text": "Clamped steel pipes form a pressurized conduit running along all four articulated boom sections.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "conduit-ex2.mp3",
+  "text": "Swivel elbows at every knuckle allow the concrete conduit to bend as the boom unfolds.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "viscosity-word.mp3",
+  "text": "viscosity",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "viscosity-ex1.mp3",
+  "text": "Because wet concrete has high viscosity, twin hydraulic cylinders must generate strong pumping pressure.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "viscosity-ex2.mp3",
+  "text": "Adding water changes concrete viscosity, which affects both pumping resistance and cured strength.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "flushing-word.mp3",
+  "text": "flushing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flushing-ex1.mp3",
+  "text": "The water box provides continuous piston rod cooling and flushing between concrete strokes.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flushing-ex2.mp3",
+  "text": "Crews finish every pour by flushing the delivery pipeline with sponge balls and clean water.",
+  "voice": "en-US-GuyNeural"
  }
 ]
