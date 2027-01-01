@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud } from "./medviz.js";
+import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -970,6 +970,346 @@ export function buildSkidSteer() {
 
       // 8. Step labels + 2D HUD
       LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.86 + S.lift * 0.30 + cabG.position.y * 0.5; });
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph);
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// v84: Truck-Mounted Mobile Crane (吊車 / 汽車起重機) — 12 clickable parts
+// ═══════════════════════════════════════════════════════════════════════════
+export function buildTruckCrane() {
+  const K = new Kit();
+  const rootG = K.root;
+  const PI = Math.PI;
+  const P = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.45, roughness: 0.42, ...o });
+  const CMat = {
+    yellow:  P(0xeab308, { metalness: 0.25, roughness: 0.35 }),
+    amber:   P(0xf59e0b, { metalness: 0.28, roughness: 0.36 }),
+    padYel:  P(0xfacc15, { metalness: 0.22, roughness: 0.40 }),
+    dark:    P(0x1e293b, { metalness: 0.58, roughness: 0.42 }),
+    slate:   P(0x475569, { metalness: 0.62, roughness: 0.38 }),
+    cw:      P(0x334155, { metalness: 0.55, roughness: 0.48 }),
+    tele1:   P(0xe2e8f0, { metalness: 0.48, roughness: 0.34 }),
+    tele2:   P(0xcbd5e1, { metalness: 0.52, roughness: 0.34 }),
+    tele3:   P(0x94a3b8, { metalness: 0.56, roughness: 0.34 }),
+    head:    P(0xf97316, { metalness: 0.32, roughness: 0.36 }),
+    cyl:     P(0x0284c7, { metalness: 0.48, roughness: 0.32 }),
+    cylLt:   P(0x0ea5e9, { metalness: 0.45, roughness: 0.32 }),
+    chrome:  P(0xf1f5f9, { metalness: 0.90, roughness: 0.14 }),
+    glass:   P(0x38bdf8, { metalness: 0.20, roughness: 0.12, transparent: true, opacity: 0.52 }),
+    tire:    P(0x18181b, { metalness: 0.08, roughness: 0.88 }),
+    rim:     P(0xcbd5e1, { metalness: 0.65, roughness: 0.30 }),
+    rope:    P(0x64748b, { metalness: 0.72, roughness: 0.32 }),
+    red:     P(0xef4444, { metalness: 0.32, roughness: 0.38 }),
+    light:   P(0xfef08a, { emissive: 0xfde047, emissiveIntensity: 0.45, roughness: 0.2 }),
+  };
+
+  // Floor reference ring
+  const floorRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.76, 0.78, 60),
+    new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.20, side: THREE.DoubleSide })
+  );
+  floorRing.rotation.x = -PI / 2; floorRing.position.y = 0.002;
+  rootG.add(floorRing);
+
+  const unitCyl = cyl(1, 1, 14);
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vDir = new THREE.Vector3(), vMid = new THREE.Vector3();
+  const upY = new THREE.Vector3(0, 1, 0);
+  function placeSpan(mesh, a, b, fixedLen = null) {
+    vDir.subVectors(b, a);
+    const L = fixedLen != null ? fixedLen : vDir.length();
+    if (L < 1e-5) return;
+    vDir.normalize();
+    if (fixedLen != null) vMid.copy(a).addScaledVector(vDir, L * 0.5);
+    else vMid.addVectors(a, b).multiplyScalar(0.5);
+    mesh.position.copy(vMid);
+    mesh.quaternion.setFromUnitVectors(upY, vDir);
+    mesh.scale.y = L;
+  }
+  function mkSpanCyl(parent, partId, r, mat) {
+    const m = addM(parent, K, partId, unitCyl, mat);
+    m.scale.set(r, 1, r);
+    return m;
+  }
+
+  // Carrier lifts slightly off tires when outrigger jacks extend
+  const carrierLiftG = new THREE.Group();
+  rootG.add(carrierLiftG);
+
+  // ── 1. Multi-Axle Carrier Chassis & Road Cab ──
+  const carG = K.group("carrier"); carrierLiftG.add(carG);
+  // Twin heavy I-beam frame rails + steel deck
+  for (const s of [-1, 1]) {
+    addM(carG, K, "carrier", box(0.84, 0.055, 0.036), CMat.dark, [0.00, 0.135, s * 0.09]);
+  }
+  addM(carG, K, "carrier", box(0.82, 0.026, 0.26), CMat.yellow, [-0.01, 0.175, 0]);
+  // Low-profile front road cab
+  addM(carG, K, "carrier", box(0.18, 0.135, 0.24), CMat.amber, [0.34, 0.24, 0]);
+  addM(carG, K, "carrier", box(0.012, 0.075, 0.21), CMat.glass, [0.432, 0.26, 0]); // windshield
+  addM(carG, K, "carrier", box(0.025, 0.04, 0.26), CMat.dark, [0.438, 0.145, 0]); // front bumper
+  for (const s of [-1, 1]) {
+    addM(carG, K, "carrier", box(0.010, 0.020, 0.032), CMat.light, [0.445, 0.175, s * 0.085]); // headlights
+    addM(carG, K, "carrier", box(0.012, 0.048, 0.010), CMat.dark, [0.41, 0.27, s * 0.135]); // mirrors
+  }
+  // 4 axles × 2 road wheels = 8 wheels
+  for (const wx of [-0.30, -0.15, 0.12, 0.27]) {
+    addM(carG, K, "carrier", cyl(0.018, 0.30, 10), CMat.dark, [wx, 0.088, 0], [PI / 2, 0, 0]);
+    for (const s of [-1, 1]) {
+      addM(carG, K, "carrier", cyl(0.086, 0.052, 20), CMat.tire, [wx, 0.088, s * 0.152], [PI / 2, 0, 0]);
+      addM(carG, K, "carrier", cyl(0.046, 0.056, 16), CMat.rim, [wx, 0.088, s * 0.152], [PI / 2, 0, 0]);
+      addM(carG, K, "carrier", cyl(0.018, 0.062, 10), CMat.dark, [wx, 0.088, s * 0.152], [PI / 2, 0, 0]);
+    }
+  }
+
+  // ── 2. Four Hydraulic Outriggers (Beams, Vertical Jacks & Float Pads) ──
+  const outG = K.group("outriggers"); carrierLiftG.add(outG);
+  const outBeams = []; // { g, s, ram, pad }
+  for (const ox of [-0.38, 0.01]) {
+    // Fixed outrigger housing box across carrier
+    addM(outG, K, "outriggers", box(0.072, 0.062, 0.29), CMat.dark, [ox, 0.145, 0]);
+    for (const s of [-1, 1]) {
+      const bg = new THREE.Group(); bg.position.set(ox, 0.145, s * 0.145); outG.add(bg);
+      // Horizontal telescoping steel beam
+      addM(bg, K, "outriggers", box(0.048, 0.046, 0.22), CMat.padYel, [0, 0, s * 0.05]);
+      // Vertical jack cylinder barrel at beam tip
+      addM(bg, K, "outriggers", cyl(0.022, 0.11, 14), CMat.dark, [0, -0.025, s * 0.155]);
+      // Extending chrome jack ram + yellow float pad
+      const ram = addM(bg, K, "outriggers", cyl(0.013, 0.12, 12), CMat.chrome, [0, -0.07, s * 0.155]);
+      const pad = addM(bg, K, "outriggers", box(0.088, 0.016, 0.088), CMat.padYel, [0, -0.13, s * 0.155]);
+      outBeams.push({ g: bg, s, ram, pad });
+    }
+  }
+
+  // ── 3. Slewing Ring Bearing, Gear & Slew Motor ──
+  const srG = K.group("slewRing"); carrierLiftG.add(srG);
+  const SLEW_X = -0.09, SLEW_Y = 0.212;
+  addM(srG, K, "slewRing", cyl(0.118, 0.042, 24), CMat.slate, [SLEW_X, SLEW_Y, 0]);
+  addM(srG, K, "slewRing", cyl(0.128, 0.024, 24), CMat.dark, [SLEW_X, SLEW_Y, 0]);
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * TAU;
+    addM(srG, K, "slewRing", box(0.016, 0.024, 0.016), CMat.chrome, [SLEW_X + Math.cos(a) * 0.128, SLEW_Y, Math.sin(a) * 0.128], [0, -a, 0]);
+  }
+  // Hydraulic slew motor + pinion gear
+  addM(srG, K, "slewRing", cyl(0.024, 0.085, 14), CMat.cyl, [SLEW_X + 0.135, SLEW_Y + 0.045, -0.05]);
+  addM(srG, K, "slewRing", cyl(0.020, 0.028, 12), CMat.chrome, [SLEW_X + 0.135, SLEW_Y, -0.05]);
+
+  // Rotating superstructure pivot
+  const slewPiv = new THREE.Group();
+  slewPiv.position.set(SLEW_X, SLEW_Y + 0.022, 0);
+  carrierLiftG.add(slewPiv);
+
+  // ── 4. Superstructure (Turntable) & Crane Operator Cab ──
+  const supG = K.group("superstructure"); slewPiv.add(supG);
+  addM(supG, K, "superstructure", box(0.36, 0.045, 0.22), CMat.yellow, [-0.04, 0.025, 0]);
+  // Rear boom-foot pivot towers
+  for (const s of [-1, 1]) {
+    addM(supG, K, "superstructure", box(0.11, 0.15, 0.026), CMat.amber, [-0.14, 0.115, s * 0.068]);
+  }
+  addM(supG, K, "superstructure", cyl(0.018, 0.165, 14), CMat.chrome, [-0.155, 0.165, 0], [PI / 2, 0, 0]); // boom pivot pin
+  // Side-mounted glass-front crane operator cab
+  addM(supG, K, "superstructure", box(0.19, 0.17, 0.115), CMat.yellow, [0.03, 0.125, 0.145]);
+  addM(supG, K, "superstructure", box(0.012, 0.11, 0.095), CMat.glass, [0.126, 0.135, 0.145]); // front glass
+  addM(supG, K, "superstructure", box(0.14, 0.095, 0.012), CMat.glass, [0.04, 0.135, 0.204]); // side glass
+  addM(supG, K, "superstructure", box(0.195, 0.016, 0.122), CMat.dark, [0.03, 0.214, 0.145]); // cab roof
+
+  // ── 5. Rear Counterweight Slab Stack ──
+  const cwG = K.group("counterweight"); slewPiv.add(cwG);
+  for (let i = 0; i < 3; i++) {
+    addM(cwG, K, "counterweight", box(0.105, 0.042, 0.24), i === 1 ? CMat.slate : CMat.cw, [-0.245, 0.045 + i * 0.045, 0]);
+  }
+  addM(cwG, K, "counterweight", box(0.012, 0.13, 0.245), CMat.padYel, [-0.298, 0.09, 0]); // rear warning stripe
+
+  // ── 6. Hydraulic Hoist Winch Drum ──
+  const winG = K.group("winch"); slewPiv.add(winG);
+  const winchDrum = new THREE.Group(); winchDrum.position.set(-0.14, 0.092, -0.02); winG.add(winchDrum);
+  addM(winchDrum, K, "winch", cyl(0.042, 0.105, 18), CMat.rope, [0, 0, 0], [PI / 2, 0, 0]);
+  for (const s of [-1, 1]) {
+    addM(winchDrum, K, "winch", cyl(0.056, 0.012, 18), CMat.cyl, [0, 0, s * 0.055], [PI / 2, 0, 0]);
+  }
+  addM(winG, K, "winch", cyl(0.030, 0.06, 14), CMat.cylLt, [-0.14, 0.092, -0.105], [PI / 2, 0, 0]); // hoist motor
+
+  // ── 7. Boom Luffing (Derrick) Hydraulic Cylinder ──
+  const lufG = K.group("luffCyl"); slewPiv.add(lufG);
+  const lufBarrel = mkSpanCyl(lufG, "luffCyl", 0.026, CMat.cyl);
+  const lufRod = mkSpanCyl(lufG, "luffCyl", 0.015, CMat.chrome);
+
+  // Boom elevation pivot at rear of superstructure
+  const boomPiv = new THREE.Group();
+  boomPiv.position.set(-0.155, 0.165, 0);
+  slewPiv.add(boomPiv);
+
+  // ── 8. Base Boom Section & Internal Telescoping Cylinder ──
+  const bbG = K.group("boomBase"); boomPiv.add(bbG);
+  const BASE_LEN = 0.46;
+  // Cutaway box-section base boom (top, bottom, back wall + front side frame ribs so inner tele cyl is visible!)
+  addM(bbG, K, "boomBase", box(BASE_LEN, 0.016, 0.092), CMat.yellow, [BASE_LEN * 0.5, 0.046, 0]); // top plate
+  addM(bbG, K, "boomBase", box(BASE_LEN, 0.016, 0.092), CMat.yellow, [BASE_LEN * 0.5, -0.046, 0]); // bottom plate
+  addM(bbG, K, "boomBase", box(BASE_LEN, 0.092, 0.014), CMat.amber, [BASE_LEN * 0.5, 0, -0.042]); // far side wall
+  addM(bbG, K, "boomBase", box(0.08, 0.092, 0.014), CMat.amber, [0.04, 0, 0.042]); // root wall
+  addM(bbG, K, "boomBase", box(0.045, 0.104, 0.104), CMat.dark, [BASE_LEN - 0.015, 0, 0]); // wear-pad collar
+  // Internal telescoping hydraulic cylinder visible inside base boom cutaway
+  addM(bbG, K, "boomBase", cyl(0.017, 0.34, 14), CMat.cylLt, [0.22, 0, 0.005], [0, 0, PI / 2]);
+  const teleRod = addM(bbG, K, "boomBase", cyl(0.010, 0.36, 12), CMat.chrome, [0.36, 0, 0.005], [0, 0, PI / 2]);
+
+  // ── 9. Three Nested Telescopic Boom Sections ──
+  const btG = K.group("boomTele"); boomPiv.add(btG);
+  const sec1 = new THREE.Group(); btG.add(sec1);
+  addM(sec1, K, "boomTele", box(0.36, 0.072, 0.072), CMat.tele1, [0.18, 0, 0]);
+  addM(sec1, K, "boomTele", box(0.025, 0.080, 0.080), CMat.dark, [0.355, 0, 0]);
+
+  const sec2 = new THREE.Group(); btG.add(sec2);
+  addM(sec2, K, "boomTele", box(0.32, 0.056, 0.056), CMat.tele2, [0.16, 0, 0]);
+  addM(sec2, K, "boomTele", box(0.022, 0.064, 0.064), CMat.dark, [0.315, 0, 0]);
+
+  const sec3 = new THREE.Group(); btG.add(sec3);
+  addM(sec3, K, "boomTele", box(0.28, 0.042, 0.042), CMat.tele3, [0.14, 0, 0]);
+
+  // ── 10. Boom-Head Sheaves & Anti-Two-Block Limit Switch ──
+  const bhG = K.group("boomHead"); sec3.add(bhG);
+  addM(bhG, K, "boomHead", box(0.075, 0.066, 0.058), CMat.head, [0.305, 0.005, 0]);
+  for (const sz of [-0.016, 0, 0.016]) {
+    addM(bhG, K, "boomHead", cyl(0.028, 0.010, 16), CMat.dark, [0.335, 0.015, sz], [PI / 2, 0, 0]);
+  }
+  addM(bhG, K, "boomHead", cyl(0.010, 0.028, 10), CMat.red, [0.335, -0.042, 0.022]); // A2B switch weight
+
+  // ── 11. Multi-Part Wire Rope Reeving (Winch -> Boom Head + 4 Vertical Falls) ──
+  const wrG = K.group("wireRope"); slewPiv.add(wrG);
+  const ropeTop = mkSpanCyl(wrG, "wireRope", 0.0045, CMat.rope);
+  const ropeFalls = [];
+  for (let i = 0; i < 4; i++) ropeFalls.push(mkSpanCyl(wrG, "wireRope", 0.0038, CMat.rope));
+
+  // ── 12. Hook Block, Swivel Hook & Rigged Construction Load ──
+  const hkG = K.group("hookBlock"); slewPiv.add(hkG);
+  const hookPiv = new THREE.Group(); hkG.add(hookPiv);
+  // Weighted yellow-and-black cheek-plate block
+  addM(hookPiv, K, "hookBlock", box(0.044, 0.072, 0.052), CMat.padYel, [0, 0, 0]);
+  addM(hookPiv, K, "hookBlock", box(0.046, 0.018, 0.054), CMat.dark, [0, 0.012, 0]);
+  addM(hookPiv, K, "hookBlock", box(0.046, 0.018, 0.054), CMat.dark, [0, -0.016, 0]);
+  // Forged swivel hook
+  addM(hookPiv, K, "hookBlock", cyl(0.008, 0.032, 10), CMat.chrome, [0, -0.048, 0]);
+  addM(hookPiv, K, "hookBlock", box(0.032, 0.014, 0.014), CMat.dark, [0.006, -0.068, 0]);
+  addM(hookPiv, K, "hookBlock", box(0.014, 0.026, 0.014), CMat.dark, [0.020, -0.056, 0]);
+  // Suspended steel construction crate / beam load (visible when picked)
+  const loadG = new THREE.Group(); loadG.position.set(0, -0.145, 0); hookPiv.add(loadG);
+  // Slings from hook to crate corners
+  for (const [sx, sz] of [[-0.055, -0.04], [0.055, -0.04], [-0.055, 0.04], [0.055, 0.04]]) {
+    const sl = mkSpanCyl(loadG, "hookBlock", 0.003, CMat.dark);
+    placeSpan(sl, new THREE.Vector3(0, 0.075, 0), new THREE.Vector3(sx, 0.03, sz));
+  }
+  addM(loadG, K, "hookBlock", box(0.14, 0.075, 0.10), CMat.red, [0, -0.005, 0]);
+  addM(loadG, K, "hookBlock", box(0.146, 0.016, 0.106), CMat.padYel, [0, 0.024, 0]);
+
+  // ── 3D Auto-Sized Step Labels ──
+  const lbG = new THREE.Group(); rootG.add(lbG);
+  const LABELS = [
+    mkLabel40(lbG, "1 · OUTRIGGERS EXTEND & LEVEL CARRIER", "#22c55e", 0, 0.62, 0, 0.28),
+    mkLabel40(lbG, "2 · LUFFING CYLINDER RAISES BOOM", "#0ea5e9", 0, 0.88, 0, 0.28),
+    mkLabel40(lbG, "3 · TELESCOPING CYLINDER EXTENDS BOOM", "#f59e0b", 0, 1.12, 0, 0.28),
+    mkLabel40(lbG, "4 · WINCH HOISTS HOOK & PICKS LOAD", "#a855f7", 0, 1.12, 0, 0.28),
+    mkLabel40(lbG, "5 · SLEWING RING SWINGS SUPERSTRUCTURE", "#f97316", 0, 1.12, 0, 0.28),
+    mkLabel40(lbG, "6 · LOAD PLACED & COUNTERWEIGHT BALANCE", "#ef4444", 0, 1.12, 0, 0.28),
+  ];
+
+  const hud = makeMCraneHud();
+  const CAMS = [
+    [[0.00, 0.24, 0], 0.88, [0.72, 0.44, 0.96]], // Step 1: outriggers & carrier
+    [[0.04, 0.36, 0], 1.00, [0.68, 0.36, 1.00]], // Step 2: luffing boom up
+    [[0.06, 0.42, 0], 1.24, [0.65, 0.30, 1.02]], // Step 3: full extended telescopic boom framed
+    [[0.08, 0.42, 0], 1.26, [0.70, 0.32, 0.98]], // Step 4: winch hoisting load framed
+    [[0.04, 0.42, 0], 1.28, [0.78, 0.38, 0.92]], // Step 5: slewing superstructure framed
+    [[0.04, 0.40, 0], 1.26, [0.75, 0.36, 0.95]], // Step 6: load placed & stability framed
+  ];
+
+  let lastT = 0;
+
+  return {
+    K, deskLift: 0.02, deskZoom: 1.62, closeup: "slewRing", closeDir: [0.65, 0.45, 0.95], steps: MCRANE_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      carrier:        [0, -0.12, 0],
+      outriggers:     [0, -0.08, 0.12],
+      slewRing:       [0, -0.02, 0.10],
+      superstructure: [0, 0.06, 0.10],
+      counterweight:  [-0.22, 0.06, 0],
+      winch:          [-0.12, 0.12, -0.12],
+      luffCyl:        [0.06, 0.03, 0.12],
+      boomBase:       [0.04, 0.08, 0],
+      boomTele:       [0.06, -0.04, 0.06],
+      boomHead:       [0.06, -0.08, 0.08],
+      wireRope:       [0.10, 0.06, 0.10],
+      hookBlock:      [0.14, -0.08, 0.12],
+    },
+    animate(t) {
+      const p = ((t % MCRANE_T) + MCRANE_T) % MCRANE_T;
+      const S = mcraneState(p);
+      const dt = Math.abs(t - lastT) < 0.25 ? Math.max(0.001, Math.abs(t - lastT)) : 0.016;
+      lastT = t;
+
+      // 1. Outriggers extend horizontally, then vertical jacks lift carrier level off tires
+      const liftY = S.outJack * 0.032;
+      carrierLiftG.position.y = liftY;
+      for (const ob of outBeams) {
+        ob.g.position.z = ob.s * (0.145 + 0.145 * S.outBeam);
+        const jackDrop = 0.055 + 0.082 * S.outJack;
+        ob.ram.position.y = -0.03 - jackDrop * 0.5;
+        ob.pad.position.y = -0.137 - liftY * 0.0 - (0.032 * S.outJack);
+      }
+
+      // 2. Superstructure slewing rotation
+      slewPiv.rotation.y = S.slew;
+
+      // 3. Boom luffing elevation (6 deg -> 54 deg)
+      const ang = (6 + 42 * S.luff) * (PI / 180);
+      boomPiv.rotation.z = ang;
+
+      // 4. Dynamic luffing cylinder (turntable front clevis -> underside of base boom)
+      const cA = Math.cos(ang), sA = Math.sin(ang);
+      vA.set(0.055, 0.045, 0);
+      vB.set(-0.155 + 0.24 * cA - (-0.045) * sA, 0.165 + 0.24 * sA + (-0.045) * cA, 0);
+      placeSpan(lufBarrel, vA, vB, 0.17);
+      placeSpan(lufRod, vA, vB);
+
+      // 5. Telescoping 3 nested boom sections
+      const e = S.tele;
+      sec1.position.x = 0.08 + 0.11 * e;
+      sec2.position.x = 0.11 + 0.22 * e;
+      sec3.position.x = 0.14 + 0.33 * e;
+      teleRod.position.x = 0.26 + 0.16 * e;
+
+      // 6. Boom-head tip position in slewPiv space -> wire rope & hook block
+      const tipLocalX = sec3.position.x + 0.335;
+      const tipLocalY = 0.015;
+      const tipX = -0.155 + tipLocalX * cA - tipLocalY * sA;
+      const tipY = 0.165 + tipLocalX * sA + tipLocalY * cA;
+
+      // Winch drum to boom-head top rope
+      placeSpan(ropeTop, new THREE.Vector3(-0.14, 0.135, 0), new THREE.Vector3(tipX, tipY + 0.025, 0));
+
+      // Hook block vertical position (always stays cleanly above ground y = 0.19 in slewPiv space)
+      const minHookY = -0.02;
+      const maxHookY = Math.max(0.05, tipY - 0.12);
+      const hookY = maxHookY - S.hookDown * (maxHookY - minHookY);
+      hookPiv.position.set(tipX, hookY, 0);
+
+      // 4 vertical wire-rope falls between boom-head sheaves and hook block
+      for (let i = 0; i < 4; i++) {
+        const dz = (i - 1.5) * 0.011;
+        placeSpan(ropeFalls[i], new THREE.Vector3(tipX, tipY, dz), new THREE.Vector3(tipX, hookY + 0.032, dz));
+      }
+
+      // Winch drum spin while paying out or hoisting
+      if (S.ph === 3 || S.ph === 5) winchDrum.rotation.z += dt * 4.5;
+
+      // Load visibility (rigged on hook during pickup, slew, and placement)
+      loadG.visible = S.hasLoad > 0.05 || S.ph >= 3;
+
+      // 7. Auto-sized 3D step labels cleanly above boom tip
+      const topY = Math.max(0.54, SLEW_Y + tipY + 0.09);
+      LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = topY; });
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph);
       hud.draw(p);

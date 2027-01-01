@@ -12958,5 +12958,80 @@
   "file": "agile-ex2.mp3",
   "text": "An agile compact forklift can turn smoothly between tightly spaced warehouse racks.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "outrigger-word.mp3",
+  "text": "outrigger",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "outrigger-ex1.mp3",
+  "text": "Four hydraulic outriggers extend sideways and lift the carrier level before any heavy lift begins.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "outrigger-ex2.mp3",
+  "text": "The operator placed timber mats under each outrigger pad on the soft soil.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slew-word.mp3",
+  "text": "slew",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slew-ex1.mp3",
+  "text": "A hydraulic motor and pinion gear slew the crane superstructure smoothly through 360 degrees.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slew-ex2.mp3",
+  "text": "The crane began to slew slowly to the left to clear the scaffolding.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "superstructure-word.mp3",
+  "text": "superstructure",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "superstructure-ex1.mp3",
+  "text": "The superstructure houses the crane cab, counterweight, hoist winch, and telescopic boom pivot.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "superstructure-ex2.mp3",
+  "text": "Engineers inspected the steel bridge superstructure after the earthquake.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "winch-word.mp3",
+  "text": "winch",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "winch-ex1.mp3",
+  "text": "A grooved hydraulic winch drum winds multi-part wire rope to hoist the suspended load.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "winch-ex2.mp3",
+  "text": "Rescuers used an electric winch to pull the stuck off-road vehicle out of the mud.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "overturn-word.mp3",
+  "text": "overturn",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "overturn-ex1.mp3",
+  "text": "Rear counterweight slabs and wide outriggers prevent the crane from overturning under heavy loads.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "overturn-ex2.mp3",
+  "text": "Exceeding the rated load radius can cause a mobile crane to overturn.",
+  "voice": "en-US-GuyNeural"
  }
 ]

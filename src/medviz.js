@@ -7803,6 +7803,7 @@ export const HUD_REGISTRY = {
   cassetteStove: makeStoveHud,
   garbageTruck: makeTruckHud,
   skidSteer: makeSkidHud,
+  truckCrane: makeMCraneHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -9111,3 +9112,110 @@ function paintSkid(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintSkid.cols = [0.40, 0.32, 0.28];
 export const makeSkidHud = () => makeHud("skidSteer", "skid-hud", "🚜", "Hide / show diagram", paintSkid);
+
+
+// ── v84: Truck-Mounted Mobile Crane (吊車 / 汽車起重機) live 2D schematic + load-moment chart ──
+export const MCRANE_T = 36;
+export const MCRANE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function mcraneState(p) {
+  const ph = Math.min(5, Math.floor(p / 6));
+  // 0..6: outrigger beams slide out, jacks extend down & lift carrier level
+  // 6..12: luffing cylinder raises boom from travel (6 deg) to 54 deg
+  // 12..18: telescoping cylinder extends 3 nested boom sections
+  // 18..24: winch pays out hook then hoists load cleanly off ground
+  // 24..30: slewing ring rotates superstructure 105 deg swinging the load
+  // 30..36: winch lowers load onto target & stability check (moment vs counterweight)
+  const outBeam = _tstep(0.4, 2.6, p);
+  const outJack = _tstep(2.4, 5.2, p);
+  const luff = _tstep(6.4, 11.4, p);
+  const tele = _tstep(12.4, 17.4, p);
+  // Hook drop (0 = tucked near boom head, 1 = ground level)
+  const hookDown = 0.25 + 0.68 * _tstep(18.2, 20.4, p) - 0.56 * _tstep(20.8, 23.6, p) + 0.56 * _tstep(30.4, 33.8, p);
+  const hasLoad = _tstep(20.5, 20.9, p) * (1 - _tstep(33.9, 34.4, p));
+  const slew = _tstep(24.4, 29.4, p) * (Math.PI * 0.58);
+  // Working radius (m) & Load Moment (% of safe tipping capacity)
+  const boomLenM = 10.5 + 19.5 * tele;
+  const angRad = (6 + 48 * luff) * (Math.PI / 180);
+  const radiusM = Math.max(4.5, boomLenM * Math.cos(angRad));
+  const loadTons = hasLoad > 0.2 ? 12.0 : 0.0;
+  const ratedTons = Math.max(14, 48 - radiusM * 1.45);
+  const momentPct = Math.min(82, (loadTons / ratedTons) * 100 + (0.08 + 0.14 * tele) * 100 * (1 - 0.45 * luff));
+  return { ph, outBeam, outJack, luff, tele, hookDown, hasLoad, slew, boomLenM, radiusM, loadTons, ratedTons, momentPct };
+}
+const MMCRANE_TXT = {
+  en: { a: "Boom · Outriggers · Hook", b: "Load Moment & Safe Limit", c: "Active Stage", s0: "EXTEND OUTRIGGERS", s1: "LUFF BOOM UP", s2: "TELESCOPE SECTIONS", s3: "WINCH HOIST LOAD", s4: "SLEW SUPERSTRUCTURE", s5: "PLACE & STABILITY", lim: "85% safe" },
+  "zh-TW": { a: "吊臂・支腿・吊鉤", b: "載重力矩與安全線", c: "運作階段", s0: "展開外伸支腿", s1: "變幅缸舉起吊臂", s2: "多節吊臂伸縮", s3: "捲揚機起吊重物", s4: "迴轉支承擺臂", s5: "定位與配重平衡", lim: "85%安全" },
+  id: { a: "Boom · Penopang · Kait", b: "Momen Beban & Batas", c: "Tahap Aktif", s0: "RENTANG PENOPANG", s1: "ANGKAT BOOM", s2: "PANJANGKAN BOOM", s3: "WINCH ANGKAT BEBAN", s4: "PUTAR SUPERSTRUKTUR", s5: "LETAKKAN & STABIL", lim: "85% aman" },
+  ja: { a: "ブーム・アウトリガー", b: "荷重モーメント安全線", c: "動作段階", s0: "アウトリガー張出", s1: "ブーム起伏上昇", s2: "伸縮ブーム伸長", s3: "ウインチ巻上げ", s4: "旋回体スイング", s5: "荷下ろし安定釣合", lim: "85%安全" },
+  fr: { a: "Flèche · Stabilisateurs", b: "Moment de charge", c: "Étape active", s0: "STABILISATEURS", s1: "RELEVAGE FLÈCHE", s2: "TÉLESCOPAGE", s3: "LEVAGE TREUIL", s4: "ORIENTATION", s5: "POSE & ÉQUILIBRE", lim: "85% sûr" },
+};
+function paintMCrane(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = MMCRANE_TXT[lg] || MMCRANE_TXT.en, S = mcraneState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st <= 4, T.a, fs); frame(1, st === 3 || st === 5, T.b, fs); frame(2, false, T.c, fs);
+  // Col 0: live 2D side schematic
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, yG = H - 17, sc = Math.min(w * 0.0085, (H - 34) * 0.013);
+    const cx = x0 + w * 0.36;
+    const liftY = S.outJack * 3 * sc;
+    // Carrier deck + front cab
+    g.fillStyle = "#eab308"; g.strokeStyle = C.mute; g.lineWidth = 1.1;
+    g.fillRect(cx - 26 * sc, yG - 14 * sc - liftY, 54 * sc, 7 * sc); g.strokeRect(cx - 26 * sc, yG - 14 * sc - liftY, 54 * sc, 7 * sc);
+    g.fillStyle = "#f59e0b"; g.fillRect(cx + 22 * sc, yG - 22 * sc - liftY, 12 * sc, 14 * sc);
+    // Outrigger jacks & pads
+    if (S.outBeam > 0.05) {
+      g.strokeStyle = "#334155"; g.lineWidth = 2;
+      for (const ox of [cx - 22 * sc, cx + 18 * sc]) {
+        g.beginPath(); g.moveTo(ox, yG - 10 * sc - liftY); g.lineTo(ox, yG - 10 * sc - liftY + (4 + 6 * S.outJack) * sc); g.stroke();
+        g.fillStyle = "#facc15"; g.fillRect(ox - 4 * sc, yG - (10 - 4 - 6 * S.outJack) * sc - liftY, 8 * sc, 2.5 * sc);
+      }
+    }
+    // Wheels
+    g.fillStyle = "#1f2937";
+    for (const wx of [-17, -9, 10, 18]) { g.beginPath(); g.arc(cx + wx * sc, yG - 4 * sc - liftY * 0.5, 3.8 * sc, 0, Math.PI * 2); g.fill(); }
+    // Turntable + Counterweight
+    const ty = yG - 17 * sc - liftY;
+    g.fillStyle = "#475569"; g.fillRect(cx - 22 * sc, ty - 7 * sc, 11 * sc, 7 * sc);
+    g.fillStyle = "#eab308"; g.fillRect(cx - 12 * sc, ty - 9 * sc, 18 * sc, 9 * sc);
+    // Telescopic boom
+    const px = cx - 10 * sc, py = ty - 7 * sc;
+    const ang = (6 + 48 * S.luff) * (Math.PI / 180);
+    const bLen = (32 + 24 * S.tele) * sc;
+    const tx = px + Math.cos(ang) * bLen, ty2 = py - Math.sin(ang) * bLen;
+    g.strokeStyle = "#0ea5e9"; g.lineWidth = 1.8;
+    g.beginPath(); g.moveTo(cx + 2 * sc, ty - 2 * sc); g.lineTo(px + Math.cos(ang) * 16 * sc, py - Math.sin(ang) * 16 * sc); g.stroke();
+    g.strokeStyle = "#eab308"; g.lineWidth = 4.2; g.lineCap = "round";
+    g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(ang) * 32 * sc, py - Math.sin(ang) * 32 * sc); g.stroke();
+    g.strokeStyle = "#cbd5e1"; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(px + Math.cos(ang) * 30 * sc, py - Math.sin(ang) * 30 * sc); g.lineTo(tx, ty2); g.stroke();
+    // Wire rope & hook + load
+    const ropeLen = Math.max(6 * sc, S.hookDown * (yG - ty2 - 7 * sc));
+    g.strokeStyle = "#334155"; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(tx, ty2); g.lineTo(tx, ty2 + ropeLen); g.stroke();
+    g.fillStyle = "#facc15"; g.fillRect(tx - 2.5 * sc, ty2 + ropeLen - 2 * sc, 5 * sc, 4 * sc);
+    if (S.hasLoad > 0.1) {
+      g.fillStyle = "#ef4444"; g.fillRect(tx - 5 * sc, ty2 + ropeLen + 2 * sc, 10 * sc, 6 * sc);
+    }
+    fit(S.boomLenM.toFixed(0) + " m · R " + S.radiusM.toFixed(0) + " m", x0 + w * 0.5, H - 5, w, fs2 - 0.5, true, "center", C.mute);
+  }
+  // Col 1: Load Moment (% of tipping limit) & Boom Length across 36 s
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = small ? 22 : 26, bot = H - (small ? 17 : 21), h = bot - top;
+    const X = (t) => x0 + (t / MCRANE_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const yLim = bot - 0.85 * h;
+    g.strokeStyle = "rgba(239,68,68,0.5)"; g.setLineDash([3, 3]); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, yLim); g.lineTo(x0 + w, yLim); g.stroke(); g.setLineDash([]);
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(mcraneState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => s.momentPct / 100, "#ef4444");
+    line((s) => (s.boomLenM - 10) / 22, "#0ea5e9");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(tc), top); g.lineTo(X(tc), bot); g.stroke();
+    fit(Math.round(S.momentPct) + "% LMI", x0, H - 6, w * 0.52, fs2, true, "left", "#dc2626");
+    fit(T.lim, x0 + w, H - 6, w * 0.45, fs2 - 0.5, false, "right", C.mute);
+  }
+  stagePanel26(g, cols, H, small, st, ["#22c55e", "#0ea5e9", "#f59e0b", "#a855f7", "#f97316", "#ef4444"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintMCrane.cols = [0.40, 0.32, 0.28];
+export const makeMCraneHud = () => makeHud("truckCrane", "mcrane-hud", "🏗️", "Hide / show diagram", paintMCrane);
