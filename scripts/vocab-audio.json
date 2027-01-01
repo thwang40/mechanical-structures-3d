@@ -14008,5 +14008,80 @@
   "file": "trailer-ex2.mp3",
   "text": "The tractor pulled a long trailer loaded with timber.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "extrication-word.mp3",
+  "text": "extrication",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "extrication-ex1.mp3",
+  "text": "Firefighters used hydraulic tools for the rapid extrication of the driver from the crushed cabin.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "extrication-ex2.mp3",
+  "text": "Specialized extrication drills prepare rescue crews to cut safely around vehicle airbags.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "spreader-word.mp3",
+  "text": "spreader",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spreader-ex1.mp3",
+  "text": "Rescuers inserted the tips of the hydraulic spreader into the door seam to pry it open.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spreader-ex2.mp3",
+  "text": "A high-pressure spreader can exert several tonnes of force to create space around a trapped victim.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cribbing-word.mp3",
+  "text": "cribbing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cribbing-ex1.mp3",
+  "text": "Rescuers wedged step cribbing beneath the overturned sedan so it could not shift during cutting.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cribbing-ex2.mp3",
+  "text": "Interlocking plastic cribbing supports several tonnes while resisting oil and water on the road.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "compartment-word.mp3",
+  "text": "compartment",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compartment-ex1.mp3",
+  "text": "Each side compartment holds a labeled slide-out tray of cutting, lifting, or lighting tools.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compartment-ex2.mp3",
+  "text": "Keeping heavy batteries in a low compartment lowers the truck's center of gravity.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "floodlight-word.mp3",
+  "text": "floodlight",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "floodlight-ex1.mp3",
+  "text": "A telescoping mast raises four LED floodlights above the truck to light the entire crash site.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "floodlight-ex2.mp3",
+  "text": "Adjustable floodlights tilt downward so rescuers can work safely without casting harsh shadows.",
+  "voice": "en-US-GuyNeural"
  }
 ]

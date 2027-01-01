@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -6382,6 +6382,426 @@ export function buildCarCarrier() {
       else { const k = (u - 0.58) / 0.42; lx = RHX + (slotX - RHX) * k; ly = rearY + (slotY - rearY) * k; lr = deckAng; if (k < 0.15) lr = deckAng * k / 0.15; }
       loadCar.position.set(lx, ly, 0);
       loadCar.rotation.z = lr;
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 42);
+      hud.draw(p);
+    },
+  };
+}
+
+// ── v98: Heavy Rescue Equipment Truck (救助器材車 — rescueTruck) ──
+export function buildRescueTruck() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.135;
+  const RG = new THREE.Group();
+  RG.scale.setScalar(SC);
+  root.add(RG);
+
+  const M = {
+    red:      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.32, metalness: 0.25 }),
+    redD:     new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.42, metalness: 0.25 }),
+    white:    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.36, metalness: 0.15 }),
+    yellow:   new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.40, metalness: 0.20 }),
+    orange:   new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.36, metalness: 0.30 }),
+    blue:     new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.35 }),
+    alu:      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.32, metalness: 0.72 }),
+    aluD:     new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.40, metalness: 0.65 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.38, metalness: 0.75 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.14, metalness: 0.92 }),
+    frame:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.50 }),
+    dark:     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.25 }),
+    black:    new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.80, metalness: 0.10 }),
+    rubber:   new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.92, metalness: 0.02 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.10, metalness: 0.15, transparent: true, opacity: 0.48 }),
+    road:     new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.96, metalness: 0.02 }),
+    lampR:    new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.9, roughness: 0.2 }),
+    lampB:    new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.9, roughness: 0.2 }),
+    lampA:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.8, roughness: 0.2 }),
+    floodOn:  new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 1.4, roughness: 0.15 }),
+    floodOff: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.3 }),
+    beam:     new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }),
+    pick:     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const partGroups = new Map();
+  const reg = (id, parent = RG) => {
+    const g = new THREE.Group(); parent.add(g);
+    partGroups.set(g, id);
+    if (!K.parts[id]) { K.parts[id] = { obj: g, meshes: [] }; g.userData.part = id; g.userData.partId = id; }
+    return g;
+  };
+  const B = (g, w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  const C = (g, r1, r2, h, m, x = 0, y = 0, z = 0, rx = 0, rz = 0) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 18), m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); g.add(o); return o; };
+  const mkWheel = (g, x, z, dual = false) => {
+    const zs = dual ? [z - 0.17, z + 0.17] : [z];
+    for (const zz of zs) {
+      C(g, 0.52, 0.52, 0.30, M.rubber, x, 0.52, zz, Math.PI / 2);
+      C(g, 0.28, 0.28, 0.31, M.alu, x, 0.52, zz, Math.PI / 2);
+      C(g, 0.12, 0.12, 0.33, M.frame, x, 0.52, zz, Math.PI / 2);
+    }
+  };
+  const mkCyl = (parent, rB, rR, mB, mR) => {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(rB, rB, 1, 14), mB);
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(rR, rR, 1, 12), mR);
+    parent.add(b, r);
+    const place = (A, Bpt) => {
+      const v = Bpt.clone().sub(A); const L = Math.max(0.05, v.length()); const u = v.clone().divideScalar(L);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), u);
+      const bL = L * 0.56;
+      b.scale.set(1, bL, 1); b.position.copy(A).addScaledVector(u, bL * 0.5); b.quaternion.copy(q);
+      r.scale.set(1, L - bL * 0.5, 1); r.position.copy(A).addScaledVector(u, bL * 0.5 + (L - bL * 0.5) * 0.5); r.quaternion.copy(q);
+    };
+    return { b, r, place };
+  };
+
+  // Ground pad (non-part)
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.04, 4.4), M.road);
+  ground.position.set(0, -0.02, 0); RG.add(ground);
+
+  // 1. Cab-Over Crew Chassis (chassisCab)
+  const cabG = reg("chassisCab");
+  for (const s of [-1, 1]) {
+    B(cabG, 6.95, 0.24, 0.12, M.frame, 0.02, 0.90, s * 0.52); // main frame rails
+    B(cabG, 1.30, 0.10, 0.14, M.dark, 2.25, 0.64, s * 0.56);  // front leaf spring
+    B(cabG, 1.45, 0.12, 0.16, M.dark, -1.65, 0.66, s * 0.56); // rear leaf spring
+    mkWheel(cabG, 2.25, s * 1.00, false);
+    mkWheel(cabG, -1.65, s * 0.96, true);
+  }
+  for (const cx of [-3.1, -1.65, -0.2, 1.1, 2.25, 3.3]) B(cabG, 0.14, 0.20, 1.04, M.frame, cx, 0.90, 0);
+  C(cabG, 0.10, 0.10, 2.05, M.dark, 2.25, 0.52, 0, Math.PI / 2);  // front axle
+  C(cabG, 0.13, 0.13, 2.05, M.dark, -1.65, 0.52, 0, Math.PI / 2); // rear axle
+  C(cabG, 0.24, 0.24, 0.36, M.dark, -1.65, 0.52, 0, 0, Math.PI / 2); // differential housing
+  // Fuel tank & battery box
+  B(cabG, 0.95, 0.42, 0.44, M.aluD, 0.60, 0.72, 0.88);
+  B(cabG, 0.65, 0.36, 0.40, M.dark, 0.65, 0.72, -0.88);
+  // Crew cab body
+  B(cabG, 2.15, 1.72, 2.24, M.red, 2.30, 1.92, 0);
+  B(cabG, 2.18, 0.14, 2.26, M.white, 2.30, 1.62, 0); // reflective white stripe
+  B(cabG, 2.18, 0.06, 2.26, M.yellow, 2.30, 1.50, 0);
+  B(cabG, 0.08, 0.76, 1.94, M.glass, 3.38, 2.24, 0); // windshield
+  for (const s of [-1, 1]) {
+    B(cabG, 0.80, 0.66, 0.06, M.glass, 2.75, 2.24, s * 1.12); // front door window
+    B(cabG, 0.66, 0.60, 0.06, M.glass, 1.78, 2.24, s * 1.12); // crew window
+    B(cabG, 0.16, 0.42, 0.10, M.black, 3.32, 2.20, s * 1.24); // side mirror
+    B(cabG, 0.42, 0.06, 0.18, M.alu, 2.85, 1.05, s * 1.12);   // cab step
+    B(cabG, 0.20, 0.20, 0.30, M.white, 3.38, 1.25, s * 0.82); // headlights
+  }
+  // Chrome front grille
+  for (let i = 0; i < 4; i++) B(cabG, 0.06, 0.06, 1.26, M.chrome, 3.39, 1.28 + i * 0.12, 0);
+  // Front & rear steel bumpers
+  B(cabG, 0.34, 0.32, 2.32, M.frame, 3.55, 0.88, 0);
+  B(cabG, 0.28, 0.28, 2.30, M.frame, -3.55, 0.88, 0);
+
+  // 2. Emergency Light Bar & Beacons (lightBar)
+  const lbG = reg("lightBar");
+  for (const s of [-1, 1]) B(lbG, 0.12, 0.14, 0.12, M.aluD, 2.72, 2.84, s * 0.72);
+  B(lbG, 0.34, 0.14, 1.76, M.alu, 2.72, 2.94, 0);
+  const flashLamps = [];
+  const lampSpecs = [[-0.68, M.lampR], [-0.36, M.lampB], [0, M.lampA], [0.36, M.lampB], [0.68, M.lampR]];
+  for (const [z, mat] of lampSpecs) {
+    const lm = B(lbG, 0.28, 0.18, 0.26, mat.clone(), 2.72, 3.04, z);
+    flashLamps.push(lm);
+  }
+  // Rear corner beacons on equipment body roof
+  for (const s of [-1, 1]) {
+    C(lbG, 0.10, 0.12, 0.08, M.aluD, -2.55, 3.04, s * 0.96);
+    const bm = C(lbG, 0.09, 0.09, 0.16, M.lampR.clone(), -2.55, 3.16, s * 0.96);
+    flashLamps.push(bm);
+  }
+  B(lbG, 0.65, 0.55, 2.05, M.pick, 2.72, 3.05, 0); // click proxy
+
+  // 3. Front Bumper Heavy Winch (frontWinch)
+  const winG = reg("frontWinch");
+  B(winG, 0.42, 0.12, 0.92, M.frame, 3.74, 0.76, 0); // bumper tray
+  for (const s of [-1, 1]) B(winG, 0.34, 0.36, 0.08, M.steel, 3.74, 0.96, s * 0.38); // cheek plates
+  const winDrum = C(winG, 0.16, 0.16, 0.64, M.aluD, 3.74, 0.96, 0, Math.PI / 2);
+  C(winG, 0.15, 0.15, 0.26, M.dark, 3.74, 0.96, 0.54, Math.PI / 2); // winch motor
+  C(winG, 0.14, 0.14, 0.20, M.orange, 3.74, 0.96, -0.50, Math.PI / 2); // gearbox
+  // Roller fairlead
+  for (const s of [-1, 1]) C(winG, 0.04, 0.04, 0.34, M.chrome, 3.94, 0.96, s * 0.22);
+  for (const dy of [-0.14, 0.14]) C(winG, 0.04, 0.04, 0.44, M.chrome, 3.94, 0.96 + dy, 0, Math.PI / 2);
+  // Animated payout wire rope + tow hook
+  const winRope = C(winG, 0.028, 0.028, 1, M.steel, 4.10, 0.96, 0, 0, Math.PI / 2);
+  const winHook = new THREE.Group(); winG.add(winHook);
+  B(winHook, 0.18, 0.14, 0.10, M.yellow, 0, 0, 0);
+  B(winHook, 0.14, 0.06, 0.08, M.orange, 0.12, -0.05, 0);
+  B(winG, 0.90, 0.72, 1.35, M.pick, 3.85, 0.96, 0);
+
+  // 4. Hydraulic Stabilizer Outriggers (outriggers)
+  const outG = reg("outriggers");
+  B(outG, 0.40, 0.34, 2.18, M.frame, -2.85, 0.96, 0); // main crossbeam housing
+  const outBeams = [];
+  for (const s of [-1, 1]) {
+    const slide = new THREE.Group(); outG.add(slide);
+    B(slide, 0.28, 0.24, 0.95, M.yellow, -2.85, 0.96, s * 0.75);
+    const leg = new THREE.Group(); slide.add(leg);
+    B(leg, 0.26, 0.78, 0.26, M.orange, -2.85, 0.78, s * 1.18);
+    const jack = new THREE.Group(); leg.add(jack);
+    C(jack, 0.08, 0.08, 0.65, M.chrome, -2.85, 0.56, s * 1.18);
+    B(jack, 0.44, 0.08, 0.44, M.yellow, -2.85, 0.22, s * 1.18); // ground pad
+    B(slide, 0.62, 0.85, 0.72, M.pick, -2.85, 0.65, s * 1.18);
+    outBeams.push({ s, slide, jack });
+  }
+
+  // 5. Compartment Equipment Body (equipmentBody)
+  const bodyG = reg("equipmentBody");
+  // Main structural box with recessed side bays (core inner wall + top + bottom + pillars)
+  B(bodyG, 3.88, 1.98, 1.36, M.dark, -0.78, 2.00, 0);  // dark inner compartment core
+  B(bodyG, 3.92, 0.22, 2.26, M.red, -0.78, 2.90, 0);   // roof fascia
+  B(bodyG, 3.90, 0.08, 2.22, M.alu, -0.78, 3.03, 0);   // diamond-plate roof walkway
+  B(bodyG, 3.92, 0.28, 2.26, M.red, -0.78, 1.14, 0);   // lower skirt
+  B(bodyG, 3.94, 0.12, 2.28, M.white, -0.78, 1.24, 0); // lower reflective stripe
+  B(bodyG, 3.94, 0.05, 2.28, M.yellow, -0.78, 1.14, 0);
+  // Vertical bay dividers (forming 3 bays per side: front bay x=0.42, mid bay x=-0.78, rear bay x=-1.98)
+  for (const px of [1.10, -0.18, -1.38, -2.66]) {
+    B(bodyG, 0.18, 1.82, 2.26, M.red, px, 2.00, 0);
+    B(bodyG, 0.20, 0.14, 2.28, M.white, px, 1.62, 0);
+  }
+  // Rear bulkhead chevrons & grab rails
+  B(bodyG, 0.12, 1.92, 2.24, M.redD, -2.72, 2.00, 0);
+  for (let i = 0; i < 4; i++) B(bodyG, 0.04, 0.12, 1.80, i % 2 ? M.yellow : M.red, -2.79, 1.35 + i * 0.24, 0);
+  for (const s of [-1, 1]) C(bodyG, 0.03, 0.03, 1.15, M.chrome, -2.80, 2.05, s * 1.02);
+
+  // 6. Roll-Up Aluminum Shutters (rollShutters)
+  const shutG = reg("rollShutters");
+  const bayXs = [0.46, -0.78, -2.02];
+  const shutters = [];
+  for (const s of [-1, 1]) {
+    for (const bx of bayXs) {
+      const sg = new THREE.Group();
+      sg.position.set(bx, 2.74, s * 1.11); // pivot at top of compartment opening
+      shutG.add(sg);
+      const panel = new THREE.Group(); sg.add(panel);
+      for (let i = 0; i < 9; i++) {
+        B(panel, 1.04, 0.14, 0.05, i % 2 ? M.alu : M.aluD, 0, -0.09 - i * 0.155, 0);
+      }
+      B(panel, 0.88, 0.06, 0.09, M.orange, 0, -1.42, s * 0.03); // bottom pull handle
+      B(panel, 1.10, 1.48, 0.22, M.pick, 0, -0.74, s * 0.05);
+      shutters.push(panel);
+    }
+  }
+
+  // 7. Slide-Out Tool Trays (pullOutTrays)
+  const trayG = reg("pullOutTrays");
+  const trays = [];
+  for (const s of [-1, 1]) {
+    // Front bay tray: circular rescue saw & cribbing blocks
+    const t1 = new THREE.Group(); trayG.add(t1);
+    B(t1, 0.96, 0.08, 0.78, M.steel, 0.46, 1.38, s * 0.78);
+    for (const dx of [-0.46, 0.46]) B(t1, 0.05, 0.10, 0.84, M.chrome, 0.46 + dx, 1.38, s * 0.78); // slide rails
+    // Rescue saw on tray
+    B(t1, 0.36, 0.24, 0.26, M.orange, 0.26, 1.54, s * 0.82);
+    C(t1, 0.18, 0.18, 0.04, M.alu, 0.56, 1.56, s * 0.82, Math.PI / 2);
+    // Yellow cribbing step chocks
+    for (let k = 0; k < 3; k++) B(t1, 0.26 - k * 0.05, 0.09, 0.28, M.yellow, 0.66, 1.46 + k * 0.09, s * 0.72);
+    // Recessed lower drawer front & handle visible below shutter so tray is always clickable
+    B(t1, 0.94, 0.16, 0.08, M.aluD, 0.46, 1.16, s * 1.15);
+    B(t1, 0.42, 0.04, 0.06, M.orange, 0.46, 1.16, s * 1.21);
+    B(t1, 1.06, 0.46, 0.34, M.pick, 0.46, 1.18, s * 1.22);
+    B(t1, 1.04, 0.58, 0.92, M.pick, 0.46, 1.58, s * 0.78);
+    trays.push({ g: t1, s });
+
+    // Rear bay tray: lifting air bags & rope rescue packs
+    const t2 = new THREE.Group(); trayG.add(t2);
+    B(t2, 0.96, 0.08, 0.78, M.steel, -2.02, 1.38, s * 0.78);
+    B(t2, 0.44, 0.10, 0.44, M.black, -2.18, 1.47, s * 0.78);
+    B(t2, 0.44, 0.10, 0.44, M.yellow, -2.18, 1.58, s * 0.78);
+    C(t2, 0.16, 0.16, 0.36, M.blue, -1.78, 1.60, s * 0.78);
+    B(t2, 1.04, 0.58, 0.92, M.pick, -2.02, 1.58, s * 0.78);
+    trays.push({ g: t2, s });
+  }
+
+  // 8. Hydraulic Power Unit & Hose Reel (powerUnit)
+  const pwrG = reg("powerUnit");
+  // Mounted in middle bay (x = -0.78) on both sides
+  const pwrSlide = new THREE.Group(); pwrG.add(pwrSlide);
+  B(pwrSlide, 0.94, 0.08, 0.76, M.frame, -0.78, 1.38, 0.76);
+  // Hydraulic pump + yellow engine shroud + reservoir
+  B(pwrSlide, 0.42, 0.42, 0.42, M.blue, -1.00, 1.63, 0.76);
+  B(pwrSlide, 0.32, 0.34, 0.34, M.dark, -1.00, 1.98, 0.76);
+  C(pwrSlide, 0.07, 0.07, 0.10, M.white, -0.82, 1.92, 0.96, Math.PI / 2); // pressure gauge
+  // Twin hydraulic hose reel
+  const reelDrum = new THREE.Group(); reelDrum.position.set(-0.54, 1.78, 0.80); pwrSlide.add(reelDrum);
+  C(reelDrum, 0.24, 0.24, 0.22, M.orange, 0, 0, 0, 0, Math.PI / 2);
+  C(reelDrum, 0.28, 0.28, 0.03, M.alu, -0.12, 0, 0, 0, Math.PI / 2);
+  C(reelDrum, 0.28, 0.28, 0.03, M.alu, 0.12, 0, 0, 0, Math.PI / 2);
+  // Also visible on -Z side (secondary generator/pump manifold)
+  B(pwrG, 0.88, 0.62, 0.56, M.blue, -0.78, 1.72, -0.78);
+  C(pwrG, 0.22, 0.22, 0.24, M.orange, -0.56, 2.22, -0.78, 0, Math.PI / 2);
+  B(pwrSlide, 1.06, 0.88, 0.98, M.pick, -0.78, 1.78, 0.78);
+
+  // 9. Hydraulic Spreader & Cutter — Jaws of Life (rescueTools)
+  const toolG = reg("rescueTools");
+  const spreaderBase = new THREE.Group();
+  spreaderBase.position.set(-0.78, 2.26, 0.82);
+  toolG.add(spreaderBase);
+  // Central hydraulic cylinder body + D-handle
+  C(spreaderBase, 0.11, 0.11, 0.48, M.orange, 0, 0, 0.10, Math.PI / 2);
+  B(spreaderBase, 0.34, 0.06, 0.28, M.black, 0, 0.14, 0.02); // D-handle top
+  B(spreaderBase, 0.06, 0.20, 0.06, M.black, -0.14, 0.05, 0.02);
+  B(spreaderBase, 0.06, 0.20, 0.06, M.black, 0.14, 0.05, 0.02);
+  // Twin articulated jaws
+  const jawL = new THREE.Group(); jawL.position.set(-0.06, 0, 0.32); spreaderBase.add(jawL);
+  B(jawL, 0.07, 0.12, 0.40, M.chrome, -0.02, 0, 0.18);
+  B(jawL, 0.06, 0.09, 0.14, M.yellow, -0.02, 0, 0.40); // serrated tip
+  const jawR = new THREE.Group(); jawR.position.set(0.06, 0, 0.32); spreaderBase.add(jawR);
+  B(jawR, 0.07, 0.12, 0.40, M.chrome, 0.02, 0, 0.18);
+  B(jawR, 0.06, 0.09, 0.14, M.yellow, 0.02, 0, 0.40);
+  // Companion hydraulic cutter on shelf beside spreader
+  C(spreaderBase, 0.09, 0.09, 0.38, M.blue, -0.34, -0.06, 0.02, Math.PI / 2);
+  B(spreaderBase, 0.16, 0.08, 0.22, M.chrome, -0.34, -0.06, 0.26);
+  // Flexible hydraulic hose connecting reel to spreader
+  const toolHose = C(toolG, 0.03, 0.03, 1, M.orange, -0.66, 2.0, 0.85);
+  B(spreaderBase, 0.86, 0.62, 0.96, M.pick, -0.10, 0.04, 0.22);
+
+  // 10. Telescoping Floodlight Mast (lightTower)
+  const mastG = reg("lightTower");
+  // Pedestal base on forward roof of equipment body
+  B(mastG, 0.56, 0.16, 0.56, M.frame, 0.66, 3.12, 0);
+  C(mastG, 0.14, 0.16, 0.68, M.aluD, 0.66, 3.50, 0); // outer tube
+  const mastS1 = new THREE.Group(); mastG.add(mastS1);
+  C(mastS1, 0.105, 0.105, 0.96, M.alu, 0.66, 3.55, 0); // stage 1
+  const mastS2 = new THREE.Group(); mastS1.add(mastS2);
+  C(mastS2, 0.075, 0.075, 0.96, M.chrome, 0.66, 3.60, 0); // stage 2
+  const floodHead = new THREE.Group(); floodHead.position.set(0.66, 4.12, 0); mastS2.add(floodHead);
+  B(floodHead, 0.24, 0.12, 0.96, M.dark, 0, 0, 0); // crossbar
+  const floodLenses = [];
+  for (const dz of [-0.34, -0.12, 0.12, 0.34]) {
+    B(floodHead, 0.18, 0.26, 0.18, M.frame, 0.04, 0.12, dz);
+    const fl = B(floodHead, 0.04, 0.22, 0.15, M.floodOff, 0.14, 0.12, dz);
+    floodLenses.push(fl);
+  }
+  // Light cone (visible when mast raised)
+  const beamGeo = new THREE.ConeGeometry(1.15, 2.8, 16, 1, true);
+  const beamMesh = new THREE.Mesh(beamGeo, M.beam);
+  beamMesh.rotation.z = Math.PI / 2 - 0.38;
+  beamMesh.position.set(1.35, -0.45, 0);
+  floodHead.add(beamMesh);
+  B(mastG, 0.72, 1.35, 1.15, M.pick, 0.66, 3.65, 0);
+
+  // 11. Rear Knuckle-Boom Rescue Crane (rescueCrane)
+  const crG = reg("rescueCrane");
+  // Mounted on rear subframe behind equipment body (x = -3.12)
+  B(crG, 0.62, 0.22, 1.24, M.frame, -3.12, 1.10, 0);
+  C(crG, 0.28, 0.32, 0.42, M.dark, -3.12, 1.38, 0); // slew base
+  const crSlew = new THREE.Group(); crSlew.position.set(-3.12, 1.60, 0); crG.add(crSlew);
+  B(crSlew, 0.36, 0.88, 0.40, M.orange, 0, 0.44, 0); // turret column
+  const crMain = new THREE.Group(); crMain.position.set(0, 0.82, 0); crSlew.add(crMain);
+  B(crMain, 0.22, 1.38, 0.26, M.orange, 0, 0.66, 0); // main boom
+  const crJib = new THREE.Group(); crJib.position.set(0, 1.30, 0); crMain.add(crJib);
+  B(crJib, 1.28, 0.18, 0.20, M.yellow, -0.60, 0, 0); // knuckle jib
+  const crExt = new THREE.Group(); crJib.add(crExt);
+  B(crExt, 0.86, 0.13, 0.15, M.alu, -1.05, 0, 0); // telescoping jib extension
+  const crHook = new THREE.Group(); crHook.position.set(-1.46, -0.10, 0); crExt.add(crHook);
+  C(crHook, 0.03, 0.03, 0.42, M.steel, 0, -0.20, 0);
+  B(crHook, 0.16, 0.20, 0.12, M.yellow, 0, -0.44, 0);
+  B(crHook, 0.10, 0.14, 0.08, M.orange, 0, -0.58, 0);
+  // Main boom hydraulic cylinder
+  const crCyl = mkCyl(crSlew, 0.075, 0.048, M.dark, M.chrome);
+  B(crG, 1.15, 2.10, 1.25, M.pick, -3.18, 2.15, 0);
+
+  // 12. Roof Ladder & Salvage Rack (ladderRack)
+  const ladG = reg("ladderRack");
+  // Mounted along -Z side of equipment body roof (x = -0.82, y = 3.16, z = -0.74)
+  for (const bx of [-2.25, -0.82, 0.55]) B(ladG, 0.12, 0.18, 0.58, M.frame, bx, 3.14, -0.74);
+  for (const dz of [-0.22, 0.22]) B(ladG, 3.65, 0.11, 0.06, M.alu, -0.82, 3.26, -0.74 + dz); // ladder side rails
+  for (let i = 0; i < 11; i++) B(ladG, 0.04, 0.04, 0.44, M.chrome, -2.42 + i * 0.32, 3.26, -0.74); // rungs
+  // Pike pole & pry bar beside ladder
+  C(ladG, 0.03, 0.03, 3.20, M.yellow, -0.85, 3.20, -0.24, 0, Math.PI / 2);
+  B(ladG, 3.80, 0.52, 0.88, M.pick, -0.82, 3.26, -0.68);
+
+  // Register meshes to parts
+  RG.traverse((o) => {
+    if (!o.isMesh) return;
+    let q = o.parent, id = null;
+    while (q) { if (partGroups.has(q)) { id = partGroups.get(q); break; } q = q.parent; }
+    if (!id) return;
+    o.userData.part = id; o.userData.partId = id;
+    K.parts[id].meshes.push(o);
+  });
+
+  // 3D Step Labels
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · ARRIVE & FLASH WARNING LIGHTS", "#dc2626", 0, 0.96, 0, 0.26),
+    mkLabel40(lbL, "2 · OUTRIGGERS BRACE & LIGHT TOWER RISES", "#0284c7", 0, 0.96, 0, 0.26),
+    mkLabel40(lbL, "3 · SHUTTERS ROLL UP & TRAYS SLIDE OUT", "#16a34a", 0, 0.96, 0, 0.26),
+    mkLabel40(lbL, "4 · HYDRAULIC SPREADER OPENS JAMMED METAL", "#ea580c", 0, 0.96, 0, 0.26),
+    mkLabel40(lbL, "5 · FRONT WINCH & REAR CRANE LIFT DEBRIS", "#0ea5e9", 0, 0.96, 0, 0.26),
+    mkLabel40(lbL, "6 · STOW GEAR, MAST & OUTRIGGERS", "#475569", 0, 0.96, 0, 0.26),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+  const hud = makeRescueTruckHud();
+
+  const CAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.24, 0], 0.90, [0.56, 0.36, 1.0]]);
+  const MCAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.32, 0], 0.62, [0.56, 0.36, 1.0]]);
+
+  return {
+    K, deskLift: 0.12, deskZoom: 1.24, mobZoom: 1.15, stepBox: 1.9, closeup: "rescueTools", closeDir: [0.35, 0.28, 1.0], steps: RESCUE_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      chassisCab: [0.35, -0.18, 0.15], lightBar: [0.28, 0.50, 0], frontWinch: [0.55, -0.10, 0],
+      outriggers: [-0.30, -0.35, 0.35], equipmentBody: [-0.08, 0.15, 0], rollShutters: [-0.05, 0.25, 0.52],
+      pullOutTrays: [0.05, -0.10, 0.55], powerUnit: [-0.08, -0.15, -0.45], rescueTools: [-0.05, 0.12, 0.62],
+      lightTower: [0.15, 0.65, 0.10], rescueCrane: [-0.55, 0.30, 0], ladderRack: [-0.15, 0.55, -0.42],
+    },
+    animate(t) {
+      const p = ((t % RESCUE_T) + RESCUE_T) % RESCUE_T;
+      const S = rescueState(p);
+      // 1. Flashing emergency light bar & beacons
+      flashLamps.forEach((lm, i) => {
+        const on = S.lights > 0.15 && Math.sin(S.tc * 14 + i * 1.4) > 0;
+        lm.material.emissiveIntensity = on ? 1.6 : 0.25;
+      });
+      // 2. Hydraulic outriggers extend out & down
+      for (const ob of outBeams) {
+        ob.slide.position.z = ob.s * 0.56 * S.out;
+        ob.jack.position.y = -0.18 * S.out;
+      }
+      // 3. Telescoping floodlight mast rises & lights up
+      mastS1.position.y = 0.72 * S.mast;
+      mastS2.position.y = 0.76 * S.mast;
+      floodHead.rotation.y = 0.25 * Math.sin(S.tc * 0.7) * S.mast;
+      const lit = S.mast > 0.60;
+      floodLenses.forEach((fl) => { fl.material = lit ? M.floodOn : M.floodOff; });
+      beamMesh.visible = lit;
+      // 4. Roll-up shutters roll upward
+      shutters.forEach((sh) => { sh.scale.y = Math.max(0.12, 1 - 0.88 * S.shutter); });
+      // 5. Pull-out tool trays slide outward
+      for (const tr of trays) tr.g.position.z = tr.s * 0.62 * S.tray;
+      // 6. Power unit + hydraulic spreader slide out & jaws open/close
+      pwrSlide.position.z = 0.38 * S.tray;
+      reelDrum.rotation.x = S.tool * 4.0;
+      spreaderBase.position.z = 0.82 + 0.72 * S.tool;
+      spreaderBase.position.y = 2.26 - 0.14 * S.tool;
+      const jawAng = 0.08 + 0.42 * S.jaw;
+      jawL.rotation.y = -jawAng;
+      jawR.rotation.y = jawAng;
+      // Hose from reel to spreader
+      const hA = new THREE.Vector3(-0.54, 1.78, 0.80 + 0.38 * S.tray);
+      const hB = new THREE.Vector3(-0.78, 2.26 - 0.14 * S.tool, 0.82 + 0.72 * S.tool);
+      const hv = hB.clone().sub(hA); const hL = Math.max(0.05, hv.length());
+      toolHose.scale.set(1, hL, 1); toolHose.position.copy(hA).addScaledVector(hv, 0.5);
+      toolHose.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hv.normalize());
+      // 7. Rear knuckle-boom crane unfolds & slews
+      crSlew.rotation.y = 0.32 * S.crane;
+      crMain.rotation.z = -0.25 + 0.65 * S.crane;
+      crJib.rotation.z = -2.35 * (1 - S.crane) - 0.35 * S.crane;
+      crExt.position.x = -0.52 * S.crane;
+      // Keep hook vertical
+      crHook.rotation.z = -(crMain.rotation.z + crJib.rotation.z);
+      const cmA = new THREE.Vector3(-0.14, 0.32, 0);
+      const ca = crMain.rotation.z;
+      const cmB = new THREE.Vector3(-0.62 * Math.sin(ca), 0.82 + 0.62 * Math.cos(ca), 0);
+      crCyl.place(cmA, cmB);
+      // 8. Front winch pays out cable & spins drum
+      winDrum.rotation.z = S.winch * 8.0;
+      const wLen = 0.12 + 1.05 * S.winch;
+      winRope.scale.set(1, wLen, 1);
+      winRope.position.set(3.94 + wLen * 0.5, 0.96, 0);
+      winHook.position.set(3.94 + wLen + 0.06, 0.96, 0);
+
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph, 42);
       hud.draw(p);

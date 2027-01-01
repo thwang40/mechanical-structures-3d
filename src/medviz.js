@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -10730,3 +10730,123 @@ function paintCarCarrier(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintCarCarrier.cols = [0.40, 0.32, 0.28];
 export const makeCarCarrierHud = () => makeHud("carCarrier", "carrier-hud", "🚛", "Hide / show diagram", paintCarCarrier);
+
+export const RESCUE_T = 36;
+export const RESCUE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function rescueState(t) {
+  const tc = ((t % RESCUE_T) + RESCUE_T) % RESCUE_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const lights = ph <= 4 ? 1 : 1 - sm(0.7, 1.0, u);
+  const out = ph === 1 ? sm(0.05, 0.55, u) : ph >= 2 && ph <= 4 ? 1 : ph === 5 ? 1 - sm(0.55, 0.95, u) : 0;
+  const mast = ph === 1 ? sm(0.35, 0.95, u) : ph >= 2 && ph <= 4 ? 1 : ph === 5 ? 1 - sm(0.40, 0.85, u) : 0;
+  const shutter = ph === 2 ? sm(0.05, 0.50, u) : ph === 3 || ph === 4 ? 1 : ph === 5 ? 1 - sm(0.30, 0.70, u) : 0;
+  const tray = ph === 2 ? sm(0.45, 0.95, u) : ph === 3 || ph === 4 ? 1 : ph === 5 ? 1 - sm(0.15, 0.50, u) : 0;
+  const tool = ph === 3 ? sm(0.05, 0.35, u) : ph === 4 ? 1 : ph === 5 ? 1 - sm(0.0, 0.30, u) : 0;
+  const jaw = ph === 3 ? 0.5 + 0.5 * Math.sin(u * Math.PI * 4 - Math.PI / 2) : 0;
+  const crane = ph === 4 ? sm(0.05, 0.85, u) : ph === 5 ? 1 - sm(0.0, 0.45, u) : 0;
+  const winch = ph === 4 ? sm(0.15, 0.90, u) : ph === 5 ? 1 - sm(0.05, 0.45, u) : 0;
+  const bar = ph === 3 ? 700 * sm(0.05, 0.25, u) : ph === 4 ? 520 * sm(0.05, 0.25, u) : ph === 1 ? 260 * out : ph === 5 ? 180 * (1 - u) : 0;
+  return { tc, ph, u, lights, out, mast, shutter, tray, tool, jaw, crane, winch, bar };
+}
+const RESCUE_TXT = {
+  "zh-TW": { t0: "側視：燈塔、捲門與吊臂", t1: "展開度與液壓", s0: "警示燈抵達", s1: "支腳與燈塔升起", s2: "捲門開啟與抽盤", s3: "液壓撐開破拆", s4: "絞盤與折臂吊掛", s5: "器材收合返隊" },
+  en: { t0: "Side View · Mast, Shutters & Crane", t1: "Deploy & Hydraulic Bar", s0: "ARRIVE & LIGHTS", s1: "OUTRIGGERS & MAST", s2: "SHUTTERS & TRAYS", s3: "HYDRAULIC SPREADER", s4: "WINCH & CRANE", s5: "STOW & DEPART" },
+  id: { t0: "Tampak Samping · Menara & Derek", t1: "Bukaaan & Tekanan", s0: "TIBA & LAMPU", s1: "KAKI & MENARA", s2: "PINTU & BAKI", s3: "ALAT HIDROLIK", s4: "WINCH & DEREK", s5: "SIMPAN & PERGI" },
+  ja: { t0: "側面図・照明塔とクレーン", t1: "展開と油圧", s0: "到着・警光灯", s1: "アウトリガー・照明塔", s2: "シャッター・引出棚", s3: "油圧スプレッダー", s4: "ウインチ・クレーン", s5: "収納・撤収" },
+  fr: { t0: "Vue de côté · Mât, rideaux & grue", t1: "Déploiement & pression", s0: "ARRIVÉE & GYRO", s1: "STABILISATEURS & MÂT", s2: "RIDEAUX & PLATEAUX", s3: "ÉCARTEUR HYDRAULIQUE", s4: "TREUIL & GRUE", s5: "RANGEMENT" },
+};
+function paintRescueTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = RESCUE_TXT[lg] || RESCUE_TXT.en, S = rescueState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1 && st <= 4, T.t0, fs);
+  frame(1, st === 3 || st === 4, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+  {
+    const [a, b] = cols[0], w = b - a - 12, gy = H - 20;
+    const sc = Math.min(w / 105, (H - 46) / 62);
+    const cx = a + (b - a) * 0.5;
+    g.fillStyle = "#9ca3af"; g.fillRect(a + 6, gy, w, 3);
+    const X = (m) => cx + m * 10 * sc, Y = (m) => gy - m * 10 * sc;
+    // chassis frame
+    g.fillStyle = "#334155"; g.fillRect(X(-3.6), Y(1.05), 7.2 * 10 * sc, 0.25 * 10 * sc);
+    // crew cab (front right)
+    g.fillStyle = "#dc2626"; g.fillRect(X(1.35), Y(2.85), 2.15 * 10 * sc, 1.80 * 10 * sc);
+    g.fillStyle = "#bae6fd"; g.fillRect(X(2.90), Y(2.65), 0.52 * 10 * sc, 0.72 * 10 * sc);
+    g.fillRect(X(1.65), Y(2.65), 0.95 * 10 * sc, 0.65 * 10 * sc);
+    // light bar
+    const flash = S.lights > 0.2 && Math.sin(S.tc * 14) > 0;
+    g.fillStyle = flash ? "#ef4444" : "#f59e0b"; g.fillRect(X(2.20), Y(3.06), 0.75 * 10 * sc, 0.20 * 10 * sc);
+    // equipment body
+    g.fillStyle = "#dc2626"; g.fillRect(X(-2.55), Y(2.95), 3.75 * 10 * sc, 1.90 * 10 * sc);
+    g.fillStyle = "#f8fafc"; g.fillRect(X(-2.55), Y(1.58), 3.75 * 10 * sc, 0.14 * 10 * sc);
+    // 3 shutter bays
+    for (const bx of [-2.35, -1.15, 0.05]) {
+      g.fillStyle = "#1e293b"; g.fillRect(X(bx), Y(2.70), 0.98 * 10 * sc, 1.35 * 10 * sc);
+      const shH = 1.35 * (1 - 0.85 * S.shutter);
+      g.fillStyle = "#cbd5e1"; g.fillRect(X(bx), Y(2.70), 0.98 * 10 * sc, shH * 10 * sc);
+    }
+    // pull-out tray + spreader indicator
+    if (S.tray > 0.05) {
+      g.fillStyle = "#f59e0b"; g.fillRect(X(-1.10), Y(1.62), 0.90 * 10 * sc, 0.16 * 10 * sc);
+      if (S.tool > 0.05) {
+        const j = 0.08 + 0.16 * S.jaw;
+        g.strokeStyle = "#facc15"; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(X(-0.65), Y(1.85)); g.lineTo(X(-0.65 + j), Y(2.15));
+        g.moveTo(X(-0.65), Y(1.85)); g.lineTo(X(-0.65 - j), Y(2.15)); g.stroke();
+      }
+    }
+    // wheels
+    for (const wx of [-1.75, 2.35]) {
+      g.fillStyle = "#18181b"; g.beginPath(); g.arc(X(wx), Y(0.54), 0.54 * 10 * sc, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(X(wx), Y(0.54), 0.24 * 10 * sc, 0, Math.PI * 2); g.fill();
+    }
+    // outriggers
+    if (S.out > 0.02) {
+      const oy = 0.95 * (1 - S.out);
+      g.fillStyle = "#f59e0b"; g.fillRect(X(-2.90), Y(1.00), 0.24 * 10 * sc, (1.00 - oy) * 10 * sc);
+      g.fillRect(X(-3.02), Y(oy + 0.10), 0.48 * 10 * sc, 0.10 * 10 * sc);
+    }
+    // light tower mast
+    const mH = 2.95 + 2.25 * S.mast;
+    g.fillStyle = "#94a3b8"; g.fillRect(X(0.65), Y(mH), 0.16 * 10 * sc, (mH - 2.95) * 10 * sc);
+    g.fillStyle = S.mast > 0.6 ? "#fef08a" : "#475569"; g.fillRect(X(0.50), Y(mH + 0.22), 0.48 * 10 * sc, 0.24 * 10 * sc);
+    if (S.mast > 0.65) {
+      g.fillStyle = "rgba(254,240,138,0.22)";
+      g.beginPath(); g.moveTo(X(0.95), Y(mH + 0.10)); g.lineTo(X(3.9), Y(mH + 0.7)); g.lineTo(X(3.9), Y(0.3)); g.closePath(); g.fill();
+    }
+    // rear knuckle crane
+    const cAng = -0.15 - 0.85 * S.crane;
+    const bx0 = X(-3.10), by0 = Y(1.75);
+    const bx1 = bx0 + Math.cos(cAng - 1.1) * 1.35 * 10 * sc, by1 = by0 + Math.sin(cAng - 1.1) * 1.35 * 10 * sc;
+    const bx2 = bx1 + Math.cos(cAng - 0.15) * 1.15 * 10 * sc, by2 = by1 + Math.sin(cAng - 0.15) * 1.15 * 10 * sc;
+    g.strokeStyle = "#ea580c"; g.lineWidth = Math.max(2, 3 * sc);
+    g.beginPath(); g.moveTo(bx0, by0); g.lineTo(bx1, by1); g.lineTo(bx2, by2); g.stroke();
+    // front winch cable
+    g.fillStyle = "#475569"; g.fillRect(X(3.50), Y(1.08), 0.30 * 10 * sc, 0.30 * 10 * sc);
+    if (S.winch > 0.05) {
+      g.strokeStyle = "#64748b"; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(X(3.80), Y(0.93)); g.lineTo(X(3.80 + 1.2 * S.winch), Y(0.55)); g.stroke();
+    }
+    fit((2.95 + 2.35 * S.mast).toFixed(1) + " m", X(0), H - 5, w, fs2, true, "center", "#b45309");
+  }
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = 26, bot = H - 20, h = Math.max(24, bot - top);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const X = (t) => x0 + (t / 36) * w;
+    g.strokeStyle = "#0284c7"; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - rescueState(t).mast * 0.78 * h - 2; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+    g.stroke();
+    g.strokeStyle = "#ea580c"; g.lineWidth = 1.5; g.beginPath();
+    for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - (rescueState(t).bar / 700) * 0.85 * h - 2; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+    g.stroke();
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(S.tc), top); g.lineTo(X(S.tc), bot); g.stroke();
+    fit(Math.round(S.mast * 100) + " %", x0, H - 5, w * 0.48, fs2, true, "left", "#0284c7");
+    fit(Math.round(S.bar) + " bar", x0 + w, H - 5, w * 0.5, fs2, true, "right", "#ea580c");
+  }
+  stagePanel26(g, cols, H, small, st, ["#dc2626", "#0284c7", "#16a34a", "#ea580c", "#0ea5e9", "#64748b"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintRescueTruck.cols = [0.40, 0.32, 0.28];
+export const makeRescueTruckHud = () => makeHud("rescueTruck", "rescue-hud", "🚒", "Hide / show diagram", paintRescueTruck);
