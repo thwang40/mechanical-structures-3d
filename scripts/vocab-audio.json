@@ -12808,5 +12808,80 @@
   "file": "igniter-ex2.mp3",
   "text": "Click the stove's igniter twice if the gas does not catch on the first try.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "compactor-word.mp3",
+  "text": "compactor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compactor-ex1.mp3",
+  "text": "A rear-loader garbage truck is a municipal refuse compactor that crushes waste into dense layers.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "compactor-ex2.mp3",
+  "text": "The kitchen trash compactor reduces four bags of rubbish into a single neat cube.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tailgate-word.mp3",
+  "text": "tailgate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tailgate-ex1.mp3",
+  "text": "Twin lift cylinders swing the top-hinged tailgate wide open at the landfill.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tailgate-ex2.mp3",
+  "text": "Lower the pickup's tailgate so we can slide the plywood sheets into the bed.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "refuse-word.mp3",
+  "text": "refuse",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "refuse-ex1.mp3",
+  "text": "Sweep cylinders swing the panel down through the hopper to scoop up loose refuse.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "refuse-ex2.mp3",
+  "text": "The city collects household refuse every Tuesday and Friday morning.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "municipal-word.mp3",
+  "text": "municipal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "municipal-ex1.mp3",
+  "text": "A hydraulic cart tipper lifts a municipal refuse bin over the rear sill.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "municipal-ex2.mp3",
+  "text": "The municipal water plant supplies clean drinking water to half a million residents.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "backpressure-word.mp3",
+  "text": "backpressure",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "backpressure-ex1.mp3",
+  "text": "The ejector blade holds controlled hydraulic backpressure so incoming waste compresses tightly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "backpressure-ex2.mp3",
+  "text": "A blocked exhaust muffler creates excess backpressure and lowers engine power.",
+  "voice": "en-US-GuyNeural"
  }
 ]

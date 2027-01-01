@@ -7801,6 +7801,7 @@ export const HUD_REGISTRY = {
   controllablePitchPropeller: makeCppHud,
   mokaPot: makeMokaHud,
   cassetteStove: makeStoveHud,
+  garbageTruck: makeTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -8908,3 +8909,100 @@ function paintStove(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintStove.cols = [0.40, 0.32, 0.28];
 export const makeStoveHud = () => makeHud("cassetteStove", "stove-hud", "🔥", "Hide / show diagram", paintStove);
+
+// ── v82: Rear-Loader Garbage Truck (垃圾車) live 2D side schematic + compaction/pressure curve ──
+export const TRUCK_T = 36;
+export const TRUCK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const _tc01 = (x) => Math.max(0, Math.min(1, x));
+const _tstep = (a, b, x) => { const u = _tc01((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+export function truckState(p) {
+  const ph = Math.min(5, Math.floor(p / 6));
+  // 0..6: bin tips into rear hopper
+  // 6..12: sweep panel swings down & scoops waste
+  // 12..18: slide plate pulls up & forward along angled guide rails
+  // 18..24: waste pushed & compressed into body against ejector blade
+  // 24..30: ejector holds backpressure & retreats as body fills to full
+  // 30..36: tailgate lifts open & telescopic ejector pushes load out
+  const binTip = _tstep(0.7, 3.2, p) * (1 - _tstep(4.6, 5.8, p));
+  const hopperFill = _tstep(1.8, 4.2, p) * (1 - _tstep(14.5, 21.0, p));
+  const sweep = _tstep(6.6, 10.8, p) * (1 - _tstep(22.5, 24.5, p));
+  const slide = _tstep(12.5, 17.4, p) * (1 - _tstep(23.0, 25.0, p));
+  const packPush = _tstep(18.2, 22.4, p) * (1 - _tstep(23.5, 25.2, p));
+  const fill = _tc01(0.32 + 0.24 * _tstep(18.5, 23.0, p) + 0.44 * _tstep(24.2, 29.0, p)) * (1 - _tstep(32.5, 35.4, p));
+  // Ejector position u in [0..1]: 0 = front bulkhead, 1 = rear unload edge
+  const ej = (0.55 - 0.50 * _tstep(18.5, 29.0, p)) * (1 - _tstep(31.8, 32.2, p)) + _tstep(32.2, 35.4, p) * 0.96;
+  const tailLift = _tstep(30.3, 32.4, p);
+  const unload = _tstep(32.4, 35.5, p);
+  // Hydraulic system pressure (bar) & compaction ratio (x)
+  const hydBar = Math.min(220, 35 + 45 * binTip + Math.max(115 * sweep, 145 * slide, 180 * packPush, 145 * _tstep(24.5, 28.5, p) * (1 - tailLift), 160 * tailLift * (1 - unload * 0.25)));
+  const ratio = (1.0 + 3.2 * _tc01(0.35 + 0.28 * _tstep(18.5, 23.0, p) + 0.37 * _tstep(24.2, 29.0, p))) * (1 - 0.65 * unload);
+  return { ph, binTip, hopperFill, sweep, slide, packPush, fill, ej, tailLift, unload, hydBar, ratio };
+}
+const TRUCK_TXT = {
+  en: { a: "Body · Packer · Tailgate", b: "Hydraulics & Ratio", c: "Active Stage", s0: "TIP INTO HOPPER", s1: "SWEEP SCOOPS", s2: "SLIDE PULLS UP", s3: "PACK IN LAYERS", s4: "BACKPRESSURE", s5: "LIFT & EJECT", body: "Body", hop: "Hopper" },
+  "zh-TW": { a: "車廂・壓縮・尾門", b: "油壓與壓縮比", c: "運作階段", s0: "倒進進料斗", s1: "刮板下擺舀起", s2: "滑板沿軌上拉", s3: "分層壓縮進廂", s4: "推料板背壓滿載", s5: "舉尾門推料卸載", body: "主車廂", hop: "進料斗" },
+  id: { a: "Bak · Pemadat · Pintu", b: "Hidrolik & Rasio", c: "Tahap Aktif", s0: "TUANG KE CORONG", s1: "SAPU MENYENDOK", s2: "GESER KE ATAS", s3: "PADAT BERLAPIS", s4: "TEKANAN BALIK", s5: "ANGKAT & DORONG", body: "Bak", hop: "Corong" },
+  ja: { a: "荷箱・圧縮・尾門", b: "油圧と圧縮比", c: "動作段階", s0: "ホッパーへ投入", s1: "回転板かき込み", s2: "スライド引上げ", s3: "層状に圧縮", s4: "排出板背圧", s5: "開門し排出", body: "荷箱", hop: "ホッパー" },
+  fr: { a: "Caisse · Compacteur", b: "Hydraulique & Taux", c: "Étape active", s0: "VIDAGE TRÉMIE", s1: "PELLE RAMASSE", s2: "CHARIOT MONTE", s3: "TASSAGE COUCHES", s4: "CONTRE-PRESSION", s5: "OUVRIR & ÉJECTER", body: "Caisse", hop: "Trémie" },
+};
+function paintTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TRUCK_TXT[lg] || TRUCK_TXT.en, S = truckState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1 && st <= 3 || st === 5, T.a, fs); frame(1, st === 3 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  // Col 0: live 2D side cross-section (Cab | Body + Ejector + Layers | Hinged Tailgate + Packer)
+  {
+    const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, yB = H - 18, hB = H * 0.44;
+    const cabW = w * 0.16, bodyX = x0 + cabW + 3, bodyW = w * 0.50, tgX = bodyX + bodyW, tgW = w * 0.25;
+    // Cab
+    g.fillStyle = "#eab308"; g.strokeStyle = C.mute; g.lineWidth = 1.1;
+    g.fillRect(x0, yB - hB * 0.72, cabW, hB * 0.72); g.strokeRect(x0, yB - hB * 0.72, cabW, hB * 0.72);
+    // Body box
+    g.fillStyle = "rgba(148,163,184,0.16)"; g.fillRect(bodyX, yB - hB, bodyW, hB); g.strokeRect(bodyX, yB - hB, bodyW, hB);
+    // Compacted waste layers inside body (from ejector to rear of body, sliding out during unload)
+    const ejX = bodyX + 3 + S.ej * (bodyW - 8);
+    if (S.fill > 0.03) {
+      const loadW = Math.max(4, (bodyX + bodyW - ejX) + S.unload * tgW * 0.65);
+      g.fillStyle = "rgba(234,179,8,0.45)";
+      g.fillRect(ejX + 3, yB - hB * (0.25 + 0.68 * S.fill), loadW, hB * (0.25 + 0.68 * S.fill) - 1);
+    }
+    // Telescopic cylinder + Ejector blade
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(bodyX + 2, yB - hB * 0.35); g.lineTo(ejX, yB - hB * 0.35); g.stroke();
+    g.fillStyle = "#f97316"; g.fillRect(ejX - 2, yB - hB + 2, 4, hB - 3);
+    // Top-hinged tailgate (rotates around top-left corner tgX, yB - hB)
+    g.save();
+    g.translate(tgX, yB - hB);
+    g.rotate(-S.tailLift * 0.95);
+    g.fillStyle = "rgba(245,158,11,0.22)"; g.strokeStyle = "#d97706"; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(tgW * 0.85, hB * 0.38); g.lineTo(tgW, hB); g.lineTo(0, hB); g.closePath(); g.fill(); g.stroke();
+    // Packer slide plate + sweep panel inside tailgate
+    const py = hB * (0.58 - S.slide * 0.38);
+    g.strokeStyle = "#ea580c"; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(tgW * 0.15, py); g.lineTo(tgW * (0.65 - S.sweep * 0.25), py + hB * (0.18 + S.sweep * 0.18)); g.stroke();
+    g.restore();
+    // Wheels
+    g.fillStyle = "#1f2937";
+    for (const wx of [x0 + cabW * 0.55, bodyX + bodyW * 0.72, bodyX + bodyW * 0.88]) {
+      g.beginPath(); g.arc(wx, yB + 3, 4.5, 0, Math.PI * 2); g.fill();
+    }
+    fit(T.body, bodyX + bodyW / 2, H - 6, bodyW, fs2 - 1, false, "center", C.mute);
+    fit(T.hop, tgX + tgW / 2, H - 6, tgW + 8, fs2 - 1, false, "center", C.mute);
+  }
+  // Col 1: Hydraulic pressure (bar) & compaction ratio (x) across 36 s
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = small ? 22 : 26, bot = H - (small ? 17 : 21), h = bot - top;
+    const X = (t) => x0 + (t / TRUCK_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(truckState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => s.hydBar / 240, "#0ea5e9");
+    line((s) => s.ratio / 4.8, "#f59e0b");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(tc), top); g.lineTo(X(tc), bot); g.stroke();
+    fit(Math.round(S.hydBar) + " bar", x0, H - 6, w * 0.52, fs2, true, "left", "#0284c7");
+    fit(S.ratio.toFixed(1) + "×", x0 + w, H - 6, w * 0.42, fs2, true, "right", "#d97706");
+  }
+  stagePanel26(g, cols, H, small, st, ["#22c55e", "#f97316", "#38bdf8", "#eab308", "#a855f7", "#ef4444"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintTruck.cols = [0.40, 0.32, 0.28];
+export const makeTruckHud = () => makeHud("garbageTruck", "truck-hud", "🚛", "Hide / show diagram", paintTruck);
