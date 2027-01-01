@@ -986,4 +986,30 @@ $("#done-modal").addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#done-modal").hidden) closeDoneModal(); });
 try { bmPaint(); } catch (e) {}
 
-window.__mech = { isDone, toggleDone, doneKeys, vocabSet: () => vocabSet(), ij: () => ijList.map((v) => v.word),  cues: () => ({ key: narrKey, n: narrCues ? narrCues.length - 1 : 0, seg: narrIdx, follow: followText, onCard: onCard() }), rewind: () => rewindSec, vocab: () => vocabList.map((x) => x.v.word), vocabAudio, audioEl: audio,  bm: () => ({ keys: bmNewest(), items: BM.items }), bmGo, bmKey, syncState, openBm: openBmModal, loadMech, select, bmState: () => state,  setTheme: applyTheme, getTheme: () => theme,  audio: () => ({ el: audio, speed, rate: audio.playbackRate, last: lastAudio, speaking }), setSpeed,  setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick };
+window.__mech = { isDone, toggleDone, doneKeys, vocabSet: () => vocabSet(), ij: () => ijList.map((v) => v.word),  cues: () => ({ key: narrKey, n: narrCues ? narrCues.length - 1 : 0, seg: narrIdx, follow: followText, onCard: onCard() }), rewind: () => rewindSec, vocab: () => vocabList.map((x) => x.v.word), vocabAudio, audioEl: audio,  bm: () => ({ keys: bmNewest(), items: BM.items }), bmGo, bmKey, syncState, openBm: openBmModal, loadMech, select, bmState: () => state,  setTheme: applyTheme, getTheme: () => theme,  audio: () => ({ el: audio, speed, rate: audio.playbackRate, last: lastAudio, speaking }), setSpeed,  setDMode, goStep, setStepMode: (v) => { state.stepMode = v; state.stepT = 0; buildStepBar(); }, setExplode: (v) => { state.explode = v; $("#explode").value = v; applyExplode(); }, setLabels: (v) => { $("#labels-t").checked = v; $("#labels-t").onchange({ target: { checked: v } }); }, loadMech, setLang, select, isolate, showAll, setView, state, getLang: () => lang, parts: partIds, mechs: Object.keys(MECHS), hasSpeech: !!synth, cardText, pick, screenBounds: (ids) => {
+  if (!M || !M.K) return null;
+  camera.updateMatrixWorld();
+  const W = window.innerWidth, H = window.innerHeight;
+  const v = new THREE.Vector3();
+  const proj = (meshes) => {
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, n = 0;
+    for (const mesh of meshes) {
+      if (!mesh.visible) continue;
+      mesh.updateWorldMatrix(true, false);
+      const g = mesh.geometry; if (!g) continue;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const b = g.boundingBox;
+      for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+        v.set(x, y, z).applyMatrix4(mesh.matrixWorld).project(camera);
+        const sx = (v.x * 0.5 + 0.5) * W, sy = (-v.y * 0.5 + 0.5) * H;
+        minX = Math.min(minX, sx); maxX = Math.max(maxX, sx);
+        minY = Math.min(minY, sy); maxY = Math.max(maxY, sy); n++;
+      }
+    }
+    return n ? { minX: +minX.toFixed(1), maxX: +maxX.toFixed(1), minY: +minY.toFixed(1), maxY: +maxY.toFixed(1) } : null;
+  };
+  const all = []; for (const pk of Object.keys(M.K.parts)) all.push(...M.K.parts[pk].meshes);
+  const res = { W, H, all: proj(all) };
+  for (const pk of (ids || Object.keys(M.K.parts))) res[pk] = M.K.parts[pk] ? proj(M.K.parts[pk].meshes) : null;
+  return res;
+} };

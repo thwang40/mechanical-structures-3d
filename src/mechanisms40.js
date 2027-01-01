@@ -3448,8 +3448,17 @@ export function buildLadderTruck() {
   pumpImpeller.rotation.x = Math.PI / 2; pumpImpeller.position.set(0.24, -0.38, 0); pumpG.add(pumpImpeller);
   const ptoShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 8), M.steel);
   ptoShaft.rotation.z = Math.PI / 2; ptoShaft.position.set(0.50, -0.38, 0); pumpG.add(ptoShaft);
-  const manifold = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.96), M.pumpBlue);
+  const manifold = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 1.04), M.pumpBlue);
   manifold.position.set(0.24, -0.22, 0); pumpG.add(manifold);
+  // Visible mid-ship pump discharge valves & pressure gauge panel on both sides (+Z / -Z)
+  for (const s of [-1, 1]) {
+    const pPanel = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.24, 0.06), M.pumpBlue);
+    pPanel.position.set(0.24, -0.18, s * 0.52); pumpG.add(pPanel);
+    for (const dx of [-0.08, 0.08]) {
+      const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.06, 10), M.chrome);
+      valve.rotation.x = Math.PI / 2; valve.position.set(0.24 + dx, -0.20, s * 0.56); pumpG.add(valve);
+    }
+  }
   const riserPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.32, 10), M.cyan);
   riserPipe.rotation.z = Math.PI / 2; riserPipe.position.set(-0.42, -0.18, 0); pumpG.add(riserPipe);
 
@@ -3598,22 +3607,22 @@ export function buildLadderTruck() {
   const lbG = new THREE.Group(); root.add(lbG);
   const LABELS = [
     mkLabel40(lbG, "1 · H-OUTRIGGERS EXTEND & JACKS LEVEL", "#f59e0b", 0, 0.88, 0, 0.28),
-    mkLabel40(lbG, "2 · TWIN ELEVATION CYLINDERS RAISE LADDER", "#dc2626", 0, 1.04, 0, 0.28),
-    mkLabel40(lbG, "3 · 360° TURNTABLE SLEWS TOWARD BUILDING", "#475569", 0, 1.04, 0, 0.28),
-    mkLabel40(lbG, "4 · EXTENSION WINCH TELESCOPES 4 SECTIONS", "#0ea5e9", 0, 1.24, 0, 0.28),
-    mkLabel40(lbG, "5 · RESCUE CAGE AUTO-LEVELS FOR EVACUATION", "#ea580c", 0, 1.24, 0, 0.28),
-    mkLabel40(lbG, "6 · PTO FIRE PUMP FEEDS WATERWAY & MONITOR", "#06b6d4", 0, 1.24, 0, 0.28),
+    mkLabel40(lbG, "2 · TWIN ELEVATION CYLINDERS RAISE LADDER", "#dc2626", 0, 1.18, 0, 0.28),
+    mkLabel40(lbG, "3 · 360° TURNTABLE SLEWS TOWARD BUILDING", "#475569", 0, 1.22, 0, 0.28),
+    mkLabel40(lbG, "4 · EXTENSION WINCH TELESCOPES 4 SECTIONS", "#0ea5e9", 0, 1.56, 0, 0.28),
+    mkLabel40(lbG, "5 · RESCUE CAGE AUTO-LEVELS FOR EVACUATION", "#ea580c", 0, 1.56, 0, 0.28),
+    mkLabel40(lbG, "6 · PTO FIRE PUMP FEEDS WATERWAY & MONITOR", "#06b6d4", 0, 1.60, 0, 0.28),
   ];
 
   const hud = makeLadderHud();
-  // Whole truck + fully extended ladder tip + water jet framed in EVERY step camera!
+  // v90.1: Whole truck + fully extended ladder tip + rescue cage + water jet framed below strip & step badge in EVERY step!
   const CAMS = [
-    [[0.00, 0.26, 0], 1.24, [0.54, 0.36, 1.00]], // Step 1: Outriggers & jacks
-    [[0.00, 0.42, 0], 1.48, [0.46, 0.32, 1.04]], // Step 2: Ladder elevates
-    [[0.02, 0.46, 0], 1.56, [0.46, 0.34, 1.04]], // Step 3: Turntable slews
-    [[0.06, 0.42, 0], 1.54, [0.44, 0.28, 1.06]], // Step 4: 4-section ladder extended!
-    [[0.06, 0.42, 0], 1.54, [0.42, 0.28, 1.06]], // Step 5: Cage auto-levels
-    [[0.10, 0.44, 0], 1.60, [0.40, 0.28, 1.06]], // Step 6: Waterway & monitor spray!
+    [[0.00, 0.44, 0], 1.18, [0.54, 0.36, 1.00]], // Step 1: Outriggers & jacks
+    [[0.02, 0.68, 0], 1.44, [0.46, 0.30, 1.04]], // Step 2: Ladder elevates
+    [[0.02, 0.72, 0], 1.50, [0.46, 0.30, 1.04]], // Step 3: Turntable slews
+    [[0.14, 1.14, 0], 1.98, [0.40, 0.22, 1.08]], // Step 4: 4-section ladder extended — full tip & cage well below badge!
+    [[0.14, 1.14, 0], 1.98, [0.38, 0.22, 1.08]], // Step 5: Cage auto-levels — full tip & cage well below badge!
+    [[0.20, 1.18, 0], 2.08, [0.38, 0.22, 1.08]], // Step 6: Waterway & monitor spray — full jet & cage inside frame!
   ];
 
   const updateElevCyls = (elevRad) => {
@@ -3633,7 +3642,7 @@ export function buildLadderTruck() {
   updateElevCyls(0);
 
   return {
-    K, deskLift: 0.10, deskZoom: 1.44, closeup: "rescueCage", closeDir: [0.44, 0.36, 1.04], steps: LADDER_STEPS, hud: hud.el,
+    K, deskLift: 0.06, deskZoom: 2.08, closeup: "rescueCage", closeDir: [0.44, 0.36, 1.04], steps: LADDER_STEPS, hud: hud.el,
     stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: {
       chassisCab:     [0.16, -0.16, 0],
@@ -3693,7 +3702,7 @@ export function buildLadderTruck() {
         }
       }
 
-      LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.72 + S.elev * 0.20 + S.ext * 0.18 + baseLadG.position.y * 0.16; });
+      LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.86 + S.elev * 0.26 + S.ext * 0.38 + baseLadG.position.y * 0.16; });
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph);
       hud.draw(p);
