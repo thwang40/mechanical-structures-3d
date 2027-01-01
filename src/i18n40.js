@@ -3141,3 +3141,147 @@ MECHS.towTruck = {
     )
   },
 };
+
+// ── v97: Car Carrier Truck (汽車運輸車 — two-deck car transporter) ──
+{
+  const cat = CATEGORIES.find((c) => c.id === "transport");
+  if (cat && !cat.mechanisms.includes("carCarrier")) cat.mechanisms.push("carCarrier");
+}
+MECHS.carCarrier = {
+  icon: "🚛", color: "#475569",
+  name: L("Car Carrier Truck", "汽車運輸車", "Truk Pengangkut Mobil", "キャリアカー（自動車運搬車）", "Camion porte-voitures"),
+  summary: L("A two-deck car transporter carries several new cars at once. A cab-over tractor pulls a semi-trailer through a fifth-wheel coupling, and a deck above the cab carries one more car. The trailer's lower deck and a hydraulic tilting upper deck hold the other cars. At the loading yard the rear ramps fold down, the deck lock pins pull out, and lift cylinders tilt the upper deck until its rear end meets the lower deck. Cars drive up the ramps and onto the decks, then wheel chocks and ratchet tie-down straps hold every wheel. The upper deck returns to level, the locks engage, and the ramps stow for the trip.", "雙層汽車運輸車一次可以載運好幾輛新車。平頭曳引車透過第五輪聯結器拖著半拖車，駕駛室上方的車頂甲板還能多載一輛車。拖車的下層甲板和可用油壓傾斜的上層甲板承載其他車輛。到了裝車場，後方跳板放下，甲板鎖定銷退出，舉升油壓缸讓上層甲板傾斜，直到後端接到下層甲板。車輛沿著跳板駛上甲板，再用輪擋和棘輪綁帶固定每個車輪。上層甲板回到水平，鎖定銷扣上，跳板收起後就能出發。", "Pengangkut mobil dua dek membawa beberapa mobil baru sekaligus. Traktor kabin-depan menarik semi-trailer melalui kopling roda kelima, dan dek di atas kabin membawa satu mobil lagi. Dek bawah trailer dan dek atas yang dimiringkan secara hidrolik menampung mobil lainnya. Di tempat pemuatan, ramp belakang turun, pin pengunci dek ditarik keluar, dan silinder pengangkat memiringkan dek atas sampai ujung belakangnya bertemu dek bawah. Mobil naik melalui ramp ke dek, lalu ganjal roda dan tali pengikat ratchet menahan setiap roda. Dek atas kembali rata, pengunci terpasang, dan ramp disimpan untuk perjalanan.", "2段式のキャリアカーは、新車を一度に数台運びます。キャブオーバー型トラクターが第五輪カプラーでセミトレーラーをけん引き、キャブ上のデッキにもう1台載せます。トレーラーの下段デッキと、油圧で傾く上段デッキにほかの車を載せます。積み込み場では後部ランプが下り、デッキのロックピンが抜け、昇降シリンダーが上段デッキを傾けて後端を下段デッキに合わせます。車はランプを上がってデッキに乗り、輪止めとラチェット式の固定ベルトで各車輪を固定します。上段デッキが水平に戻り、ロックがかかり、ランプを収納して出発します。", "Un porte-voitures à deux ponts transporte plusieurs voitures neuves à la fois. Un tracteur à cabine avancée tire une semi-remorque par une sellette d'attelage, et un pont au-dessus de la cabine porte une voiture de plus. Le pont inférieur de la remorque et un pont supérieur inclinable hydrauliquement portent les autres voitures. Sur l'aire de chargement, les rampes arrière descendent, les goupilles de verrouillage du pont se retirent et des vérins de levage inclinent le pont supérieur jusqu'à ce que son extrémité arrière rejoigne le pont inférieur. Les voitures montent par les rampes sur les ponts, puis des cales et des sangles à cliquet maintiennent chaque roue. Le pont supérieur revient à l'horizontale, les verrous s'engagent et les rampes se rangent pour le trajet."),
+  facts: [
+    L("A car carrier deck is made of perforated steel plate on cross members, so the cars' tyres grip and rainwater drains away.", "汽車運輸車的甲板是鋪在橫樑上的沖孔鋼板，輪胎抓得住，雨水也能排掉。", "Dek pengangkut mobil terbuat dari pelat baja berlubang di atas balok melintang, sehingga ban mobil mencengkeram dan air hujan mengalir keluar.", "キャリアカーのデッキは横梁の上に敷いた穴あき鋼板で、タイヤがしっかりグリップし、雨水も抜けます。", "Le pont d'un porte-voitures est fait de tôle d'acier perforée posée sur des traverses, pour que les pneus adhèrent et que l'eau de pluie s'écoule."),
+    L("Tilting the upper deck makes a gentle slope, so cars can drive up without scraping their bumpers or undersides.", "把上層甲板傾斜成緩坡，車子就能開上去，不會刮到底盤或保險桿。", "Memiringkan dek atas membuat tanjakan landai, sehingga mobil dapat naik tanpa menggores bemper atau bagian bawahnya.", "上段デッキを傾けると緩やかな坂になり、バンパーや車体の下をこすらずに車が上がれます。", "Incliner le pont supérieur crée une pente douce, pour que les voitures montent sans racler leur pare-chocs ni leur dessous."),
+    L("Wheel chocks stop the wheels rolling, and ratchet straps pull the tyres down onto the deck so the cars cannot bounce during the trip.", "輪擋防止車輪滾動，棘輪綁帶把輪胎往甲板上拉緊，車子在運送途中就不會彈跳。", "Ganjal roda mencegah roda menggelinding, dan tali ratchet menarik ban ke dek sehingga mobil tidak memantul selama perjalanan.", "輪止めは車輪の転がりを防ぎ、ラチェット式ベルトがタイヤをデッキに締め付けて、輸送中に車が跳ねないようにします。", "Les cales empêchent les roues de rouler, et les sangles à cliquet plaquent les pneus sur le pont pour que les voitures ne rebondissent pas pendant le trajet."),
+  ],
+  steps: [
+    S(
+      ["Two Decks Carry the Cars", "雙層甲板載運汽車", "Dua Dek Membawa Mobil", "2段のデッキで車を運ぶ", "Deux ponts portent les voitures"],
+      ["The car carrier travels with its decks level and its rear ramps folded up. Cars stand on the lower deck, the upper deck and the deck above the cab, and the fifth wheel couples the trailer to the tractor.", "汽車運輸車行駛時甲板保持水平，後方跳板收起。下層甲板、上層甲板和駕駛室上方的甲板都停著汽車，第五輪把拖車和曳引車連結在一起。", "Pengangkut mobil berjalan dengan dek rata dan ramp belakang terlipat ke atas. Mobil berdiri di dek bawah, dek atas, dan dek di atas kabin, dan roda kelima menghubungkan trailer dengan traktor.", "キャリアカーはデッキを水平にし、後部ランプを立てて収納した状態で走ります。下段デッキ、上段デッキ、キャブ上のデッキに車が載り、第五輪がトレーラーとトラクターをつないでいます。", "Le porte-voitures roule avec ses ponts à l'horizontale et ses rampes arrière repliées. Des voitures se trouvent sur le pont inférieur, le pont supérieur et le pont au-dessus de la cabine, et la sellette relie la remorque au tracteur."]
+    ),
+    S(
+      ["Rear Ramps Fold Down", "後方跳板放下", "Ramp Belakang Turun", "後部ランプを下ろす", "Les rampes arrière descendent"],
+      ["At the loading yard, hydraulic ramp cylinders lower the two loading ramps on their hinge pins until the ramp ends rest on the ground, making a slope up to the lower deck.", "到了裝車場，跳板油壓缸讓兩片裝車跳板繞著鉸鏈銷往下轉，直到跳板末端落在地面上，形成通往下層甲板的斜坡。", "Di tempat pemuatan, silinder hidrolik ramp menurunkan dua ramp pemuatan pada pin engselnya sampai ujung ramp bertumpu di tanah, membentuk tanjakan menuju dek bawah.", "積み込み場では、ランプ用油圧シリンダーが2枚の積み込みランプをヒンジピンを軸に下ろし、ランプの先端が地面に着いて下段デッキへの坂になります。", "Sur l'aire de chargement, les vérins hydrauliques des rampes abaissent les deux rampes de chargement autour de leurs axes jusqu'à ce que leurs extrémités reposent au sol, formant une pente vers le pont inférieur."]
+    ),
+    S(
+      ["Upper Deck Tilts Down", "上層甲板向後傾斜", "Dek Atas Miring ke Bawah", "上段デッキが後ろへ傾く", "Le pont supérieur s'incline"],
+      ["The deck lock pins slide out of the rear posts. The lift cylinders then retract, and the upper deck pivots on its front pins between the posts until its rear end comes down to the lower deck.", "甲板鎖定銷從後支柱退出，接著舉升油壓缸縮回，上層甲板繞著前方的銷軸在支柱之間轉動，直到後端降到下層甲板。", "Pin pengunci dek keluar dari tiang belakang. Silinder pengangkat lalu memendek, dan dek atas berputar pada pin depannya di antara tiang sampai ujung belakangnya turun ke dek bawah.", "デッキのロックピンが後部の支柱から抜けます。続いて昇降シリンダーが縮み、上段デッキが支柱の間で前側のピンを軸に回転し、後端が下段デッキまで下がります。", "Les goupilles de verrouillage sortent des montants arrière. Les vérins de levage se rétractent alors, et le pont supérieur pivote sur ses axes avant entre les montants jusqu'à ce que son extrémité arrière descende au niveau du pont inférieur."]
+    ),
+    S(
+      ["A Car Drives up the Ramps", "汽車駛上跳板", "Mobil Naik Melalui Ramp", "車がランプを上がる", "Une voiture monte par les rampes"],
+      ["A car drives up the ramps onto the lower deck, then continues up the tilted upper deck to its place. The posts guide the deck and keep it steady while the car moves.", "一輛汽車沿著跳板開上下層甲板，再繼續開上傾斜的上層甲板，停到定位。支柱引導甲板，並在車子移動時讓甲板保持穩定。", "Sebuah mobil naik melalui ramp ke dek bawah, lalu terus naik ke dek atas yang miring menuju tempatnya. Tiang memandu dek dan menjaganya tetap stabil saat mobil bergerak.", "1台の車がランプを上がって下段デッキに乗り、さらに傾いた上段デッキを上がって所定の位置に止まります。支柱がデッキを案内し、車が動く間デッキを安定させます。", "Une voiture monte par les rampes sur le pont inférieur, puis continue sur le pont supérieur incliné jusqu'à sa place. Les montants guident le pont et le maintiennent stable pendant que la voiture avance."]
+    ),
+    S(
+      ["Wheel Chocks and Straps Hold the Wheels", "輪擋與綁帶固定車輪", "Ganjal Roda dan Tali Menahan Roda", "輪止めとベルトで車輪を固定", "Les cales et les sangles maintiennent les roues"],
+      ["Yellow wheel chocks are pushed in front of and behind each tyre, and orange ratchet straps are pulled tight over the tyres and hooked to the deck, so the cars cannot roll or bounce.", "黃色輪擋塞在每個輪胎的前後，橘色棘輪綁帶拉緊壓過輪胎並鉤在甲板上，車子就不會滾動或彈跳。", "Ganjal roda kuning dipasang di depan dan di belakang setiap ban, dan tali ratchet oranye dikencangkan di atas ban dan dikaitkan ke dek, sehingga mobil tidak dapat menggelinding atau memantul.", "黄色い輪止めを各タイヤの前後に差し込み、オレンジ色のラチェット式ベルトをタイヤの上に締めてデッキに掛けるので、車が転がったり跳ねたりしません。", "Des cales jaunes sont placées devant et derrière chaque pneu, et des sangles orange à cliquet sont serrées sur les pneus et accrochées au pont, pour que les voitures ne puissent ni rouler ni rebondir."]
+    ),
+    S(
+      ["Deck Levels and Ramps Stow", "甲板回平、跳板收起", "Dek Rata dan Ramp Disimpan", "デッキを水平に戻しランプを収納", "Le pont se remet à plat et les rampes se rangent"],
+      ["The lift cylinders extend and raise the upper deck back to level, and the lock pins slide back in. The ramp cylinders fold the ramps up, and the loaded carrier is ready to drive away.", "舉升油壓缸伸出，把上層甲板升回水平，鎖定銷再插回去。跳板油壓缸把跳板收起，載滿車的運輸車就能出發。", "Silinder pengangkat memanjang dan menaikkan dek atas kembali rata, lalu pin pengunci masuk lagi. Silinder ramp melipat ramp ke atas, dan pengangkut yang sudah dimuat siap berangkat.", "昇降シリンダーが伸びて上段デッキを水平に戻し、ロックピンが再び差し込まれます。ランプ用シリンダーがランプを立てて収納し、積み込みを終えたキャリアカーは出発できます。", "Les vérins de levage s'allongent et ramènent le pont supérieur à l'horizontale, puis les goupilles de verrouillage rentrent. Les vérins des rampes replient les rampes, et le porte-voitures chargé est prêt à partir."]
+    ),
+  ],
+  bi: {
+    analogy: ["把汽車運輸車想像成停車場的雙層停車架：下面停一排車，上面再停一排，旁邊有斜坡讓車開上去。汽車運輸車也是這樣，上層甲板會像翹翹板一樣往後傾斜，變成斜坡，車子就能從後面的跳板一路開上去。", "Think of the car carrier as a two-level parking rack: one row of cars below, another row above, and a slope so cars can drive up. The upper deck tilts back like a seesaw to become that slope, so cars can drive up from the rear ramps.", "Bayangkan pengangkut mobil seperti rak parkir dua tingkat: satu baris mobil di bawah, satu baris lagi di atas, dan ada tanjakan agar mobil bisa naik. Dek atas miring ke belakang seperti jungkat-jungkit menjadi tanjakan itu, sehingga mobil bisa naik dari ramp belakang.", "キャリアカーを2段式の駐車ラックと考えるとわかりやすいです。下に1列、上にもう1列の車を置き、車が上がれる坂があります。上段デッキがシーソーのように後ろへ傾いてその坂になり、車は後部ランプから上がれます。", "Imaginez le porte-voitures comme un rack de parking à deux niveaux : une rangée de voitures en bas, une autre en haut, et une pente pour que les voitures montent. Le pont supérieur s'incline vers l'arrière comme une balançoire pour devenir cette pente, et les voitures montent par les rampes arrière."],
+    glossary: [["汽車運輸車", "car carrier", "專門載運多輛汽車的雙層運輸車", "a two-deck truck that carries several cars"], ["甲板", "deck", "承載車輛的平台", "the platform that carries the vehicles"], ["車頂甲板", "over-cab deck", "駕駛室上方可載一輛車的甲板", "the deck above the cab that carries one car"], ["跳板", "loading ramp", "讓車輛從地面開上甲板的斜板", "a sloping plate that lets cars drive from the ground onto a deck"], ["第五輪", "fifth wheel", "曳引車和半拖車之間的圓盤聯結器", "the disc coupling between a tractor and a semi-trailer"], ["支柱", "stanchion", "支撐並引導上層甲板的直立柱", "an upright post that supports and guides the upper deck"], ["舉升油壓缸", "lift cylinder", "讓上層甲板升降或傾斜的油壓缸", "a hydraulic cylinder that raises, lowers or tilts the upper deck"], ["鎖定銷", "lock pin", "把上層甲板固定在水平位置的銷子", "a pin that holds the upper deck level for travel"], ["輪擋", "wheel chock", "塞在輪胎前後防止車輪滾動的楔形塊", "a wedge placed by a tyre to stop the wheel rolling"], ["綁帶", "tie-down strap", "把車輪固定在甲板上的束帶", "a strap that secures a wheel to the deck"]],
+  },
+  parts: {
+    tractorChassis: P("#f8fafc",
+      ["Tractor Chassis and Cab", "曳引車底盤與駕駛室", "Sasis dan Kabin Traktor", "トラクターのシャシーとキャブ", "Châssis et cabine du tracteur"],
+      ["The cab-over tractor has a ladder frame, a front steering axle, a dual-wheel drive axle with leaf springs, and the fifth wheel at the rear.", "平頭曳引車有梯形車架、前轉向軸、裝有葉片彈簧的雙輪驅動軸，後方裝有第五輪。", "Traktor kabin-depan memiliki rangka tangga, gardan depan kemudi, gardan penggerak roda ganda dengan pegas daun, dan roda kelima di belakang.", "キャブオーバー型トラクターは、はしご形フレーム、前輪の操舵軸、リーフスプリング付きのダブルタイヤ駆動軸を備え、後部に第五輪があります。", "Le tracteur à cabine avancée possède un châssis en échelle, un essieu avant directeur, un essieu moteur à roues jumelées avec ressorts à lames, et la sellette à l'arrière."],
+      [
+        ["The cab-over tractor has a ladder frame, a front steering axle, a dual-wheel drive axle with leaf springs, and the fifth wheel at the rear.", "平頭曳引車有梯形車架、前轉向軸、裝有葉片彈簧的雙輪驅動軸，後方裝有第五輪。"],
+        ["The cab-over tractor has a ladder frame, a front steering axle, a dual-wheel drive axle with leaf springs, and the fifth wheel at the rear.", "平頭曳引車有梯形車架、前轉向軸、裝有葉片彈簧的雙輪驅動軸，後方裝有第五輪。"]
+      ]
+    ),
+    coupling: P("#1f2937",
+      ["Fifth-Wheel Coupling", "第五輪聯結器", "Kopling Roda Kelima", "第五輪カプラー", "Sellette d'attelage"],
+      ["The fifth wheel is a greased steel plate on pivot brackets bolted to the tractor frame. The trailer's kingpin locks into its slot so the trailer can swivel when turning.", "第五輪是裝在樞軸支架上、塗有潤滑脂的鋼盤，支架用螺栓固定在曳引車車架上。拖車的中心銷鎖進它的槽口，轉彎時拖車就能轉動。", "Roda kelima adalah pelat baja berpelumas pada braket pivot yang dibaut ke rangka traktor. Kingpin trailer terkunci di celahnya sehingga trailer dapat berputar saat berbelok.", "第五輪は、トラクターのフレームにボルト留めされたピボットブラケット上のグリース付き鋼板です。トレーラーのキングピンがその溝にロックされ、曲がるときにトレーラーが旋回できます。", "La sellette est une plaque d'acier graissée montée sur des supports pivotants boulonnés au châssis du tracteur. Le pivot d'attelage de la remorque se verrouille dans sa fente, ce qui permet à la remorque de pivoter dans les virages."],
+      [
+        ["The fifth wheel is a greased steel plate on pivot brackets bolted to the tractor frame. The trailer's kingpin locks into its slot so the trailer can swivel when turning.", "第五輪是裝在樞軸支架上、塗有潤滑脂的鋼盤，支架用螺栓固定在曳引車車架上。拖車的中心銷鎖進它的槽口，轉彎時拖車就能轉動。"],
+        ["The fifth wheel is a greased steel plate on pivot brackets bolted to the tractor frame. The trailer's kingpin locks into its slot so the trailer can swivel when turning.", "第五輪是裝在樞軸支架上、塗有潤滑脂的鋼盤，支架用螺栓固定在曳引車車架上。拖車的中心銷鎖進它的槽口，轉彎時拖車就能轉動。"]
+      ]
+    ),
+    overCabDeck: P("#64748b",
+      ["Over-Cab Deck", "車頂甲板", "Dek Atas Kabin", "キャブ上デッキ", "Pont au-dessus de la cabine"],
+      ["The deck above the cab rests on two posts bolted to the tractor frame, with diagonal braces, and a front headboard stops the car from sliding forward.", "駕駛室上方的甲板由兩根用螺栓固定在曳引車車架上的支柱撐住，並有斜撐加固，前方的擋板防止汽車往前滑。", "Dek di atas kabin bertumpu pada dua tiang yang dibaut ke rangka traktor, dengan penyangga diagonal, dan papan depan mencegah mobil bergeser ke depan.", "キャブ上のデッキは、トラクターのフレームにボルト留めされた2本の支柱に載り、斜めの補強材で支えられ、前部のヘッドボードが車の前方へのずれを防ぎます。", "Le pont au-dessus de la cabine repose sur deux montants boulonnés au châssis du tracteur, avec des renforts diagonaux, et une ridelle avant empêche la voiture de glisser vers l'avant."],
+      [
+        ["The deck above the cab rests on two posts bolted to the tractor frame, with diagonal braces, and a front headboard stops the car from sliding forward.", "駕駛室上方的甲板由兩根用螺栓固定在曳引車車架上的支柱撐住，並有斜撐加固，前方的擋板防止汽車往前滑。"],
+        ["The deck above the cab rests on two posts bolted to the tractor frame, with diagonal braces, and a front headboard stops the car from sliding forward.", "駕駛室上方的甲板由兩根用螺栓固定在曳引車車架上的支柱撐住，並有斜撐加固，前方的擋板防止汽車往前滑。"]
+      ]
+    ),
+    trailerFrame: P("#475569",
+      ["Trailer Frame and Lower Deck", "拖車車架與下層甲板", "Rangka Trailer dan Dek Bawah", "トレーラーフレームと下段デッキ", "Châssis de remorque et pont inférieur"],
+      ["The semi-trailer frame carries the lower deck on its main beams, with a gooseneck over the fifth wheel, tandem axles, landing legs and side underrun bars.", "半拖車車架用主樑承托下層甲板，前方有跨過第五輪的鵝頸，並有雙軸、支撐腳和側邊防護欄。", "Rangka semi-trailer menopang dek bawah pada balok utamanya, dengan leher angsa di atas roda kelima, gardan tandem, kaki penahan, dan palang pelindung samping.", "セミトレーラーのフレームは主桁で下段デッキを支え、第五輪の上にグースネック、タンデム車軸、ランディングギア、側面の突入防止バーを備えます。", "Le châssis de la semi-remorque porte le pont inférieur sur ses longerons, avec un col de cygne au-dessus de la sellette, des essieux tandem, des béquilles et des barres latérales anti-encastrement."],
+      [
+        ["The semi-trailer frame carries the lower deck on its main beams, with a gooseneck over the fifth wheel, tandem axles, landing legs and side underrun bars.", "半拖車車架用主樑承托下層甲板，前方有跨過第五輪的鵝頸，並有雙軸、支撐腳和側邊防護欄。"],
+        ["The semi-trailer frame carries the lower deck on its main beams, with a gooseneck over the fifth wheel, tandem axles, landing legs and side underrun bars.", "半拖車車架用主樑承托下層甲板，前方有跨過第五輪的鵝頸，並有雙軸、支撐腳和側邊防護欄。"]
+      ]
+    ),
+    upperDeck: P("#64748b",
+      ["Tilting Upper Deck", "可傾斜的上層甲板", "Dek Atas yang Dapat Dimiringkan", "傾く上段デッキ", "Pont supérieur inclinable"],
+      ["The upper deck pivots on pins at its front posts. A hinged bridge flap links it to the over-cab deck so cars can drive between them.", "上層甲板繞著前支柱上的銷軸轉動。鉸接的過渡板把它和車頂甲板連接起來，汽車可以在兩者之間行駛。", "Dek atas berputar pada pin di tiang depannya. Pelat jembatan berengsel menghubungkannya dengan dek atas kabin sehingga mobil dapat berpindah di antara keduanya.", "上段デッキは前側の支柱のピンを軸に回転します。ヒンジ付きの渡し板がキャブ上デッキとつなぎ、車がその間を移動できます。", "Le pont supérieur pivote sur des axes à ses montants avant. Une passerelle articulée le relie au pont au-dessus de la cabine pour que les voitures passent de l'un à l'autre."],
+      [
+        ["The upper deck pivots on pins at its front posts. A hinged bridge flap links it to the over-cab deck so cars can drive between them.", "上層甲板繞著前支柱上的銷軸轉動。鉸接的過渡板把它和車頂甲板連接起來，汽車可以在兩者之間行駛。"],
+        ["The upper deck pivots on pins at its front posts. A hinged bridge flap links it to the over-cab deck so cars can drive between them.", "上層甲板繞著前支柱上的銷軸轉動。鉸接的過渡板把它和車頂甲板連接起來，汽車可以在兩者之間行駛。"]
+      ]
+    ),
+    deckPosts: P("#334155",
+      ["Deck Posts", "甲板支柱", "Tiang Dek", "デッキ支柱", "Montants du pont"],
+      ["Steel posts bolted to the trailer sides support the upper deck, and guide rollers on the posts keep it aligned as it moves up and down.", "用螺栓固定在拖車兩側的鋼支柱支撐上層甲板，支柱上的導輪讓甲板升降時保持對齊。", "Tiang baja yang dibaut ke sisi trailer menopang dek atas, dan rol pemandu pada tiang menjaganya tetap lurus saat naik dan turun.", "トレーラー側面にボルト留めされた鋼製の支柱が上段デッキを支え、支柱のガイドローラーが昇降時にデッキの位置を保ちます。", "Des montants en acier boulonnés sur les côtés de la remorque soutiennent le pont supérieur, et des galets de guidage sur les montants le maintiennent aligné quand il monte et descend."],
+      [
+        ["Steel posts bolted to the trailer sides support the upper deck, and guide rollers on the posts keep it aligned as it moves up and down.", "用螺栓固定在拖車兩側的鋼支柱支撐上層甲板，支柱上的導輪讓甲板升降時保持對齊。"],
+        ["Steel posts bolted to the trailer sides support the upper deck, and guide rollers on the posts keep it aligned as it moves up and down.", "用螺栓固定在拖車兩側的鋼支柱支撐上層甲板，支柱上的導輪讓甲板升降時保持對齊。"]
+      ]
+    ),
+    deckLocks: P("#f97316",
+      ["Deck Lock Pins", "甲板鎖定銷", "Pin Pengunci Dek", "デッキロックピン", "Goupilles de verrouillage du pont"],
+      ["Lock pins in bolted housings on the rear posts slide into the upper deck to hold it level for travel, and slide out before the deck tilts.", "後支柱上以螺栓固定的外殼裡有鎖定銷，行駛時插入上層甲板讓它保持水平，甲板傾斜前則先退出。", "Pin pengunci dalam rumah yang dibaut pada tiang belakang masuk ke dek atas untuk menahannya rata saat berjalan, dan keluar sebelum dek miring.", "後部支柱にボルト留めされたハウジング内のロックピンが、走行中は上段デッキに差し込まれて水平を保ち、デッキが傾く前に抜けます。", "Des goupilles de verrouillage, dans des logements boulonnés sur les montants arrière, entrent dans le pont supérieur pour le maintenir à plat pendant le trajet et sortent avant qu'il s'incline."],
+      [
+        ["Lock pins in bolted housings on the rear posts slide into the upper deck to hold it level for travel, and slide out before the deck tilts.", "後支柱上以螺栓固定的外殼裡有鎖定銷，行駛時插入上層甲板讓它保持水平，甲板傾斜前則先退出。"],
+        ["Lock pins in bolted housings on the rear posts slide into the upper deck to hold it level for travel, and slide out before the deck tilts.", "後支柱上以螺栓固定的外殼裡有鎖定銷，行駛時插入上層甲板讓它保持水平，甲板傾斜前則先退出。"]
+      ]
+    ),
+    liftCylinders: P("#2563eb",
+      ["Deck Lift Cylinders", "甲板舉升油壓缸", "Silinder Pengangkat Dek", "デッキ昇降シリンダー", "Vérins de levage du pont"],
+      ["Four hydraulic cylinders stand between the lower deck and the upper deck on pinned eyes. Extending them raises the deck, and retracting them lets the rear tilt down.", "四支油壓缸直立在下層甲板和上層甲板之間，兩端用銷軸連接。伸出時把甲板升起，縮回時讓後端往下傾斜。", "Empat silinder hidrolik berdiri di antara dek bawah dan dek atas pada mata yang dipasangi pin. Saat memanjang, silinder menaikkan dek, dan saat memendek, bagian belakang dapat miring ke bawah.", "4本の油圧シリンダーが、ピン付きの端部で下段デッキと上段デッキの間に立っています。伸びるとデッキを上げ、縮むと後端が下へ傾きます。", "Quatre vérins hydrauliques se dressent entre le pont inférieur et le pont supérieur, sur des œillets goupillés. En s'allongeant, ils lèvent le pont, et en se rétractant, ils laissent l'arrière s'incliner vers le bas."],
+      [
+        ["Four hydraulic cylinders stand between the lower deck and the upper deck on pinned eyes. Extending them raises the deck, and retracting them lets the rear tilt down.", "四支油壓缸直立在下層甲板和上層甲板之間，兩端用銷軸連接。伸出時把甲板升起，縮回時讓後端往下傾斜。"],
+        ["Four hydraulic cylinders stand between the lower deck and the upper deck on pinned eyes. Extending them raises the deck, and retracting them lets the rear tilt down.", "四支油壓缸直立在下層甲板和上層甲板之間，兩端用銷軸連接。伸出時把甲板升起，縮回時讓後端往下傾斜。"]
+      ]
+    ),
+    loadingRamps: P("#94a3b8",
+      ["Loading Ramps", "裝車跳板", "Ramp Pemuatan", "積み込みランプ", "Rampes de chargement"],
+      ["Two loading ramps with cross treads hinge on pins at the rear of the lower deck. Small hydraulic cylinders fold them up for travel and lower them to the ground for loading.", "兩片有防滑橫條的裝車跳板，用銷軸鉸接在下層甲板後方。小型油壓缸在行駛時把它們收起，裝車時把它們放到地面。", "Dua ramp pemuatan dengan palang pijakan berengsel pada pin di belakang dek bawah. Silinder hidrolik kecil melipatnya ke atas saat berjalan dan menurunkannya ke tanah saat memuat.", "滑り止めの横桟が付いた2枚の積み込みランプが、下段デッキ後部のピンでヒンジ留めされています。小型の油圧シリンダーが走行時には立てて収納し、積み込み時には地面まで下ろします。", "Deux rampes de chargement à traverses antidérapantes sont articulées sur des axes à l'arrière du pont inférieur. De petits vérins hydrauliques les replient pour le trajet et les abaissent au sol pour le chargement."],
+      [
+        ["Two loading ramps with cross treads hinge on pins at the rear of the lower deck. Small hydraulic cylinders fold them up for travel and lower them to the ground for loading.", "兩片有防滑橫條的裝車跳板，用銷軸鉸接在下層甲板後方。小型油壓缸在行駛時把它們收起，裝車時把它們放到地面。"],
+        ["Two loading ramps with cross treads hinge on pins at the rear of the lower deck. Small hydraulic cylinders fold them up for travel and lower them to the ground for loading.", "兩片有防滑橫條的裝車跳板，用銷軸鉸接在下層甲板後方。小型油壓缸在行駛時把它們收起，裝車時把它們放到地面。"]
+      ]
+    ),
+    wheelChocks: P("#f2b705",
+      ["Wheel Chocks", "輪擋", "Ganjal Roda", "輪止め", "Cales de roue"],
+      ["Yellow wedge-shaped chocks sit in front of and behind the tyres and hook into the deck plate, stopping the cars from rolling.", "黃色楔形輪擋放在輪胎前後，鉤在甲板鋼板上，防止汽車滾動。", "Ganjal berbentuk baji berwarna kuning berada di depan dan di belakang ban dan terkait pada pelat dek, mencegah mobil menggelinding.", "黄色い楔形の輪止めがタイヤの前後に置かれ、デッキの板に引っ掛かって車の転がりを防ぎます。", "Des cales jaunes en forme de coin sont placées devant et derrière les pneus et s'accrochent à la tôle du pont, empêchant les voitures de rouler."],
+      [
+        ["Yellow wedge-shaped chocks sit in front of and behind the tyres and hook into the deck plate, stopping the cars from rolling.", "黃色楔形輪擋放在輪胎前後，鉤在甲板鋼板上，防止汽車滾動。"],
+        ["Yellow wedge-shaped chocks sit in front of and behind the tyres and hook into the deck plate, stopping the cars from rolling.", "黃色楔形輪擋放在輪胎前後，鉤在甲板鋼板上，防止汽車滾動。"]
+      ]
+    ),
+    tieDownStraps: P("#ea580c",
+      ["Tie-Down Straps", "固定綁帶", "Tali Pengikat", "固定ベルト", "Sangles d'arrimage"],
+      ["Orange straps pass over each tyre and are tightened with a ratchet, pulling the car down onto the deck so it cannot bounce.", "橘色綁帶跨過每個輪胎，用棘輪拉緊，把汽車往甲板上壓，讓它不會彈跳。", "Tali oranye melewati setiap ban dan dikencangkan dengan ratchet, menarik mobil ke dek sehingga tidak memantul.", "オレンジ色のベルトが各タイヤの上を通り、ラチェットで締め付けられ、車をデッキに押し付けて跳ねないようにします。", "Des sangles orange passent sur chaque pneu et sont serrées avec un cliquet, plaquant la voiture sur le pont pour qu'elle ne rebondisse pas."],
+      [
+        ["Orange straps pass over each tyre and are tightened with a ratchet, pulling the car down onto the deck so it cannot bounce.", "橘色綁帶跨過每個輪胎，用棘輪拉緊，把汽車往甲板上壓，讓它不會彈跳。"],
+        ["Orange straps pass over each tyre and are tightened with a ratchet, pulling the car down onto the deck so it cannot bounce.", "橘色綁帶跨過每個輪胎，用棘輪拉緊，把汽車往甲板上壓，讓它不會彈跳。"]
+      ]
+    ),
+    loadedCars: P("#dc2626",
+      ["Loaded Cars", "載運的汽車", "Mobil yang Dimuat", "積載された車", "Voitures chargées"],
+      ["Several cars stand on the decks: two on the lower deck, two on the upper deck and one above the cab. One more car drives up the ramps during loading.", "甲板上停著好幾輛汽車：下層甲板兩輛、上層甲板兩輛、駕駛室上方一輛。裝車時還有一輛沿著跳板開上來。", "Beberapa mobil berdiri di dek: dua di dek bawah, dua di dek atas, dan satu di atas kabin. Satu mobil lagi naik melalui ramp saat pemuatan.", "デッキには数台の車が載っています。下段デッキに2台、上段デッキに2台、キャブ上に1台です。積み込み時にはもう1台がランプを上がってきます。", "Plusieurs voitures se trouvent sur les ponts : deux sur le pont inférieur, deux sur le pont supérieur et une au-dessus de la cabine. Une autre voiture monte par les rampes pendant le chargement."],
+      [
+        ["Several cars stand on the decks: two on the lower deck, two on the upper deck and one above the cab. One more car drives up the ramps during loading.", "甲板上停著好幾輛汽車：下層甲板兩輛、上層甲板兩輛、駕駛室上方一輛。裝車時還有一輛沿著跳板開上來。"],
+        ["Several cars stand on the decks: two on the lower deck, two on the upper deck and one above the cab. One more car drives up the ramps during loading.", "甲板上停著好幾輛汽車：下層甲板兩輛、上層甲板兩輛、駕駛室上方一輛。裝車時還有一輛沿著跳板開上來。"]
+      ]
+    ),
+  },
+};

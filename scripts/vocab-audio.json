@@ -13933,5 +13933,80 @@
   "file": "recovery-ex2.mp3",
   "text": "Data recovery can restore files from a damaged disk.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "transporter-word.mp3",
+  "text": "transporter",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transporter-ex1.mp3",
+  "text": "The car transporter delivered eight new cars to the dealer.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transporter-ex2.mp3",
+  "text": "A heavy transporter carried the bridge sections to the site.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "swivel-word.mp3",
+  "text": "swivel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "swivel-ex1.mp3",
+  "text": "The trailer can swivel on the fifth wheel when the truck turns.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "swivel-ex2.mp3",
+  "text": "The office chair swivels so you can face any direction.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stanchion-word.mp3",
+  "text": "stanchion",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stanchion-ex1.mp3",
+  "text": "Steel stanchions guide the upper deck as it tilts.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stanchion-ex2.mp3",
+  "text": "Passengers held the stanchions on the crowded train.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "chock-word.mp3",
+  "text": "chock",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chock-ex1.mp3",
+  "text": "The driver put a chock behind each wheel of the loaded car.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chock-ex2.mp3",
+  "text": "Ground crew place chocks under the wheels of a parked aircraft.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "trailer-word.mp3",
+  "text": "trailer",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trailer-ex1.mp3",
+  "text": "The semi-trailer has two decks for carrying cars.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "trailer-ex2.mp3",
+  "text": "The tractor pulled a long trailer loaded with timber.",
+  "voice": "en-US-GuyNeural"
  }
 ]

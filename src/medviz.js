@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -10642,3 +10642,91 @@ function paintTowTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintTowTruck.cols = [0.40, 0.32, 0.28];
 export const makeTowTruckHud = () => makeHud("towTruck", "tow-hud", "🛻", "Hide / show diagram", paintTowTruck);
+
+export const CARRIER_T = 36;
+export const CARRIER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function carrierState(t) {
+  const tc = ((t % CARRIER_T) + CARRIER_T) % CARRIER_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const ramp = ph === 1 ? sm(0.1, 0.9, u) : ph >= 2 && ph <= 4 ? 1 : ph === 5 ? 1 - sm(0.45, 0.95, u) : 0;
+  const unlock = ph === 2 ? sm(0.0, 0.2, u) : ph === 3 || ph === 4 ? 1 : ph === 5 ? 1 - sm(0.3, 0.45, u) : 0;
+  const tilt = ph === 2 ? sm(0.15, 0.95, u) : ph === 3 || ph === 4 ? 1 : ph === 5 ? 1 - sm(0.0, 0.4, u) : 0;
+  const drive = ph === 3 ? sm(0.05, 0.95, u) : ph > 3 ? 1 : 0;
+  const secure = ph === 4 ? sm(0.1, 0.9, u) : ph > 4 ? 1 : 0;
+  return { tc, ph, u, ramp, unlock, tilt, drive, secure };
+}
+const CARRIER_TXT = {
+  "zh-TW": { t0: "側視：雙層甲板與跳板", t1: "上層甲板傾角", s0: "雙層載車", s1: "後跳板放下", s2: "上層甲板傾斜", s3: "車輛駛上甲板", s4: "輪擋與綁帶固定", s5: "甲板回平、跳板收起" },
+  en: { t0: "Side View · Decks & Ramps", t1: "Upper Deck Tilt", s0: "TWO DECKS", s1: "RAMPS DOWN", s2: "DECK TILTS", s3: "CAR DRIVES UP", s4: "CHOCKS & STRAPS", s5: "LEVEL & STOW" },
+  id: { t0: "Tampak Samping · Dek & Ramp", t1: "Kemiringan Dek Atas", s0: "DUA DEK", s1: "RAMP TURUN", s2: "DEK MIRING", s3: "MOBIL NAIK", s4: "GANJAL & TALI", s5: "RATA & DISIMPAN" },
+  ja: { t0: "側面図・デッキとランプ", t1: "上段デッキの傾き", s0: "2段デッキ", s1: "後部ランプ降下", s2: "上段デッキ傾斜", s3: "車が乗り込む", s4: "輪止めとベルト", s5: "水平に戻し収納" },
+  fr: { t0: "Vue de côté · Ponts & rampes", t1: "Inclinaison du pont supérieur", s0: "DEUX PONTS", s1: "RAMPES BAISSÉES", s2: "PONT INCLINÉ", s3: "VOITURE MONTE", s4: "CALES & SANGLES", s5: "À PLAT & RANGÉ" },
+};
+function paintCarCarrier(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = CARRIER_TXT[lg] || CARRIER_TXT.en, S = carrierState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1 && st <= 4, T.t0, fs);
+  frame(1, st === 2 || st === 5, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+  {
+    const [a, b] = cols[0], w = b - a - 12, gy = H - 22;
+    const sc = Math.min(w / 230, (H - 50) / 80);
+    const cx = a + (b - a) * 0.5 + 20 * sc;
+    g.fillStyle = "#9ca3af"; g.fillRect(a + 6, gy, w, 3);
+    const X = (m) => cx + m * 10 * sc, Y = (m) => gy - m * 10 * sc;
+    // tractor cab
+    g.fillStyle = "#f8fafc"; g.fillRect(X(6.6), Y(2.7), 1.9 * 10 * sc, 1.7 * 10 * sc);
+    g.strokeStyle = "#64748b"; g.strokeRect(X(6.6), Y(2.7), 1.9 * 10 * sc, 1.7 * 10 * sc);
+    g.fillStyle = "#bae6fd"; g.fillRect(X(8.1), Y(2.5), 0.3 * 10 * sc, 0.8 * 10 * sc);
+    // over-cab deck
+    g.fillStyle = "#64748b"; g.fillRect(X(6.4), Y(3.34), 2.9 * 10 * sc, 0.08 * 10 * sc);
+    // lower deck
+    g.fillRect(X(-7.2), Y(1.14), 11.4 * 10 * sc, 0.08 * 10 * sc);
+    for (const x of [7.55, 3.55, -5.3, -6.5]) { g.fillStyle = "#27272a"; g.beginPath(); g.arc(X(x), Y(0.48), 0.48 * 10 * sc, 0, Math.PI * 2); g.fill(); }
+    // posts
+    g.fillStyle = "#334155"; for (const x of [-6.9, -3.4, 0.2, 3.1]) g.fillRect(X(x) - 1, Y(3.6), 2, (3.6 - 1.0) * 10 * sc);
+    // upper deck tilted about x=3.1
+    const th = 0.19 * S.tilt;
+    g.save(); g.translate(X(3.1), Y(3.3)); g.rotate(th);
+    g.fillStyle = "#475569"; g.fillRect(-10.3 * 10 * sc, -0.04 * 10 * sc, 13.5 * 10 * sc, 0.08 * 10 * sc);
+    g.fillStyle = "#16a34a"; g.fillRect((-4.6 - 2.1) * 10 * sc, -1.4 * 10 * sc, 4.2 * 10 * sc, 1.3 * 10 * sc);
+    g.fillStyle = "#f59e0b"; g.fillRect((0.4 - 2.1) * 10 * sc, -1.4 * 10 * sc, 4.2 * 10 * sc, 1.3 * 10 * sc);
+    g.restore();
+    g.fillStyle = "#7c3aed"; g.fillRect(X(7.85 - 2.1), Y(3.34 + 1.4), 4.2 * 10 * sc, 1.3 * 10 * sc);
+    g.fillStyle = "#dc2626"; g.fillRect(X(-4.6 - 2.1), Y(1.14 + 1.4), 4.2 * 10 * sc, 1.3 * 10 * sc);
+    g.fillStyle = "#0ea5e9"; g.fillRect(X(0.4 - 2.1), Y(1.14 + 1.4), 4.2 * 10 * sc, 1.3 * 10 * sc);
+    // ramps
+    const down = -Math.asin(1.12 / 2.6);
+    const ra = 1.45 * (1 - S.ramp) + down * S.ramp;
+    g.save(); g.translate(X(-7.2), Y(1.12)); g.rotate(ra);
+    g.fillStyle = "#94a3b8"; g.fillRect(-2.6 * 10 * sc, -0.03 * 10 * sc, 2.6 * 10 * sc, 0.06 * 10 * sc);
+    g.restore();
+    // loading car
+    const u = S.drive;
+    let lx = -10.3, ly = 0.0;
+    if (u > 0 && u < 0.5) { const k = u / 0.5; lx = -10.3 + 3.1 * k; ly = 1.14 * k; }
+    else if (u >= 0.5) { const k = (u - 0.5) / 0.5; lx = -7.2 + 2.6 * k; ly = 1.14 + (3.34 - 2.6 * Math.sin(0.19) * 0 - 1.14) * k * 0 + (1.3) * k; }
+    if (u < 1) { g.fillStyle = "#e2e8f0"; g.fillRect(X(lx - 2.1), Y(ly + 1.4), 4.2 * 10 * sc, 1.3 * 10 * sc); g.strokeStyle = "#475569"; g.strokeRect(X(lx - 2.1), Y(ly + 1.4), 4.2 * 10 * sc, 1.3 * 10 * sc); }
+    fit(Math.round(S.tilt * 11) + "°", X(-2), H - 6, w, fs2, true, "center", "#b45309");
+  }
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = 26, bot = H - 20, h = Math.max(24, bot - top);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const X = (t) => x0 + (t / 36) * w;
+    g.strokeStyle = "#16a34a"; g.lineWidth = 1.6; g.beginPath();
+    for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - carrierState(t).tilt * 0.8 * h - 2; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+    g.stroke();
+    g.strokeStyle = "#0284c7"; g.lineWidth = 1.2; g.beginPath();
+    for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - carrierState(t).ramp * 0.6 * h - 2; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+    g.stroke();
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(S.tc), top); g.lineTo(X(S.tc), bot); g.stroke();
+    fit(Math.round(S.tilt * 11) + "°", x0, H - 6, w * 0.48, fs2, true, "left", "#16a34a");
+    fit(Math.round(S.ramp * 100) + " %", x0 + w, H - 6, w * 0.5, fs2, true, "right", "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#f59e0b", "#0284c7", "#16a34a", "#ea580c", "#0ea5e9", "#dc2626"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintCarCarrier.cols = [0.40, 0.32, 0.28];
+export const makeCarCarrierHud = () => makeHud("carCarrier", "carrier-hud", "🚛", "Hide / show diagram", paintCarCarrier);
