@@ -27,7 +27,7 @@ const fadeLb40 = (arr, ph) => arr.forEach((l, i) => {
   else l.material.opacity = 0;
 });
 const _lv = new THREE.Vector3(), _lr = new THREE.Vector3(), _lu = new THREE.Vector3();
-function fitLabels40(arr, ph, minDeskH = 0) {
+function fitLabels40(arr, ph, minDeskH = 0, pinDeskTop = false) {
   const cam = LABEL_CAM.cam;
   if (!cam || typeof window === "undefined") return;
   const W = window.innerWidth, H = window.innerHeight, mob = W <= 860;
@@ -84,6 +84,7 @@ function fitLabels40(arr, ph, minDeskH = 0) {
     if (sx + hw / wppE > x1) dx = x1 - (sx + hw / wppE);
     if (sy - hh / wppE < y0) dy = (sy - hh / wppE) - y0;
     if (sy + hh / wppE > y1) dy = (sy + hh / wppE) - y1;
+    if (!mob && pinDeskTop) { const mb = document.getElementById("mechbar"); const top = mb && mb.getBoundingClientRect().height > 0 ? mb.getBoundingClientRect().bottom + 6 : y0; dy = (sy - hh / wppE) - top; }
     const wppUse = wppE;
     if (dx || dy) {
       const wp = l.parent;
@@ -6547,7 +6548,10 @@ export function buildRescueTruck() {
   // 5. Compartment Equipment Body (equipmentBody)
   const bodyG = reg("equipmentBody");
   // Main structural box with recessed side bays (core inner wall + top + bottom + pillars)
-  B(bodyG, 3.88, 1.98, 1.36, M.dark, -0.78, 2.00, 0);  // dark inner compartment core
+  B(bodyG, 1.34, 1.98, 1.36, M.dark, -2.05, 2.00, 0);  // dark inner compartment core
+  B(bodyG, 1.34, 1.98, 1.36, M.dark, 0.49, 2.00, 0);
+  B(bodyG, 1.20, 1.04, 1.36, M.dark, -0.78, 1.53, 0);
+  B(bodyG, 1.20, 0.94, 1.07, M.dark, -0.78, 2.52, -0.145); // recessed upper middle bay stores the spreader behind the shutter
   B(bodyG, 3.92, 0.22, 2.26, M.red, -0.78, 2.90, 0);   // roof fascia
   B(bodyG, 3.90, 0.08, 2.22, M.alu, -0.78, 3.03, 0);   // diamond-plate roof walkway
   B(bodyG, 3.92, 0.28, 2.26, M.red, -0.78, 1.14, 0);   // lower skirt
@@ -6634,7 +6638,7 @@ export function buildRescueTruck() {
   // 9. Hydraulic Spreader & Cutter — Jaws of Life (rescueTools)
   const toolG = reg("rescueTools");
   const spreaderBase = new THREE.Group();
-  spreaderBase.position.set(-0.78, 2.26, 0.82);
+  spreaderBase.position.set(-0.78, 2.26, 0.59);
   toolG.add(spreaderBase);
   // Central hydraulic cylinder body + D-handle
   C(spreaderBase, 0.11, 0.11, 0.48, M.orange, 0, 0, 0.10, Math.PI / 2);
@@ -6734,7 +6738,7 @@ export function buildRescueTruck() {
   LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
   const hud = makeRescueTruckHud();
 
-  const CAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.24, 0], 0.90, [0.56, 0.36, 1.0]]);
+  const CAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.50, 0], 0.90, [0.56, 0.36, 1.0]]);
   const MCAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.32, 0], 0.62, [0.56, 0.36, 1.0]]);
 
   return {
@@ -6773,14 +6777,14 @@ export function buildRescueTruck() {
       // 6. Power unit + hydraulic spreader slide out & jaws open/close
       pwrSlide.position.z = 0.38 * S.tray;
       reelDrum.rotation.x = S.tool * 4.0;
-      spreaderBase.position.z = 0.82 + 0.72 * S.tool;
+      spreaderBase.position.z = 0.59 + 0.95 * S.tool;
       spreaderBase.position.y = 2.26 - 0.14 * S.tool;
       const jawAng = 0.08 + 0.42 * S.jaw;
       jawL.rotation.y = -jawAng;
       jawR.rotation.y = jawAng;
       // Hose from reel to spreader
       const hA = new THREE.Vector3(-0.54, 1.78, 0.80 + 0.38 * S.tray);
-      const hB = new THREE.Vector3(-0.78, 2.26 - 0.14 * S.tool, 0.82 + 0.72 * S.tool);
+      const hB = new THREE.Vector3(-0.78, 2.26 - 0.14 * S.tool, spreaderBase.position.z);
       const hv = hB.clone().sub(hA); const hL = Math.max(0.05, hv.length());
       toolHose.scale.set(1, hL, 1); toolHose.position.copy(hA).addScaledVector(hv, 0.5);
       toolHose.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hv.normalize());
@@ -6803,7 +6807,7 @@ export function buildRescueTruck() {
       winHook.position.set(3.94 + wLen + 0.06, 0.96, 0);
 
       fadeLb40(LABELS, S.ph);
-      fitLabels40(LABELS, S.ph, 42);
+      fitLabels40(LABELS, S.ph, 42, !!document.getElementById("step-cap") && !document.getElementById("step-cap").hidden);
       hud.draw(p);
     },
   };

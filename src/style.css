@@ -483,3 +483,10 @@ body.ih-drag #info{transition:none}
   body:has(#info:not([hidden])) #stepbar{width:calc(100vw - 24px)}
   body:has(#info:not([hidden])) #step-cap{width:100%}
 }
+
+/* v98.1: leave room for the raised rescue-truck floodlight below desktop step labels */
+@media (min-width:861px){
+  #stepbar:has(.rescue-hud):has(#step-cap:not([hidden])){gap:3px}
+  #stepbar:has(.rescue-hud):has(#step-cap:not([hidden])) .rescue-hud:not(.min){height:148px}
+  #stepbar:has(.rescue-hud) #step-cap:not([hidden]){padding-top:5px;padding-bottom:5px}
+}
