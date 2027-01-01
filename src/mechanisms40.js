@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud } from "./medviz.js";
+import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -1310,6 +1310,374 @@ export function buildTruckCrane() {
       // 7. Auto-sized 3D step labels cleanly above boom tip
       const topY = Math.max(0.54, SLEW_Y + tipY + 0.09);
       LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = topY; });
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph);
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// v85: Ready-Mix Concrete Mixer Truck (水泥車 / 預拌混凝土車) — 12 clickable parts
+// ═══════════════════════════════════════════════════════════════════════════
+export function buildMixerTruck() {
+  const K = new Kit();
+  const rootG = K.root;
+  const PI = Math.PI;
+  const P = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.42, roughness: 0.40, ...o });
+  const MMat = {
+    white:   P(0xf1f5f9, { metalness: 0.18, roughness: 0.34 }),
+    blue:    P(0x0ea5e9, { metalness: 0.28, roughness: 0.34 }),
+    blueDk:  P(0x0284c7, { metalness: 0.42, roughness: 0.32 }),
+    sky:     P(0x38bdf8, { metalness: 0.32, roughness: 0.30 }),
+    dark:    P(0x1e293b, { metalness: 0.58, roughness: 0.44 }),
+    slate:   P(0x475569, { metalness: 0.60, roughness: 0.40 }),
+    orange:  P(0xf97316, { metalness: 0.30, roughness: 0.36 }),
+    amber:   P(0xf59e0b, { metalness: 0.32, roughness: 0.36 }),
+    yellow:  P(0xeab308, { metalness: 0.28, roughness: 0.36 }),
+    chrome:  P(0xe2e8f0, { metalness: 0.88, roughness: 0.16 }),
+    tire:    P(0x18181b, { metalness: 0.08, roughness: 0.88 }),
+    rim:     P(0xcbd5e1, { metalness: 0.62, roughness: 0.30 }),
+    glass:   P(0x38bdf8, { metalness: 0.20, roughness: 0.12, transparent: true, opacity: 0.52 }),
+    conc:    P(0x94a3b8, { metalness: 0.06, roughness: 0.88 }),
+    concDk:  P(0x64748b, { metalness: 0.06, roughness: 0.90 }),
+    water:   P(0x38bdf8, { emissive: 0x0ea5e9, emissiveIntensity: 0.35, transparent: true, opacity: 0.82 }),
+    red:     P(0xef4444, { metalness: 0.30, roughness: 0.38 }),
+    light:   P(0xfef08a, { emissive: 0xfde047, emissiveIntensity: 0.45, roughness: 0.2 }),
+  };
+
+  // Floor reference ring
+  const floorRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.74, 0.76, 60),
+    new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.20, side: THREE.DoubleSide })
+  );
+  floorRing.rotation.x = -PI / 2; floorRing.position.y = 0.002;
+  rootG.add(floorRing);
+
+  const unitCyl = cyl(1, 1, 14);
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vDir = new THREE.Vector3(), vMid = new THREE.Vector3();
+  const upY = new THREE.Vector3(0, 1, 0);
+  function placeSpan(mesh, a, b, fixedLen = null) {
+    vDir.subVectors(b, a);
+    const L = fixedLen != null ? fixedLen : vDir.length();
+    if (L < 1e-5) return;
+    vDir.normalize();
+    if (fixedLen != null) vMid.copy(a).addScaledVector(vDir, L * 0.5);
+    else vMid.addVectors(a, b).multiplyScalar(0.5);
+    mesh.position.copy(vMid);
+    mesh.quaternion.setFromUnitVectors(upY, vDir);
+    mesh.scale.y = L;
+  }
+  function mkSpanCyl(parent, partId, r, mat) {
+    const m = addM(parent, K, partId, unitCyl, mat);
+    m.scale.set(r, 1, r);
+    return m;
+  }
+
+  // ── 1. 4-Axle Truck Chassis & Subframe ──
+  const chG = K.group("chassis"); rootG.add(chG);
+  for (const s of [-1, 1]) {
+    addM(chG, K, "chassis", box(0.88, 0.048, 0.030), MMat.dark, [0.00, 0.132, s * 0.095]); // main frame rails
+    addM(chG, K, "chassis", box(0.66, 0.028, 0.032), MMat.slate, [0.10, 0.168, s * 0.095]); // mixer subframe rails
+    // Rear tandem fender & mudflaps
+    addM(chG, K, "chassis", box(0.32, 0.016, 0.075), MMat.slate, [0.22, 0.195, s * 0.155]);
+    addM(chG, K, "chassis", box(0.010, 0.08, 0.068), MMat.dark, [0.38, 0.145, s * 0.155]);
+  }
+  for (const cx of [-0.36, -0.10, 0.18, 0.40]) {
+    addM(chG, K, "chassis", box(0.034, 0.040, 0.20), MMat.dark, [cx, 0.132, 0]);
+  }
+  addM(chG, K, "chassis", box(0.030, 0.044, 0.28), MMat.dark, [0.435, 0.125, 0]); // rear bumper
+
+  // ── 2. Forward-Control Truck Cab ──
+  const cabG = K.group("cab"); rootG.add(cabG);
+  addM(cabG, K, "cab", box(0.20, 0.23, 0.25), MMat.white, [-0.35, 0.275, 0]);
+  addM(cabG, K, "cab", box(0.204, 0.065, 0.254), MMat.blue, [-0.35, 0.205, 0]); // blue stripe band
+  addM(cabG, K, "cab", box(0.012, 0.095, 0.22), MMat.glass, [-0.452, 0.315, 0]); // windshield
+  addM(cabG, K, "cab", box(0.012, 0.055, 0.17), MMat.dark, [-0.452, 0.215, 0]); // grille
+  addM(cabG, K, "cab", box(0.030, 0.042, 0.265), MMat.dark, [-0.455, 0.148, 0]); // front bumper
+  for (const s of [-1, 1]) {
+    addM(cabG, K, "cab", box(0.010, 0.022, 0.034), MMat.light, [-0.458, 0.185, s * 0.09]); // headlights
+    addM(cabG, K, "cab", box(0.014, 0.065, 0.012), MMat.dark, [-0.42, 0.32, s * 0.145]); // mirrors
+    addM(cabG, K, "cab", box(0.11, 0.08, 0.010), MMat.glass, [-0.35, 0.315, s * 0.128]); // side windows
+  }
+
+  // ── 3. Four-Axle Road Wheels & Bogies ──
+  const whG = K.group("wheels"); rootG.add(whG);
+  for (const wx of [-0.33, -0.17, 0.15, 0.29]) {
+    addM(whG, K, "wheels", cyl(0.018, 0.31, 10), MMat.dark, [wx, 0.088, 0], [PI / 2, 0, 0]);
+    for (const s of [-1, 1]) {
+      addM(whG, K, "wheels", cyl(0.086, 0.052, 20), MMat.tire, [wx, 0.088, s * 0.158], [PI / 2, 0, 0]);
+      addM(whG, K, "wheels", cyl(0.046, 0.056, 16), MMat.rim, [wx, 0.088, s * 0.158], [PI / 2, 0, 0]);
+      addM(whG, K, "wheels", cyl(0.018, 0.062, 10), MMat.dark, [wx, 0.088, s * 0.158], [PI / 2, 0, 0]);
+    }
+  }
+
+  // ── 4. PTO, Hydraulic Pump, Hydraulic Motor & Planetary Gearbox ──
+  const hdG = K.group("hydDrive"); rootG.add(hdG);
+  // PTO + variable-displacement hydraulic pump on chassis side
+  addM(hdG, K, "hydDrive", box(0.085, 0.065, 0.070), MMat.blueDk, [-0.21, 0.135, 0.125]);
+  addM(hdG, K, "hydDrive", cyl(0.026, 0.095, 14), MMat.blue, [-0.15, 0.135, 0.125], [0, 0, PI / 2]);
+  // High-pressure hydraulic hoses up to motor
+  addM(hdG, K, "hydDrive", cyl(0.008, 0.15, 8), MMat.dark, [-0.17, 0.20, 0.09], [0.35, 0, 0.15]);
+  addM(hdG, K, "hydDrive", cyl(0.008, 0.15, 8), MMat.red, [-0.19, 0.20, 0.09], [0.35, 0, -0.10]);
+  // Hydraulic motor + front planetary gearbox driving drum nose (tilted at +14 deg = 0.24 rad)
+  const gboxG = new THREE.Group(); gboxG.position.set(-0.175, 0.265, 0); gboxG.rotation.z = 0.24; hdG.add(gboxG);
+  addM(gboxG, K, "hydDrive", cyl(0.036, 0.085, 16), MMat.blue, [-0.055, 0, 0], [0, 0, PI / 2]); // hydraulic motor
+  addM(gboxG, K, "hydDrive", cyl(0.062, 0.075, 18), MMat.blueDk, [0.015, 0, 0], [0, 0, PI / 2]); // planetary gearbox housing
+
+  // ── 5. Front Support Pedestal & Rear Support Rollers ──
+  const pedG = K.group("pedestal"); rootG.add(pedG);
+  // Front welded steel A-frame pedestal supporting gearbox & water tank
+  for (const s of [-1, 1]) {
+    addM(pedG, K, "pedestal", box(0.055, 0.26, 0.032), MMat.slate, [-0.19, 0.295, s * 0.095], [0, 0, -0.10]);
+  }
+  addM(pedG, K, "pedestal", box(0.075, 0.036, 0.23), MMat.dark, [-0.19, 0.415, 0]); // top pedestal crossbeam
+  // Rear steel support cradle + twin forged steel support rollers under drum track ring
+  for (const s of [-1, 1]) {
+    addM(pedG, K, "pedestal", box(0.065, 0.17, 0.036), MMat.slate, [0.275, 0.255, s * 0.105]);
+    const roller = addM(pedG, K, "pedestal", cyl(0.036, 0.044, 16), MMat.chrome, [0.275, 0.295, s * 0.115], [0, 0, PI / 2 + 0.24]);
+    addM(pedG, K, "pedestal", cyl(0.014, 0.062, 10), MMat.dark, [0.275, 0.295, s * 0.115], [0, 0, PI / 2 + 0.24]);
+  }
+  addM(pedG, K, "pedestal", box(0.075, 0.030, 0.24), MMat.dark, [0.275, 0.18, 0]);
+
+  // ── 6. Pear-Shaped Rotating Mixing Drum (Tilted +14 deg with Cutaway Window) ──
+  const drumPivot = new THREE.Group();
+  drumPivot.position.set(-0.145, 0.272, 0);
+  drumPivot.rotation.z = 0.24; // ~13.8 deg upward toward rear mouth
+  rootG.add(drumPivot);
+
+  const drumG = K.group("drum"); drumPivot.add(drumG);
+  const drumSpin = new THREE.Group(); drumG.add(drumSpin);
+  const OPEN = PI * 1.38; // cutaway arc leaving ~112 deg open on viewer side (+Z) to see spiral fins & concrete!
+  // Front nose cone (x: 0..0.14)
+  const frontCone = new THREE.CylinderGeometry(0.165, 0.072, 0.145, 24, 1, false, 0.85, OPEN);
+  addM(drumSpin, K, "drum", frontCone, MMat.white, [0.072, 0, 0], [0, 0, -PI / 2]);
+  // Cylindrical belly (x: 0.145..0.345)
+  const bellyGeo = new THREE.CylinderGeometry(0.165, 0.165, 0.20, 24, 1, true, 0.85, OPEN);
+  const bellyMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.18, roughness: 0.34, side: THREE.DoubleSide });
+  addM(drumSpin, K, "drum", bellyGeo, bellyMat, [0.245, 0, 0], [0, 0, -PI / 2]);
+  // Blue safety stripe band around belly
+  const stripeGeo = new THREE.CylinderGeometry(0.169, 0.169, 0.045, 24, 1, true, 0.85, OPEN);
+  addM(drumSpin, K, "drum", stripeGeo, MMat.blue, [0.245, 0, 0], [0, 0, -PI / 2]);
+  // Tapered rear discharge cone (x: 0.345..0.555)
+  const rearCone = new THREE.CylinderGeometry(0.095, 0.165, 0.21, 24, 1, true, 0.85, OPEN);
+  addM(drumSpin, K, "drum", rearCone, bellyMat, [0.450, 0, 0], [0, 0, -PI / 2]);
+  // Welded steel roller track ring riding directly on rear support rollers!
+  addM(drumSpin, K, "drum", new THREE.TorusGeometry(0.145, 0.012, 10, 28), MMat.dark, [0.425, 0, 0], [0, PI / 2, 0]);
+  // Rear discharge mouth collar
+  addM(drumSpin, K, "drum", new THREE.TorusGeometry(0.095, 0.009, 10, 24), MMat.slate, [0.555, 0, 0], [0, PI / 2, 0]);
+
+  // ── 7. Twin Helical (Archimedean Spiral) Mixing Fins (Clearly Visible in Cutaway!) ──
+  const finG = K.group("spiralFins"); drumPivot.add(finG);
+  const finSpin = new THREE.Group(); finG.add(finSpin);
+  for (let start = 0; start < 2; start++) {
+    const N = 26;
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1); // 0 = front nose, 1 = rear mouth
+      const x = 0.06 + u * 0.48;
+      const rOuter = u < 0.22 ? 0.085 + (u / 0.22) * 0.072 : u < 0.62 ? 0.155 : 0.155 - ((u - 0.62) / 0.38) * 0.065;
+      const rMid = rOuter - 0.026;
+      const ang = start * PI + u * TAU * 2.15;
+      addM(finSpin, K, "spiralFins", box(0.012, 0.052, 0.046), start === 0 ? MMat.blueDk : MMat.orange, [
+        x, Math.cos(ang) * rMid, Math.sin(ang) * rMid
+      ], [ang, 0.42, 0]);
+    }
+  }
+  // Animated concrete mix clumps inside the drum (visibly move inward during forward & outward during reverse!)
+  const mixClumps = [];
+  for (let i = 0; i < 10; i++) {
+    const cl = addM(drumPivot, K, "spiralFins", box(0.058, 0.046, 0.062), i % 2 ? MMat.conc : MMat.concDk, [0.18, -0.08, 0]);
+    mixClumps.push(cl);
+  }
+
+  // ── 8. Pressurized Water Tank & Delivery Pipe ──
+  const wtG = K.group("waterTank"); rootG.add(wtG);
+  addM(wtG, K, "waterTank", cyl(0.062, 0.26, 18), MMat.sky, [-0.19, 0.475, 0], [PI / 2, 0, 0]);
+  addM(wtG, K, "waterTank", cyl(0.018, 0.032, 10), MMat.dark, [-0.19, 0.545, 0]); // pressure cap
+  // Overhead steel water delivery pipe running back to charging hopper
+  addM(wtG, K, "waterTank", cyl(0.008, 0.60, 10), MMat.chrome, [0.11, 0.535, -0.09], [0, 0, PI / 2]);
+  addM(wtG, K, "waterTank", cyl(0.008, 0.09, 10), MMat.chrome, [0.41, 0.50, -0.09]);
+  // Animated water spray drops in Step 4
+  const waterDrops = [];
+  for (let i = 0; i < 5; i++) {
+    const wd = addM(wtG, K, "waterTank", cyl(0.008, 0.026, 8), MMat.water, [0.41, 0.45, -0.04]);
+    wd.visible = false;
+    waterDrops.push(wd);
+  }
+
+  // ── 9. Rear Charging Hopper (Loading Funnel) ──
+  const chHopG = K.group("chargeHopper"); rootG.add(chHopG);
+  addM(chHopG, K, "chargeHopper", new THREE.CylinderGeometry(0.095, 0.048, 0.13, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.32, roughness: 0.36, side: THREE.DoubleSide }), [0.435, 0.525, 0]);
+  addM(chHopG, K, "chargeHopper", box(0.06, 0.09, 0.08), MMat.amber, [0.405, 0.455, 0], [0, 0, 0.38]); // feed neck into drum
+  // Animated charging concrete drops in Step 1
+  const chargeDrops = [];
+  for (let i = 0; i < 4; i++) {
+    const cd = addM(chHopG, K, "chargeHopper", box(0.042, 0.036, 0.042), i % 2 ? MMat.conc : MMat.concDk, [0.435, 0.62, 0]);
+    cd.visible = false;
+    chargeDrops.push(cd);
+  }
+
+  // ── 10. Discharge Collection Hopper ──
+  const disHopG = K.group("dischargeHopper"); rootG.add(disHopG);
+  addM(disHopG, K, "dischargeHopper", box(0.11, 0.11, 0.15), MMat.slate, [0.435, 0.355, 0], [0, 0, -0.25]);
+  addM(disHopG, K, "dischargeHopper", box(0.09, 0.04, 0.13), MMat.dark, [0.445, 0.305, 0]);
+
+  // ── 11. Pivoting Swinging Chute, Extensions & Lift Cylinder ──
+  const chuteG = K.group("swingChute"); rootG.add(chuteG);
+  const chutePiv = new THREE.Group(); chutePiv.position.set(0.455, 0.295, 0); chuteG.add(chutePiv);
+  // Main curved steel discharge trough + clip-on extension chute
+  addM(chutePiv, K, "swingChute", box(0.28, 0.018, 0.095), MMat.orange, [0.135, -0.055, 0], [0, 0, -0.38]);
+  for (const s of [-1, 1]) {
+    addM(chutePiv, K, "swingChute", box(0.28, 0.044, 0.012), MMat.orange, [0.135, -0.038, s * 0.048], [0, 0, -0.38]);
+  }
+  // Clip-on extension chute attached at tip
+  addM(chutePiv, K, "swingChute", box(0.18, 0.016, 0.082), MMat.amber, [0.335, -0.135, 0], [0, 0, -0.38]);
+  // Spare extension chute stowed on chassis fender
+  addM(chuteG, K, "swingChute", box(0.20, 0.024, 0.072), MMat.amber, [0.22, 0.225, 0.175]);
+  // Hydraulic chute lift cylinder (dynamic via placeSpan)
+  const chuteCylBar = mkSpanCyl(chuteG, "swingChute", 0.014, MMat.blueDk);
+  const chuteCylRod = mkSpanCyl(chuteG, "swingChute", 0.008, MMat.chrome);
+  // Animated flowing concrete stream sliding down swinging chute in Step 6!
+  const pourDrops = [];
+  for (let i = 0; i < 6; i++) {
+    const pd = addM(chutePiv, K, "swingChute", box(0.046, 0.028, 0.058), i % 2 ? MMat.conc : MMat.concDk, [0.1, -0.02, 0]);
+    pd.visible = false;
+    pourDrops.push(pd);
+  }
+
+  // ── 12. Rear Control Levers, Access Ladder & Inspection Platform ──
+  const rcG = K.group("rearControls"); rootG.add(rcG);
+  // Steel access ladder on rear side
+  for (const dz of [-0.032, 0.032]) {
+    addM(rcG, K, "rearControls", cyl(0.007, 0.36, 8), MMat.yellow, [0.435, 0.33, 0.155 + dz]);
+  }
+  for (let i = 0; i < 5; i++) {
+    addM(rcG, K, "rearControls", cyl(0.005, 0.068, 8), MMat.yellow, [0.435, 0.19 + i * 0.068, 0.155], [PI / 2, 0, 0]);
+  }
+  // Upper inspection platform + safety railing beside charging hopper
+  addM(rcG, K, "rearControls", box(0.11, 0.014, 0.12), MMat.dark, [0.435, 0.505, 0.155]);
+  addM(rcG, K, "rearControls", box(0.11, 0.010, 0.010), MMat.yellow, [0.435, 0.585, 0.21]);
+  addM(rcG, K, "rearControls", cyl(0.006, 0.085, 8), MMat.yellow, [0.485, 0.545, 0.21]);
+  addM(rcG, K, "rearControls", cyl(0.006, 0.085, 8), MMat.yellow, [0.385, 0.545, 0.21]);
+  // Rear control box + animated direction/RPM lever
+  addM(rcG, K, "rearControls", box(0.055, 0.065, 0.055), MMat.dark, [0.425, 0.22, -0.15]);
+  const revLever = new THREE.Group(); revLever.position.set(0.425, 0.25, -0.15); rcG.add(revLever);
+  addM(revLever, K, "rearControls", cyl(0.006, 0.095, 8), MMat.chrome, [0, 0.048, 0]);
+  addM(revLever, K, "rearControls", new THREE.SphereGeometry(0.015, 10, 10), MMat.red, [0, 0.098, 0]);
+
+  // ── 3D Auto-Sized Step Labels ──
+  const lbG = new THREE.Group(); rootG.add(lbG);
+  const LABELS = [
+    mkLabel40(lbG, "1 · CONCRETE CHARGED INTO REAR HOPPER", "#22c55e", 0.02, 0.72, 0, 0.28),
+    mkLabel40(lbG, "2 · PTO → PUMP → MOTOR → GEARBOX", "#0ea5e9", 0.02, 0.72, 0, 0.28),
+    mkLabel40(lbG, "3 · FORWARD ROTATION: INWARD MIXING", "#f59e0b", 0.02, 0.72, 0, 0.28),
+    mkLabel40(lbG, "4 · WATER TANK ADDS WATER & RINSES", "#38bdf8", 0.02, 0.72, 0, 0.28),
+    mkLabel40(lbG, "5 · REVERSE ROTATION: SCREWS CONCRETE OUT", "#a855f7", 0.02, 0.72, 0, 0.28),
+    mkLabel40(lbG, "6 · DISCHARGE DOWN SWINGING CHUTE", "#ef4444", 0.02, 0.72, 0, 0.28),
+  ];
+
+  const hud = makeMixerHud();
+  const CAMS = [
+    [[0.04, 0.28, 0], 0.90, [0.55, 0.42, 0.98]], // Step 1: full truck + rear charging hopper
+    [[-0.02, 0.26, 0], 0.88, [-0.35, 0.38, 1.05]], // Step 2: PTO, pump, motor & gearbox side
+    [[0.04, 0.28, 0], 0.88, [0.22, 0.36, 1.08]], // Step 3: cutaway drum & spiral fins inward mix
+    [[0.02, 0.30, 0], 0.90, [0.35, 0.42, 1.02]], // Step 4: water tank & overhead pipe
+    [[0.06, 0.28, 0], 0.90, [0.42, 0.38, 1.02]], // Step 5: reverse rotation screwing concrete out
+    [[0.10, 0.26, 0], 0.94, [0.68, 0.38, 0.95]], // Step 6: swinging chute discharge framed
+  ];
+
+  let spinAng = 0, lastT = 0;
+
+  return {
+    K, deskLift: 0.05, deskZoom: 1.28, closeup: "spiralFins", closeDir: [0.25, 0.38, 1.05], steps: MIXER_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      chassis:         [0, -0.12, 0],
+      wheels:          [0, -0.18, 0.04],
+      cab:             [-0.18, 0.04, 0],
+      hydDrive:        [-0.10, 0.02, 0.14],
+      pedestal:        [0, -0.04, -0.12],
+      drum:            [0.02, 0.12, -0.04],
+      spiralFins:      [0.02, 0.12, 0.14],
+      waterTank:       [-0.10, 0.18, 0],
+      chargeHopper:    [0.14, 0.18, 0],
+      dischargeHopper: [0.14, 0.04, 0.08],
+      swingChute:      [0.24, -0.06, 0.06],
+      rearControls:    [0.16, 0.08, 0.14],
+    },
+    animate(t) {
+      const p = ((t % MIXER_T) + MIXER_T) % MIXER_T;
+      const S = mixerState(p);
+      const dt = Math.abs(t - lastT) < 0.25 ? Math.max(0.001, Math.abs(t - lastT)) : 0.016;
+      lastT = t;
+
+      // 1. Rotate drum & twin Archimedean spiral fins together (forward = +, reverse = -)
+      spinAng += (S.rpm / 60) * TAU * dt * 2.2;
+      drumSpin.rotation.x = spinAng;
+      finSpin.rotation.x = spinAng;
+
+      // 2. Concrete clumps inside drum visibly flow INWARD (-X) during forward and OUTWARD (+X) during reverse!
+      const flowDir = S.rpm >= 0 ? -1 : 1;
+      for (let i = 0; i < mixClumps.length; i++) {
+        const cl = mixClumps[i];
+        const u = ((i / mixClumps.length + p * 0.18 * flowDir) % 1 + 1) % 1;
+        const cx = 0.10 + u * 0.38;
+        const tumble = Math.sin(p * 3.5 + i * 1.3) * 0.045;
+        cl.position.set(cx, -0.075 + Math.abs(tumble) * 0.4, tumble);
+        cl.rotation.set(p * 2 + i, i, p * 1.5);
+      }
+
+      // 3. Step 1: Concrete dropping into charging hopper
+      for (let i = 0; i < chargeDrops.length; i++) {
+        const cd = chargeDrops[i];
+        cd.visible = S.loadIn > 0.05;
+        if (cd.visible) {
+          const u = ((p * 2.0 + i * 0.25) % 1);
+          cd.position.set(0.435 + (i % 2 - 0.5) * 0.02, 0.66 - u * 0.18, (i - 1.5) * 0.015);
+        }
+      }
+
+      // 4. Step 4: Water droplets spraying from overhead water pipe into hopper
+      for (let i = 0; i < waterDrops.length; i++) {
+        const wd = waterDrops[i];
+        wd.visible = S.waterAdd > 0.05;
+        if (wd.visible) {
+          const u = ((p * 2.6 + i * 0.2) % 1);
+          wd.position.set(0.415, 0.49 - u * 0.11, -0.06 + u * 0.06);
+        }
+      }
+
+      // 5. Swinging chute horizontal sweep + hydraulic lift cylinder
+      chutePiv.rotation.y = S.chuteSwing;
+      chutePiv.rotation.z = -S.chuteTilt;
+      const cs = Math.cos(S.chuteSwing), sn = Math.sin(S.chuteSwing);
+      vA.set(0.43, 0.16, 0);
+      vB.set(0.455 + 0.14 * cs, 0.23 - S.chuteTilt * 0.12, -0.14 * sn);
+      placeSpan(chuteCylBar, vA, vB, 0.085);
+      placeSpan(chuteCylRod, vA, vB);
+
+      // 6. Step 6: Wet concrete flowing down the swinging chute & pouring out the tip!
+      for (let i = 0; i < pourDrops.length; i++) {
+        const pd = pourDrops[i];
+        pd.visible = S.pour > 0.05;
+        if (pd.visible) {
+          const u = ((p * 1.9 + i / pourDrops.length) % 1);
+          if (u < 0.78) {
+            const s = u / 0.78;
+            pd.position.set(0.03 + s * 0.39, 0.00 - s * 0.155, 0);
+          } else {
+            const f = (u - 0.78) / 0.22;
+            pd.position.set(0.42 + f * 0.05, -0.155 - f * f * 0.13, 0);
+          }
+        }
+      }
+
+      // 7. Rear control lever flips between Forward (+) and Reverse (-)
+      revLever.rotation.z = S.rpm >= 0 ? 0.35 : -0.35;
+
+      // 8. Step labels + 2D HUD
+      LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.70 + drumG.position.y * 0.6; });
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph);
       hud.draw(p);

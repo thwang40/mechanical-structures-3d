@@ -7804,6 +7804,7 @@ export const HUD_REGISTRY = {
   garbageTruck: makeTruckHud,
   skidSteer: makeSkidHud,
   truckCrane: makeMCraneHud,
+  mixerTruck: makeMixerHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -9219,3 +9220,105 @@ function paintMCrane(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintMCrane.cols = [0.40, 0.32, 0.28];
 export const makeMCraneHud = () => makeHud("truckCrane", "mcrane-hud", "🏗️", "Hide / show diagram", paintMCrane);
+
+
+// ── v85: Ready-Mix Concrete Mixer Truck (水泥車 / 預拌混凝土車) live 2D cross-section + RPM/pressure HUD ──
+export const MIXER_T = 36;
+export const MIXER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function mixerState(p) {
+  const ph = Math.min(5, Math.floor(p / 6));
+  // 0..6: charging concrete into rear hopper at +12 rpm (forward)
+  // 6..12: PTO -> pump -> motor -> planetary gearbox drive highlight (+8 rpm)
+  // 12..18: transit agitation (+4 rpm forward, folding concrete inward)
+  // 18..24: water tank sprays water into drum (+6 rpm forward)
+  // 24..30: reverse rotation (-10 rpm, spiral fins screw concrete up toward rear mouth)
+  // 30..36: full discharge (-12 rpm, concrete pours down swinging chute!)
+  const loadIn = _tstep(0.6, 4.8, p) * (1 - _tstep(5.2, 6.0, p));
+  const waterAdd = _tstep(18.5, 22.8, p) * (1 - _tstep(23.2, 24.0, p));
+  const rev = _tstep(24.2, 25.4, p);
+  const pour = _tstep(29.8, 31.2, p) * (1 - _tstep(35.0, 35.9, p));
+  const chuteSwing = Math.sin(_tstep(30.4, 35.2, p) * Math.PI * 2) * 0.42;
+  const chuteTilt = _tstep(29.6, 31.2, p) * 0.22;
+  let rpm = 12 * (1 - _tstep(5.4, 6.4, p)) + 8 * _tstep(5.4, 6.4, p) * (1 - _tstep(11.4, 12.4, p))
+    + 4 * _tstep(11.4, 12.4, p) * (1 - _tstep(17.6, 18.4, p))
+    + 6 * _tstep(17.6, 18.4, p) * (1 - _tstep(23.6, 24.4, p))
+    - 10 * _tstep(24.2, 25.2, p) * (1 - _tstep(29.6, 30.4, p))
+    - 12 * _tstep(29.6, 30.4, p);
+  const fill = _tc01(0.35 + 0.50 * _tstep(0.8, 5.2, p) - 0.52 * _tstep(30.4, 35.5, p));
+  const hydBar = Math.min(220, 45 + Math.abs(rpm) * 12.5 + 25 * loadIn + 20 * pour);
+  return { ph, loadIn, waterAdd, rev, pour, chuteSwing, chuteTilt, rpm, fill, hydBar };
+}
+const MIXER_TXT = {
+  en: { a: "Drum · Spiral Fins · Chute", b: "Drum RPM & Hyd. Pressure", c: "Active Stage", s0: "CHARGE HOPPER", s1: "PTO HYDRO DRIVE", s2: "AGITATE INWARD", s3: "ADD WATER / RINSE", s4: "REVERSE SCREW OUT", s5: "POUR DOWN CHUTE", fwd: "◀ INWARD", rev: "OUTWARD ▶" },
+  "zh-TW": { a: "攪拌鼓・螺旋葉・卸料槽", b: "鼓筒轉速與油壓", c: "運作階段", s0: "後斗灌入裝料", s1: "PTO液壓驅動", s2: "正轉向內翻攪", s3: "水箱補水沖洗", s4: "反轉螺推出口", s5: "擺動卸料槽澆置", fwd: "◀ 向內拌合", rev: "向外螺推 ▶" },
+  id: { a: "Drum · Sirip Spiral · Talang", b: "RPM Drum & Tekanan", c: "Tahap Aktif", s0: "ISI CORONG", s1: "PENGGERAK PTO", s2: "ADUK KE DALAM", s3: "TAMBAH AIR / BILAS", s4: "PUTAR BALIK KELUAR", s5: "TUANG KE TALANG", fwd: "◀ MASUK", rev: "KELUAR ▶" },
+  ja: { a: "ドラム・螺旋羽根・シュート", b: "ドラム回転数と油圧", c: "動作段階", s0: "ホッパー投入", s1: "PTO油圧駆動", s2: "正転で撹拌", s3: "給水と洗浄", s4: "逆転で排出", s5: "シュート打設", fwd: "◀ 内側撹拌", rev: "外側排出 ▶" },
+  fr: { a: "Tambour · Hélices · Goulotte", b: "Tr/min & Pression hyd.", c: "Étape active", s0: "CHARGEMENT", s1: "ENTRAÎNEMENT PTO", s2: "MALAXAGE AVANT", s3: "EAU & RINÇAGE", s4: "ROTATION INVERSE", s5: "COULAGE GOULOTTE", fwd: "◀ MALAXE", rev: "VIDANGE ▶" },
+};
+function paintMixer(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = MIXER_TXT[lg] || MIXER_TXT.en, S = mixerState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st !== 1, T.a, fs); frame(1, st === 1 || st === 2 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  // Col 0: live 2D side cross-section (Cab | Tilted Pear Drum + Spiral Fins + Flow Arrows | Swinging Chute)
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, yB = H - 18, sc = Math.min(w * 0.009, (H - 36) * 0.015);
+    const cx = x0 + w * 0.44;
+    // Cab (left) + chassis
+    g.fillStyle = "#0ea5e9"; g.strokeStyle = C.mute; g.lineWidth = 1.1;
+    g.fillRect(cx - 34 * sc, yB - 20 * sc, 13 * sc, 15 * sc); g.strokeRect(cx - 34 * sc, yB - 20 * sc, 13 * sc, 15 * sc);
+    g.fillStyle = "#334155"; g.fillRect(cx - 34 * sc, yB - 6 * sc, 64 * sc, 3.5 * sc);
+    // Pear-shaped tilted drum
+    g.save(); g.translate(cx - 16 * sc, yB - 12 * sc); g.rotate(-0.22);
+    g.fillStyle = "rgba(148,163,184,0.22)"; g.strokeStyle = "#475569"; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(0, -6 * sc); g.lineTo(14 * sc, -13 * sc); g.lineTo(36 * sc, -11 * sc); g.lineTo(44 * sc, -5 * sc);
+    g.lineTo(44 * sc, 5 * sc); g.lineTo(36 * sc, 11 * sc); g.lineTo(14 * sc, 13 * sc); g.lineTo(0, 6 * sc); g.closePath(); g.fill(); g.stroke();
+    // Wet concrete level inside drum
+    g.fillStyle = "rgba(100,116,139,0.55)";
+    g.fillRect(4 * sc, (10 - 14 * S.fill) * sc, 36 * sc, (14 * S.fill - 1) * sc);
+    // Animated Archimedean spiral fin marks shifting left (forward) or right (reverse)
+    const phase = ((tc * (S.rpm >= 0 ? -1.4 : 1.4)) % 1 + 1) % 1;
+    g.strokeStyle = "#0284c7"; g.lineWidth = 1.8;
+    for (let i = 0; i < 4; i++) {
+      const fx = (6 + ((i + phase) / 4) * 32) * sc;
+      g.beginPath(); g.moveTo(fx, -9 * sc); g.lineTo(fx + 4 * sc, 9 * sc); g.stroke();
+    }
+    g.restore();
+    // Water spray in Step 4
+    if (S.waterAdd > 0.05) {
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 1.6; g.setLineDash([2, 2]);
+      g.beginPath(); g.moveTo(cx - 18 * sc, yB - 24 * sc); g.lineTo(cx + 26 * sc, yB - 24 * sc); g.lineTo(cx + 26 * sc, yB - 18 * sc); g.stroke();
+      g.setLineDash([]);
+    }
+    // Rear discharge chute + pour stream
+    g.strokeStyle = "#f97316"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(cx + 27 * sc, yB - 14 * sc); g.lineTo(cx + 42 * sc, yB - 4 * sc); g.stroke();
+    if (S.pour > 0.05) {
+      g.strokeStyle = "#64748b"; g.lineWidth = 3.0;
+      g.beginPath(); g.moveTo(cx + 28 * sc, yB - 15 * sc); g.lineTo(cx + 43 * sc, yB - 3 * sc); g.lineTo(cx + 45 * sc, yB + 2 * sc); g.stroke();
+    }
+    // Wheels
+    g.fillStyle = "#1f2937";
+    for (const wx of [-27, -19, 12, 20]) { g.beginPath(); g.arc(cx + wx * sc, yB - 1 * sc, 3.8 * sc, 0, Math.PI * 2); g.fill(); }
+    fit(S.rpm >= 0 ? T.fwd : T.rev, x0 + w * 0.5, H - 5, w, fs2 - 0.5, true, "center", S.rpm >= 0 ? "#0284c7" : "#ea580c");
+  }
+  // Col 1: Drum RPM (+fwd / -rev) & Hydraulic Pressure (bar) across 36 s
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = small ? 22 : 26, bot = H - (small ? 17 : 21), h = bot - top;
+    const X = (t) => x0 + (t / MIXER_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    // Zero-RPM dashed line at mid-height
+    g.strokeStyle = "rgba(100,116,139,0.45)"; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(x0, top + h * 0.5); g.lineTo(x0 + w, top + h * 0.5); g.stroke(); g.setLineDash([]);
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(mixerState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => 0.5 + (s.rpm / 28), "#f97316");
+    line((s) => s.hydBar / 240, "#0ea5e9");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(tc), top); g.lineTo(X(tc), bot); g.stroke();
+    fit((S.rpm >= 0 ? "+" : "") + Math.round(S.rpm) + " rpm", x0, H - 6, w * 0.52, fs2, true, "left", "#ea580c");
+    fit(Math.round(S.hydBar) + " bar", x0 + w, H - 6, w * 0.45, fs2, true, "right", "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#22c55e", "#0ea5e9", "#f59e0b", "#38bdf8", "#a855f7", "#ef4444"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintMixer.cols = [0.40, 0.32, 0.28];
+export const makeMixerHud = () => makeHud("mixerTruck", "mixer-hud", "🚚", "Hide / show diagram", paintMixer);

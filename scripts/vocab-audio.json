@@ -13033,5 +13033,80 @@
   "file": "overturn-ex2.mp3",
   "text": "Exceeding the rated load radius can cause a mobile crane to overturn.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "aggregate-word.mp3",
+  "text": "aggregate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "aggregate-ex1.mp3",
+  "text": "Continuous forward rotation keeps heavy stone aggregate suspended evenly inside the wet cement paste.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "aggregate-ex2.mp3",
+  "text": "Clean river sand and crushed granite are common aggregates in structural concrete.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slump-word.mp3",
+  "text": "slump",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slump-ex1.mp3",
+  "text": "Operators can spray measured water from the onboard tank to adjust concrete slump before pouring.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slump-ex2.mp3",
+  "text": "The site engineer ran a cone test to verify the concrete slump met specification.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pedestal-word.mp3",
+  "text": "pedestal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pedestal-ex1.mp3",
+  "text": "A welded steel front pedestal supports the planetary gearbox and the nose of the rotating drum.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pedestal-ex2.mp3",
+  "text": "The heavy bronze statue stood on a carved granite pedestal in the square.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hydration-word.mp3",
+  "text": "hydration",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hydration-ex1.mp3",
+  "text": "Gentle agitation delays premature stiffening while cement hydration slowly begins during transit.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hydration-ex2.mp3",
+  "text": "Proper curing keeps concrete moist so hydration reaches full structural strength.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "transit-word.mp3",
+  "text": "transit",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transit-ex1.mp3",
+  "text": "A ready-mix drum rotates slowly throughout transit so fresh concrete arrives uniform and pourable.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transit-ex2.mp3",
+  "text": "Fragile laboratory instruments are packed in foam to prevent damage in transit.",
+  "voice": "en-US-GuyNeural"
  }
 ]
