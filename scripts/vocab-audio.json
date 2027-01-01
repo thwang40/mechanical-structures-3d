@@ -13408,5 +13408,80 @@
   "file": "ribbed-ex2.mp3",
   "text": "Vertical ribs welded along the dump sides let thinner wear plates carry heavy gravel loads.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "aerial-word.mp3",
+  "text": "aerial",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "aerial-ex1.mp3",
+  "text": "An aerial ladder fire truck deploys hydraulic outriggers before raising its telescoping truss toward high-rise windows.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "aerial-ex2.mp3",
+  "text": "Modern aerial fire apparatus can extend over thirty meters while keeping the tip basket completely level.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rung-word.mp3",
+  "text": "rung",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rung-ex1.mp3",
+  "text": "Anti-slip grooves stamped into each steel ladder rung give firefighters secure footing in wet rescue gear.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rung-ex2.mp3",
+  "text": "Synchronized pulley cables align the rungs of nested ladder sections cleanly as they telescope outward.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "waterway-word.mp3",
+  "text": "waterway",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "waterway-ex1.mp3",
+  "text": "The PTO centrifugal fire pump forces water up the telescoping waterway directly to the cage monitor nozzle.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "waterway-ex2.mp3",
+  "text": "Built-in aluminum waterways eliminate the delay of dragging heavy fire hoses up thirty meters of ladder.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "truss-word.mp3",
+  "text": "truss",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "truss-ex1.mp3",
+  "text": "Triangular steel lattice trusses let a four-section aerial ladder span thirty meters without sagging.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "truss-ex2.mp3",
+  "text": "Diagonal webbing welded along each truss section transfers basket rescue loads back to the rear turntable.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "elevation-word.mp3",
+  "text": "elevation",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "elevation-ex1.mp3",
+  "text": "Twin hydraulic cylinders raise the aerial ladder smoothly to a seventy-degree elevation.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "elevation-ex2.mp3",
+  "text": "Auto-leveling cylinders continuously compensate as ladder elevation changes so the rescue basket stays flat.",
+  "voice": "en-US-GuyNeural"
  }
 ]

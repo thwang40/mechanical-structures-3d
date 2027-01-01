@@ -7809,6 +7809,7 @@ export const HUD_REGISTRY = {
   bulldozer: makeDozerHud,
   forklift: makeForkliftHud,
   dumpTruck: makeDumpHud,
+  ladderTruck: makeLadderHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -9831,3 +9832,141 @@ function paintDumpTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintDumpTruck.cols = [0.40, 0.32, 0.28];
 export const makeDumpHud = () => makeHud("dumpTruck", "dump-hud", "🚚", "Hide / show diagram", paintDumpTruck);
+
+
+// ═══════════════ v90: Aerial Ladder Fire Truck (雲梯消防車) HUD ═══════════════
+export const LADDER_T = 36, LADDER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function ladderState(t) {
+  const tc = ((t % LADDER_T) + LADDER_T) % LADDER_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+  let outrig = 0, jack = 0, elev = 0, slew = 0, ext = 0, spray = 0, pumpBar = 0;
+  if (ph === 0) {
+    // Step 1: H-outriggers extend out, jacks lower & level truck
+    outrig = sm(u / 0.55);
+    jack = sm((u - 0.45) / 0.50);
+  } else if (ph === 1) {
+    // Step 2: twin elevation cylinders raise ladder from 0 -> 50 deg
+    outrig = 1; jack = 1;
+    elev = sm(u);
+  } else if (ph === 2) {
+    // Step 3: turntable slews smoothly toward building (-34 deg yaw)
+    outrig = 1; jack = 1; elev = 1;
+    slew = sm(u);
+  } else if (ph === 3) {
+    // Step 4: hydraulic winch pulls cables & 3 nested sections telescope out
+    outrig = 1; jack = 1; elev = 1; slew = 1;
+    ext = sm(u);
+  } else if (ph === 4) {
+    // Step 5: subtle elevation trim while cage auto-levels for rescue
+    outrig = 1; jack = 1; slew = 1; ext = 1;
+    elev = 1 - 0.16 * Math.sin(u * Math.PI);
+  } else {
+    // Step 6: PTO fire pump ramps to 10 bar & waterway monitor sprays water jet
+    outrig = 1; jack = 1; elev = 1; slew = 1; ext = 1;
+    pumpBar = 10.5 * sm(u / 0.25) * (1 - 0.15 * sm((u - 0.85) / 0.15));
+    spray = sm((u - 0.12) / 0.18) * (1 - sm((u - 0.90) / 0.10));
+  }
+  const elevDeg = elev * 46;
+  const reachM = 11 + ext * 21; // 11 m stowed -> 32 m extended
+  const tipH = 3.6 + reachM * Math.sin((elevDeg * Math.PI) / 180);
+  return { tc, ph, u, outrig, jack, elev, elevDeg, slew, ext, spray, pumpBar, reachM, tipH };
+}
+const LADDER_TXT = {
+  en: {
+    t0: "Outriggers · 4-Sec Truss · Cage", t1: "Tip Height (m) & Water Pump",
+    s0: "OUTRIGGERS LEVEL", s1: "RAISE LADDER", s2: "SLEW TURNTABLE", s3: "WINCH TELESCOPE", s4: "CAGE AUTO-LEVEL", s5: "WATERWAY SPRAY",
+  },
+  "zh-TW": {
+    t0: "支腳調平・四節雲梯・水平籃", t1: "梯頂高度 (m) 與消防泵壓",
+    s0: "支腳展開調平", s1: "雙缸仰角舉升", s2: "轉盤迴轉對準", s3: "鋼索同步伸長", s4: "吊籃自動水平", s5: "水砲高壓射水",
+  },
+  id: {
+    t0: "Penopang · Tangga 4 Seksi", t1: "Tinggi Ujung (m) & Pompa Air",
+    s0: "KAKI PENOPANG", s1: "ANGKAT TANGGA", s2: "PUTAR MEJA", s3: "PANJANGKAN KABEL", s4: "KERANJANG RATA", s5: "SEMPROT AIR",
+  },
+  ja: {
+    t0: "アウトリガー・4段トラス・水平籃", t1: "先端高さ (m) ・ポンプ圧",
+    s0: "アウトリガー接地", s1: "はしご起立", s2: "ターンテーブル旋回", s3: "ウインチ伸長", s4: "バスケット水平", s5: "先端モニター放水",
+  },
+  fr: {
+    t0: "Stabilisateurs · Échelle · Nacelle", t1: "Hauteur (m) & Pompe eau",
+    s0: "STABILISATEURS", s1: "DRESSAGE ÉCHELLE", s2: "ROTATION TOURELLE", s3: "TREUIL TÉLESCOPE", s4: "NACELLE NIVEAU", s5: "JET MONITOR",
+  },
+};
+function paintLadderTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = LADDER_TXT[lg] || LADDER_TXT.en, S = ladderState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st === 1 || st === 3 || st === 5, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+
+  // Col 0: Live side-view schematic of fire truck + outriggers + 4-sec ladder + auto-leveling cage + water arc
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, cx = a + (b - a) * 0.44, gy = H - 19;
+    const sc = Math.min(w / 185, (H - 42) / 92);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, gy); g.lineTo(x0 + w, gy); g.stroke();
+    // Truck body + crimson cab
+    const bx = cx - 44 * sc, by = gy - 26 * sc;
+    g.fillStyle = "#dc2626"; g.fillRect(bx, by, 72 * sc, 16 * sc);
+    g.fillStyle = "#f8fafc"; g.fillRect(bx, by + 7 * sc, 72 * sc, 3 * sc);
+    g.fillStyle = "#cbd5e1"; g.fillRect(bx + 12 * sc, by + 2 * sc, 34 * sc, 12 * sc);
+    g.fillStyle = "#bae6fd"; g.fillRect(bx + 56 * sc, by + 2 * sc, 13 * sc, 7 * sc);
+    // Outrigger jack legs
+    if (S.outrig > 0.05) {
+      g.fillStyle = "#f59e0b";
+      for (const ox of [bx + 8 * sc, bx + 48 * sc]) {
+        g.fillRect(ox, gy - 11 * sc, 4 * sc, 11 * sc * S.jack);
+      }
+    }
+    // 3 axles
+    for (const wx of [bx + 10 * sc, bx + 25 * sc, bx + 58 * sc]) {
+      g.fillStyle = "#111827"; g.beginPath(); g.arc(wx, gy - 6.5 * sc, 6.5 * sc, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(wx, gy - 6.5 * sc, 2.5 * sc, 0, Math.PI * 2); g.fill();
+    }
+    // Rear turntable + telescoping lattice ladder
+    const px = bx + 11 * sc, py = by - 2 * sc;
+    const ang = -(S.elevDeg * Math.PI) / 180;
+    const len = (50 + 48 * S.ext) * sc;
+    const tx = px + len * Math.cos(ang), ty = py + len * Math.sin(ang);
+    // Elevation cylinder
+    g.strokeStyle = "#0ea5e9"; g.lineWidth = Math.max(1.8, 2.5 * sc);
+    g.beginPath(); g.moveTo(px + 12 * sc, py + 3 * sc); g.lineTo(px + 24 * sc * Math.cos(ang), py + 24 * sc * Math.sin(ang)); g.stroke();
+    // Ladder truss
+    g.strokeStyle = "#64748b"; g.lineWidth = Math.max(3, 5.5 * sc);
+    g.beginPath(); g.moveTo(px, py); g.lineTo(tx, ty); g.stroke();
+    g.strokeStyle = "#e2e8f0"; g.lineWidth = Math.max(1.4, 2.5 * sc);
+    g.beginPath(); g.moveTo(px, py); g.lineTo(tx, ty); g.stroke();
+    // Auto-leveling rescue cage (ALWAYS horizontal!)
+    g.fillStyle = "#ea580c"; g.fillRect(tx - 4 * sc, ty - 7 * sc, 11 * sc, 8 * sc);
+    // Water jet arc in Step 6
+    if (S.spray > 0.05) {
+      g.strokeStyle = "#06b6d4"; g.lineWidth = Math.max(1.8, 2.4 * sc);
+      g.beginPath();
+      g.moveTo(tx + 7 * sc, ty - 4 * sc);
+      g.quadraticCurveTo(tx + 24 * sc, ty - 14 * sc, tx + 38 * sc, ty + 6 * sc);
+      g.stroke();
+    }
+    fit(Math.round(S.elevDeg) + "° · " + S.tipH.toFixed(0) + " m", a + (b - a) * 0.5, H - 6, w, fs2 - 0.5, true, "center", "#dc2626");
+  }
+
+  // Col 1: 36 s Dual Chart — Tip Height (red) & Pump Pressure (blue)
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = 26, bot = H - 20, h = bot - top;
+    const X = (t) => x0 + (t / LADDER_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(ladderState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => (s.tipH - 3) / 28, "#dc2626");
+    line((s) => s.pumpBar / 12, "#0284c7");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(S.tc), top); g.lineTo(X(S.tc), bot); g.stroke();
+    fit(S.tipH.toFixed(1) + " m", x0, H - 6, w * 0.48, fs2, true, "left", "#dc2626");
+    fit(S.pumpBar.toFixed(1) + " bar", x0 + w, H - 6, w * 0.50, fs2, true, "right", "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#f59e0b", "#dc2626", "#475569", "#0ea5e9", "#ea580c", "#06b6d4"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintLadderTruck.cols = [0.40, 0.32, 0.28];
+export const makeLadderHud = () => makeHud("ladderTruck", "ladder-hud", "🚒", "Hide / show diagram", paintLadderTruck);
