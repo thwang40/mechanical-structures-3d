@@ -7807,6 +7807,7 @@ export const HUD_REGISTRY = {
   mixerTruck: makeMixerHud,
   excavator: makeExcavatorHud,
   bulldozer: makeDozerHud,
+  forklift: makeForkliftHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -9559,3 +9560,116 @@ function paintDozer(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintDozer.cols = [0.40, 0.32, 0.28];
 export const makeDozerHud = () => makeHud("bulldozer", "dozer-hud", "🚧", "Hide / show diagram", paintDozer);
+
+
+// ═══ COUNTERBALANCE FORKLIFT HUD (v88) ═════════════════════════════════════
+export const FORK_T = 36;
+export const FORK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function forkState(t) {
+  const p = ((t % FORK_T) + FORK_T) % FORK_T;
+  const ph = Math.min(5, Math.floor(p / 6));
+  const u = (p - ph * 6) / 6;
+  const s = u * u * (3 - 2 * u);
+  let driveX = -0.14, lift = 0, mastExt = 0, tilt = 0, steerAng = 0, yaw = 0, hasLoad = 0, momentPct = 18;
+  if (ph === 0) { // Pump pressurizes oil
+    driveX = -0.14; lift = 0.02; tilt = 0; momentPct = 16 + 8 * Math.sin(u * Math.PI);
+  } else if (ph === 1) { // Forks slide into pallet
+    driveX = -0.14 + 0.16 * s; lift = 0.02; hasLoad = s > 0.55 ? 1 : 0;
+    momentPct = 18 + 38 * s;
+  } else if (ph === 2) { // Lift cylinder + 2:1 chains lift carriage at 2x speed
+    driveX = 0.02; lift = 0.02 + 0.44 * s; hasLoad = 1;
+    momentPct = 56 + 18 * s;
+  } else if (ph === 3) { // Inner mast telescopes up for high stacking
+    driveX = 0.02; lift = 0.46 + 0.48 * s; mastExt = s; hasLoad = 1;
+    momentPct = 74 + 10 * s;
+  } else if (ph === 4) { // Tilt cylinders cradle load back; counterweight balances around front-axle fulcrum
+    driveX = 0.02; lift = 0.94 - 0.52 * s; mastExt = 1 - 0.65 * s;
+    tilt = 0.15 * Math.sin(Math.min(1, u * 1.4) * Math.PI * 0.5); // tilt back (+Z = lean back toward cab)
+    hasLoad = 1;
+    momentPct = 84 - 16 * s; // tilting back shortens load arm & improves stability!
+  } else { // Rear-wheel steering turns tightly & lowers pallet onto rack
+    driveX = 0.02 - 0.06 * s;
+    lift = 0.42 * (1 - s) + 0.04;
+    mastExt = 0.35 * (1 - s);
+    tilt = 0.15 * (1 - s);
+    steerAng = Math.sin(u * Math.PI) * 0.92;
+    yaw = Math.sin(u * Math.PI) * 0.40;
+    hasLoad = s < 0.88 ? 1 : 0;
+    momentPct = 68 * (1 - 0.65 * s);
+  }
+  return { p, ph, u, s, driveX, lift, mastExt, tilt, steerAng, yaw, hasLoad, momentPct };
+}
+const FORK_TXT = {
+  en: { a: "Fulcrum · 2:1 Mast · Balance", b: "Fork Height (2×) & Load Moment", c: "Active Stage", s0: "PUMP PRESSURIZE", s1: "FORKS INTO PALLET", s2: "2:1 CHAIN LIFT", s3: "INNER MAST EXTEND", s4: "TILT BACK & BALANCE", s5: "REAR STEER & LOWER", fulc: "▲ FULCRUM" },
+  "zh-TW": { a: "前軸支點・2:1門架・配重平衡", b: "貨叉高度(2×)與載重力矩", c: "運作階段", s0: "油壓泵加壓", s1: "貨叉插入棧板", s2: "2:1鏈條倍速升", s3: "內門架高架伸縮", s4: "後傾穩托與平衡", s5: "後輪轉向降放", fulc: "▲ 前軸支點" },
+  id: { a: "Tumpuan · Tiang 2:1 · Seimbang", b: "Tinggi Garpu (2×) & Momen", c: "Tahap Aktif", s0: "POMPA BERTEKANAN", s1: "GARPU MASUK PALET", s2: "ANGKAT RANTAI 2:1", s3: "TIANG MEMANJANG", s4: "MIRING & SEIMBANG", s5: "KEMUDI & TURUN", fulc: "▲ TUMPUAN" },
+  ja: { a: "前輪支点・2:1マスト・釣合い", b: "揚高(2×)と荷重モーメント", c: "動作段階", s0: "ポンプ加圧", s1: "パレット差込み", s2: "2:1チェーン上昇", s3: "内マスト伸縮", s4: "後傾保持・釣合い", s5: "後輪操舵・降下", fulc: "▲ 前輪支点" },
+  fr: { a: "Pivot · Mât 2:1 · Équilibre", b: "Hauteur (2×) & Moment", c: "Étape active", s0: "PRESSION POMPE", s1: "PRISE PALETTE", s2: "LEVAGE CHAÎNE 2:1", s3: "MÂT TÉLESCOPIQUE", s4: "INCLINAISON & ÉQUIL.", s5: "BRAQUAGE & DÉPÔT", fulc: "▲ PIVOT" },
+};
+function paintForklift(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = FORK_TXT[lg] || FORK_TXT.en, S = forkState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 2, T.a, fs); frame(1, st === 2 || st === 3 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  // Col 0: live 2D seesaw fulcrum + telescoping 2:1 mast + tilting load diagram
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, yB = H - 18, sc = Math.min(w * 0.0086, (H - 36) * 0.0155);
+    const cx = x0 + w * 0.44;
+    // Floor line
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, yB + 2); g.lineTo(x0 + w, yB + 2); g.stroke();
+    // Rear counterweight (left) + chassis + FOPS overhead guard
+    g.fillStyle = "#1e293b"; g.fillRect(cx - 28 * sc, yB - 19 * sc, 11 * sc, 13 * sc);
+    g.fillStyle = "#ea580c"; g.fillRect(cx - 17 * sc, yB - 16 * sc, 28 * sc, 10 * sc);
+    g.strokeStyle = "#334155"; g.lineWidth = 1.6;
+    g.strokeRect(cx - 16 * sc, yB - 34 * sc, 20 * sc, 18 * sc);
+    // Front drive wheel (FULCRUM!) & smaller rear steer wheel
+    const fx = cx + 8 * sc;
+    g.fillStyle = "#18181b";
+    g.beginPath(); g.arc(fx, yB - 5.5 * sc, 6.2 * sc, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(cx - 20 * sc, yB - 4 * sc, 4.4 * sc, 0, Math.PI * 2); g.fill();
+    // Explicit orange fulcrum triangle under front axle!
+    g.fillStyle = "#dc2626";
+    g.beginPath(); g.moveTo(fx, yB + 1); g.lineTo(fx - 4.5 * sc, yB + 7 * sc); g.lineTo(fx + 4.5 * sc, yB + 7 * sc); g.closePath(); g.fill();
+    // Tilting mast + inner telescoping mast + 2:1 carriage & pallet
+    g.save();
+    g.translate(fx + 6 * sc, yB - 7 * sc);
+    g.rotate(-S.tilt);
+    g.strokeStyle = "#475569"; g.lineWidth = 3.0;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -32 * sc); g.stroke();
+    // Inner mast telescoping upward
+    const mExt = S.mastExt * 16 * sc;
+    g.strokeStyle = "#ea580c"; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(2 * sc, -mExt); g.lineTo(2 * sc, -32 * sc - mExt); g.stroke();
+    // Fork carriage + tines + pallet (rises 2x cylinder speed!)
+    const fY = -S.lift * 34 * sc;
+    g.strokeStyle = "#f97316"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(4 * sc, fY - 9 * sc); g.lineTo(4 * sc, fY); g.lineTo(20 * sc, fY); g.stroke();
+    if (S.hasLoad > 0.5) {
+      g.fillStyle = "#b45309"; g.fillRect(6 * sc, fY - 12 * sc, 13 * sc, 11 * sc);
+    }
+    g.restore();
+    // Opposing CW vs Load downward arrows in Step 4/5
+    if (st === 4 || st === 3) {
+      g.strokeStyle = "#0284c7"; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(cx - 23 * sc, yB - 28 * sc); g.lineTo(cx - 23 * sc, yB - 21 * sc); g.stroke();
+    }
+    fit(T.fulc + " · " + Math.round(S.momentPct) + "%", x0 + w * 0.5, H - 5, w, fs2 - 0.5, true, "center", st === 4 ? "#dc2626" : "#ea580c");
+  }
+  // Col 1: Fork Height (2x cylinder speed) & Load Moment Ratio (%) across 36 s
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = small ? 22 : 26, bot = H - (small ? 17 : 21), h = bot - top;
+    const X = (t) => x0 + (t / FORK_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.8; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(forkState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => s.lift, "#ea580c");
+    line((s) => s.momentPct / 100, "#0284c7");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(tc), top); g.lineTo(X(tc), bot); g.stroke();
+    fit((S.lift * 4.2).toFixed(1) + " m", x0, H - 6, w * 0.48, fs2, true, "left", "#ea580c");
+    fit(Math.round(S.momentPct) + "% mom", x0 + w, H - 6, w * 0.50, fs2, true, "right", "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#0284c7", "#16a34a", "#d97706", "#ea580c", "#7c3aed", "#dc2626"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintForklift.cols = [0.40, 0.32, 0.28];
+export const makeForkliftHud = () => makeHud("forklift", "forklift-hud", "🏗️", "Hide / show diagram", paintForklift);

@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud } from "./medviz.js";
+import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -2513,6 +2513,323 @@ export function buildBulldozer() {
       updateLinkages(bladePitch, S.bladeTilt, S.ripDrop);
 
       LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.78 + cabG.position.y * 0.45; });
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph);
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ═══ v88: COUNTERBALANCE FORKLIFT (配重式堆高機 — 2:1 Chain Telescoping Mast) ═══
+export function buildForklift() {
+  const K = new Kit();
+  const rootG = K.root;
+  const PI = Math.PI;
+  const P = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.42, roughness: 0.40, ...o });
+  const FMat = {
+    orange:  P(0xea580c, { metalness: 0.28, roughness: 0.34 }),
+    amber:   P(0xf97316, { metalness: 0.28, roughness: 0.36 }),
+    yellow:  P(0xeab308, { metalness: 0.30, roughness: 0.34 }),
+    dark:    P(0x1e293b, { metalness: 0.56, roughness: 0.44 }),
+    slate:   P(0x334155, { metalness: 0.58, roughness: 0.40 }),
+    steel:   P(0x64748b, { metalness: 0.68, roughness: 0.34 }),
+    chrome:  P(0xe2e8f0, { metalness: 0.90, roughness: 0.14 }),
+    tire:    P(0x18181b, { metalness: 0.10, roughness: 0.88 }),
+    rim:     P(0xcbd5e1, { metalness: 0.65, roughness: 0.28 }),
+    hydBlue: P(0x0284c7, { metalness: 0.44, roughness: 0.32 }),
+    chain:   P(0xd97706, { metalness: 0.72, roughness: 0.28 }),
+    wood:    P(0xb45309, { metalness: 0.06, roughness: 0.84 }),
+    boxA:    P(0xd6a674, { metalness: 0.04, roughness: 0.86 }),
+    boxB:    P(0xc28e5b, { metalness: 0.04, roughness: 0.86 }),
+    strap:   P(0x0284c7, { metalness: 0.18, roughness: 0.50 }),
+    beacon:  P(0xf97316, { emissive: 0xf97316, emissiveIntensity: 0.65, roughness: 0.2 }),
+  };
+
+  // Floor reference ring + warehouse rack shelf marker
+  const floorRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.76, 0.78, 64),
+    new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.20, side: THREE.DoubleSide })
+  );
+  floorRing.rotation.x = -PI / 2; floorRing.position.y = 0.002;
+  rootG.add(floorRing);
+
+  const unitCyl = cyl(1, 1, 14);
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vDir = new THREE.Vector3(), vMid = new THREE.Vector3();
+  const upY = new THREE.Vector3(0, 1, 0);
+  function placeSpan(mesh, a, b, fixedLen = null) {
+    vDir.subVectors(b, a);
+    const L = fixedLen != null ? fixedLen : vDir.length();
+    if (L < 1e-5) return;
+    vDir.normalize();
+    if (fixedLen != null) vMid.copy(a).addScaledVector(vDir, L * 0.5);
+    else vMid.addVectors(a, b).multiplyScalar(0.5);
+    mesh.position.copy(vMid);
+    mesh.quaternion.setFromUnitVectors(upY, vDir);
+    mesh.scale.y = L;
+  }
+  function mkSpanCyl(parent, partId, r, mat) {
+    const m = addM(parent, K, partId, unitCyl, mat);
+    m.scale.set(r, 1, r);
+    return m;
+  }
+
+  // Whole forklift truck group (drives forward into pallet & pivots on rear-wheel steer!)
+  const truckG = new THREE.Group();
+  rootG.add(truckG);
+
+  // ── 1. Welded Chassis & Front Drive Axle (Fulcrum at x = +0.16) ──
+  const chG = K.group("chassis"); truckG.add(chG);
+  addM(chG, K, "chassis", box(0.46, 0.12, 0.28), FMat.orange, [-0.04, 0.155, 0]);
+  addM(chG, K, "chassis", box(0.24, 0.04, 0.28), FMat.dark, [0.06, 0.225, 0]); // operator floorboard
+  // Front heavy drive axle & larger front drive wheels (x = +0.16 = FULCRUM!)
+  addM(chG, K, "chassis", cyl(0.024, 0.34, 12), FMat.dark, [0.16, 0.095, 0], [PI / 2, 0, 0]);
+  const frontWheels = [];
+  for (const sz of [-1, 1]) {
+    const wG = new THREE.Group(); wG.position.set(0.16, 0.095, sz * 0.175); chG.add(wG);
+    addM(wG, K, "chassis", cyl(0.095, 0.062, 20), FMat.tire, [0, 0, 0], [PI / 2, 0, 0]);
+    addM(wG, K, "chassis", cyl(0.052, 0.066, 14), FMat.rim, [0, 0, 0], [PI / 2, 0, 0]);
+    addM(wG, K, "chassis", cyl(0.018, 0.070, 10), FMat.dark, [0, 0, 0], [PI / 2, 0, 0]);
+    frontWheels.push(wG);
+  }
+
+  // ── 2. Rear Steer Axle, Knuckles & Hydraulic Steering Cylinder (x = -0.22) ──
+  const stG = K.group("steerAxle"); truckG.add(stG);
+  addM(stG, K, "steerAxle", box(0.052, 0.048, 0.24), FMat.slate, [-0.22, 0.075, 0]);
+  // Double-acting rear hydraulic steering cylinder & tie rod
+  addM(stG, K, "steerAxle", cyl(0.016, 0.18, 12), FMat.hydBlue, [-0.18, 0.075, 0], [PI / 2, 0, 0]);
+  addM(stG, K, "steerAxle", cyl(0.008, 0.25, 10), FMat.chrome, [-0.18, 0.075, 0], [PI / 2, 0, 0]);
+  const rearKnuckles = [];
+  for (const sz of [-1, 1]) {
+    const kn = new THREE.Group(); kn.position.set(-0.22, 0.072, sz * 0.165); stG.add(kn);
+    addM(kn, K, "steerAxle", cyl(0.016, 0.05, 10), FMat.steel, [0, 0.02, -sz * 0.02]);
+    addM(kn, K, "steerAxle", cyl(0.072, 0.052, 18), FMat.tire, [0, 0, 0], [PI / 2, 0, 0]);
+    addM(kn, K, "steerAxle", cyl(0.038, 0.056, 12), FMat.rim, [0, 0, 0], [PI / 2, 0, 0]);
+    rearKnuckles.push(kn);
+  }
+
+  // ── 3. Drive Motor / Engine & Differential Transaxle ──
+  const pwG = K.group("powertrain"); truckG.add(pwG);
+  const motorRotor = addM(pwG, K, "powertrain", cyl(0.052, 0.14, 16), FMat.hydBlue, [-0.04, 0.165, 0], [0, 0, PI / 2]);
+  addM(pwG, K, "powertrain", box(0.11, 0.095, 0.13), FMat.slate, [0.08, 0.14, 0]);
+  addM(pwG, K, "powertrain", cyl(0.038, 0.11, 14), FMat.steel, [0.15, 0.095, 0], [PI / 2, 0, 0]);
+
+  // ── 4. Hydraulic Pump, Oil Tank & 3-Lever Control Valve ──
+  const hyG = K.group("hydSystem"); truckG.add(hyG);
+  addM(hyG, K, "hydSystem", box(0.12, 0.095, 0.085), FMat.steel, [0.02, 0.18, -0.155]);
+  addM(hyG, K, "hydSystem", cyl(0.028, 0.075, 14), FMat.hydBlue, [0.09, 0.175, -0.155], [0, 0, PI / 2]);
+  // Right-hand 3-lever hydraulic control valve console (lift, tilt, side-shift)
+  addM(hyG, K, "hydSystem", box(0.065, 0.085, 0.065), FMat.dark, [0.11, 0.30, -0.095]);
+  const levers = [];
+  for (let i = 0; i < 3; i++) {
+    const lv = new THREE.Group(); lv.position.set(0.11, 0.34, -0.112 + i * 0.017); hyG.add(lv);
+    addM(lv, K, "hydSystem", cyl(0.0045, 0.075, 8), FMat.chrome, [0, 0.038, 0]);
+    addM(lv, K, "hydSystem", new THREE.SphereGeometry(0.009, 8, 8), i === 0 ? FMat.orange : i === 1 ? FMat.hydBlue : FMat.dark, [0, 0.078, 0]);
+    levers.push(lv);
+  }
+
+  // ── 5. Operator Compartment & FOPS Overhead Guard ──
+  const ogG = K.group("overheadGuard"); truckG.add(ogG);
+  // Seat + steering column + wheel
+  addM(ogG, K, "overheadGuard", box(0.11, 0.04, 0.12), FMat.dark, [-0.07, 0.275, 0]);
+  addM(ogG, K, "overheadGuard", box(0.035, 0.13, 0.12), FMat.dark, [-0.12, 0.34, 0], [0, 0, 0.18]);
+  addM(ogG, K, "overheadGuard", cyl(0.014, 0.20, 10), FMat.dark, [0.09, 0.31, 0.03], [0, 0, 0.32]);
+  addM(ogG, K, "overheadGuard", new THREE.TorusGeometry(0.048, 0.008, 8, 16), FMat.dark, [0.055, 0.405, 0.03], [PI / 2, -0.32, 0]);
+  // Four-pillar tubular FOPS overhead guard + roof bars + amber strobe
+  for (const sz of [-1, 1]) {
+    addM(ogG, K, "overheadGuard", box(0.022, 0.36, 0.022), FMat.dark, [0.10, 0.39, sz * 0.13], [0, 0, 0.16]);
+    addM(ogG, K, "overheadGuard", box(0.024, 0.34, 0.022), FMat.dark, [-0.20, 0.40, sz * 0.13], [0, 0, -0.10]);
+    addM(ogG, K, "overheadGuard", box(0.32, 0.022, 0.022), FMat.dark, [-0.05, 0.565, sz * 0.13]);
+  }
+  for (let i = 0; i < 6; i++) {
+    addM(ogG, K, "overheadGuard", box(0.014, 0.014, 0.28), FMat.yellow, [-0.18 + i * 0.052, 0.568, 0]);
+  }
+  const beaconMesh = addM(ogG, K, "overheadGuard", cyl(0.016, 0.034, 12), FMat.beacon, [-0.18, 0.595, 0]);
+
+  // ── 6. Massive Cast-Iron Rear Counterweight (behind rear steer axle!) ──
+  const cwG = K.group("counterweight"); truckG.add(cwG);
+  addM(cwG, K, "counterweight", box(0.14, 0.22, 0.30), FMat.dark, [-0.30, 0.22, 0]);
+  addM(cwG, K, "counterweight", cyl(0.072, 0.22, 16), FMat.dark, [-0.31, 0.22, 0.14]);
+  addM(cwG, K, "counterweight", cyl(0.072, 0.22, 16), FMat.dark, [-0.31, 0.22, -0.14]);
+  addM(cwG, K, "counterweight", box(0.012, 0.048, 0.26), FMat.yellow, [-0.375, 0.24, 0]);
+
+  // ── MAST PIVOT (tilts around Z right at the front drive axle fulcrum x=+0.215, y=0.115!) ──
+  const mastPivot = new THREE.Group();
+  mastPivot.position.set(0.215, 0.115, 0);
+  truckG.add(mastPivot);
+
+  // ── 7. Outer Mast Channels & Guide Rollers ──
+  const omG = K.group("outerMast"); mastPivot.add(omG);
+  for (const sz of [-1, 1]) {
+    addM(omG, K, "outerMast", box(0.040, 0.56, 0.028), FMat.slate, [0, 0.28, sz * 0.115]);
+    // Upper & lower guide rollers inside outer channel
+    addM(omG, K, "outerMast", cyl(0.018, 0.022, 12), FMat.chrome, [0.012, 0.50, sz * 0.105], [PI / 2, 0, 0]);
+  }
+  addM(omG, K, "outerMast", box(0.030, 0.032, 0.23), FMat.dark, [-0.01, 0.06, 0]);
+  addM(omG, K, "outerMast", box(0.030, 0.032, 0.23), FMat.dark, [-0.01, 0.53, 0]);
+
+  // ── 8. Inner Telescoping Mast & Mast Rollers ──
+  const innerMastG = new THREE.Group();
+  mastPivot.add(innerMastG);
+  const imG = K.group("innerMast"); innerMastG.add(imG);
+  for (const sz of [-1, 1]) {
+    addM(imG, K, "innerMast", box(0.032, 0.52, 0.022), FMat.orange, [0.018, 0.27, sz * 0.088]);
+    addM(imG, K, "innerMast", cyl(0.016, 0.020, 12), FMat.steel, [0.012, 0.05, sz * 0.095], [PI / 2, 0, 0]);
+  }
+  addM(imG, K, "innerMast", box(0.034, 0.034, 0.18), FMat.dark, [0.018, 0.52, 0]); // top crosshead
+
+  // ── 9. Main Hydraulic Lift Cylinder (central vertical ram) ──
+  const lcG = K.group("liftCyl"); mastPivot.add(lcG);
+  addM(lcG, K, "liftCyl", cyl(0.024, 0.44, 16), FMat.hydBlue, [0.005, 0.24, 0]);
+  const liftRod = mkSpanCyl(lcG, "liftCyl", 0.015, FMat.chrome);
+
+  // ── 10. Leaf Lift Chains & Chain Sheaves (2:1 velocity ratio!) ──
+  const chnG = K.group("liftChains"); mastPivot.add(chnG);
+  const sheaveG = new THREE.Group();
+  chnG.add(sheaveG);
+  const sheaves = [];
+  for (const sz of [-1, 1]) {
+    const sh = addM(sheaveG, K, "liftChains", cyl(0.028, 0.018, 16), FMat.chain, [0.024, 0, sz * 0.048], [PI / 2, 0, 0]);
+    sheaves.push(sh);
+  }
+  // Anchor-to-sheave & sheave-to-carriage chain runs (dynamically spanned!)
+  const chainBackL = mkSpanCyl(chnG, "liftChains", 0.007, FMat.chain);
+  const chainBackR = mkSpanCyl(chnG, "liftChains", 0.007, FMat.chain);
+  const chainFrontL = mkSpanCyl(chnG, "liftChains", 0.007, FMat.chain);
+  const chainFrontR = mkSpanCyl(chnG, "liftChains", 0.007, FMat.chain);
+
+  // ── 11. Twin Mast Tilt Cylinders (in truckG space connecting chassis -> outerMast!) ──
+  const tcG = K.group("tiltCyls"); truckG.add(tcG);
+  const tiltCyls = [];
+  for (const sz of [-1, 1]) {
+    const bar = mkSpanCyl(tcG, "tiltCyls", 0.016, FMat.hydBlue);
+    const rod = mkSpanCyl(tcG, "tiltCyls", 0.010, FMat.chrome);
+    tiltCyls.push({ sz, bar, rod });
+  }
+
+  // ── 12. Fork Carriage, Load Backrest, Tines & Pallet Load ──
+  const carriageG = new THREE.Group();
+  mastPivot.add(carriageG);
+  const cfG = K.group("carriageForks"); carriageG.add(cfG);
+  // Carriage backing rails
+  addM(cfG, K, "carriageForks", box(0.024, 0.13, 0.25), FMat.dark, [0.048, 0.06, 0]);
+  // Tall barred steel load backrest
+  for (let i = 0; i < 5; i++) {
+    addM(cfG, K, "carriageForks", box(0.012, 0.18, 0.012), FMat.dark, [0.052, 0.20, -0.10 + i * 0.05]);
+  }
+  addM(cfG, K, "carriageForks", box(0.014, 0.014, 0.22), FMat.amber, [0.052, 0.29, 0]);
+  // Twin forged L-shaped steel fork tines
+  for (const sz of [-1, 1]) {
+    addM(cfG, K, "carriageForks", box(0.016, 0.14, 0.036), FMat.steel, [0.066, 0.055, sz * 0.072]);
+    addM(cfG, K, "carriageForks", box(0.32, 0.014, 0.036), FMat.steel, [0.22, -0.008, sz * 0.072]);
+  }
+  // Wooden pallet + strapped cargo boxes (positioned on forks when carried, or resting on floor before docking!)
+  const palletG = new THREE.Group();
+  cfG.add(palletG);
+  addM(palletG, K, "carriageForks", box(0.28, 0.014, 0.28), FMat.wood, [0.22, 0.036, 0]);
+  for (const pz of [-0.115, 0, 0.115]) {
+    addM(palletG, K, "carriageForks", box(0.28, 0.028, 0.022), FMat.wood, [0.22, 0.015, pz]);
+  }
+  addM(palletG, K, "carriageForks", box(0.24, 0.14, 0.24), FMat.boxA, [0.22, 0.115, 0]);
+  addM(palletG, K, "carriageForks", box(0.22, 0.10, 0.22), FMat.boxB, [0.22, 0.235, 0]);
+  // Blue pallet straps
+  for (const sz of [-0.065, 0.065]) {
+    addM(palletG, K, "carriageForks", box(0.248, 0.245, 0.010), FMat.strap, [0.22, 0.165, sz]);
+  }
+
+  // ── 3D Auto-Sized Step Labels ──
+  const lbG = new THREE.Group(); rootG.add(lbG);
+  const LABELS = [
+    mkLabel40(lbG, "1 · HYDRAULIC PUMP PRESSURIZES OIL", "#0284c7", 0.06, 0.96, 0, 0.28),
+    mkLabel40(lbG, "2 · FORGED TINES SLIDE INTO PALLET", "#16a34a", 0.06, 0.96, 0, 0.28),
+    mkLabel40(lbG, "3 · 2:1 CHAINS LIFT CARRIAGE AT 2× SPEED", "#d97706", 0.06, 0.96, 0, 0.28),
+    mkLabel40(lbG, "4 · INNER MAST TELESCOPES FOR STACKING", "#ea580c", 0.06, 0.96, 0, 0.28),
+    mkLabel40(lbG, "5 · TILT BACK TO CRADLE · COUNTERWEIGHT BALANCES", "#7c3aed", 0.06, 0.96, 0, 0.28),
+    mkLabel40(lbG, "6 · REAR-WHEEL STEERING & PALLET LOWER", "#dc2626", 0.06, 0.96, 0, 0.28),
+  ];
+
+  const hud = makeForkliftHud();
+  // Whole forklift + extended mast + pallet framed cleanly in EVERY step camera!
+  const CAMS = [
+    [[0.02, 0.30, 0], 1.04, [0.45, 0.36, 1.04]],  // Step 1: Pump & valve
+    [[0.06, 0.28, 0], 1.06, [0.56, 0.34, 1.00]],  // Step 2: Forks enter pallet
+    [[0.08, 0.36, 0], 1.12, [0.54, 0.34, 1.02]],  // Step 3: 2:1 chain lift
+    [[0.08, 0.44, 0], 1.24, [0.52, 0.32, 1.05]],  // Step 4: Inner mast extended high!
+    [[0.04, 0.34, 0], 1.12, [0.16, 0.32, 1.12]],  // Step 5: Side profile tilt back & fulcrum balance
+    [[0.00, 0.30, 0], 1.10, [-0.52, 0.42, 0.98]], // Step 6: Rear-wheel steer turn
+  ];
+
+  function updateHyd(lift, mastExt, tilt) {
+    // 1. Inner mast telescopes up by mastExt * 0.36
+    const mY = mastExt * 0.36;
+    innerMastG.position.y = mY;
+    // 2. Lift cylinder plunger rises half as far as the 2:1 carriage!
+    const carY = lift * 0.62;
+    carriageG.position.y = carY;
+    const sheaveY = 0.28 + carY * 0.50;
+    sheaveG.position.y = sheaveY;
+    vA.set(0.005, 0.14, 0); vB.set(0.005, sheaveY, 0);
+    placeSpan(liftRod, vA, vB);
+    // 3. Dynamic 2:1 leaf chains: outer mast anchor -> rising sheaves -> carriage
+    for (const [bCh, fCh, sz] of [[chainBackL, chainFrontL, -0.048], [chainBackR, chainFrontR, 0.048]]) {
+      vA.set(0.008, 0.10, sz); vB.set(0.014, sheaveY, sz); placeSpan(bCh, vA, vB);
+      vA.set(0.036, sheaveY, sz); vB.set(0.044, carY + 0.08, sz); placeSpan(fCh, vA, vB);
+    }
+    // 4. Twin horizontal tilt cylinders in truckG space (chassis -> tilted outer mast)
+    const ca = Math.cos(tilt), sa = Math.sin(tilt);
+    for (const { sz, bar, rod } of tiltCyls) {
+      vA.set(0.02, 0.165, sz * 0.115);
+      // Mast lug at mastPivot local (-0.015, 0.06, sz*0.115)
+      vB.set(mastPivot.position.x + (-0.015) * ca - 0.06 * sa, mastPivot.position.y + (-0.015) * sa + 0.06 * ca, sz * 0.115);
+      placeSpan(bar, vA, vB, 0.11);
+      placeSpan(rod, vA, vB);
+    }
+  }
+  updateHyd(0.02, 0, 0);
+
+  return {
+    K, deskLift: 0.10, deskZoom: 1.34, closeup: "liftChains", closeDir: [0.52, 0.34, 1.02], steps: FORK_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      chassis:       [0, -0.14, 0],
+      steerAxle:     [-0.18, -0.14, 0.10],
+      powertrain:    [0, -0.04, -0.16],
+      hydSystem:     [0.06, 0.04, -0.22],
+      overheadGuard: [-0.06, 0.24, 0],
+      counterweight: [-0.26, 0.06, 0],
+      outerMast:     [0.10, 0.06, -0.06],
+      innerMast:     [0.14, 0.18, 0],
+      liftCyl:       [0.08, 0.12, 0.10],
+      liftChains:    [0.16, 0.14, 0.12],
+      tiltCyls:      [0.06, -0.06, 0.16],
+      carriageForks: [0.28, 0.02, 0],
+    },
+    animate(t) {
+      const p = ((t % FORK_T) + FORK_T) % FORK_T;
+      const S = forkState(p);
+
+      truckG.position.x = S.driveX;
+      truckG.rotation.y = S.yaw;
+      mastPivot.rotation.z = S.tilt;
+
+      // Pallet stays fixed in world before forks slide into it during Step 1-2
+      palletG.position.x = S.hasLoad ? 0 : (0.02 - S.driveX);
+
+      // Rotate drive wheels & pivot rear steer knuckles sharply in Step 6!
+      for (const w of frontWheels) w.rotation.z = -S.driveX * 10;
+      for (const kn of rearKnuckles) kn.rotation.y = S.steerAng;
+      for (const sh of sheaves) sh.rotation.y = S.lift * 12;
+      motorRotor.rotation.x = t * (S.ph === 0 ? 12 : 6);
+      beaconMesh.material.emissiveIntensity = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 7));
+
+      // Animate 3 control levers according to active step
+      levers[0].rotation.z = (S.ph === 2 || S.ph === 3) ? -0.35 : S.ph === 5 ? 0.30 : 0;
+      levers[1].rotation.z = S.ph === 4 ? -0.35 : 0;
+      levers[2].rotation.z = 0;
+
+      updateHyd(S.lift, S.mastExt, S.tilt);
+
+      LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.96 + S.mastExt * 0.24 + ogG.position.y * 0.4; });
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph);
       hud.draw(p);

@@ -13258,5 +13258,80 @@
   "file": "powershift-ex2.mp3",
   "text": "Hydraulically actuated clutch packs inside a powershift gearbox engage ratios in milliseconds.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tine-word.mp3",
+  "text": "tine",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tine-ex1.mp3",
+  "text": "The operator aligned both tapered steel fork tines squarely before sliding them into the pallet slots.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tine-ex2.mp3",
+  "text": "Inspect forklift tines regularly for heel wear or bending before lifting rated pallet loads.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "backrest-word.mp3",
+  "text": "backrest",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "backrest-ex1.mp3",
+  "text": "A tall steel load backrest keeps upper cartons from sliding backward toward the operator during mast tilt.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "backrest-ex2.mp3",
+  "text": "Never operate a counterbalance forklift with a cracked or missing load backrest extension.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "cradle-word.mp3",
+  "text": "cradle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cradle-ex1.mp3",
+  "text": "Twin tilt cylinders lean the mast slightly backward to cradle the loaded pallet against the carriage.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "cradle-ex2.mp3",
+  "text": "Always cradle heavy cargo close to the floor before driving through warehouse aisles.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "counterbalance-word.mp3",
+  "text": "counterbalance",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "counterbalance-ex1.mp3",
+  "text": "A heavy cast-iron block behind the rear steer axle counterbalances the pallet load around the front axle fulcrum.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "counterbalance-ex2.mp3",
+  "text": "Counterbalance forklifts act like a seesaw whose balance point sits directly beneath the front drive wheels.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stacking-word.mp3",
+  "text": "stacking",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stacking-ex1.mp3",
+  "text": "The telescoping inner mast extends smoothly upward for high-bay pallet stacking.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stacking-ex2.mp3",
+  "text": "Tight rear-wheel steering lets a forklift maneuver cleanly during narrow-aisle stacking.",
+  "voice": "en-US-GuyNeural"
  }
 ]
