@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -10850,3 +10850,134 @@ function paintRescueTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintRescueTruck.cols = [0.40, 0.32, 0.28];
 export const makeRescueTruckHud = () => makeHud("rescueTruck", "rescue-hud", "🚒", "Hide / show diagram", paintRescueTruck);
+
+export const ARFF_T = 36;
+export const ARFF_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function arffState(t) {
+  const tc = ((t % ARFF_T) + ARFF_T) % ARFF_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const lights = 1;
+  const dash = ph === 0 ? sm(0.05, 0.85, u) : ph === 1 ? 1 - sm(0.0, 0.45, u) : 0;
+  const pump = ph === 1 ? sm(0.08, 0.75, u) : ph >= 2 && ph <= 4 ? 1 : ph === 5 ? 1 - sm(0.55, 0.95, u) : 0;
+  const prop = ph === 2 ? sm(0.10, 0.80, u) : ph === 3 || ph === 4 ? 1 : ph === 5 ? 1 - sm(0.50, 0.90, u) : 0;
+  const turretSpray = ph === 3 ? sm(0.05, 0.25, u) * (1 - sm(0.85, 1.0, u)) : 0;
+  const turretPan = ph === 3 ? Math.sin(u * Math.PI * 2) * 0.42 : 0;
+  const hret = ph === 4 ? sm(0.05, 0.48, u) : ph === 5 ? 1 - sm(0.30, 0.85, u) : 0;
+  const hretSpray = ph === 4 ? sm(0.45, 0.62, u) * (1 - sm(0.88, 1.0, u)) : 0;
+  const deluge = ph === 5 ? sm(0.05, 0.25, u) * (1 - sm(0.65, 0.88, u)) : 0;
+  const shutter = ph === 1 ? sm(0.25, 0.80, u) : ph >= 2 && ph <= 4 ? 1 : ph === 5 ? 1 - sm(0.45, 0.85, u) : 0;
+  const waterPct = ph < 3 ? 100 : ph === 3 ? 100 - 38 * u : ph === 4 ? 62 - 20 * u : 42 - 12 * Math.min(1, u / 0.75);
+  const foamPct = ph < 2 ? 100 : ph === 2 ? 100 - 6 * u : ph === 3 ? 94 - 36 * u : ph === 4 ? 58 - 18 * u : 40 - 8 * Math.min(1, u / 0.75);
+  const flowLpm = Math.round(turretSpray * 7500 + hretSpray * 3800 + deluge * 1800);
+  const bar = +(pump * 12.5 + (turretSpray + hretSpray) * 1.5).toFixed(1);
+  const ratio = prop > 0.15 ? (ph === 3 ? 6 : 3) : 0;
+  return { tc, ph, u, lights, dash, pump, prop, turretSpray, turretPan, hret, hretSpray, deluge, shutter, waterPct, foamPct, flowLpm, bar, ratio };
+}
+const ARFF_TXT = {
+  "zh-TW": { t0: "側視：雙槽、砲塔與穿刺臂", t1: "流量、配比與存量", s0: "緊急出動 0–80 km/h", s1: "消防幫浦加壓", s2: "泡沫比例混合", s3: "車頂與前砲噴覆", s4: "高空穿刺臂注沫", s5: "車底自衛噴淋收合" },
+  en: { t0: "Side View · Tanks, Turrets & HRET", t1: "Flow, Foam Ratio & Tanks", s0: "RUNWAY SCRAMBLE", s1: "ENGAGE FIRE PUMP", s2: "FOAM PROPORTIONING", s3: "TURRET FOAM BLANKET", s4: "HRET FUSELAGE PIERCE", s5: "UNDER-TRUCK DELUGE" },
+  id: { t0: "Tampak Samping · Tangki & Meriam", t1: "Aliran, Rasio Busa & Tangki", s0: "MELAJU KE LANDASAN", s1: "POMPA AKTIF", s2: "CAMPUR BUSA 3-6%", s3: "SEMPROT BUSA", s4: "LENGAN PENUSUK HRET", s5: "SEMPROT BAWAH TRUK" },
+  ja: { t0: "側面図・タンク・放水銃・HRET", t1: "流量・泡混合比・残量", s0: "滑走路へ緊急急行", s1: "消防ポンプ加圧", s2: "泡原液比例混合", s3: "放水銃で泡被覆", s4: "HRET機体穿孔放水", s5: "車体下部散水・収納" },
+  fr: { t0: "Vue de côté · Cuves, lances & HRET", t1: "Débit, dosage & niveaux", s0: "ALERTE PISTE 0-80", s1: "MISE EN PRESSION", s2: "DOSAGE MOUSSE", s3: "TAPIS DE MOUSSE", s4: "PERFORATION HRET", s5: "DÉLUGE SOUS CHÂSSIS" },
+};
+function paintAirportFireTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ARFF_TXT[lg] || ARFF_TXT.en, S = arffState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 2 && st <= 5, T.t0, fs);
+  frame(1, st >= 1 && st <= 5, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+  {
+    const [a0, b0] = cols[0], x0 = a0 + 6, w = b0 - a0 - 12, gnd = H - 18;
+    // Runway ground
+    g.strokeStyle = "#64748b"; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(x0, gnd); g.lineTo(x0 + w, gnd); g.stroke();
+    // 6x6 wheels
+    const bx = x0 + w * 0.14, bw = w * 0.62, bh = Math.min(34, H * 0.36);
+    const wy = gnd - 6.5;
+    for (const fx of [0.16, 0.34, 0.80]) {
+      g.fillStyle = "#1e293b"; g.beginPath(); g.arc(bx + bw * fx, wy, 6.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#cbd5e1"; g.beginPath(); g.arc(bx + bw * fx, wy, 2.7, 0, Math.PI * 2); g.fill();
+    }
+    // ARFF lime-yellow body + sloped nose cab
+    g.fillStyle = "#a3e635"; g.strokeStyle = "#3f6212"; g.lineWidth = 1.1;
+    g.beginPath();
+    g.moveTo(bx, gnd - 8); g.lineTo(bx + bw * 0.94, gnd - 8); g.lineTo(bx + bw, gnd - 15);
+    g.lineTo(bx + bw * 0.86, gnd - 8 - bh); g.lineTo(bx, gnd - 8 - bh); g.closePath();
+    g.fill(); g.stroke();
+    // Panoramic windshield
+    g.fillStyle = "#38bdf8";
+    g.beginPath();
+    g.moveTo(bx + bw * 0.78, gnd - 8 - bh + 3); g.lineTo(bx + bw * 0.86, gnd - 8 - bh + 3);
+    g.lineTo(bx + bw * 0.95, gnd - 17); g.lineTo(bx + bw * 0.78, gnd - 17); g.closePath();
+    g.fill();
+    // Water tank (blue) + Foam tank (amber) inside body
+    const wtX = bx + bw * 0.25, wtW = bw * 0.32, wtH = bh * 0.68, wtY = gnd - 11 - wtH;
+    g.fillStyle = "#e2e8f0"; g.fillRect(wtX, wtY, wtW, wtH);
+    const wFill = wtH * (S.waterPct / 100);
+    g.fillStyle = "#0284c7"; g.fillRect(wtX, wtY + wtH - wFill, wtW, wFill);
+    const ftX = bx + bw * 0.10, ftW = bw * 0.13;
+    g.fillStyle = "#e2e8f0"; g.fillRect(ftX, wtY, ftW, wtH);
+    const fFill = wtH * (S.foamPct / 100);
+    g.fillStyle = "#f59e0b"; g.fillRect(ftX, wtY + wtH - fFill, ftW, fFill);
+    // Roof turret & foam jet
+    const rtX = bx + bw * 0.68, rtY = gnd - 8 - bh;
+    g.strokeStyle = "#dc2626"; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(rtX, rtY); g.lineTo(rtX + 9, rtY - 5); g.stroke();
+    if (S.turretSpray > 0.05) {
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 2.2; g.setLineDash([4, 2]);
+      g.beginPath(); g.moveTo(rtX + 9, rtY - 5);
+      g.quadraticCurveTo(bx + bw * 1.12, rtY - 12, x0 + w - 2, gnd - 4); g.stroke();
+      // Bumper turret spray
+      g.beginPath(); g.moveTo(bx + bw + 1, gnd - 12);
+      g.lineTo(x0 + w - 2, gnd - 4); g.stroke();
+      g.setLineDash([]);
+    }
+    // HRET articulated boom
+    const hbX = bx + bw * 0.34, hbY = gnd - 8 - bh;
+    const hAng = -0.05 - S.hret * 0.72;
+    const jx = hbX + Math.cos(hAng) * bw * 0.34, jy = hbY + Math.sin(hAng) * bw * 0.34;
+    const tx = jx + Math.cos(hAng + 0.55 * S.hret) * bw * (0.24 + 0.22 * S.hret);
+    const ty = jy + Math.sin(hAng + 0.55 * S.hret) * bw * (0.24 + 0.22 * S.hret);
+    g.strokeStyle = "#ea580c"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(hbX, hbY); g.lineTo(jx, jy); g.lineTo(tx, ty); g.stroke();
+    if (S.hretSpray > 0.05) {
+      g.fillStyle = "rgba(56,189,248,0.45)";
+      g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + 16, ty - 5); g.lineTo(tx + 16, ty + 6); g.closePath(); g.fill();
+    }
+    // Under-truck deluge spray
+    if (S.deluge > 0.05) {
+      g.fillStyle = "rgba(14,165,233,0.42)";
+      for (const fx of [0.18, 0.50, 0.84]) {
+        const dx = bx + bw * fx;
+        g.beginPath(); g.moveTo(dx, gnd - 8); g.lineTo(dx - 8, gnd); g.lineTo(dx + 8, gnd); g.closePath(); g.fill();
+      }
+    }
+    fit(S.ratio > 0 ? S.ratio + "% AFFF" : (S.dash > 0.1 ? Math.round(S.dash * 80) + " km/h" : "STANDBY"), x0, H - 5, w * 0.5, fs2, true, "left", S.ratio > 0 ? "#ea580c" : "#0284c7");
+    fit(S.flowLpm > 0 ? S.flowLpm + " L/m" : S.bar + " bar", x0 + w, H - 5, w * 0.5, fs2, true, "right", "#0284c7");
+  }
+  {
+    const [a1, b1] = cols[1], x0 = a1 + 8, w = b1 - a1 - 16, top = 26, bot = H - 22, h = bot - top;
+    const bars = [
+      { lbl: lg === "zh-TW" ? "主水箱" : "Water", v: S.waterPct / 100, val: Math.round(S.waterPct) + "%", col: "#0284c7" },
+      { lbl: lg === "zh-TW" ? "泡沫槽" : "Foam", v: S.foamPct / 100, val: Math.round(S.foamPct) + "%", col: "#f59e0b" },
+      { lbl: lg === "zh-TW" ? "幫浦壓力" : "Pump", v: Math.min(1, S.bar / 14), val: S.bar + " bar", col: "#dc2626" },
+      { lbl: lg === "zh-TW" ? "泡沫流量" : "Flow", v: Math.min(1, S.flowLpm / 8000), val: S.flowLpm + " L/m", col: "#16a34a" },
+    ];
+    const rowH = Math.max(12, h / bars.length);
+    bars.forEach((b, i) => {
+      const y = top + i * rowH + 2, bh = Math.max(6, rowH - 7);
+      fit(b.lbl, x0, y + bh * 0.85, w * 0.34, fs2 - 0.5, false, "left", C.muted);
+      const bx = x0 + w * 0.36, bw = w * 0.38;
+      g.fillStyle = "rgba(148,163,184,0.28)"; g.fillRect(bx, y, bw, bh);
+      g.fillStyle = b.col; g.fillRect(bx, y, bw * Math.max(0.02, b.v), bh);
+      fit(b.val, x0 + w, y + bh * 0.85, w * 0.25, fs2 - 0.5, true, "right", b.col);
+    });
+    fit(lg === "zh-TW" ? "配比 " + S.ratio + "%" : "Mix " + S.ratio + "%", x0, H - 5, w * 0.5, fs2, true, "left", "#ea580c");
+    fit(lg === "zh-TW" ? "穿刺臂 " + Math.round(S.hret * 100) + "%" : "HRET " + Math.round(S.hret * 100) + "%", x0 + w, H - 5, w * 0.5, fs2, true, "right", "#0ea5e9");
+  }
+  stagePanel26(g, cols, H, small, st, ["#dc2626", "#0284c7", "#f59e0b", "#16a34a", "#ea580c", "#0ea5e9"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintAirportFireTruck.cols = [0.42, 0.30, 0.28];
+export const makeAirportFireTruckHud = () => makeHud("airportFireTruck", "arff-hud", "🚒", "Hide / show diagram", paintAirportFireTruck);

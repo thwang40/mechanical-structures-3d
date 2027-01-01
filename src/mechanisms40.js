@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -6808,6 +6808,469 @@ export function buildRescueTruck() {
 
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph, 42, !!document.getElementById("step-cap") && !document.getElementById("step-cap").hidden);
+      hud.draw(p);
+    },
+  };
+}
+
+// ── v99: Airport Fire Truck / ARFF Crash Tender (機場專用消防車 — airportFireTruck) ──
+export function buildAirportFireTruck() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.118;
+  const RG = new THREE.Group();
+  RG.scale.setScalar(SC);
+  root.add(RG);
+
+  const M = {
+    lime:     new THREE.MeshStandardMaterial({ color: 0xa3e635, roughness: 0.30, metalness: 0.22 }),
+    limeD:    new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.38, metalness: 0.22 }),
+    red:      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.32, metalness: 0.28 }),
+    redD:     new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.42, metalness: 0.28 }),
+    orange:   new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.36, metalness: 0.30 }),
+    amber:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.30, metalness: 0.20, transparent: true, opacity: 0.85 }),
+    blue:     new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.32, metalness: 0.35 }),
+    water:    new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.15, metalness: 0.10, transparent: true, opacity: 0.78 }),
+    white:    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.34, metalness: 0.15 }),
+    alu:      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.32, metalness: 0.74 }),
+    aluD:     new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.42, metalness: 0.65 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.38, metalness: 0.76 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.14, metalness: 0.92 }),
+    brass:    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.82 }),
+    frame:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.50 }),
+    dark:     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.25 }),
+    black:    new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.80, metalness: 0.10 }),
+    rubber:   new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.92, metalness: 0.02 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.10, metalness: 0.18, transparent: true, opacity: 0.44 }),
+    road:     new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.96, metalness: 0.02 }),
+    lampR:    new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.9, roughness: 0.2 }),
+    lampB:    new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.9, roughness: 0.2 }),
+    lampA:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.8, roughness: 0.2 }),
+    head:     new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 1.3, roughness: 0.15 }),
+    mixGlow:  new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.2, roughness: 0.2, transparent: true, opacity: 0.82 }),
+    foam:     new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide }),
+    mist:     new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.48, depthWrite: false, side: THREE.DoubleSide }),
+    pick:     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const partGroups = new Map();
+  const reg = (id, parent = RG) => {
+    const g = new THREE.Group(); parent.add(g);
+    partGroups.set(g, id);
+    if (!K.parts[id]) { K.parts[id] = { obj: g, meshes: [] }; g.userData.part = id; g.userData.partId = id; }
+    return g;
+  };
+  const B = (g, w, h, d, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  const C = (g, r1, r2, h, m, x = 0, y = 0, z = 0, rx = 0, rz = 0) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 18), m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); g.add(o); return o; };
+  const mkCyl = (parent, rB, rR, mB, mR) => {
+    const g = new THREE.Group(); parent.add(g);
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(rB, rB, 1, 14), mB); bar.position.y = 0.5; g.add(bar);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(rR, rR, 1, 12), mR); rod.position.y = 0.5; g.add(rod);
+    const up = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3();
+    return {
+      place(a, b) {
+        tmp.subVectors(b, a); const L = Math.max(0.05, tmp.length());
+        g.position.copy(a); g.quaternion.setFromUnitVectors(up, tmp.normalize());
+        const bLen = Math.min(L * 0.58, 0.95);
+        bar.scale.set(1, bLen, 1); bar.position.y = bLen * 0.5;
+        rod.scale.set(1, Math.max(0.05, L - bLen * 0.4), 1); rod.position.y = bLen * 0.4 + Math.max(0.05, L - bLen * 0.4) * 0.5;
+      }
+    };
+  };
+
+  // Runway tarmac strip (non-part context)
+  const road = B(RG, 14.0, 0.05, 5.2, M.road, 0.5, -0.025, 0); road.receiveShadow = true;
+  for (let i = -5; i <= 5; i += 2.2) B(RG, 1.1, 0.008, 0.14, M.white, i + 0.5, 0.004, 0);
+
+  // 1. 6x6 AWD Chassis & Independent Suspension (chassisDrivetrain)
+  const chG = reg("chassisDrivetrain");
+  // Heavy C-channel frame rails & crossmembers
+  for (const s of [-1, 1]) B(chG, 8.90, 0.28, 0.16, M.frame, -0.10, 0.88, s * 0.58);
+  for (const cx of [-4.35, -3.25, -1.65, 0.15, 1.75, 2.65, 4.15]) B(chG, 0.18, 0.22, 1.24, M.frame, cx, 0.88, 0);
+  // Transfer case & driveshafts
+  B(chG, 0.72, 0.42, 0.62, M.dark, 0.15, 0.72, 0);
+  C(chG, 0.065, 0.065, 2.40, M.steel, 1.40, 0.68, 0, 0, Math.PI / 2);
+  C(chG, 0.065, 0.065, 3.40, M.steel, -1.55, 0.68, 0, 0, Math.PI / 2);
+  // 3 heavy live axles + 6 oversized ARFF off-road flotation wheels + independent coil-over struts
+  const wheels = [];
+  for (const ax of [2.65, -1.65, -3.25]) {
+    C(chG, 0.11, 0.11, 2.20, M.dark, ax, 0.66, 0, Math.PI / 2, 0); // axle tube
+    C(chG, 0.22, 0.22, 0.36, M.frame, ax, 0.66, 0, 0, Math.PI / 2); // differential housing
+    for (const s of [-1, 1]) {
+      // Independent suspension A-arm & coil-over shock strut
+      B(chG, 0.22, 0.08, 0.55, M.steel, ax, 0.62, s * 0.82);
+      C(chG, 0.09, 0.09, 0.46, M.orange, ax, 0.88, s * 0.88);
+      C(chG, 0.05, 0.05, 0.52, M.chrome, ax, 0.88, s * 0.88);
+      // Wheel assembly
+      const wg = new THREE.Group(); wg.position.set(ax, 0.66, s * 1.18); chG.add(wg);
+      C(wg, 0.66, 0.66, 0.48, M.rubber, 0, 0, 0, Math.PI / 2, 0);
+      // Deep off-road tread lugs
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * TAU;
+        const lug = B(wg, 0.14, 0.06, 0.46, M.black, Math.cos(a) * 0.65, Math.sin(a) * 0.65, 0);
+        lug.rotation.z = a + Math.PI / 2;
+      }
+      C(wg, 0.36, 0.36, 0.50, M.alu, 0, 0, 0, Math.PI / 2, 0); // rim
+      C(wg, 0.16, 0.16, 0.54, M.red, 0, 0, 0, Math.PI / 2, 0); // planetary hub
+      wheels.push(wg);
+    }
+  }
+  // Wheel arch fenders
+  for (const s of [-1, 1]) {
+    B(chG, 1.55, 0.10, 0.52, M.dark, 2.65, 1.42, s * 1.22);
+    B(chG, 3.20, 0.10, 0.52, M.dark, -2.45, 1.42, s * 1.22);
+  }
+  // Chassis pick proxies along lower wheel/axle zones
+  B(chG, 1.45, 1.32, 2.85, M.pick, 2.65, 0.68, 0);
+  B(chG, 3.10, 1.32, 2.85, M.pick, -2.45, 0.68, 0);
+
+  // 2. Low-Slung Panoramic Cab (panoramicCab)
+  const cabG = reg("panoramicCab");
+  // Main lower cab shell + sloped aerodynamic nose
+  B(cabG, 2.40, 0.96, 2.68, M.lime, 3.10, 1.52, 0);
+  B(cabG, 0.58, 0.62, 2.58, M.lime, 4.38, 1.34, 0); // aerodynamic nose
+  // Reflective red & white high-vis airport stripe along cab sides
+  for (const s of [-1, 1]) {
+    B(cabG, 2.42, 0.16, 0.03, M.red, 3.10, 1.56, s * 1.35);
+    B(cabG, 2.42, 0.09, 0.03, M.white, 3.10, 1.38, s * 1.35);
+  }
+  // Heavy front bumper + quad LED headlights + tow eyes
+  B(cabG, 0.42, 0.44, 2.74, M.dark, 4.62, 1.06, 0);
+  for (const s of [-1, 1]) {
+    B(cabG, 0.06, 0.18, 0.36, M.head, 4.84, 1.12, s * 0.96);
+    B(cabG, 0.16, 0.12, 0.10, M.red, 4.85, 0.94, s * 0.55); // tow eyes
+  }
+  // Roof cap & structural A/B pillars framing wrap-around panoramic windshield
+  B(cabG, 2.10, 0.18, 2.66, M.lime, 2.95, 2.98, 0);
+  B(cabG, 0.34, 0.96, 2.66, M.lime, 2.02, 2.48, 0); // rear cab bulkhead
+  for (const s of [-1, 1]) {
+    const aPil = B(cabG, 0.14, 1.12, 0.14, M.dark, 4.18, 2.42, s * 1.24);
+    aPil.rotation.z = 0.28;
+    B(cabG, 0.14, 1.02, 0.14, M.dark, 3.05, 2.46, s * 1.28); // B-pillar
+    // Side mirrors & grab rails
+    B(cabG, 0.12, 0.38, 0.10, M.black, 3.92, 2.38, s * 1.50);
+    B(cabG, 0.04, 0.04, 0.26, M.steel, 3.92, 2.50, s * 1.38);
+    C(cabG, 0.025, 0.025, 0.72, M.chrome, 2.38, 1.88, s * 1.38);
+    // Side panoramic glass
+    B(cabG, 1.85, 0.88, 0.04, M.glass, 3.18, 2.46, s * 1.31);
+  }
+  // Sloped wrap-around panoramic front windshield + twin wipers
+  const ws = B(cabG, 0.06, 1.06, 2.44, M.glass, 4.24, 2.44, 0);
+  ws.rotation.z = 0.28;
+  for (const wz of [-0.48, 0.48]) {
+    const wp = B(cabG, 0.03, 0.56, 0.03, M.black, 4.30, 2.24, wz);
+    wp.rotation.z = 0.28;
+  }
+  // Interior central driver cockpit seat + dashboard + twin joysticks
+  B(cabG, 0.65, 0.45, 2.20, M.dark, 3.85, 1.98, 0);
+  B(cabG, 0.48, 0.78, 0.54, M.black, 3.18, 2.24, 0); // central seat
+  for (const jz of [-0.32, 0.32]) C(cabG, 0.03, 0.03, 0.26, M.red, 3.60, 2.28, jz, 0, -0.2);
+  // Roof emergency LED light bar
+  B(cabG, 0.32, 0.14, 1.95, M.dark, 3.68, 3.14, 0);
+  const flashLamps = [];
+  for (let i = 0; i < 6; i++) {
+    const m = (i % 3 === 0 ? M.lampR : i % 3 === 1 ? M.lampB : M.lampA).clone();
+    const lm = B(cabG, 0.26, 0.15, 0.26, m, 3.68, 3.15, -0.78 + i * 0.31);
+    flashLamps.push(lm);
+  }
+  B(cabG, 2.65, 2.15, 2.75, M.pick, 3.25, 2.12, 0);
+
+  // 3. Rear Turbo-Diesel Engine & Cooling Pack (rearEngine)
+  const engG = reg("rearEngine");
+  B(engG, 2.28, 1.96, 2.64, M.lime, -3.50, 2.04, 0);
+  // Reflective red/white rear & side safety chevron stripes
+  for (const s of [-1, 1]) {
+    B(engG, 2.28, 0.16, 0.03, M.red, -3.50, 1.56, s * 1.33);
+    B(engG, 2.28, 0.09, 0.03, M.white, -3.50, 1.38, s * 1.33);
+    // Dark recessed radiator louver housing
+    B(engG, 1.55, 0.96, 0.08, M.dark, -3.52, 2.32, s * 1.31);
+    for (let k = 0; k < 5; k++) B(engG, 1.48, 0.04, 0.09, M.aluD, -3.52, 1.96 + k * 0.18, s * 1.33);
+  }
+  // Twin visible cooling fans behind side louvers
+  const fans = [];
+  for (const s of [-1, 1]) {
+    const fg = new THREE.Group(); fg.position.set(-3.52, 2.32, s * 1.24); engG.add(fg);
+    C(fg, 0.36, 0.36, 0.06, M.steel, 0, 0, 0, Math.PI / 2, 0);
+    for (let k = 0; k < 4; k++) {
+      const bl = B(fg, 0.62, 0.10, 0.04, M.orange, 0, 0, 0);
+      bl.rotation.z = (k * Math.PI) / 4;
+    }
+    fans.push(fg);
+  }
+  // Top engine deck turbocharger, intercooler & vertical stainless exhaust stack
+  B(engG, 1.75, 0.16, 2.20, M.dark, -3.50, 3.06, 0);
+  C(engG, 0.22, 0.22, 0.85, M.redD, -3.45, 3.16, 0.25, 0, Math.PI / 2); // turbo housing
+  C(engG, 0.10, 0.10, 1.35, M.chrome, -3.45, 3.20, -0.35, 0, Math.PI / 2); // intercooler pipe
+  C(engG, 0.12, 0.14, 0.92, M.chrome, -2.58, 3.45, -0.98); // vertical exhaust stack
+  C(engG, 0.17, 0.17, 0.56, M.aluD, -2.58, 3.34, -0.98); // perforated heat shield
+  // Rear tail lights
+  for (const s of [-1, 1]) {
+    const tl = B(engG, 0.06, 0.22, 0.34, M.lampR.clone(), -4.66, 1.48, s * 1.05);
+    flashLamps.push(tl);
+  }
+  B(engG, 2.38, 2.25, 2.75, M.pick, -3.50, 2.15, 0);
+
+  // 4. Main Polypropylene Water Tank with Internal Baffles (waterTank)
+  const wtG = reg("waterTank");
+  // Outer structural tank frame & roof skin
+  B(wtG, 2.40, 0.18, 2.66, M.lime, -0.35, 2.98, 0);
+  B(wtG, 2.40, 0.16, 2.62, M.frame, -0.35, 1.54, 0);
+  for (const x of [-1.50, 0.80]) B(wtG, 0.14, 1.42, 2.62, M.lime, x, 2.26, 0);
+  // Translucent inspection windows on both sides
+  for (const s of [-1, 1]) B(wtG, 2.18, 1.24, 0.05, M.glass, -0.35, 2.26, s * 1.28);
+  // Animated blue water fill volume
+  const waterFill = new THREE.Mesh(new THREE.BoxGeometry(2.12, 1.18, 2.38), M.water);
+  waterFill.position.set(-0.35, 2.22, 0); wtG.add(waterFill);
+  // 3 internal anti-slosh baffle plates visible through cutaway
+  for (const bx of [-0.92, -0.35, 0.22]) B(wtG, 0.06, 1.14, 2.44, M.alu, bx, 2.24, 0);
+  // Top stainless manway fill hatch
+  C(wtG, 0.34, 0.36, 0.14, M.alu, -0.35, 3.12, -0.55);
+  B(wtG, 2.42, 1.55, 2.72, M.pick, -0.35, 2.26, 0);
+
+  // 5. AFFF Foam Concentrate Tank (foamTank)
+  const ftG = reg("foamTank");
+  B(ftG, 0.78, 0.18, 2.66, M.lime, -1.96, 2.98, 0);
+  B(ftG, 0.78, 0.16, 2.62, M.frame, -1.96, 1.54, 0);
+  for (const x of [-2.32, -1.60]) B(ftG, 0.10, 1.42, 2.62, M.limeD, x, 2.26, 0);
+  for (const s of [-1, 1]) B(ftG, 0.64, 1.24, 0.05, M.glass, -1.96, 2.26, s * 1.28);
+  const foamFill = new THREE.Mesh(new THREE.BoxGeometry(0.60, 1.18, 2.38), M.amber);
+  foamFill.position.set(-1.96, 2.22, 0); ftG.add(foamFill);
+  C(ftG, 0.20, 0.22, 0.16, M.amber, -1.96, 3.12, -0.55); // yellow foam fill dome
+  // Stainless suction feed line dropping toward proportioner
+  C(ftG, 0.055, 0.055, 0.52, M.chrome, -1.96, 1.32, 0.92);
+  B(ftG, 0.84, 1.55, 2.72, M.pick, -1.96, 2.26, 0);
+
+  // 6. Centrifugal Fire Pump & Discharge Manifold (firePump)
+  const pmG = reg("firePump");
+  // Pump bay housing & frame mount between cab and water tank
+  B(pmG, 0.96, 1.88, 2.58, M.dark, 1.36, 2.02, 0);
+  B(pmG, 0.98, 0.18, 2.66, M.lime, 1.36, 2.98, 0);
+  // Heavy red centrifugal volute casing on +Z pump bay
+  C(pmG, 0.36, 0.36, 0.42, M.red, 1.36, 1.38, 1.06, Math.PI / 2, 0);
+  C(pmG, 0.28, 0.28, 0.06, M.glass, 1.36, 1.38, 1.29, Math.PI / 2, 0); // cutaway window
+  // Spinning bronze centrifugal impeller
+  const impeller = new THREE.Group(); impeller.position.set(1.36, 1.38, 1.22); pmG.add(impeller);
+  C(impeller, 0.09, 0.09, 0.12, M.brass, 0, 0, 0, Math.PI / 2, 0);
+  for (let k = 0; k < 6; k++) {
+    const van = B(impeller, 0.22, 0.05, 0.08, M.brass, 0, 0, 0);
+    van.rotation.z = (k * Math.PI) / 3;
+  }
+  // Pressure gauge cluster & stainless discharge risers
+  B(pmG, 0.72, 0.56, 0.10, M.alu, 1.36, 2.18, 1.29);
+  for (const gx of [1.14, 1.36, 1.58]) C(pmG, 0.08, 0.08, 0.06, M.white, gx, 2.26, 1.35, Math.PI / 2, 0);
+  C(pmG, 0.075, 0.075, 1.58, M.chrome, 1.36, 2.22, -0.45); // riser to roof turret
+  C(pmG, 0.065, 0.065, 0.85, M.chrome, 1.15, 1.55, 0.82, 0, Math.PI / 2); // suction inlet
+  B(pmG, 1.02, 2.00, 2.75, M.pick, 1.36, 1.98, 0);
+
+  // 7. Around-the-Pump Foam Proportioner (foamProportioner)
+  const prG = reg("foamProportioner");
+  // Mounted prominently in the open lower service bay right behind the fire pump (+Z side)
+  B(prG, 1.04, 0.54, 0.56, M.dark, 0.28, 1.18, 1.06);
+  B(prG, 0.42, 0.34, 0.32, M.orange, 0.46, 1.20, 1.26); // electronic metering valve block
+  C(prG, 0.11, 0.11, 0.44, M.blue, 0.02, 1.20, 1.26, 0, Math.PI / 2); // venturi mixing body
+  const mixTube = C(prG, 0.085, 0.085, 0.38, M.mixGlow, 0.02, 1.36, 1.28, 0, Math.PI / 2); // glowing flow tube
+  // Stainless feed pipes linking foamTank -> proportioner -> firePump
+  C(prG, 0.045, 0.045, 1.95, M.chrome, -0.95, 1.12, 1.08, 0, Math.PI / 2);
+  C(prG, 0.055, 0.055, 0.65, M.chrome, 0.86, 1.24, 1.22, 0, Math.PI / 2);
+  B(prG, 1.14, 0.64, 0.72, M.pick, 0.28, 1.20, 1.14);
+
+  // 8. Roof Monitor / Main Foam Turret (roofTurret)
+  const rtG = reg("roofTurret");
+  // Geared slewing pedestal bolted to front body roof (-Z offset so clear of HRET boom)
+  C(rtG, 0.26, 0.30, 0.18, M.frame, 2.25, 3.14, -0.45);
+  const rtPan = new THREE.Group(); rtPan.position.set(2.25, 3.24, -0.45); rtG.add(rtPan);
+  C(rtPan, 0.18, 0.22, 0.26, M.red, 0, 0.12, 0);
+  B(rtPan, 0.18, 0.30, 0.36, M.redD, 0, 0.30, 0); // yoke
+  const rtElev = new THREE.Group(); rtElev.position.set(0, 0.36, 0); rtPan.add(rtElev);
+  C(rtElev, 0.11, 0.14, 1.10, M.red, 0.42, 0, 0, 0, Math.PI / 2); // main barrel
+  C(rtElev, 0.15, 0.12, 0.36, M.chrome, 1.05, 0, 0, 0, Math.PI / 2); // air-aspirating foam nozzle shroud
+  C(rtElev, 0.05, 0.05, 0.46, M.chrome, 0.24, -0.14, 0, 0, 1.1); // elevation actuator
+  // Animated high-velocity roof foam jet stream (arched multi-segment stream)
+  const roofJet = new THREE.Group(); rtElev.add(roofJet);
+  for (let i = 0; i < 6; i++) {
+    const seg = C(roofJet, 0.09 + i * 0.032, 0.07 + i * 0.028, 0.58, M.foam, 1.48 + i * 0.50, -i * i * 0.065, 0, 0, Math.PI / 2 - i * 0.09);
+    seg.userData.idx = i;
+  }
+  roofJet.visible = false;
+  B(rtG, 1.55, 0.85, 0.95, M.pick, 2.55, 3.55, -0.45);
+
+  // 9. Front Bumper Turret (bumperTurret)
+  const btG = reg("bumperTurret");
+  B(btG, 0.42, 0.18, 0.56, M.frame, 4.86, 1.10, 0); // heavy bumper mount
+  const btPan = new THREE.Group(); btPan.position.set(4.92, 1.24, 0); btG.add(btPan);
+  C(btPan, 0.14, 0.16, 0.18, M.orange, 0, 0.08, 0);
+  const btElev = new THREE.Group(); btElev.position.set(0, 0.20, 0); btPan.add(btElev);
+  C(btElev, 0.075, 0.095, 0.62, M.red, 0.26, 0, 0, 0, Math.PI / 2);
+  C(btElev, 0.10, 0.08, 0.22, M.chrome, 0.62, 0, 0, 0, Math.PI / 2);
+  const bumperJet = new THREE.Group(); btElev.add(bumperJet);
+  for (let i = 0; i < 4; i++) {
+    C(bumperJet, 0.06 + i * 0.028, 0.045 + i * 0.024, 0.52, M.foam, 0.94 + i * 0.46, -i * 0.06, 0, 0, Math.PI / 2 - 0.12);
+  }
+  bumperJet.visible = false;
+  B(btG, 1.05, 0.72, 0.85, M.pick, 5.05, 1.34, 0);
+
+  // 10. High-Reach Extendable Turret & Piercing Lance (hretBoom)
+  const hbG = reg("hretBoom");
+  // Slewing turntable bolted to +Z roof structural cradle
+  C(hbG, 0.34, 0.38, 0.22, M.frame, -1.45, 3.16, 0.56);
+  // Roof rest cradle at front of tank roof so stowed boom is supported cleanly
+  B(hbG, 0.22, 0.28, 0.38, M.frame, 1.25, 3.18, 0.56);
+  const hbBase = new THREE.Group(); hbBase.position.set(-1.45, 3.30, 0.56); hbG.add(hbBase);
+  B(hbBase, 0.46, 0.30, 0.42, M.orange, 0, 0.12, 0);
+  // Lower articulated boom
+  const hbLow = new THREE.Group(); hbLow.position.set(0.10, 0.22, 0); hbBase.add(hbLow);
+  B(hbLow, 2.35, 0.22, 0.24, M.orange, 1.15, 0, 0);
+  C(hbLow, 0.14, 0.14, 0.30, M.dark, 0, 0, 0, Math.PI / 2, 0);
+  // Upper knuckle boom + telescoping inner extension
+  const hbUp = new THREE.Group(); hbUp.position.set(2.30, 0, 0); hbLow.add(hbUp);
+  C(hbUp, 0.13, 0.13, 0.30, M.dark, 0, 0, 0, Math.PI / 2, 0);
+  B(hbUp, 1.65, 0.18, 0.20, M.red, 0.80, 0, 0);
+  const hbTele = new THREE.Group(); hbTele.position.set(1.25, 0, 0); hbUp.add(hbTele);
+  B(hbTele, 1.35, 0.13, 0.14, M.chrome, 0.55, 0, 0);
+  // Wrist turret head + foam nozzle + hardened steel aircraft piercing lance
+  const hbHead = new THREE.Group(); hbHead.position.set(1.25, 0, 0); hbTele.add(hbHead);
+  B(hbHead, 0.28, 0.22, 0.24, M.dark, 0.08, 0, 0);
+  C(hbHead, 0.055, 0.02, 0.72, M.chrome, 0.52, 0, 0, 0, -Math.PI / 2); // hardened steel piercing lance tip
+  C(hbHead, 0.07, 0.055, 0.24, M.red, 0.28, -0.14, 0, 0, Math.PI / 2); // secondary foam nozzle
+  const hretMist = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.45, 16, 1, true), M.mist);
+  hretMist.rotation.z = Math.PI / 2; hretMist.position.set(1.52, 0, 0);
+  hretMist.visible = false; hbHead.add(hretMist);
+  // Hydraulic lift cylinder for lower boom
+  const hbCyl1 = mkCyl(hbBase, 0.068, 0.044, M.dark, M.chrome);
+  B(hbG, 4.10, 0.68, 0.76, M.pick, 0.45, 3.55, 0.56);
+
+  // 11. Under-Truck Self-Protection Deluge Nozzles (underTruckNozzles)
+  const utG = reg("underTruckNozzles");
+  // Stainless supply manifolds along both lower frame rails
+  for (const s of [-1, 1]) C(utG, 0.04, 0.04, 8.10, M.chrome, -0.15, 0.64, s * 0.96, 0, Math.PI / 2);
+  const delugeCones = [];
+  for (const nx of [3.85, -0.35, -4.10]) {
+    for (const s of [-1, 1]) {
+      C(utG, 0.045, 0.065, 0.14, M.brass, nx, 0.56, s * 0.98);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.52, 0.48, 14, 1, true), M.mist);
+      cone.position.set(nx, 0.29, s * 0.98);
+      cone.visible = false; utG.add(cone);
+      delugeCones.push(cone);
+    }
+  }
+  // Clickable pick proxy at mid-chassis & front-under deluge bay (clearly below proportioner/body)
+  B(utG, 2.35, 0.52, 2.45, M.pick, -0.35, 0.42, 0);
+  B(utG, 1.05, 0.52, 2.45, M.pick, 3.85, 0.42, 0);
+
+  // 12. Side Equipment Lockers, Roll-Up Shutters & Rear Ladder (equipmentLockers)
+  const eqG = reg("equipmentLockers");
+  const shutters = [];
+  // Lower mid-body equipment bays (x = -1.55..-0.35 on +Z, and -1.55..+0.75 on -Z)
+  for (const [bx, bw, s] of [[-0.95, 1.15, 1], [-0.45, 2.10, -1]]) {
+    // Recessed dark locker interior + aluminum surround
+    B(eqG, bw, 0.68, 0.42, M.dark, bx, 1.18, s * 1.12);
+    B(eqG, bw + 0.08, 0.06, 0.08, M.aluD, bx, 1.53, s * 1.32);
+    // Interior booster hose reel & brass nozzle (completely inside recess, never pokes through shutter!)
+    C(eqG, 0.20, 0.20, 0.24, M.red, bx - 0.18, 1.18, s * 1.06, Math.PI / 2, 0);
+    C(eqG, 0.04, 0.04, 0.28, M.brass, bx + 0.24, 1.16, s * 1.06, 0, Math.PI / 2);
+    // Corrugated roll-up shutter door
+    const sh = new THREE.Group(); sh.position.set(bx, 1.51, s * 1.33); eqG.add(sh);
+    const shPanel = B(sh, bw - 0.04, 0.64, 0.04, M.alu, 0, -0.32, 0);
+    B(sh, bw - 0.06, 0.06, 0.05, M.dark, 0, -0.62, 0); // bottom lift bar
+    shutters.push({ g: sh, panel: shPanel });
+  }
+  // Rear vertical aluminum roof access ladder on rear face (x = -4.68, z = +0.76)
+  for (const dz of [-0.22, 0.22]) B(eqG, 0.06, 2.15, 0.06, M.alu, -4.68, 2.04, 0.76 + dz);
+  for (let i = 0; i < 6; i++) B(eqG, 0.04, 0.04, 0.44, M.chrome, -4.68, 1.16 + i * 0.34, 0.76);
+  // Click proxies on +Z locker bay and rear ladder
+  B(eqG, 1.25, 0.76, 0.62, M.pick, -0.95, 1.18, 1.22);
+  B(eqG, 2.18, 0.76, 0.62, M.pick, -0.45, 1.18, -1.22);
+  B(eqG, 0.35, 2.20, 0.72, M.pick, -4.68, 2.04, 0.76);
+
+  // Register meshes to parts
+  RG.traverse((o) => {
+    if (!o.isMesh) return;
+    let q = o.parent, id = null;
+    while (q) { if (partGroups.has(q)) { id = partGroups.get(q); break; } q = q.parent; }
+    if (!id) return;
+    o.userData.part = id; o.userData.partId = id;
+    K.parts[id].meshes.push(o);
+  });
+
+  // 3D Step Labels (placed at y = 0.94, cleanly above extended HRET peak ~0.64)
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · RUNWAY SCRAMBLE · 0–80 KM/H DASH", "#dc2626", 0, 0.94, 0, 0.26),
+    mkLabel40(lbL, "2 · ENGAGE CENTRIFUGAL FIRE PUMP (12.5 BAR)", "#0284c7", 0, 0.94, 0, 0.26),
+    mkLabel40(lbL, "3 · METER 3–6% AFFF FOAM CONCENTRATE", "#f59e0b", 0, 0.94, 0, 0.26),
+    mkLabel40(lbL, "4 · ROOF & BUMPER TURRETS LAY FOAM BLANKET", "#16a34a", 0, 0.94, 0, 0.26),
+    mkLabel40(lbL, "5 · HRET BOOM EXTENDS & PIERCES FUSELAGE", "#ea580c", 0, 0.94, 0, 0.26),
+    mkLabel40(lbL, "6 · UNDER-TRUCK DELUGE & STOW", "#0ea5e9", 0, 0.94, 0, 0.26),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+  const hud = makeAirportFireTruckHud();
+
+  const CAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.34, 0], 0.98, [0.58, 0.34, 1.0]]);
+  const MCAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.30, 0], 0.66, [0.58, 0.34, 1.0]]);
+
+  return {
+    K, deskLift: 0.10, deskZoom: 1.24, mobZoom: 1.16, stepBox: 1.9, closeup: "roofTurret", closeDir: [0.45, 0.32, 1.0], steps: ARFF_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      chassisDrivetrain: [0, -0.95, 0], panoramicCab: [1.55, 0.25, 0], rearEngine: [-1.55, 0.25, 0],
+      waterTank: [0.10, 1.15, 0], foamTank: [-0.95, 1.25, 0], firePump: [0.65, -0.15, 1.35],
+      foamProportioner: [0.15, -0.45, 1.75], roofTurret: [0.85, 1.85, -0.85], bumperTurret: [2.25, -0.15, 0],
+      hretBoom: [-0.35, 2.05, 0.95], underTruckNozzles: [0.0, -1.65, 0.55], equipmentLockers: [-0.55, -0.45, -1.55],
+    },
+    animate(t) {
+      const p = ((t % ARFF_T) + ARFF_T) % ARFF_T;
+      const S = arffState(p);
+      // 1. Flashing warning light bar & rear beacons
+      flashLamps.forEach((lm, i) => {
+        const on = Math.sin(S.tc * 15 + i * 1.3) > 0;
+        lm.material.emissiveIntensity = on ? 1.65 : 0.25;
+      });
+      // 2. 6x6 wheel spin during runway scramble + cooling fans
+      const wRot = S.dash > 0.01 ? -S.tc * 11 * S.dash : 0;
+      for (const w of wheels) w.rotation.z = wRot;
+      for (const f of fans) f.rotation.z = S.tc * (4 + S.dash * 14 + S.pump * 8);
+      // 3. Centrifugal fire pump impeller & foam proportioner glow
+      impeller.rotation.z = -S.tc * 18 * S.pump;
+      mixTube.material.emissiveIntensity = 0.2 + S.prop * 1.4;
+      // 4. Water & foam tank levels drop dynamically
+      const wScale = Math.max(0.18, S.waterPct / 100);
+      waterFill.scale.y = wScale;
+      waterFill.position.y = 1.63 + 0.59 * wScale;
+      const fScale = Math.max(0.20, S.foamPct / 100);
+      foamFill.scale.y = fScale;
+      foamFill.position.y = 1.63 + 0.59 * fScale;
+      // 5. Roof & bumper turret pan/elevation & foam streams
+      rtPan.rotation.y = S.turretPan;
+      rtElev.rotation.z = 0.08 + S.turretSpray * 0.28;
+      roofJet.visible = S.turretSpray > 0.05;
+      roofJet.scale.set(0.5 + 0.5 * S.turretSpray, 1, 1);
+      btPan.rotation.y = -S.turretPan * 0.85;
+      btElev.rotation.z = -0.04 + S.turretSpray * 0.14;
+      bumperJet.visible = S.turretSpray > 0.05;
+      bumperJet.scale.set(0.5 + 0.5 * S.turretSpray, 1, 1);
+      // 6. HRET articulated boom & telescoping piercing lance
+      const lowAng = 0.02 + S.hret * 0.68;
+      hbLow.rotation.z = lowAng;
+      hbUp.rotation.z = -S.hret * 0.72;
+      hbTele.position.x = 1.05 + S.hret * 0.95;
+      hbHead.rotation.z = -lowAng + S.hret * 0.72 - S.hret * 0.16;
+      hretMist.visible = S.hretSpray > 0.05;
+      hretMist.scale.setScalar(0.65 + 0.45 * S.hretSpray);
+      // Hydraulic lift cylinder connects turntable base to lower boom
+      const pA = new THREE.Vector3(0.42, 0.06, 0);
+      const pB = new THREE.Vector3(0.10 + Math.cos(lowAng) * 1.12, 0.22 + Math.sin(lowAng) * 1.12, 0);
+      hbCyl1.place(pA, pB);
+      // 7. Under-truck self-protection deluge mist cones
+      for (const c of delugeCones) {
+        c.visible = S.deluge > 0.05;
+        c.scale.set(0.75 + 0.35 * S.deluge, 0.6 + 0.4 * S.deluge, 0.75 + 0.35 * S.deluge);
+      }
+      // 8. Side locker roll-up shutters retract smoothly upward (never exposing protruding parts when closed)
+      for (const sh of shutters) {
+        sh.g.scale.y = Math.max(0.12, 1 - S.shutter * 0.88);
+      }
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 42);
       hud.draw(p);
     },
   };

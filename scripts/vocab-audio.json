@@ -14083,5 +14083,80 @@
   "file": "floodlight-ex2.mp3",
   "text": "Adjustable floodlights tilt downward so rescuers can work safely without casting harsh shadows.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "proportioner-word.mp3",
+  "text": "proportioner",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "proportioner-ex1.mp3",
+  "text": "The electronic proportioner injects three percent foam concentrate into the fire pump discharge.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "proportioner-ex2.mp3",
+  "text": "A faulty proportioner produces foam that is either too watery or too thick to smother flames.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "concentrate-word.mp3",
+  "text": "concentrate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "concentrate-ex1.mp3",
+  "text": "The crash tender carries fifteen hundred liters of AFFF foam concentrate in a dedicated tank.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "concentrate-ex2.mp3",
+  "text": "Always dilute the cleaning concentrate with ten parts water before spraying the floor.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "fuselage-word.mp3",
+  "text": "fuselage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fuselage-ex1.mp3",
+  "text": "A high-reach piercing lance punches through the aluminum fuselage to cool a cabin fire from outside.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "fuselage-ex2.mp3",
+  "text": "Engineers inspect the aircraft fuselage regularly for tiny metal fatigue cracks.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "deluge-word.mp3",
+  "text": "deluge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "deluge-ex1.mp3",
+  "text": "Under-truck deluge nozzles spray a cooling curtain around the tires over burning jet fuel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "deluge-ex2.mp3",
+  "text": "A roof-mounted deluge monitor can discharge six thousand liters of foam per minute.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "suppressant-word.mp3",
+  "text": "suppressant",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "suppressant-ex1.mp3",
+  "text": "Aqueous film-forming foam acts as a fast suppressant that seals volatile fuel vapors.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "suppressant-ex2.mp3",
+  "text": "Data centers install clean-agent fire suppressants that extinguish sparks without ruining servers.",
+  "voice": "en-US-GuyNeural"
  }
 ]
