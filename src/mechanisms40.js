@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud } from "./medviz.js";
+import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -4171,6 +4171,351 @@ export function buildBoomPump() {
       }
 
       LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.86 + S.unfold * 0.52 + cabG.position.y * 0.16; });
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph);
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ── v92: Hammerhead Tower Crane (塔式起重機) — 12 clickable parts ──
+export function buildTowerCrane() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.145;
+  const craneG = new THREE.Group();
+  craneG.scale.setScalar(SC);
+  craneG.position.set(-0.08, -0.02, 0);
+  root.add(craneG);
+
+  const M = {
+    yellow:   new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.35, metalness: 0.30 }),
+    amber:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.28 }),
+    orange:   new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.34, metalness: 0.30 }),
+    red:      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.34, metalness: 0.32 }),
+    beamRed:  new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.38, metalness: 0.35 }),
+    concrete: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85, metalness: 0.05 }),
+    cwDark:   new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78, metalness: 0.15 }),
+    frame:    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.48, metalness: 0.55 }),
+    dark:     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.62, metalness: 0.35 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.34, metalness: 0.72 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.14, metalness: 0.90 }),
+    blue:     new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.32, metalness: 0.38 }),
+    sky:      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.26, metalness: 0.25 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.10, metalness: 0.15, transparent: true, opacity: 0.74 }),
+    cyan:     new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.28, metalness: 0.55 }),
+    green:    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.36, metalness: 0.28 }),
+    white:    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.38, metalness: 0.12 }),
+  };
+
+  const reg = (pid, parent) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[pid] = { obj: g, meshes: [], home: g.position.clone() };
+    return g;
+  };
+
+  // Helper: build one bolted square lattice mast section of size (w x h x w) centered at y = h/2
+  const mkMastBay = (w, h, mat, chordR = 0.026) => {
+    const g = new THREE.Group();
+    const hw = w / 2;
+    const corners = [[-hw, -hw], [hw, -hw], [hw, hw], [-hw, hw]];
+    for (const [cx, cz] of corners) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(chordR * 2, h, chordR * 2), mat);
+      col.position.set(cx, h / 2, cz); g.add(col);
+      // Bolted corner splice plate at top
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(chordR * 3.1, 0.06, chordR * 3.1), M.dark);
+      sp.position.set(cx, h - 0.03, cz); g.add(sp);
+    }
+    // Horizontal girts & diagonal lacing on all 4 sides
+    const diagLen = Math.hypot(w, h);
+    const diagAng = Math.atan2(w, h);
+    for (const y of [0.03, h - 0.03]) {
+      for (const s of [-1, 1]) {
+        const bx = new THREE.Mesh(new THREE.BoxGeometry(w, 0.026, 0.026), mat);
+        bx.position.set(0, y, s * hw); g.add(bx);
+        const bz = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.026, w), mat);
+        bz.position.set(s * hw, y, 0); g.add(bz);
+      }
+    }
+    for (const s of [-1, 1]) {
+      const d1 = new THREE.Mesh(new THREE.BoxGeometry(0.022, diagLen, 0.022), mat);
+      d1.position.set(0, h / 2, s * hw); d1.rotation.z = s * diagAng; g.add(d1);
+      const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.022, diagLen, 0.022), mat);
+      d2.position.set(s * hw, h / 2, 0); d2.rotation.x = s * diagAng; g.add(d2);
+    }
+    return g;
+  };
+
+  // Helper: straight strut/rope from point A to point B
+  const mkStrut = (ax, ay, az, bx, by, bz, r, mat) => {
+    const dx = bx - ax, dy = by - ay, dz = bz - az;
+    const len = Math.hypot(dx, dy, dz);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8), mat);
+    mesh.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize());
+    return mesh;
+  };
+
+  // 1. Concrete Foundation & Anchor Bolts (foundation) at y = 0..0.30
+  const foundG = reg("foundation", craneG);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.30, 1.65), M.concrete);
+  pad.position.set(0, 0.15, 0); foundG.add(pad);
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.10, 0.86), M.cwDark);
+  plinth.position.set(0, 0.34, 0); foundG.add(plinth);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const ang = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.14), M.dark);
+    ang.position.set(sx * 0.25, 0.42, sz * 0.25); foundG.add(ang);
+    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.18, 8), M.chrome);
+    bolt.position.set(sx * 0.33, 0.44, sz * 0.33); foundG.add(bolt);
+  }
+
+  // 2. Lattice Mast Sections & Bolted Splices (mastSections) at y = 0.38..3.18 (4 bays of 0.70)
+  const mastG = reg("mastSections", craneG);
+  const BAY_H = 0.70, MAST_W = 0.48;
+  for (let i = 0; i < 4; i++) {
+    const bay = mkMastBay(MAST_W, BAY_H, M.yellow);
+    bay.position.y = 0.38 + i * BAY_H;
+    mastG.add(bay);
+  }
+  // 5th "new mast section" that slides into the jacked-open climbing cage in Step 6!
+  const newMastSec = mkMastBay(MAST_W * 0.96, BAY_H * 0.92, M.amber);
+  newMastSec.position.set(0.86, 3.18, 0);
+  mastG.add(newMastSec);
+
+  // 3. Hydraulic Climbing Frame / Jacking Cage (climbingFrame) wrapping top mast bay
+  const climbG = reg("climbingFrame", craneG);
+  const cageBaseY = 2.48;
+  const cageFrame = mkMastBay(0.70, 0.98, M.orange, 0.032);
+  cageFrame.position.y = cageBaseY;
+  climbG.add(cageFrame);
+  // Side insertion monorail platform on +X
+  const monoRail = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.56), M.orange);
+  monoRail.position.set(0.72, cageBaseY + 0.10, 0); climbG.add(monoRail);
+  // Hydraulic climbing cylinder + extending chrome jacking rod on +Z side
+  const jackCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.058, 0.72, 12), M.blue);
+  jackCyl.position.set(0, cageBaseY + 0.42, 0.40); climbG.add(jackCyl);
+  const jackRod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.78, 10), M.chrome);
+  jackRod.position.set(0, cageBaseY + 0.78, 0.40); climbG.add(jackRod);
+
+  // Upper crane assembly (lifted vertically by climbingFrame during Step 6!)
+  const upperLift = new THREE.Group();
+  upperLift.position.y = 3.18;
+  craneG.add(upperLift);
+
+  // Slewing pivot inside upperLift
+  const slewPivot = new THREE.Group();
+  upperLift.add(slewPivot);
+
+  // 4. Slewing Ring, Motors & Turntable (slewingUnit)
+  const slewG = reg("slewingUnit", slewPivot);
+  const slewRing = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.14, 24), M.frame);
+  slewRing.position.y = 0.08; slewG.add(slewRing);
+  const ttDeck = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.12, 0.76), M.dark);
+  ttDeck.position.y = 0.21; slewG.add(ttDeck);
+  for (const s of [-1, 1]) {
+    const sm = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.28, 12), M.blue);
+    sm.position.set(s * 0.28, 0.24, -0.26); slewG.add(sm);
+  }
+
+  // 5. Operator Cabin & Joystick Console (operatorCab) cantilevered on +Z side
+  const cabG = reg("operatorCab", slewPivot);
+  const cabStrut = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.10, 0.38), M.frame);
+  cabStrut.position.set(0.18, 0.24, 0.42); cabG.add(cabStrut);
+  const cabBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.44), M.sky);
+  cabBody.position.set(0.24, 0.56, 0.56); cabG.add(cabBody);
+  const cabWind = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.38, 0.36), M.glass);
+  cabWind.position.set(0.51, 0.58, 0.56); cabG.add(cabWind);
+  const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.06, 0.50), M.white);
+  cabRoof.position.set(0.24, 0.86, 0.56); cabG.add(cabRoof);
+
+  // 6. Tower Head A-Frame (Cat Head) & Pendant Tie Bars (towerHead)
+  const headG = reg("towerHead", slewPivot);
+  const HEAD_TOP = 1.48;
+  for (const sx of [-0.26, 0.26]) for (const sz of [-0.24, 0.24]) {
+    headG.add(mkStrut(sx, 0.28, sz, 0, HEAD_TOP, 0, 0.032, M.red));
+  }
+  const apexCap = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.16, 0.28), M.red);
+  apexCap.position.set(0, HEAD_TOP, 0); headG.add(apexCap);
+  // Front & rear steel pendant tie bars supporting jib & counter-jib
+  for (const sz of [-0.14, 0.14]) {
+    headG.add(mkStrut(0, HEAD_TOP, sz, 2.35, 0.64, sz, 0.018, M.red));
+    headG.add(mkStrut(0, HEAD_TOP, sz, -1.35, 0.58, sz, 0.018, M.red));
+  }
+
+  // 7. Horizontal Lattice Jib & Trolley Rails (latticeJib) along +X from x = 0.28 to x = 3.55
+  const jibG = reg("latticeJib", slewPivot);
+  const JIB_LEN = 3.30, JIB_Y0 = 0.34, JIB_H = 0.34, JIB_W = 0.32;
+  // Twin lower trolley rails + single top apex chord
+  for (const sz of [-JIB_W / 2, JIB_W / 2]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(JIB_LEN, 0.042, 0.042), M.amber);
+    rail.position.set(0.28 + JIB_LEN / 2, JIB_Y0, sz); jibG.add(rail);
+  }
+  const topChord = new THREE.Mesh(new THREE.BoxGeometry(JIB_LEN - 0.15, 0.042, 0.042), M.amber);
+  topChord.position.set(0.28 + JIB_LEN / 2 - 0.08, JIB_Y0 + JIB_H, 0); jibG.add(topChord);
+  // Triangular lattice diagonals along jib
+  const nBays = 9, bStep = JIB_LEN / nBays;
+  for (let i = 0; i < nBays; i++) {
+    const x0 = 0.28 + i * bStep, x1 = x0 + bStep;
+    const xm = (x0 + x1) / 2;
+    for (const sz of [-JIB_W / 2, JIB_W / 2]) {
+      jibG.add(mkStrut(x0, JIB_Y0, sz, xm, JIB_Y0 + JIB_H, 0, 0.016, M.amber));
+      jibG.add(mkStrut(x1, JIB_Y0, sz, xm, JIB_Y0 + JIB_H, 0, 0.016, M.amber));
+    }
+    const cross = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.025, JIB_W), M.amber);
+    cross.position.set(x1, JIB_Y0, 0); jibG.add(cross);
+  }
+
+  // 8. Counter-Jib, Counterweight Blocks, Hoist Winch & Electrical Cabinet (counterJib) along -X
+  const cjG = reg("counterJib", slewPivot);
+  const cjDeck = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.10, 0.48), M.cwDark);
+  cjDeck.position.set(-1.02, 0.34, 0); cjG.add(cjDeck);
+  // 4 stacked heavy precast concrete counterweight slabs at far rear
+  for (let i = 0; i < 4; i++) {
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 0.56), M.concrete);
+    slab.position.set(-1.70 + i * 0.16, 0.52, 0); cjG.add(slab);
+  }
+  // Electric hoist winch drum + motor
+  const hoistDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.34, 16), M.blue);
+  hoistDrum.rotation.x = Math.PI / 2; hoistDrum.position.set(-0.92, 0.52, 0); cjG.add(hoistDrum);
+  // Electrical control cabinet
+  const elecCab = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.34), M.white);
+  elecCab.position.set(-0.56, 0.56, 0); cjG.add(elecCab);
+
+  // 9. Traversing Trolley & Drive Ropes (trolley) moving along jib rails
+  const trolleyG = reg("trolley", slewPivot);
+  trolleyG.position.set(1.20, JIB_Y0 - 0.06, 0);
+  const trBody = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.42), M.blue);
+  trolleyG.add(trBody);
+  for (const dx of [-0.12, 0.12]) for (const dz of [-0.17, 0.17]) {
+    const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 10), M.chrome);
+    wh.rotation.x = Math.PI / 2; wh.position.set(dx, 0.06, dz); trolleyG.add(wh);
+  }
+
+  // 10. Hoist Wire Rope Reeving & Sheaves (hoistReeving)
+  const reeveG = reg("hoistReeving", slewPivot);
+  // Horizontal hoist rope from counter-jib winch -> tower head -> trolley
+  const hRopeBack = mkStrut(-0.92, 0.62, 0, 0, HEAD_TOP - 0.04, 0, 0.018, M.cyan);
+  reeveG.add(hRopeBack);
+  const hRopeJib = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.0, 8), M.cyan);
+  hRopeJib.rotation.z = Math.PI / 2; hRopeJib.position.set(1.6, JIB_Y0 + 0.05, 0); reeveG.add(hRopeJib);
+  // Twin vertical 4-fall hoist ropes hanging from trolley down to hook block
+  const vRopes = [];
+  for (const dz of [-0.06, 0.06]) {
+    const vr = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 1.0, 8), M.cyan);
+    vr.position.set(1.20, 0, dz); reeveG.add(vr);
+    vRopes.push(vr);
+  }
+
+  // 11. Swivel Hook Block & Safety Latch (hookBlock)
+  const hookG = reg("hookBlock", slewPivot);
+  const hkBox = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.18), M.green);
+  hookG.add(hkBox);
+  const hkStripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.19), M.yellow);
+  hkStripe.position.y = 0.02; hookG.add(hkStripe);
+  const hkJ = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.024, 8, 14, Math.PI * 1.45), M.chrome);
+  hkJ.position.set(0, -0.18, 0); hkJ.rotation.z = Math.PI * 0.78; hookG.add(hkJ);
+
+  // 12. Suspended Steel Beam Load (load)
+  const loadG = reg("load", slewPivot);
+  const beamWeb = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.14, 0.18), M.beamRed);
+  beamWeb.position.y = -0.34; loadG.add(beamWeb);
+  const beamTop = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.04, 0.26), M.beamRed);
+  beamTop.position.y = -0.25; loadG.add(beamTop);
+  const beamBot = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.04, 0.26), M.beamRed);
+  beamBot.position.y = -0.43; loadG.add(beamBot);
+  // Twin wire-rope slings connecting load to hook
+  loadG.add(mkStrut(-0.32, -0.24, 0, 0, 0, 0, 0.015, M.chrome));
+  loadG.add(mkStrut(0.32, -0.24, 0, 0, 0, 0, 0.015, M.chrome));
+
+  // Register all 12 parts for raycasting & highlighting
+  for (const [pk, grp] of [
+    ["foundation", foundG], ["mastSections", mastG], ["climbingFrame", climbG], ["slewingUnit", slewG],
+    ["operatorCab", cabG], ["towerHead", headG], ["latticeJib", jibG], ["counterJib", cjG],
+    ["trolley", trolleyG], ["hoistReeving", reeveG], ["hookBlock", hookG], ["load", loadG],
+  ]) {
+    grp.traverse((o) => {
+      if (o.isMesh) {
+        o.userData.part = pk;
+        o.userData.partId = pk;
+        o.castShadow = true; o.receiveShadow = true;
+        K.parts[pk].meshes.push(o);
+      }
+    });
+  }
+
+  // Floating 3D step badges
+  const lbG = new THREE.Group(); root.add(lbG);
+  const LABELS = [
+    mkLabel40(lbG, "1 · FOUNDATION ANCHORAGE & LATTICE MAST", "#64748b", 0, 0.96, 0, 0.28),
+    mkLabel40(lbG, "2 · HOIST WINCH RAISES HOOK BLOCK & LOAD", "#16a34a", 0, 0.96, 0, 0.28),
+    mkLabel40(lbG, "3 · TROLLEY TRAVERSES OUT ALONG JIB RAILS", "#2563eb", 0, 0.96, 0, 0.28),
+    mkLabel40(lbG, "4 · 360° SLEWING RING ROTATES JIB & CAB", "#475569", 0, 0.96, 0, 0.28),
+    mkLabel40(lbG, "5 · COUNTERWEIGHT BALANCES LOAD MOMENT", "#dc2626", 0, 0.96, 0, 0.28),
+    mkLabel40(lbG, "6 · CLIMBING FRAME JACKS UP & ADDS MAST", "#f97316", 0, 1.06, 0, 0.28),
+  ];
+
+  const hud = makeTowerCraneHud();
+  // Whole tall hammerhead crane (foundation -> tower head -> jib tip -> load) framed in EVERY step on desktop & mobile!
+  const CAMS = [
+    [[0.08, 0.72, 0], 1.56, [0.40, 0.22, 1.08]], // Step 1: Foundation & mast
+    [[0.08, 0.74, 0], 1.58, [0.38, 0.22, 1.08]], // Step 2: Hoist raises load
+    [[0.12, 0.76, 0], 1.62, [0.36, 0.22, 1.08]], // Step 3: Trolley traverses out
+    [[0.08, 0.76, 0], 1.64, [0.40, 0.24, 1.08]], // Step 4: 360° slew
+    [[0.08, 0.76, 0], 1.62, [0.38, 0.22, 1.08]], // Step 5: Counterweight moment balance
+    [[0.08, 0.80, 0], 1.68, [0.42, 0.22, 1.08]], // Step 6: Climbing frame jacking + new mast
+  ];
+
+  return {
+    K, deskLift: 0.05, deskZoom: 1.58, mobZoom: 1.46, closeup: "climbingFrame", closeDir: [0.65, 0.35, 1.15], steps: TOWER_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      foundation:    [0, -0.20, 0],
+      mastSections:  [0, -0.06, 0],
+      climbingFrame: [0.18, 0.04, 0.16],
+      slewingUnit:   [0, 0.10, 0],
+      operatorCab:   [0.08, 0.12, 0.28],
+      towerHead:     [0, 0.28, 0],
+      latticeJib:    [0.24, 0.16, 0],
+      counterJib:    [-0.24, 0.16, 0],
+      trolley:       [0.18, -0.06, 0.16],
+      hoistReeving:  [0.10, 0.06, -0.20],
+      hookBlock:     [0.16, -0.14, 0.14],
+      load:          [0.16, -0.26, 0.14],
+    },
+    animate(t) {
+      const p = ((t % TOWER_T) + TOWER_T) % TOWER_T;
+      const S = towerState(p);
+
+      // 1. Hydraulic climbing frame jacks upper crane up 1 bay & new mast section slides in (Step 6)
+      const liftDist = S.climb * 0.66;
+      upperLift.position.y = 3.18 + liftDist;
+      jackRod.position.y = cageBaseY + 0.66 + liftDist * 0.85;
+      newMastSec.visible = S.climb > 0.05;
+      newMastSec.position.set(0.86 * (1 - S.insert), 3.18, 0);
+
+      // 2. 360° slewing unit rotates jib + counter-jib + cab (-48 deg yaw)
+      slewPivot.rotation.y = -0.84 * S.slew;
+
+      // 3. Trolley traverses along horizontal lattice jib rails (x = 0.85 .. 3.25)
+      const tx = 0.85 + S.trolley * 2.35;
+      trolleyG.position.x = tx;
+      hRopeJib.scale.y = tx + 0.10;
+      hRopeJib.position.x = (tx + 0.10) / 2;
+
+      // 4. Hoist winch raises/lowers hook block & steel beam load
+      hoistDrum.rotation.z = p * (S.ph === 1 ? 7 : 0);
+      const dropLen = 2.15 - S.hoist * 1.45;
+      const hookY = JIB_Y0 - 0.10 - dropLen;
+      for (const vr of vRopes) {
+        vr.scale.y = dropLen;
+        vr.position.set(tx, JIB_Y0 - 0.10 - dropLen / 2, vr.position.z);
+      }
+      hookG.position.set(tx, hookY, 0);
+      loadG.position.set(tx, hookY - 0.18, 0);
+
+      LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.90 + S.climb * 0.12 + foundG.position.y * 0.12; });
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph);
       hud.draw(p);

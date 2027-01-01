@@ -7811,6 +7811,7 @@ export const HUD_REGISTRY = {
   dumpTruck: makeDumpHud,
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
+  towerCrane: makeTowerCraneHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -10106,3 +10107,149 @@ function paintBoomPump(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintBoomPump.cols = [0.40, 0.32, 0.28];
 export const makeBoomPumpHud = () => makeHud("boomPump", "boom-hud", "🏗️", "Hide / show diagram", paintBoomPump);
+
+// ── v92: Hammerhead Tower Crane (塔式起重機) live 2D elevation + Load-Radius Capacity Chart HUD ──
+export const TOWER_T = 36;
+export const TOWER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function towerState(t) {
+  const tc = ((t % TOWER_T) + TOWER_T) % TOWER_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+  let hoist = 0, trolley = 0.28, slew = 0, climb = 0, insert = 0, balPulse = 0;
+  if (ph === 0) {
+    // Step 1: Foundation & mast carry static load at inner radius
+    hoist = 0.12 * sm(u);
+    trolley = 0.28;
+  } else if (ph === 1) {
+    // Step 2: Hoist winch raises hook block & steel beam
+    hoist = 0.12 + 0.68 * sm(u);
+    trolley = 0.28;
+  } else if (ph === 2) {
+    // Step 3: Trolley traverses outward along jib rails (radius 18m -> 52m)
+    hoist = 0.80;
+    trolley = 0.28 + 0.62 * sm(u);
+  } else if (ph === 3) {
+    // Step 4: Slewing ring rotates jib + counter-jib smoothly (+52 deg)
+    hoist = 0.80;
+    trolley = 0.90;
+    slew = sm(u);
+  } else if (ph === 4) {
+    // Step 5: Counterweight balances load moment; trolley sweeps to show capacity vs radius
+    hoist = 0.78 - 0.12 * Math.sin(u * Math.PI);
+    trolley = 0.90 - 0.42 * Math.sin(u * Math.PI);
+    slew = 1;
+    balPulse = Math.sin(u * Math.PI);
+  } else {
+    // Step 6: Climbing frame jacks upper crane up 1 bay & new mast section slides in!
+    hoist = 0.85;
+    trolley = 0.34;
+    slew = 1 - 0.35 * sm(u / 0.3);
+    climb = sm(u / 0.45);
+    insert = sm((u - 0.40) / 0.45);
+  }
+  const radiusM = 12 + trolley * 48; // 12 m .. 60 m
+  const maxCapT = Math.min(16, 240 / radiusM); // Load-moment hyperbola: M_max = 240 t·m, capped at 16 t
+  const loadT = 4.2;
+  const momentTm = loadT * radiusM;
+  return { tc, ph, u, hoist, trolley, slew, climb, insert, balPulse, radiusM, maxCapT, loadT, momentTm };
+}
+const TOWER_TXT = {
+  "zh-TW": {
+    t0: "塔吊・小車・頂升", t1: "載重曲線 (t vs m)",
+    s0: "基礎錨固承重", s1: "捲揚起升重物", s2: "小車外移變幅", s3: "360° 轉台迴轉", s4: "配重力矩平衡", s5: "液壓頂升加節",
+  },
+  en: {
+    t0: "Jib · Trolley · Climb", t1: "Load Chart (t vs m)",
+    s0: "MAST & ANCHORAGE", s1: "HOIST LOAD", s2: "TROLLEY OUT", s3: "360° SLEW", s4: "MOMENT BALANCE", s5: "HYDRAULIC CLIMB",
+  },
+  id: {
+    t0: "Lengan · Troli · Panjat", t1: "Kurva Beban (t vs m)",
+    s0: "PONDASI & MENARA", s1: "ANGKAT BEBAN", s2: "TROLI KELUAR", s3: "PUTAR 360°", s4: "SEIMBANG MOMEN", s5: "PANJAT HIDROLIK",
+  },
+  ja: {
+    t0: "ジブ・トロリー・頂昇", t1: "定格荷重曲線 (t-m)",
+    s0: "基礎アンカー支持", s1: "巻上揚重", s2: "トロリー横行", s3: "360° 旋回", s4: "モーメント釣合", s5: "油圧クライミング",
+  },
+  fr: {
+    t0: "Flèche · Chariot · Mât", t1: "Courbe de charge",
+    s0: "MASSIF & MÂT", s1: "LEVAGE CHARGE", s2: "CHARIOT AVANT", s3: "ORIENTATION 360°", s4: "ÉQUILIBRE MOMENT", s5: "TÉLESCOPAGE",
+  },
+};
+function paintTowerCrane(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = TOWER_TXT[lg] || TOWER_TXT.en, S = towerState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st === 2 || st === 4, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+
+  // Col 0: Live side-view tower crane elevation + trolley + hoist + climbing cage
+  {
+    const [a, b] = cols[0], x0 = a + 6, w = b - a - 12, gy = H - 19;
+    const sc = Math.min(w / 168, (H - 42) / 96);
+    const mx = a + (b - a) * 0.36;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, gy); g.lineTo(x0 + w, gy); g.stroke();
+    // Foundation pad
+    g.fillStyle = "#64748b"; g.fillRect(mx - 16 * sc, gy - 7 * sc, 32 * sc, 7 * sc);
+    // Lattice mast + jacking lift
+    const liftY = S.climb * 12 * sc;
+    const topY = gy - 62 * sc - liftY;
+    g.strokeStyle = "#eab308"; g.lineWidth = Math.max(1.8, 2.4 * sc);
+    g.strokeRect(mx - 5 * sc, topY, 10 * sc, gy - 7 * sc - topY);
+    // Climbing cage (orange)
+    g.strokeStyle = "#f97316"; g.lineWidth = 1.8;
+    g.strokeRect(mx - 8 * sc, topY + 6 * sc, 16 * sc, 16 * sc);
+    // New mast section sliding in during Step 6
+    if (S.climb > 0.25) {
+      g.fillStyle = "#facc15";
+      const nx = mx + (1 - S.insert) * 26 * sc - 4 * sc;
+      g.fillRect(nx, topY + 10 * sc, 8 * sc, 10 * sc);
+    }
+    // Tower head A-frame + pendants
+    const headY = topY - 14 * sc;
+    g.strokeStyle = "#dc2626"; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(mx - 4 * sc, topY); g.lineTo(mx, headY); g.lineTo(mx + 4 * sc, topY); g.stroke();
+    g.beginPath(); g.moveTo(mx, headY); g.lineTo(mx + 74 * sc, topY); g.moveTo(mx, headY); g.lineTo(mx - 34 * sc, topY); g.stroke();
+    // Horizontal jib + counter-jib + counterweights
+    g.fillStyle = "#f59e0b"; g.fillRect(mx - 36 * sc, topY - 4 * sc, 118 * sc, 5 * sc);
+    g.fillStyle = "#334155"; g.fillRect(mx - 36 * sc, topY - 11 * sc, 16 * sc, 10 * sc);
+    // Trolley + hoist ropes + hook + load
+    const trx = mx + (14 + S.trolley * 62) * sc;
+    g.fillStyle = "#2563eb"; g.fillRect(trx - 4 * sc, topY + 1 * sc, 8 * sc, 4 * sc);
+    const hookY = topY + (48 - S.hoist * 30) * sc;
+    g.strokeStyle = "#06b6d4"; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(trx - 1.5 * sc, topY + 5 * sc); g.lineTo(trx - 1.5 * sc, hookY); g.moveTo(trx + 1.5 * sc, topY + 5 * sc); g.lineTo(trx + 1.5 * sc, hookY); g.stroke();
+    g.fillStyle = "#ef4444"; g.fillRect(trx - 8 * sc, hookY + 2 * sc, 16 * sc, 4 * sc);
+    fit(`R: ${S.radiusM.toFixed(0)} m · Max ${S.maxCapT.toFixed(1)} t`, a + (b - a) * 0.5, H - 6, w, fs2, true, "center", "#d97706");
+  }
+
+  // Col 1: Load Chart — Capacity (t) vs Radius (m) hyperbola with live trolley operating point!
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = 26, bot = H - 20, h = Math.max(24, bot - top);
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const X = (r) => x0 + ((r - 10) / 52) * w;
+    const Y = (cap) => bot - _tc01(cap / 17) * h;
+    // Safe capacity envelope hyperbola
+    g.strokeStyle = "#dc2626"; g.lineWidth = 1.8; g.beginPath();
+    for (let i = 0; i <= 50; i++) {
+      const r = 12 + (i / 50) * 48;
+      const cap = Math.min(16, 240 / r);
+      i ? g.lineTo(X(r), Y(cap)) : g.moveTo(X(r), Y(cap));
+    }
+    g.stroke();
+    // Actual load line (4.2 t) & live operating dot
+    g.strokeStyle = "#0ea5e9"; g.setLineDash([3, 2]); g.beginPath();
+    g.moveTo(x0, Y(S.loadT)); g.lineTo(x0 + w, Y(S.loadT)); g.stroke(); g.setLineDash([]);
+    const px = X(S.radiusM), pyCap = Y(S.maxCapT), pyLoad = Y(S.loadT);
+    g.strokeStyle = C.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(px, top); g.lineTo(px, bot); g.stroke();
+    g.fillStyle = "#dc2626"; g.beginPath(); g.arc(px, pyCap, 3.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#0ea5e9"; g.beginPath(); g.arc(px, pyLoad, 3.2, 0, Math.PI * 2); g.fill();
+    fit(`${S.loadT.toFixed(1)}t / ${S.maxCapT.toFixed(1)}t`, x0, H - 6, w * 0.56, fs2, true, "left", "#dc2626");
+    fit(`${S.momentTm.toFixed(0)} t·m`, x0 + w, H - 6, w * 0.44, fs2, true, "right", "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#64748b", "#16a34a", "#2563eb", "#475569", "#dc2626", "#f97316"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintTowerCrane.cols = [0.40, 0.32, 0.28];
+export const makeTowerCraneHud = () => makeHud("towerCrane", "tower-hud", "🏗️", "Hide / show diagram", paintTowerCrane);

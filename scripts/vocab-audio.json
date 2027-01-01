@@ -13558,5 +13558,80 @@
   "file": "flushing-ex2.mp3",
   "text": "Crews finish every pour by flushing the delivery pipeline with sponge balls and clean water.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pendant-word.mp3",
+  "text": "pendant",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pendant-ex1.mp3",
+  "text": "Steel pendant tie bars run from the A-frame tower head down to support the long lattice jib.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pendant-ex2.mp3",
+  "text": "Tension in the front and rear pendants transfers bending loads directly into the central mast.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "jacking-word.mp3",
+  "text": "jacking",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "jacking-ex1.mp3",
+  "text": "Hydraulic jacking inside the climbing frame lifts the slewing unit to open a gap for a new mast section.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "jacking-ex2.mp3",
+  "text": "Before jacking begins, the operator balances the jib and counter-jib so the mast carries pure vertical load.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "anchorage-word.mp3",
+  "text": "anchorage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "anchorage-ex1.mp3",
+  "text": "Steel fixing angles cast deep into the concrete pad provide rigid anchorage against wind and load moments.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "anchorage-ex2.mp3",
+  "text": "Engineers inspect every bolt in the base anchorage before erecting the first lattice mast section.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "traversing-word.mp3",
+  "text": "traversing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "traversing-ex1.mp3",
+  "text": "A cable-driven trolley handles traversing along the bottom chords of the horizontal jib.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "traversing-ex2.mp3",
+  "text": "While traversing outward to a longer radius, the crane's safe lifting capacity decreases proportionally.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "splice-word.mp3",
+  "text": "splice",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "splice-ex1.mp3",
+  "text": "High-tensile bolts clamp each corner splice so stacked lattice mast sections act as one rigid tower.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "splice-ex2.mp3",
+  "text": "Crews insert a new mast section through the climbing cage and pin every splice before lowering the jack.",
+  "voice": "en-US-GuyNeural"
  }
 ]
