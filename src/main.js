@@ -595,7 +595,8 @@ function updateMobileFrame(now) {
   }
   const k = mf.tK;
   const tOy = H / 2 - k * cy;
-  const a = 1 - Math.exp(-dt * 9);
+  // v97.1: settle car-carrier framing promptly after the mobile part sheet closes, keeping small parts clickable
+  const a = 1 - Math.exp(-dt * (state.mech === "carCarrier" ? 45 : 9));
   mf.oy += (tOy - mf.oy) * a; mf.k += (k - mf.k) * a;
   if (Math.abs(mf.oy - tOy) < 0.3) mf.oy = tOy; if (Math.abs(mf.k - k) < 0.002) mf.k = k;
   camera.setViewOffset(W, H, 0, mf.oy, W * mf.k, H * mf.k); mf.on = true;
