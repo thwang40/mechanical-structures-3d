@@ -13783,5 +13783,80 @@
   "file": "subgrade-ex2.mp3",
   "text": "A weak subgrade can make the pavement above it sink and crack.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "scarifier-word.mp3",
+  "text": "scarifier",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scarifier-ex1.mp3",
+  "text": "The grader lowered its scarifier to loosen the hard-packed gravel before grading.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "scarifier-ex2.mp3",
+  "text": "Farmers use a scarifier to loosen soil without turning it over completely.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "windrow-word.mp3",
+  "text": "windrow",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "windrow-ex1.mp3",
+  "text": "The angled moldboard rolls the cut gravel into a neat windrow beside the grader.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "windrow-ex2.mp3",
+  "text": "After mowing, the cut grass lay in windrows across the field.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "kingpin-word.mp3",
+  "text": "kingpin",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kingpin-ex1.mp3",
+  "text": "Each front wheel of the grader steers around a kingpin in the axle end.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kingpin-ex2.mp3",
+  "text": "A worn kingpin can make the steering of a truck feel loose.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "camber-word.mp3",
+  "text": "camber",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "camber-ex1.mp3",
+  "text": "The operator set the blade to give the gravel road a gentle camber.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "camber-ex2.mp3",
+  "text": "The camber of the road carries rainwater toward the side ditches.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "gradient-word.mp3",
+  "text": "gradient",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gradient-ex1.mp3",
+  "text": "Laser controls help the grader hold the design gradient along the road.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "gradient-ex2.mp3",
+  "text": "The railway climbs a steep gradient through the mountains.",
+  "voice": "en-US-GuyNeural"
  }
 ]

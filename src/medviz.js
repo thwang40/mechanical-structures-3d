@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -10468,3 +10468,90 @@ function paintRoadRoller(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintRoadRoller.cols = [0.40, 0.32, 0.28];
 export const makeRoadRollerHud = () => makeHud("roadRoller", "roller-hud", "🚧", "Hide / show diagram", paintRoadRoller);
+
+// ── v95: Motor Grader HUD ──
+export const GRADER_T = 36;
+export const GRADER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function graderState(t) {
+  const tc = ((t % GRADER_T) + GRADER_T) % GRADER_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const travel = Math.max(0, tc - 1.5) * 0.5;
+  const steer = ph === 1 ? Math.sin(u * Math.PI * 2) : 0;
+  const lean = ph === 1 ? Math.sin(u * Math.PI * 2) : 0;
+  const artic = ph === 2 ? Math.sin(u * Math.PI * 2) : ph > 2 ? 0 : 0;
+  const circle = ph === 3 ? sm(0.05, 0.9, u) : ph > 3 ? 1 : 0;
+  const lift = ph === 4 ? Math.sin(u * Math.PI) : 0;
+  const sideshift = ph === 4 ? Math.sin(u * Math.PI * 2) : 0;
+  const pitch = ph === 4 ? Math.sin(u * Math.PI * 2) : 0;
+  const scar = ph === 5 ? sm(0.02, 0.3, u) * (1 - sm(0.55, 0.75, u)) : 0;
+  const rip = ph === 5 ? sm(0.35, 0.6, u) : 0;
+  const bladeAngle = 90 - circle * 35;            // angle between blade and travel direction
+  const crossSlope = ph >= 4 ? (ph === 4 ? 6 * Math.sin(u * Math.PI) : 4) : 0;
+  return { tc, ph, u, travel, steer, lean, artic, circle, lift, sideshift, pitch, scar, rip, bladeAngle, crossSlope };
+}
+const GRADER_TXT = {
+  "zh-TW": { t0: "俯視：刀板角度與鉸接", t1: "正視：橫坡與刀板升降", s0: "引擎驅動串聯輪", s1: "前輪轉向與傾斜", s2: "鉸接車架轉向", s3: "迴轉圈調整刀板角度", s4: "升降、側移與俯仰", s5: "耙土、翻土與整平" },
+  en: { t0: "Top View · Blade Angle & Articulation", t1: "Front View · Cross Slope & Lift", s0: "TANDEM DRIVE", s1: "STEER & LEAN", s2: "ARTICULATION", s3: "CIRCLE DRIVE", s4: "LIFT · SHIFT · PITCH", s5: "SCARIFY & GRADE" },
+  id: { t0: "Tampak Atas · Sudut Bilah", t1: "Tampak Depan · Kemiringan Melintang", s0: "PENGGERAK TANDEM", s1: "BELOK & MIRING", s2: "ARTIKULASI", s3: "PENGGERAK LINGKARAN", s4: "ANGKAT · GESER", s5: "GARU & MERATAKAN" },
+  ja: { t0: "上面図・ブレード角度とアーティキュレート", t1: "正面図・横断勾配と昇降", s0: "タンデム駆動", s1: "前輪操舵と傾斜", s2: "アーティキュレート", s3: "サークル駆動", s4: "昇降・横送り・ピッチ", s5: "スカリファイと整地" },
+  fr: { t0: "Vue de dessus · Angle de lame", t1: "Vue de face · Dévers et levage", s0: "ENTRAÎNEMENT TANDEM", s1: "DIRECTION & INCLINAISON", s2: "ARTICULATION", s3: "COURONNE", s4: "LEVAGE · DÉPORT", s5: "SCARIFIER & NIVELER" },
+};
+function paintMotorGrader(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = GRADER_TXT[lg] || GRADER_TXT.en, S = graderState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st === 2 || st === 3, T.t0, fs);
+  frame(1, st === 1 || st === 4, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+  // Col 0: top view — rear frame, articulation, gooseneck, circle and angled moldboard
+  {
+    const [a, b] = cols[0], w = b - a - 12, cx = a + (b - a) * 0.5, cy = 26 + (H - 48) * 0.5;
+    const sc = Math.min(w / 230, (H - 50) / 80);
+    g.save(); g.translate(cx, cy);
+    const art = S.artic * 0.36;
+    // rear frame
+    g.fillStyle = "#d99a04"; g.fillRect(-95 * sc, -16 * sc, 80 * sc, 32 * sc);
+    for (const s of [-1, 1]) for (const e of [-1, 1]) { g.fillStyle = "#27272a"; g.fillRect((-75 + e * 18) * sc - 12 * sc, s * 22 * sc - 5 * sc, 24 * sc, 10 * sc); }
+    g.fillStyle = "#e5e7eb"; g.beginPath(); g.arc(-15 * sc, 0, 4 * sc, 0, Math.PI * 2); g.fill();
+    // front frame rotated by articulation
+    g.save(); g.rotate(-art);
+    g.fillStyle = "#f2b705"; g.fillRect(-15 * sc, -7 * sc, 120 * sc, 14 * sc);
+    for (const s of [-1, 1]) { g.fillStyle = "#27272a"; g.fillRect(92 * sc, s * 20 * sc - 5 * sc, 22 * sc, 10 * sc); }
+    g.strokeStyle = "#f2b705"; g.lineWidth = 2 * sc; g.beginPath(); g.moveTo(100 * sc, -22 * sc); g.lineTo(100 * sc, 22 * sc); g.stroke();
+    // circle
+    g.strokeStyle = "#b45309"; g.lineWidth = 2.2 * sc; g.beginPath(); g.arc(35 * sc, 0, 20 * sc, 0, Math.PI * 2); g.stroke();
+    // moldboard angled
+    g.save(); g.translate(35 * sc, 0); g.rotate(Math.PI / 2 - (S.bladeAngle * Math.PI) / 180 + Math.PI / 2 * 0);
+    g.fillStyle = "#94a3b8"; g.fillRect(-3 * sc, -40 * sc, 6 * sc, 80 * sc);
+    g.restore();
+    g.restore();
+    g.restore();
+    fit(S.bladeAngle.toFixed(0) + "°", cx, H - 6, w, fs2, true, "center", "#b45309");
+  }
+  // Col 1: front view — leaning front wheels and moldboard cross slope
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, gy = H - 22;
+    const sc = Math.min(w / 150, (H - 50) / 70);
+    const cx = a + (b - a) * 0.5;
+    g.strokeStyle = "#a8895c"; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, gy); g.lineTo(x0 + w, gy); g.stroke();
+    // graded surface with cross slope
+    const slope = Math.tan((S.crossSlope * Math.PI) / 180);
+    g.strokeStyle = "#16a34a"; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 60 * sc, gy - 2 - slope * 60 * sc * 3); g.lineTo(cx + 60 * sc, gy - 2 + slope * 60 * sc * 3); g.stroke();
+    // front wheels leaning
+    for (const s of [-1, 1]) {
+      g.save(); g.translate(cx + s * 34 * sc, gy - 16 * sc); g.rotate(S.lean * 0.30);
+      g.fillStyle = "#27272a"; g.fillRect(-5 * sc, -16 * sc, 10 * sc, 32 * sc);
+      g.restore();
+    }
+    g.fillStyle = "#d99a04"; g.fillRect(cx - 34 * sc, gy - 36 * sc, 68 * sc, 5 * sc);
+    // moldboard seen from front, tilted by cross slope and lifted
+    g.save(); g.translate(cx + S.sideshift * 14 * sc, gy - 8 * sc - S.lift * 14 * sc); g.rotate(slope * 3);
+    g.fillStyle = "#94a3b8"; g.fillRect(-58 * sc, -4 * sc, 116 * sc, 7 * sc);
+    g.restore();
+    fit(S.crossSlope.toFixed(1) + " %", cx, H - 6, w, fs2, true, "center", "#16a34a");
+  }
+  stagePanel26(g, cols, H, small, st, ["#0284c7", "#16a34a", "#eab308", "#ea580c", "#0ea5e9", "#dc2626"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintMotorGrader.cols = [0.40, 0.32, 0.28];
+export const makeMotorGraderHud = () => makeHud("motorGrader", "grader-hud", "🚜", "Hide / show diagram", paintMotorGrader);

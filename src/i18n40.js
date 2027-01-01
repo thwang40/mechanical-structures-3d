@@ -2891,3 +2891,146 @@ MECHS.roadRoller = {
     )
   },
 };
+// ── v95: Motor Grader (平地機 — CAT 140 style articulated motor grader) ──
+{
+  const cat = CATEGORIES.find((c) => c.id === "transport");
+  if (cat && !cat.mechanisms.includes("motorGrader")) cat.mechanisms.push("motorGrader");
+}
+MECHS.motorGrader = {
+  icon: "🚜", color: "#eab308",
+  name: L("Motor Grader", "平地機", "Motor Grader", "モーターグレーダー（平地機）", "Niveleuse"),
+  summary: L("A motor grader (CAT 140 style) shapes roads with a long moldboard hung under an arched gooseneck frame. The rear engine drives tandem bogies, the front wheels steer and lean, and the frame bends at an articulation joint. A circle drive turns the blade to set its angle, while lift, side-shift and pitch cylinders set the cutting depth and cross slope. A front scarifier loosens hard surfaces and a rear ripper breaks up compacted ground. The angled blade rolls cut material sideways into a windrow, the front wheels steer around kingpins, and the finished surface gets the camber and gradient set by the design.", "平地機（如 CAT 140 構型）用懸掛在拱形鵝頸主樑下的長刮刀整平路面。後置引擎驅動後串聯驅動輪，前輪負責轉向並可傾斜，車架在鉸接關節處折轉。迴轉驅動裝置轉動轉盤，設定刮刀角度；升降、側移和俯仰油壓缸則決定切削深度與橫坡。前方的耙土器鬆開堅硬路面，後方的鬆土器翻開壓實的地面。", "Motor grader (tipe CAT 140) membentuk jalan dengan bilah panjang yang digantung di bawah rangka leher angsa melengkung. Mesin belakang menggerakkan bogie tandem, roda depan membelok dan miring, dan rangka menekuk pada sambungan artikulasi. Penggerak lingkaran memutar bilah untuk mengatur sudutnya, sedangkan silinder angkat, geser samping, dan pitch mengatur kedalaman potong dan kemiringan melintang. Scarifier depan menggemburkan permukaan keras dan ripper belakang membongkar tanah padat.", "モーターグレーダー（CAT 140 型）は、アーチ状のグースネック・フレームの下に吊られた長いモールドボードで道路を整形します。後部エンジンがタンデム装置を駆動し、前輪は操舵と傾斜を行い、フレームはアーティキュレート関節で折れ曲がります。サークル駆動がブレードを回して角度を決め、昇降・横送り・ピッチのシリンダーが切削深さと横断勾配を決めます。前部スカリファイアが硬い路面をほぐし、後部リッパーが締め固まった地面を砕きます。", "Une niveleuse (type CAT 140) façonne les routes avec une longue lame suspendue sous un châssis en col de cygne arqué. Le moteur arrière entraîne les bogies tandem, les roues avant braquent et s'inclinent, et le châssis se plie à une articulation. L'entraînement de la couronne fait tourner la lame pour régler son angle, tandis que les vérins de levage, de déport et d'inclinaison règlent la profondeur de coupe et le dévers. Un scarificateur avant ameublit les surfaces dures et un ripper arrière casse le sol compacté."),
+  facts: [
+    L("Leaning the front wheels toward the turn offsets the side force from the angled blade, so the grader holds a straight line.", "把前輪往轉彎方向傾斜，可以抵消斜置刮刀產生的側向力，讓平地機保持直線行駛。", "Memiringkan roda depan ke arah belokan mengimbangi gaya samping dari bilah miring, sehingga grader tetap berjalan lurus.", "前輪を曲がる方向へ傾けると、斜めのブレードによる横力が打ち消され、グレーダーは直進を保てます。", "Incliner les roues avant vers le virage compense la force latérale de la lame oblique, et la niveleuse garde une trajectoire droite."),
+    L("Articulating the frame lets the tandem wheels track inside the front wheels, which tightens the turning radius and allows crab steering.", "車架鉸接後，後串聯輪可以走在前輪內側，縮小轉彎半徑，也能進行蟹行。", "Mengartikulasikan rangka membuat roda tandem melacak di dalam roda depan, memperkecil radius belok dan memungkinkan kemudi kepiting.", "フレームをアーティキュレートすると、タンデム輪が前輪より内側を通り、回転半径が小さくなり、クラブ走行もできます。", "L'articulation du châssis permet aux roues tandem de passer à l'intérieur des roues avant, ce qui réduit le rayon de braquage et permet la marche en crabe."),
+    L("The moldboard can be turned, lifted, shifted sideways and pitched, so one machine can cut ditches, spread gravel and finish a crown.", "刮刀可以旋轉、升降、側移和俯仰，所以一台平地機就能挖溝、鋪平礫石並整出路面拱度。", "Bilah dapat diputar, diangkat, digeser ke samping, dan dimiringkan, sehingga satu mesin dapat menggali parit, menyebar kerikil, dan membentuk mahkota jalan.", "モールドボードは回転・昇降・横送り・ピッチができるので、1台で溝掘り、砂利の敷きならし、路面クラウンの仕上げができます。", "La lame peut tourner, monter, se déporter et s'incliner, si bien qu'une seule machine peut creuser des fossés, étaler le gravier et finir un bombement.")
+  ],
+  steps: [
+    S(
+      ["Engine Drives the Tandem Wheels", "引擎驅動後串聯輪", "Mesin Menggerakkan Roda Tandem", "エンジンがタンデム輪を駆動", "Le moteur entraîne les roues tandem"],
+      ["The diesel engine at the rear drives the transmission and the tandem bogies. Chains inside each tandem case turn both wheels on that side, giving traction on loose ground.", "後方的柴油引擎驅動變速箱和後串聯輪架，每個串聯箱內的鏈條帶動同側的兩個車輪，在鬆軟地面上提供牽引力。", "Mesin diesel di belakang menggerakkan transmisi dan bogie tandem. Rantai di dalam setiap kotak tandem memutar kedua roda di sisi itu, memberi traksi di tanah gembur.", "後部のディーゼルエンジンが変速機とタンデム装置を駆動します。各タンデムケース内のチェーンが同じ側の2輪を回し、柔らかい地面でも牽引力を生みます。", "Le moteur diesel arrière entraîne la transmission et les bogies tandem. Des chaînes dans chaque carter tandem font tourner les deux roues de ce côté, ce qui donne de l'adhérence sur sol meuble."]
+    ),
+    S(
+      ["Front Wheels Steer and Lean", "前輪轉向並傾斜", "Roda Depan Membelok dan Miring", "前輪の操舵と傾斜", "Les roues avant braquent et s'inclinent"],
+      ["The front wheels steer on kingpins, and a lean cylinder tilts them sideways. Leaning the wheels counters the side push of the angled blade.", "前輪繞著主銷轉向，傾斜油壓缸讓前輪向側邊傾斜。車輪傾斜可以抵消斜置刮刀的側向推力。", "Roda depan membelok pada kingpin, dan silinder kemiringan memiringkannya ke samping. Memiringkan roda mengimbangi dorongan samping bilah miring.", "前輪はキングピンを軸に操舵し、傾斜シリンダーが前輪を横に傾けます。車輪を傾けることで、斜めのブレードの横押しに対抗します。", "Les roues avant braquent autour des pivots de fusée, et un vérin d'inclinaison les penche latéralement. Cette inclinaison contre la poussée latérale de la lame oblique."]
+    ),
+    S(
+      ["Articulated Frame Steering", "鉸接車架轉向", "Kemudi Rangka Artikulasi", "アーティキュレート・フレーム操舵", "Direction par châssis articulé"],
+      ["Two hydraulic cylinders bend the frame at the vertical articulation pin behind the cab. The rear tandems then follow inside the front-wheel track, so the long machine turns tightly.", "兩支油壓缸讓車架在駕駛室後方的垂直鉸接銷處折轉。後串聯輪因此走在前輪軌跡內側，讓這台長車能小半徑轉彎。", "Dua silinder hidrolik menekuk rangka pada pin artikulasi vertikal di belakang kabin. Bogie tandem belakang lalu mengikuti di dalam jejak roda depan, sehingga mesin panjang ini berbelok tajam.", "2本の油圧シリンダーが、キャブ後方の垂直なアーティキュレート・ピンでフレームを曲げます。後部タンデムは前輪の軌跡の内側を通るので、長い車体でも小さく曲がれます。", "Deux vérins hydrauliques plient le châssis autour de l'axe d'articulation vertical derrière la cabine. Les tandems arrière suivent alors à l'intérieur de la trace des roues avant, et la longue machine tourne court."]
+    ),
+    S(
+      ["Circle Drive Angles the Blade", "迴轉驅動裝置調整刮刀角度", "Penggerak Lingkaran Mengatur Sudut Bilah", "サークル駆動でブレード角度を調整", "La couronne règle l'angle de la lame"],
+      ["A hydraulic motor turns a pinion that drives the internal teeth of the circle. The moldboard, carried by the circle, rotates to set the blade angle that rolls material sideways.", "液壓馬達轉動小齒輪，帶動轉盤的內齒。由轉盤承載的刮刀隨之旋轉，設定把材料推向側邊的刮刀角度。", "Motor hidrolik memutar pinion yang menggerakkan gigi dalam lingkaran. Bilah yang ditumpu lingkaran ikut berputar untuk mengatur sudut bilah yang menggulung material ke samping.", "油圧モーターがピニオンを回し、サークルの内歯を駆動します。サークルに支えられたモールドボードが回転し、材料を横へ転がすブレード角度を決めます。", "Un moteur hydraulique fait tourner un pignon qui entraîne la denture intérieure de la couronne. La lame, portée par la couronne, pivote pour régler l'angle qui fait rouler le matériau sur le côté."]
+    ),
+    S(
+      ["Lift, Side-Shift and Pitch", "升降、側移與俯仰", "Angkat, Geser Samping, dan Pitch", "昇降・横送り・ピッチ", "Levage, déport et inclinaison"],
+      ["Two blade-lift cylinders raise or lower each end of the blade to set depth and cross slope. A side-shift cylinder moves the blade along its rails, and the pitch linkage tips it forward or back.", "兩支刮刀升降油壓缸分別升降刮刀兩端，設定切削深度與橫坡。側移油壓缸讓刮刀沿滑軌左右移動，俯仰連桿則讓刮刀向前或向後傾。", "Dua silinder angkat bilah menaikkan atau menurunkan tiap ujung bilah untuk mengatur kedalaman dan kemiringan melintang. Silinder geser samping menggerakkan bilah di sepanjang relnya, dan linkage pitch memiringkannya ke depan atau belakang.", "2本のブレード昇降シリンダーがブレードの両端を上下させ、切削深さと横断勾配を決めます。横送りシリンダーがブレードをレールに沿って動かし、ピッチリンクが前後に傾けます。", "Deux vérins de levage montent ou descendent chaque extrémité de la lame pour régler la profondeur et le dévers. Un vérin de déport déplace la lame le long de ses rails, et la tringlerie d'inclinaison la bascule vers l'avant ou l'arrière."]
+    ),
+    S(
+      ["Scarifier, Ripper and Final Grade", "耙土器、鬆土器與最終整平", "Scarifier, Ripper, dan Perataan Akhir", "スカリファイア、リッパーと仕上げ整地", "Scarificateur, ripper et nivellement final"],
+      ["The front scarifier drops its teeth to loosen hard-packed surfaces, and the rear ripper breaks compacted ground. The moldboard then spreads the loose material into a smooth grade.", "前方耙土器放下耙齒，鬆開壓實的路面；後方鬆土器翻開堅硬的地面。接著刮刀把鬆散的材料鋪成平整的坡面。", "Scarifier depan menurunkan giginya untuk menggemburkan permukaan padat, dan ripper belakang membongkar tanah yang memadat. Bilah lalu menyebar material lepas menjadi permukaan yang rata.", "前部スカリファイアが爪を下ろして固い路面をほぐし、後部リッパーが締め固まった地面を砕きます。その後モールドボードがほぐれた材料を広げ、滑らかな勾配に仕上げます。", "Le scarificateur avant abaisse ses dents pour ameublir les surfaces tassées, et le ripper arrière casse le sol compacté. La lame étale ensuite le matériau meuble en un nivellement régulier."]
+    )
+  ],
+  bi: {
+    analogy: ["把平地機想像成「一把可以轉角度的大刮刀」：就像用尺把桌上一堆沙子刮平，尺斜著推，沙子就會往旁邊滾；平地機的刮刀也能轉向、升降和側移，把路面刮成平整的斜坡。", "Think of a motor grader as a big scraper blade that can turn: like using a ruler to level a pile of sand on a table, tilting the ruler makes the sand roll sideways, and the grader's blade can also turn, lift and shift to scrape the road into a smooth slope."],
+    glossary: [["平地機", "motor grader", "用中間刮刀整平路面的工程車", "construction machine that levels roads with a blade mounted between its axles"], ["刮刀", "moldboard", "平地機中間用來切削和推送土料的長弧形刀板", "long curved blade under a grader that cuts and moves material"], ["鵝頸主樑", "gooseneck frame", "從前軸拱起跨過刮刀的長主樑", "long arched main frame that rises over the blade from the front axle"], ["轉盤", "circle", "承載刮刀、可旋轉以改變刀板角度的大圓環", "large ring that carries the blade and rotates to change its angle"], ["鉸接關節", "articulation joint", "連接前後車架、讓車身折轉的垂直銷軸", "vertical-pin joint between front and rear frames that lets the machine bend"], ["串聯驅動輪", "tandem drive", "車尾兩側各有兩個車輪、以鏈條連動的驅動裝置", "rear drive unit with two chain-linked wheels on each side"], ["車輪傾斜", "wheel lean", "前輪向側邊傾斜以抵消刮刀側向力", "sideways tilt of the front wheels that counters the blade's side force"], ["側移", "side-shift", "刮刀沿滑軌向左或向右移動", "moving the blade left or right along its slide rails"], ["橫坡", "cross slope", "路面橫向的傾斜度，用來排水", "sideways slope of a road surface, used for drainage"], ["鬆土器", "ripper", "裝在車尾、用鋼齒翻開堅硬地面的裝置", "rear-mounted set of steel shanks that breaks up hard ground"]],
+  },
+  parts: {
+    frontAxle: P("#d99a04",
+      ["Front Steer Axle & Leaning Wheels", "前轉向軸與傾斜車輪", "Gandar Kemudi Depan & Roda Miring", "前部ステアリング車軸と傾斜輪", "Essieu directeur avant et roues inclinables"],
+      ["The front axle beam pivots under the nose of the gooseneck. Kingpins let the wheels steer, and a lean linkage tilts both wheels sideways.", "前軸樑在鵝頸主樑前端下方擺動。主銷讓車輪轉向，傾斜連桿讓兩個前輪向側邊傾斜。", "Balok gandar depan berputar di bawah hidung leher angsa. Kingpin membuat roda membelok, dan linkage kemiringan memiringkan kedua roda ke samping.", "前車軸ビームはグースネック前端の下で揺れます。キングピンで車輪が操舵し、傾斜リンクが両前輪を横に傾けます。", "La poutre d'essieu avant pivote sous le nez du col de cygne. Les pivots de fusée permettent aux roues de braquer, et une tringlerie incline les deux roues latéralement."],
+      [
+        ["The front axle beam pivots under the nose of the gooseneck. Kingpins let the wheels steer, and a lean linkage tilts both wheels sideways.", "前軸樑在鵝頸主樑前端下方擺動。主銷讓車輪轉向，傾斜連桿讓兩個前輪向側邊傾斜。"],
+        ["Balok gandar depan berputar di bawah hidung leher angsa. Kingpin membuat roda membelok, dan linkage kemiringan memiringkan kedua roda ke samping.", "前軸樑在鵝頸主樑前端下方擺動。主銷讓車輪轉向，傾斜連桿讓兩個前輪向側邊傾斜。"]
+      ]
+    ),
+    mainframe: P("#f2b705",
+      ["Arched Gooseneck Mainframe", "拱形鵝頸主樑", "Rangka Utama Leher Angsa", "アーチ状グースネック・メインフレーム", "Châssis principal en col de cygne"],
+      ["The long mainframe arches up from the articulation joint, spans over the blade and drops to the front axle, leaving room for the circle and moldboard.", "長主樑從鉸接關節向上拱起，跨過刮刀後下降到前軸，為轉盤和刮刀留下空間。", "Rangka utama yang panjang melengkung naik dari sambungan artikulasi, melintasi bilah dan turun ke gandar depan, menyisakan ruang untuk lingkaran dan bilah.", "長いメインフレームはアーティキュレート関節からアーチ状に立ち上がり、ブレードの上をまたいで前車軸へ下がるので、サークルとモールドボードの空間が確保されます。", "Le long châssis principal monte en arc depuis l'articulation, passe au-dessus de la lame et redescend vers l'essieu avant, laissant la place à la couronne et à la lame."],
+      [
+        ["The long mainframe arches up from the articulation joint, spans over the blade and drops to the front axle, leaving room for the circle and moldboard.", "長主樑從鉸接關節向上拱起，跨過刮刀後下降到前軸，為轉盤和刮刀留下空間。"],
+        ["Rangka utama yang panjang melengkung naik dari sambungan artikulasi, melintasi bilah dan turun ke gandar depan, menyisakan ruang untuk lingkaran dan bilah.", "長主樑從鉸接關節向上拱起，跨過刮刀後下降到前軸，為轉盤和刮刀留下空間。"]
+      ]
+    ),
+    articulationJoint: P("#e5e7eb",
+      ["Articulation Joint", "鉸接關節", "Sambungan Artikulasi", "アーティキュレート関節", "Articulation"],
+      ["A vertical pin with spherical bearings joins the front and rear frames. Two hydraulic cylinders push the frames to bend left or right.", "垂直銷軸配合球面軸承連接前後車架，兩支油壓缸推動車架向左或向右折轉。", "Pin vertikal dengan bantalan sferis menghubungkan rangka depan dan belakang. Dua silinder hidrolik mendorong rangka untuk menekuk ke kiri atau kanan.", "球面軸受を備えた垂直ピンが前後のフレームをつなぎます。2本の油圧シリンダーがフレームを押して左右に曲げます。", "Un axe vertical à rotules relie les châssis avant et arrière. Deux vérins poussent les châssis pour les plier à gauche ou à droite."],
+      [
+        ["A vertical pin with spherical bearings joins the front and rear frames. Two hydraulic cylinders push the frames to bend left or right.", "垂直銷軸配合球面軸承連接前後車架，兩支油壓缸推動車架向左或向右折轉。"],
+        ["Pin vertikal dengan bantalan sferis menghubungkan rangka depan dan belakang. Dua silinder hidrolik mendorong rangka untuk menekuk ke kiri atau kanan.", "垂直銷軸配合球面軸承連接前後車架，兩支油壓缸推動車架向左或向右折轉。"]
+      ]
+    ),
+    tandemDrives: P("#27272a",
+      ["Tandem Rear Drive Bogies", "後串聯驅動輪", "Bogie Penggerak Tandem Belakang", "後部タンデム駆動装置", "Bogies tandem arrière"],
+      ["Each side has a tandem case with two driven wheels linked by chains, pivoting on the rear axle housing so the wheels follow uneven ground.", "兩側各有一個串聯箱，內有兩個以鏈條連動的驅動輪；串聯箱繞後軸殼擺動，讓車輪貼合不平地面。", "Setiap sisi memiliki kotak tandem dengan dua roda penggerak yang dihubungkan rantai, berputar pada rumah gandar belakang agar roda mengikuti tanah yang tidak rata.", "両側にチェーンで連動する2つの駆動輪を収めたタンデムケースがあり、後車軸ハウジングを軸に揺動して凹凸に追従します。", "Chaque côté a un carter tandem avec deux roues motrices reliées par chaînes, pivotant sur le carter de pont arrière pour suivre un sol irrégulier."],
+      [
+        ["Each side has a tandem case with two driven wheels linked by chains, pivoting on the rear axle housing so the wheels follow uneven ground.", "兩側各有一個串聯箱，內有兩個以鏈條連動的驅動輪；串聯箱繞後軸殼擺動，讓車輪貼合不平地面。"],
+        ["Setiap sisi memiliki kotak tandem dengan dua roda penggerak yang dihubungkan rantai, berputar pada rumah gandar belakang agar roda mengikuti tanah yang tidak rata.", "兩側各有一個串聯箱，內有兩個以鏈條連動的驅動輪；串聯箱繞後軸殼擺動，讓車輪貼合不平地面。"]
+      ]
+    ),
+    engineHood: P("#f2b705",
+      ["Diesel Engine", "柴油引擎", "Mesin Diesel", "ディーゼルエンジン", "Moteur diesel"],
+      ["The diesel engine sits under the rear hood behind the cab, with side louvres, a rear grille, an exhaust stack and an air precleaner.", "柴油引擎位於駕駛室後方的引擎蓋下，配有側面百葉、後格柵、排氣管和空氣預濾器。", "Mesin diesel berada di bawah kap belakang di belakang kabin, dengan kisi samping, gril belakang, pipa knalpot, dan pra-pembersih udara.", "ディーゼルエンジンはキャブ後方のフード下にあり、側面ルーバー、後部グリル、排気管、エア・プレクリーナーを備えます。", "Le moteur diesel se trouve sous le capot arrière derrière la cabine, avec des persiennes latérales, une grille arrière, un échappement et un préfiltre à air."],
+      [
+        ["The diesel engine sits under the rear hood behind the cab, with side louvres, a rear grille, an exhaust stack and an air precleaner.", "柴油引擎位於駕駛室後方的引擎蓋下，配有側面百葉、後格柵、排氣管和空氣預濾器。"],
+        ["Mesin diesel berada di bawah kap belakang di belakang kabin, dengan kisi samping, gril belakang, pipa knalpot, dan pra-pembersih udara.", "柴油引擎位於駕駛室後方的引擎蓋下，配有側面百葉、後格柵、排氣管和空氣預濾器。"]
+      ]
+    ),
+    ropsCab: P("#334155",
+      ["ROPS Cab", "ROPS 駕駛室", "Kabin ROPS", "ROPS キャブ", "Cabine ROPS"],
+      ["The enclosed cab has a rollover-protective frame, glass all round, a seat, steering wheel and control levers for the blade.", "封閉式駕駛室有防翻滾保護架、四周玻璃、座椅、方向盤和刮刀控制桿。", "Kabin tertutup memiliki rangka pelindung terguling, kaca di sekeliling, kursi, roda kemudi, dan tuas kontrol bilah.", "密閉キャブには転倒時保護構造、周囲のガラス、座席、ハンドル、ブレード操作用レバーがあります。", "La cabine fermée a une structure de protection contre le retournement, des vitres tout autour, un siège, un volant et des leviers de commande de la lame."],
+      [
+        ["The enclosed cab has a rollover-protective frame, glass all round, a seat, steering wheel and control levers for the blade.", "封閉式駕駛室有防翻滾保護架、四周玻璃、座椅、方向盤和刮刀控制桿。"],
+        ["Kabin tertutup memiliki rangka pelindung terguling, kaca di sekeliling, kursi, roda kemudi, dan tuas kontrol bilah.", "封閉式駕駛室有防翻滾保護架、四周玻璃、座椅、方向盤和刮刀控制桿。"]
+      ]
+    ),
+    drawbar: P("#f2b705",
+      ["Drawbar", "牽引架", "Drawbar", "ドローバー", "Barre de traction"],
+      ["The A-shaped drawbar hangs from a ball joint at the front of the frame and carries the circle and blade below the gooseneck.", "A 字形牽引架懸掛在車架前端的球接頭上，在鵝頸主樑下方承載轉盤和刮刀。", "Drawbar berbentuk A menggantung dari sambungan bola di depan rangka dan menumpu lingkaran serta bilah di bawah leher angsa.", "A 形のドローバーはフレーム前部のボールジョイントから吊り下がり、グースネックの下でサークルとブレードを支えます。", "La barre de traction en A est suspendue à une rotule à l'avant du châssis et porte la couronne et la lame sous le col de cygne."],
+      [
+        ["The A-shaped drawbar hangs from a ball joint at the front of the frame and carries the circle and blade below the gooseneck.", "A 字形牽引架懸掛在車架前端的球接頭上，在鵝頸主樑下方承載轉盤和刮刀。"],
+        ["Drawbar berbentuk A menggantung dari sambungan bola di depan rangka dan menumpu lingkaran serta bilah di bawah leher angsa.", "A 字形牽引架懸掛在車架前端的球接頭上，在鵝頸主樑下方承載轉盤和刮刀。"]
+      ]
+    ),
+    circleDrive: P("#b45309",
+      ["Circle & Circle Drive", "轉盤與迴轉驅動裝置", "Lingkaran & Penggerak Lingkaran", "サークルとサークル駆動", "Couronne et entraînement"],
+      ["The circle is a large ring with internal gear teeth, held by shoes on the drawbar. A hydraulic motor and pinion rotate it to angle the blade.", "轉盤是帶內齒的大圓環，由牽引架上的滑座固定。液壓馬達和小齒輪使它旋轉，調整刮刀角度。", "Lingkaran adalah cincin besar dengan gigi dalam, ditahan sepatu pada drawbar. Motor hidrolik dan pinion memutarnya untuk mengatur sudut bilah.", "サークルは内歯を持つ大きなリングで、ドローバーのシューで保持されます。油圧モーターとピニオンがこれを回してブレード角度を変えます。", "La couronne est un grand anneau à denture intérieure, maintenu par des patins sur la barre de traction. Un moteur hydraulique et un pignon la font tourner pour orienter la lame."],
+      [
+        ["The circle is a large ring with internal gear teeth, held by shoes on the drawbar. A hydraulic motor and pinion rotate it to angle the blade.", "轉盤是帶內齒的大圓環，由牽引架上的滑座固定。液壓馬達和小齒輪使它旋轉，調整刮刀角度。"],
+        ["Lingkaran adalah cincin besar dengan gigi dalam, ditahan sepatu pada drawbar. Motor hidrolik dan pinion memutarnya untuk mengatur sudut bilah.", "轉盤是帶內齒的大圓環，由牽引架上的滑座固定。液壓馬達和小齒輪使它旋轉，調整刮刀角度。"]
+      ]
+    ),
+    moldboard: P("#a8b2bd",
+      ["Moldboard", "刮刀（刀板）", "Bilah (Moldboard)", "モールドボード", "Lame"],
+      ["The curved moldboard has a replaceable cutting edge and slides sideways on rails. Pitch brackets let it tip forward or back.", "弧形刮刀裝有可更換的刀刃，可沿滑軌左右滑動；俯仰支架讓它向前或向後傾。", "Bilah melengkung memiliki mata pisau yang dapat diganti dan bergeser ke samping pada rel. Braket pitch membuatnya miring ke depan atau belakang.", "湾曲したモールドボードには交換式のカッティングエッジがあり、レール上を横にスライドします。ピッチブラケットで前後に傾きます。", "La lame courbe a un bord de coupe remplaçable et coulisse latéralement sur des rails. Des supports d'inclinaison la font basculer vers l'avant ou l'arrière."],
+      [
+        ["The curved moldboard has a replaceable cutting edge and slides sideways on rails. Pitch brackets let it tip forward or back.", "弧形刮刀裝有可更換的刀刃，可沿滑軌左右滑動；俯仰支架讓它向前或向後傾。"],
+        ["Bilah melengkung memiliki mata pisau yang dapat diganti dan bergeser ke samping pada rel. Braket pitch membuatnya miring ke depan atau belakang.", "弧形刮刀裝有可更換的刀刃，可沿滑軌左右滑動；俯仰支架讓它向前或向後傾。"]
+      ]
+    ),
+    bladeLiftCyls: P("#2563eb",
+      ["Blade Lift & Side-Shift Cylinders", "刮刀升降與側移油壓缸", "Silinder Angkat & Geser Bilah", "ブレード昇降・横送りシリンダー", "Vérins de levage et de déport"],
+      ["Two lift cylinders hang from the saddle on the gooseneck to the circle, and a centre-shift cylinder moves the drawbar sideways.", "兩支升降油壓缸從鵝頸主樑上的鞍座垂下連到轉盤，中央側移油壓缸則讓牽引架左右移動。", "Dua silinder angkat menggantung dari sadel pada leher angsa ke lingkaran, dan silinder geser tengah menggerakkan drawbar ke samping.", "2本の昇降シリンダーがグースネック上のサドルからサークルへ下がり、センターシフト・シリンダーがドローバーを横に動かします。", "Deux vérins de levage descendent de la selle du col de cygne vers la couronne, et un vérin de déport central déplace la barre de traction latéralement."],
+      [
+        ["Two lift cylinders hang from the saddle on the gooseneck to the circle, and a centre-shift cylinder moves the drawbar sideways.", "兩支升降油壓缸從鵝頸主樑上的鞍座垂下連到轉盤，中央側移油壓缸則讓牽引架左右移動。"],
+        ["Dua silinder angkat menggantung dari sadel pada leher angsa ke lingkaran, dan silinder geser tengah menggerakkan drawbar ke samping.", "兩支升降油壓缸從鵝頸主樑上的鞍座垂下連到轉盤，中央側移油壓缸則讓牽引架左右移動。"]
+      ]
+    ),
+    scarifier: P("#ea580c",
+      ["Front Scarifier", "前耙土器", "Scarifier Depan", "前部スカリファイア", "Scarificateur avant"],
+      ["The scarifier hangs under the gooseneck ahead of the blade. Its row of steel teeth drops to break up hard-packed surfaces.", "耙土器懸掛在刮刀前方的鵝頸主樑下，一排鋼齒放下後可破碎壓實的路面。", "Scarifier menggantung di bawah leher angsa di depan bilah. Deretan gigi bajanya turun untuk menghancurkan permukaan yang padat.", "スカリファイアはブレード前方のグースネック下に吊られ、鋼の爪の列を下ろして固い路面を砕きます。", "Le scarificateur est suspendu sous le col de cygne devant la lame. Sa rangée de dents en acier descend pour briser les surfaces tassées."],
+      [
+        ["The scarifier hangs under the gooseneck ahead of the blade. Its row of steel teeth drops to break up hard-packed surfaces.", "耙土器懸掛在刮刀前方的鵝頸主樑下，一排鋼齒放下後可破碎壓實的路面。"],
+        ["Scarifier menggantung di bawah leher angsa di depan bilah. Deretan gigi bajanya turun untuk menghancurkan permukaan yang padat.", "耙土器懸掛在刮刀前方的鵝頸主樑下，一排鋼齒放下後可破碎壓實的路面。"]
+      ]
+    ),
+    rearRipper: P("#f97316",
+      ["Rear Ripper", "後鬆土器", "Ripper Belakang", "後部リッパー", "Ripper arrière"],
+      ["The rear ripper is carried on a linkage behind the engine. Hydraulic cylinders lower its shanks to tear up compacted ground.", "後鬆土器裝在引擎後方的連桿上，油壓缸放下鬆土齒，翻開壓實的地面。", "Ripper belakang ditumpu linkage di belakang mesin. Silinder hidrolik menurunkan shank-nya untuk merobek tanah yang padat.", "後部リッパーはエンジン後方のリンクに取り付けられ、油圧シリンダーがシャンクを下ろして締め固まった地面を裂きます。", "Le ripper arrière est porté par une tringlerie derrière le moteur. Des vérins abaissent ses dents pour déchirer le sol compacté."],
+      [
+        ["The rear ripper is carried on a linkage behind the engine. Hydraulic cylinders lower its shanks to tear up compacted ground.", "後鬆土器裝在引擎後方的連桿上，油壓缸放下鬆土齒，翻開壓實的地面。"],
+        ["Ripper belakang ditumpu linkage di belakang mesin. Silinder hidrolik menurunkan shank-nya untuk merobek tanah yang padat.", "後鬆土器裝在引擎後方的連桿上，油壓缸放下鬆土齒，翻開壓實的地面。"]
+      ]
+    )
+  },
+};
