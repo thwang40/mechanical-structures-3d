@@ -12883,5 +12883,80 @@
   "file": "backpressure-ex2.mp3",
   "text": "A blocked exhaust muffler creates excess backpressure and lowers engine power.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "maneuver-word.mp3",
+  "text": "maneuver",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "maneuver-ex1.mp3",
+  "text": "Independent left and right drives let a skid steer loader maneuver cleanly inside narrow job sites.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "maneuver-ex2.mp3",
+  "text": "The driver had to maneuver the delivery van carefully down the narrow alley.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "excavate-word.mp3",
+  "text": "excavate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "excavate-ex1.mp3",
+  "text": "Hardened steel teeth on the bucket cutting edge help excavate packed soil and gravel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "excavate-ex2.mp3",
+  "text": "Crews will excavate the foundation trench before pouring the concrete footings.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tandem-word.mp3",
+  "text": "tandem",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tandem-ex1.mp3",
+  "text": "The rear diesel engine drives a tandem hydrostatic pump that supplies both drive loops.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tandem-ex2.mp3",
+  "text": "Two hydraulic pumps mounted in tandem share a single drive shaft to save space.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "unison-word.mp3",
+  "text": "unison",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unison-ex1.mp3",
+  "text": "Roller chains inside each chain case lock the front and rear wheels on that side to spin in unison.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unison-ex2.mp3",
+  "text": "The twin lift cylinders extend in unison so the loaded bucket stays completely level.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "agile-word.mp3",
+  "text": "agile",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "agile-ex1.mp3",
+  "text": "Zero-radius counter-rotation makes the compact skid steer loader exceptionally agile on crowded sites.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "agile-ex2.mp3",
+  "text": "An agile compact forklift can turn smoothly between tightly spaced warehouse racks.",
+  "voice": "en-US-GuyNeural"
  }
 ]

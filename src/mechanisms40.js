@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud } from "./medviz.js";
+import { TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -587,6 +587,391 @@ export function buildGarbageTruck() {
       lb.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.395 + refuseBody.position.y + S.tailLift * 0.07; });
       fadeLb40(lb, S.ph);
       fitLabels40(lb, S.ph);
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+// v83: Skid Steer Loader (山貓車 / Bobcat-style) — 12 clickable parts
+// ═══════════════════════════════════════════════════════════════════════════
+export function buildSkidSteer() {
+  const K = new Kit();
+  const rootG = K.root;
+  const skidPiv = new THREE.Group();
+  rootG.add(skidPiv);
+
+  const PI = Math.PI;
+  const P = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.45, roughness: 0.42, ...o });
+  const SMat = {
+    orange:  P(0xf97316, { metalness: 0.25, roughness: 0.36 }),
+    white:   P(0xf1f5f9, { metalness: 0.20, roughness: 0.34 }),
+    cab:     P(0x334155, { metalness: 0.55, roughness: 0.42 }),
+    cage:    P(0x1e293b, { metalness: 0.60, roughness: 0.40 }),
+    engine:  P(0x64748b, { metalness: 0.65, roughness: 0.38 }),
+    motor:   P(0x0ea5e9, { metalness: 0.45, roughness: 0.34 }),
+    chain:   P(0x475569, { metalness: 0.68, roughness: 0.36 }),
+    goldCh:  P(0xd97706, { metalness: 0.72, roughness: 0.32 }),
+    tire:    P(0x18181b, { metalness: 0.08, roughness: 0.88 }),
+    rim:     P(0xf97316, { metalness: 0.38, roughness: 0.38 }),
+    cyl:     P(0x0284c7, { metalness: 0.45, roughness: 0.32 }),
+    cylLt:   P(0x38bdf8, { metalness: 0.45, roughness: 0.32 }),
+    chrome:  P(0xe2e8f0, { metalness: 0.90, roughness: 0.14 }),
+    qa:      P(0xeab308, { metalness: 0.38, roughness: 0.36 }),
+    bucket:  P(0x3f4752, { metalness: 0.58, roughness: 0.46 }),
+    tooth:   P(0xd97706, { metalness: 0.62, roughness: 0.36 }),
+    hydRed:  P(0xef4444, { metalness: 0.32, roughness: 0.38 }),
+    seat:    P(0x1f2937, { metalness: 0.10, roughness: 0.82 }),
+    soil:    P(0x92400e, { metalness: 0.04, roughness: 0.95 }),
+    soilLt:  P(0xb45309, { metalness: 0.04, roughness: 0.95 }),
+    light:   P(0xfef08a, { emissive: 0xfde047, emissiveIntensity: 0.45, roughness: 0.2 }),
+    pin:     P(0x94a3b8, { metalness: 0.82, roughness: 0.24 }),
+  };
+
+  // Floor reference ring
+  const floorRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.68, 0.70, 56),
+    new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+  );
+  floorRing.rotation.x = -PI / 2; floorRing.position.y = 0.002;
+  rootG.add(floorRing);
+
+  const unitCyl = cyl(1, 1, 14);
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vDir = new THREE.Vector3(), vMid = new THREE.Vector3();
+  const upY = new THREE.Vector3(0, 1, 0);
+  function placeSpan(mesh, a, b, fixedLen = null) {
+    vDir.subVectors(b, a);
+    const L = fixedLen != null ? fixedLen : vDir.length();
+    if (L < 1e-5) return;
+    vDir.normalize();
+    if (fixedLen != null) vMid.copy(a).addScaledVector(vDir, L * 0.5);
+    else vMid.addVectors(a, b).multiplyScalar(0.5);
+    mesh.position.copy(vMid);
+    mesh.quaternion.setFromUnitVectors(upY, vDir);
+    mesh.scale.y = L;
+  }
+  function mkSpanCyl(parent, partId, r, mat) {
+    const m = addM(parent, K, partId, unitCyl, mat);
+    m.scale.set(r, 1, r);
+    return m;
+  }
+
+  // ── 1. Mainframe Chassis & Counterweight ──
+  const chG = K.group("chassis"); skidPiv.add(chG);
+  // Lower welded steel tub / belly pan
+  addM(chG, K, "chassis", box(0.60, 0.14, 0.36), SMat.orange, [-0.04, 0.17, 0]);
+  addM(chG, K, "chassis", box(0.58, 0.03, 0.38), SMat.cage, [-0.04, 0.095, 0]); // belly skid plate
+  addM(chG, K, "chassis", box(0.10, 0.025, 0.30), SMat.cage, [0.27, 0.11, 0]); // front step sill
+  // White upper side body panels
+  for (const s of [-1, 1]) {
+    addM(chG, K, "chassis", box(0.50, 0.11, 0.025), SMat.white, [-0.08, 0.285, s * 0.18]);
+    // Rear vertical lift-arm mounting towers
+    addM(chG, K, "chassis", box(0.11, 0.34, 0.038), SMat.white, [-0.29, 0.40, s * 0.215]);
+    addM(chG, K, "chassis", cyl(0.022, 0.06, 14), SMat.pin, [-0.29, 0.54, s * 0.232], [PI / 2, 0, 0]); // upper tower pivot pin
+    addM(chG, K, "chassis", cyl(0.018, 0.055, 14), SMat.pin, [-0.26, 0.21, s * 0.242], [PI / 2, 0, 0]); // lower lift-cyl lug pin
+  }
+  // Heavy cast-iron rear counterweight bumper
+  addM(chG, K, "chassis", box(0.09, 0.22, 0.42), SMat.orange, [-0.365, 0.22, 0]);
+  addM(chG, K, "chassis", box(0.05, 0.07, 0.44), SMat.cage, [-0.40, 0.14, 0]); // rear rub bumper
+
+  // ── 2. ROPS / FOPS Operator Cab & Controls ──
+  const cabG = K.group("cab"); skidPiv.add(cabG);
+  // 4 tubular ROPS corner posts
+  for (const [px, pz, tilt] of [[-0.14, -0.155, 0.06], [-0.14, 0.155, 0.06], [0.16, -0.155, -0.14], [0.16, 0.155, -0.14]]) {
+    addM(cabG, K, "cab", cyl(0.014, 0.36, 12), SMat.cage, [px, 0.46, pz], [0, 0, tilt]);
+  }
+  // Roof frame & FOPS protective grid
+  addM(cabG, K, "cab", box(0.34, 0.024, 0.34), SMat.cab, [0.00, 0.635, 0]);
+  for (let i = -2; i <= 2; i++) {
+    addM(cabG, K, "cab", box(0.010, 0.010, 0.30), SMat.cage, [i * 0.055, 0.652, 0]);
+  }
+  // Side safety mesh frames (cutaway-friendly thin ribs)
+  for (const s of [-1, 1]) {
+    addM(cabG, K, "cab", box(0.28, 0.012, 0.012), SMat.cage, [0.01, 0.46, s * 0.162]);
+    addM(cabG, K, "cab", box(0.28, 0.012, 0.012), SMat.cage, [0.01, 0.36, s * 0.162]);
+    // Front work headlights
+    addM(cabG, K, "cab", box(0.032, 0.028, 0.042), SMat.cage, [0.165, 0.615, s * 0.12]);
+    addM(cabG, K, "cab", box(0.008, 0.022, 0.034), SMat.light, [0.183, 0.615, s * 0.12]);
+  }
+  // Operator suspension seat + lap safety bar
+  addM(cabG, K, "cab", box(0.14, 0.045, 0.16), SMat.seat, [-0.03, 0.30, 0]);
+  addM(cabG, K, "cab", box(0.04, 0.18, 0.16), SMat.seat, [-0.09, 0.40, 0], [0, 0, 0.14]);
+  addM(cabG, K, "cab", box(0.14, 0.016, 0.22), SMat.qa, [0.03, 0.39, 0]); // safety lap bar
+  // Twin joystick / T-bar controls (animated!)
+  const joyL = new THREE.Group(); joyL.position.set(0.07, 0.31, 0.10); cabG.add(joyL);
+  const joyR = new THREE.Group(); joyR.position.set(0.07, 0.31, -0.10); cabG.add(joyR);
+  for (const j of [joyL, joyR]) {
+    addM(j, K, "cab", cyl(0.008, 0.14, 10), SMat.cage, [0, 0.07, 0]);
+    addM(j, K, "cab", cyl(0.014, 0.045, 10), SMat.orange, [0, 0.14, 0]);
+  }
+
+  // ── 3. Rear Diesel Engine & Tandem Hydrostatic Pump ──
+  const engG = K.group("engine"); skidPiv.add(engG);
+  addM(engG, K, "engine", box(0.17, 0.15, 0.24), SMat.engine, [-0.255, 0.31, 0]); // diesel block
+  addM(engG, K, "engine", box(0.15, 0.038, 0.20), SMat.cage, [-0.255, 0.40, 0]); // valve cover
+  // Exhaust muffler + upright tailpipe
+  addM(engG, K, "engine", cyl(0.026, 0.13, 14), SMat.cage, [-0.28, 0.45, -0.10], [0, 0, PI / 2]);
+  addM(engG, K, "engine", cyl(0.012, 0.12, 12), SMat.cage, [-0.33, 0.51, -0.10]);
+  // Cooling fan (spins!)
+  const fanG = new THREE.Group(); fanG.position.set(-0.345, 0.34, 0.03); engG.add(fanG);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU;
+    addM(fanG, K, "engine", box(0.008, 0.065, 0.018), SMat.qa, [0, Math.cos(a) * 0.032, Math.sin(a) * 0.032], [a, 0, 0]);
+  }
+  // Tandem axial-piston hydrostatic pump coupled directly ahead of engine
+  addM(engG, K, "engine", cyl(0.046, 0.095, 16), SMat.motor, [-0.155, 0.255, 0], [0, 0, PI / 2]);
+  addM(engG, K, "engine", cyl(0.040, 0.075, 16), SMat.cyl, [-0.075, 0.255, 0], [0, 0, PI / 2]);
+  const pumpShaft = addM(engG, K, "engine", cyl(0.016, 0.20, 12), SMat.chrome, [-0.12, 0.255, 0], [0, 0, PI / 2]);
+
+  // ── 4. Twin Hydrostatic Drive Motors (Left & Right) ──
+  const motG = K.group("driveMotors"); skidPiv.add(motG);
+  for (const s of [-1, 1]) {
+    addM(motG, K, "driveMotors", cyl(0.042, 0.095, 16), SMat.motor, [-0.01, 0.165, s * 0.145], [PI / 2, 0, 0]);
+    addM(motG, K, "driveMotors", cyl(0.026, 0.045, 14), SMat.cylLt, [-0.01, 0.165, s * 0.095], [PI / 2, 0, 0]);
+    // Pressure hose from tandem pump to motor
+    addM(motG, K, "driveMotors", cyl(0.009, 0.13, 10), SMat.cage, [-0.055, 0.21, s * 0.08], [s * 0.55, 0, 0.55]);
+  }
+
+  // ── 5. Left & Right Chain Cases (Roller Chains & Sprockets) ──
+  const ccG = K.group("chainCases"); skidPiv.add(ccG);
+  const sprL = [], sprR = [];
+  for (const s of [-1, 1]) {
+    const arr = s > 0 ? sprL : sprR;
+    // Sealed steel chain-case housing with cutaway side window
+    addM(ccG, K, "chainCases", box(0.45, 0.13, 0.044), SMat.chain, [-0.01, 0.145, s * 0.205]);
+    addM(ccG, K, "chainCases", box(0.39, 0.085, 0.010), SMat.cage, [-0.01, 0.145, s * 0.228]); // recessed cutaway interior
+    // Drive sprocket (center) + front/rear axle sprockets + roller chain runs
+    for (const [sx, sy, sr] of [[-0.01, 0.165, 0.026], [-0.185, 0.135, 0.032], [0.165, 0.135, 0.032]]) {
+      const sp = new THREE.Group(); sp.position.set(sx, sy, s * 0.234); ccG.add(sp);
+      addM(sp, K, "chainCases", cyl(sr, 0.012, 12), SMat.goldCh, [0, 0, 0], [PI / 2, 0, 0]);
+      addM(sp, K, "chainCases", box(sr * 1.9, 0.008, 0.014), SMat.pin, [0, 0, 0]);
+      arr.push(sp);
+    }
+    // Visible roller chain strands connecting center sprocket to front & rear axles
+    addM(ccG, K, "chainCases", box(0.18, 0.012, 0.010), SMat.goldCh, [-0.095, 0.168, s * 0.234], [0, 0, 0.16]);
+    addM(ccG, K, "chainCases", box(0.18, 0.012, 0.010), SMat.goldCh, [-0.095, 0.122, s * 0.234], [0, 0, 0.16]);
+    addM(ccG, K, "chainCases", box(0.18, 0.012, 0.010), SMat.goldCh, [0.080, 0.168, s * 0.234], [0, 0, -0.16]);
+    addM(ccG, K, "chainCases", box(0.18, 0.012, 0.010), SMat.goldCh, [0.080, 0.122, s * 0.234], [0, 0, -0.16]);
+  }
+
+  // ── 6. Four Fixed-Axle Wheels (Left Pair & Right Pair) ──
+  const whG = K.group("wheels"); skidPiv.add(whG);
+  const wheelsL = [], wheelsR = [];
+  for (const s of [-1, 1]) {
+    const arr = s > 0 ? wheelsL : wheelsR;
+    for (const wx of [-0.185, 0.165]) {
+      // Rigid stub axle from chain case to wheel hub
+      addM(whG, K, "wheels", cyl(0.024, 0.07, 14), SMat.pin, [wx, 0.135, s * 0.25], [PI / 2, 0, 0]);
+      const wg = new THREE.Group(); wg.position.set(wx, 0.135, s * 0.295); whG.add(wg);
+      addM(wg, K, "wheels", cyl(0.132, 0.095, 22), SMat.tire, [0, 0, 0], [PI / 2, 0, 0]);
+      addM(wg, K, "wheels", cyl(0.072, 0.100, 18), SMat.rim, [0, 0, 0], [PI / 2, 0, 0]);
+      addM(wg, K, "wheels", cyl(0.028, 0.108, 12), SMat.cage, [0, 0, 0], [PI / 2, 0, 0]);
+      // 10 deep tire lugs so forward/reverse & counter-rotation spin are super clear
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * TAU;
+        addM(wg, K, "wheels", box(0.018, 0.016, 0.096), SMat.tire, [Math.cos(a) * 0.134, Math.sin(a) * 0.134, 0], [0, 0, a]);
+      }
+      // 4 hub lug bolts
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * TAU;
+        addM(wg, K, "wheels", cyl(0.008, 0.106, 8), SMat.chrome, [Math.cos(a) * 0.048, Math.sin(a) * 0.048, 0], [PI / 2, 0, 0]);
+      }
+      arr.push(wg);
+    }
+  }
+
+  // ── 7. Twin Loader Lift Arms (Pivoting at Rear Towers) ──
+  const armG = K.group("liftArms"); skidPiv.add(armG);
+  const armPiv = new THREE.Group(); armPiv.position.set(-0.29, 0.54, 0); armG.add(armPiv);
+  for (const s of [-1, 1]) {
+    // Upper horizontal/sloped boom segment straddling the cab
+    addM(armPiv, K, "liftArms", box(0.56, 0.062, 0.042), SMat.white, [0.27, -0.055, s * 0.242], [0, 0, -0.20]);
+    // Front downward knee drop toward bucket pivot
+    addM(armPiv, K, "liftArms", box(0.056, 0.34, 0.042), SMat.white, [0.585, -0.255, s * 0.242], [0, 0, 0.24]);
+    // Rear pivot boss & mid-boom lift-cylinder clevis lug
+    addM(armPiv, K, "liftArms", cyl(0.036, 0.050, 14), SMat.orange, [0, 0, s * 0.242], [PI / 2, 0, 0]);
+    addM(armPiv, K, "liftArms", box(0.055, 0.055, 0.048), SMat.orange, [0.33, -0.10, s * 0.242]);
+    // Vertical-lift rear guide link bar
+    addM(armPiv, K, "liftArms", box(0.18, 0.024, 0.020), SMat.cage, [0.06, -0.095, s * 0.215], [0, 0, -0.35]);
+  }
+  // Front structural cross-tube tying left & right arms rigidly together
+  addM(armPiv, K, "liftArms", cyl(0.028, 0.50, 14), SMat.white, [0.555, -0.145, 0], [PI / 2, 0, 0]);
+
+  // ── 8. Twin Hydraulic Lift Cylinders (Dynamic via placeSpan) ──
+  const lCylG = K.group("liftCyls"); skidPiv.add(lCylG);
+  const liftBarrels = [], liftRods = [];
+  for (const s of [-1, 1]) {
+    liftBarrels.push(mkSpanCyl(lCylG, "liftCyls", 0.024, SMat.cyl));
+    liftRods.push(mkSpanCyl(lCylG, "liftCyls", 0.013, SMat.chrome));
+  }
+
+  // ── 9. Twin Hydraulic Tilt Cylinders (Dynamic via placeSpan inside armPiv) ──
+  const tCylG = K.group("tiltCyls"); armPiv.add(tCylG);
+  const tiltBarrels = [], tiltRods = [];
+  for (const s of [-1, 1]) {
+    tiltBarrels.push(mkSpanCyl(tCylG, "tiltCyls", 0.020, SMat.cylLt));
+    tiltRods.push(mkSpanCyl(tCylG, "tiltCyls", 0.011, SMat.chrome));
+  }
+
+  // ── 10. Quick-Attach (Bob-Tach) Plate (Pivots at Front Arm Tip) ──
+  const qaPiv = new THREE.Group(); qaPiv.position.set(0.625, -0.415, 0); armPiv.add(qaPiv);
+  const qaG = K.group("quickAttach"); qaPiv.add(qaG);
+  addM(qaG, K, "quickAttach", box(0.028, 0.17, 0.44), SMat.qa, [0.01, 0.075, 0]); // mounting plate
+  addM(qaG, K, "quickAttach", box(0.044, 0.024, 0.44), SMat.cage, [0.022, 0.158, 0]); // upper wedge lip
+  for (const s of [-1, 1]) {
+    addM(qaG, K, "quickAttach", cyl(0.016, 0.06, 12), SMat.pin, [0, 0, s * 0.24], [PI / 2, 0, 0]); // lower pivot pin
+    addM(qaG, K, "quickAttach", box(0.036, 0.036, 0.022), SMat.orange, [-0.015, 0.14, s * 0.19]); // upper tilt-cyl lug
+    // Twin spring-loaded Bob-Tach locking levers
+    addM(qaG, K, "quickAttach", box(0.016, 0.085, 0.016), SMat.hydRed, [-0.012, 0.125, s * 0.10], [0, 0, 0.22]);
+  }
+
+  // ── 11. Excavating Bucket with Cutting Edge, 6 Forged Teeth & Animated Soil ──
+  const bkG = K.group("bucket"); qaPiv.add(bkG);
+  addM(bkG, K, "bucket", box(0.022, 0.20, 0.56), SMat.bucket, [0.038, 0.09, 0]); // back wall
+  addM(bkG, K, "bucket", box(0.28, 0.022, 0.56), SMat.bucket, [0.168, -0.005, 0]); // floor
+  addM(bkG, K, "bucket", box(0.14, 0.020, 0.56), SMat.bucket, [0.10, 0.185, 0], [0, 0, -0.22]); // top spill guard
+  for (const s of [-1, 1]) {
+    addM(bkG, K, "bucket", box(0.24, 0.18, 0.020), SMat.bucket, [0.145, 0.085, s * 0.275]); // side plates
+    addM(bkG, K, "bucket", box(0.022, 0.16, 0.024), SMat.orange, [0.265, 0.075, s * 0.275], [0, 0, 0.35]); // side cutters
+  }
+  // Bolt-on hardened cutting edge + 6 forged digging teeth
+  addM(bkG, K, "bucket", box(0.042, 0.018, 0.565), SMat.tooth, [0.315, -0.008, 0]);
+  for (let i = 0; i < 6; i++) {
+    const tz = -0.225 + i * 0.09;
+    addM(bkG, K, "bucket", box(0.062, 0.020, 0.026), SMat.tooth, [0.355, -0.010, tz], [0, 0, -0.08]);
+  }
+  // Animated soil heap inside bucket
+  const soilHeap = new THREE.Group(); soilHeap.position.set(0.14, 0.055, 0); bkG.add(soilHeap);
+  addM(soilHeap, K, "bucket", box(0.18, 0.11, 0.48), SMat.soil, [0, 0, 0]);
+  addM(soilHeap, K, "bucket", box(0.13, 0.075, 0.40), SMat.soilLt, [0.02, 0.065, 0]);
+  // Falling dirt clods during Step 6 dump
+  const dumpClods = [];
+  for (let i = 0; i < 5; i++) {
+    const cl = addM(skidPiv, K, "bucket", box(0.052, 0.042, 0.065), i % 2 ? SMat.soil : SMat.soilLt, [0.55, 0.2, (i - 2) * 0.09]);
+    cl.visible = false;
+    dumpClods.push(cl);
+  }
+
+  // ── 12. Hydraulic Tank, Control Valve & Auxiliary Boom Lines ──
+  const hydG = K.group("hydraulics"); skidPiv.add(hydG);
+  addM(hydG, K, "hydraulics", box(0.13, 0.12, 0.075), SMat.hydRed, [-0.20, 0.24, 0.175]); // oil reservoir
+  addM(hydG, K, "hydraulics", cyl(0.016, 0.032, 10), SMat.cage, [-0.20, 0.315, 0.175]); // breather cap
+  addM(hydG, K, "hydraulics", box(0.075, 0.065, 0.12), SMat.engine, [-0.14, 0.28, -0.10]); // multi-spool control valve
+  // Rigid steel auxiliary lines routed along the left lift arm to front quick-couplers
+  const auxG = new THREE.Group(); armPiv.add(auxG);
+  addM(auxG, K, "hydraulics", cyl(0.007, 0.50, 8), SMat.hydRed, [0.27, -0.015, 0.268], [0, 0, PI / 2 - 0.20]);
+  addM(auxG, K, "hydraulics", cyl(0.007, 0.50, 8), SMat.cylLt, [0.27, -0.032, 0.268], [0, 0, PI / 2 - 0.20]);
+  addM(auxG, K, "hydraulics", cyl(0.013, 0.042, 10), SMat.chrome, [0.56, -0.21, 0.272], [0, 0, PI / 2]); // aux quick-coupler
+
+  // ── 3D Auto-Sized Step Labels ──
+  const lbG = new THREE.Group(); rootG.add(lbG);
+  const LABELS = [
+    mkLabel40(lbG, "1 · ENGINE DRIVES HYDROSTATIC PUMPS", "#22c55e", 0, 0.88, 0, 0.26),
+    mkLabel40(lbG, "2 · INDEPENDENT L/R CHAIN-CASE DRIVE", "#38bdf8", 0, 0.88, 0, 0.26),
+    mkLabel40(lbG, "3 · SKID STEERING: 360° COUNTER-SPIN", "#f97316", 0, 0.88, 0, 0.26),
+    mkLabel40(lbG, "4 · BUCKET DIGS IN & CURLS LOAD", "#eab308", 0, 0.88, 0, 0.26),
+    mkLabel40(lbG, "5 · LIFT CYLINDERS RAISE ARMS HIGH", "#a855f7", 0, 1.06, 0, 0.26),
+    mkLabel40(lbG, "6 · DUMP LOAD & QUICK-ATTACH SWAP", "#ef4444", 0, 1.06, 0, 0.26),
+  ];
+
+  const hud = makeSkidHud();
+  const CAMS = [
+    [[0.04, 0.30, 0], 0.78, [0.72, 0.42, 0.95]], // Step 1: full machine + rear engine/pump
+    [[0.05, 0.28, 0], 0.78, [0.42, 0.38, 1.05]], // Step 2: side view of chain cases & wheels
+    [[0.05, 0.30, 0], 0.82, [0.68, 0.56, 0.92]], // Step 3: elevated 3/4 view of 360° spin
+    [[0.12, 0.28, 0], 0.80, [0.85, 0.38, 0.85]], // Step 4: front 3/4 view of bucket dig & curl
+    [[0.10, 0.42, 0], 0.92, [0.82, 0.42, 0.95]], // Step 5: raised boom & full bucket framed
+    [[0.14, 0.40, 0], 0.90, [0.86, 0.40, 0.92]], // Step 6: dump & quick-attach framed
+  ];
+
+  let whAngL = 0, whAngR = 0, lastT = 0;
+
+  return {
+    K, deskLift: 0.06, deskZoom: 1.24, closeup: "bucket", closeDir: [0.75, 0.42, 0.90], steps: SKID_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = CAMS[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      chassis:     [0, -0.10, 0],
+      cab:         [0, 0.26, 0],
+      engine:      [-0.28, 0.12, 0],
+      driveMotors: [0, -0.04, 0.08],
+      chainCases:  [0, -0.08, 0.12],
+      wheels:      [0, -0.22, 0.06],
+      liftArms:    [0.12, 0.20, 0],
+      liftCyls:    [-0.08, 0.06, 0.12],
+      tiltCyls:    [0.10, 0.10, 0.08],
+      quickAttach: [0.16, 0.02, 0],
+      bucket:      [0.30, -0.04, 0],
+      hydraulics:  [-0.14, 0.14, 0.22],
+    },
+    animate(t) {
+      const p = ((t % SKID_T) + SKID_T) % SKID_T;
+      const S = skidState(p);
+      const dt = Math.abs(t - lastT) < 0.25 ? Math.max(0.001, Math.abs(t - lastT)) : 0.016;
+      lastT = t;
+
+      // 1. Engine fan & tandem pump shaft spin
+      fanG.rotation.x += dt * (8 + 14 * S.pumpRpm);
+      pumpShaft.rotation.x += dt * (10 + 18 * S.pumpRpm);
+
+      // 2. Left & right wheel pairs + chain-case sprockets spin independently
+      whAngL -= S.leftSpd * dt * 5.2;
+      whAngR -= S.rightSpd * dt * 5.2;
+      for (const w of wheelsL) w.rotation.z = whAngL;
+      for (const w of wheelsR) w.rotation.z = whAngR;
+      for (const sp of sprL) sp.rotation.z = whAngL * 1.4;
+      for (const sp of sprR) sp.rotation.z = whAngR * 1.4;
+
+      // 3. Skid steering 360° counter-rotation yaw + joystick tilt
+      skidPiv.rotation.y = S.yaw;
+      joyL.rotation.z = -S.leftSpd * 0.38;
+      joyR.rotation.z = -S.rightSpd * 0.38;
+
+      // 4. Loader lift arms pitch & bucket curl/dump
+      const armAng = S.lift * 0.88;
+      armPiv.rotation.z = armAng;
+      qaPiv.rotation.z = -armAng * 0.72 + S.curl * 0.72;
+
+      // 5. Dynamic hydraulic lift cylinders (chassis lug -> mid-boom clevis)
+      for (let i = 0; i < 2; i++) {
+        const s = i === 0 ? -1 : 1;
+        vA.set(-0.26, 0.21, s * 0.242);
+        const c = Math.cos(armAng), sn = Math.sin(armAng);
+        const lx = 0.33, ly = -0.10;
+        vB.set(-0.29 + lx * c - ly * sn, 0.54 + lx * sn + ly * c, s * 0.242);
+        placeSpan(liftBarrels[i], vA, vB, 0.27);
+        placeSpan(liftRods[i], vA, vB);
+      }
+
+      // 6. Dynamic hydraulic tilt cylinders (front boom knuckle -> quick-attach upper lug, in armPiv space)
+      const qAng = qaPiv.rotation.z;
+      const qc = Math.cos(qAng), qs = Math.sin(qAng);
+      for (let i = 0; i < 2; i++) {
+        const s = i === 0 ? -1 : 1;
+        vA.set(0.545, -0.17, s * 0.19);
+        const ux = -0.015, uy = 0.14;
+        vB.set(0.625 + ux * qc - uy * qs, -0.415 + ux * qs + uy * qc, s * 0.19);
+        placeSpan(tiltBarrels[i], vA, vB, 0.125);
+        placeSpan(tiltRods[i], vA, vB);
+      }
+
+      // 7. Soil heap & falling dirt clods
+      soilHeap.visible = S.load > 0.04;
+      soilHeap.scale.set(1, Math.max(0.1, S.load), 1);
+      for (let i = 0; i < dumpClods.length; i++) {
+        const cl = dumpClods[i];
+        cl.visible = S.dump > 0.05;
+        if (cl.visible) {
+          const u = ((p * 2.1 + i * 0.21) % 1);
+          cl.position.set(0.68 + u * 0.12, 0.52 - u * u * 0.50, (i - 2) * 0.09);
+          cl.rotation.set(u * 4, u * 3, u * 5);
+        }
+      }
+
+      // 8. Step labels + 2D HUD
+      LABELS.forEach((l) => { if (l.userData.base) l.userData.base.y = 0.86 + S.lift * 0.30 + cabG.position.y * 0.5; });
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph);
       hud.draw(p);
     },
   };

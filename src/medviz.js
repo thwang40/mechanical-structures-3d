@@ -7802,6 +7802,7 @@ export const HUD_REGISTRY = {
   mokaPot: makeMokaHud,
   cassetteStove: makeStoveHud,
   garbageTruck: makeTruckHud,
+  skidSteer: makeSkidHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -9006,3 +9007,107 @@ function paintTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintTruck.cols = [0.40, 0.32, 0.28];
 export const makeTruckHud = () => makeHud("garbageTruck", "truck-hud", "🚛", "Hide / show diagram", paintTruck);
+
+
+// ── v83: Skid Steer Loader (山貓車) live 2D schematic + drive/pressure curve ──
+export const SKID_T = 36;
+export const SKID_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function skidState(p) {
+  const ph = Math.min(5, Math.floor(p / 6));
+  // 0..6: engine ramps tandem hydrostatic pumps
+  // 6..12: L/R motors & chain cases drive forward together
+  // 12..18: skid steer counter-rotation (L forward, R reverse -> spin in place)
+  // 18..24: drive into pile, tilt cylinders curl bucket up with soil
+  // 24..30: lift cylinders raise twin arms high with loaded bucket
+  // 30..36: tilt cylinders tip bucket forward to dump & quick-attach swap
+  const pumpRpm = 0.35 + 0.65 * _tstep(0.5, 4.5, p);
+  const fwd2 = _tstep(6.4, 7.6, p) * (1 - _tstep(11.0, 12.0, p));
+  const spin = _tstep(12.4, 13.6, p) * (1 - _tstep(17.0, 18.0, p));
+  const digDrive = _tstep(18.2, 19.6, p) * (1 - _tstep(20.6, 21.8, p));
+  const leftSpd = fwd2 * 0.9 + spin * 0.95 + digDrive * 0.55;
+  const rightSpd = fwd2 * 0.9 - spin * 0.95 + digDrive * 0.55;
+  // Yaw angle during Step 3 counter-rotation (full clean 360 deg spin and back to 0)
+  const yaw = _tstep(12.6, 17.4, p) * Math.PI * 2;
+  // Bucket curl: 0 = level, +1 = curled back holding load, -1 = dumped forward
+  const curl = _tstep(19.2, 23.2, p) * (1 - _tstep(30.4, 32.0, p)) - _tstep(31.2, 34.4, p) * 1.05;
+  // Lift arm raise: 0 = down, 1 = raised high
+  const lift = _tstep(24.4, 29.0, p) * (1 - _tstep(34.8, 35.9, p));
+  const load = _tstep(19.8, 22.8, p) * (1 - _tstep(31.8, 33.8, p));
+  const dump = _tstep(31.6, 34.2, p) * (1 - _tstep(34.6, 35.8, p));
+  const hydBar = Math.min(230, 40 + 55 * pumpRpm + Math.max(
+    80 * fwd2,
+    125 * spin,
+    130 * _tstep(19.0, 23.2, p) * (1 - _tstep(23.5, 24.4, p)),
+    140 * _tstep(24.4, 29.0, p) * (1 - _tstep(29.2, 30.2, p)),
+    110 * _tstep(30.6, 34.4, p)
+  ));
+  return { ph, pumpRpm, leftSpd, rightSpd, spin, yaw, curl, lift, load, dump, hydBar };
+}
+const SKID_TXT = {
+  en: { a: "Drive · Lift Arms · Bucket", b: "Hydraulics & L/R Speed", c: "Active Stage", s0: "HYDROSTATIC PUMP", s1: "CHAIN-CASE DRIVE", s2: "SKID COUNTER-SPIN", s3: "DIG & CURL LOAD", s4: "RAISE LIFT ARMS", s5: "DUMP & QUICK-ATTACH", L: "L", R: "R" },
+  "zh-TW": { a: "驅動・舉臂・鏟斗", b: "油壓與左右轉速", c: "運作階段", s0: "雙聯靜液壓泵", s1: "鏈條箱獨立傳動", s2: "左右反轉原地旋", s3: "切入收斗鏟土", s4: "舉升缸頂起雙臂", s5: "前傾倒料快換板", L: "左", R: "右" },
+  id: { a: "Penggerak · Lengan · Bucket", b: "Hidrolik & Laju L/R", c: "Tahap Aktif", s0: "POMPA HIDROSTATIK", s1: "RANTAI KIRI/KANAN", s2: "PUTAR DI TEMPAT", s3: "GALI & GULUNG", s4: "ANGKAT LENGAN", s5: "TUANG & CEPAT GANTI", L: "Ki", R: "Ka" },
+  ja: { a: "駆動・アーム・バケット", b: "油圧と左右速度", c: "動作段階", s0: "静油圧ポンプ", s1: "チェーンケース駆動", s2: "超信地旋回", s3: "掘削とチルト", s4: "アーム上昇", s5: "排土とアタッチ", L: "左", R: "右" },
+  fr: { a: "Chaînes · Bras · Godet", b: "Hydraulique & G/D", c: "Étape active", s0: "POMPE HYDROSTAT.", s1: "CHAÎNES G / D", s2: "PIVOT SUR PLACE", s3: "CAVAGE GODET", s4: "LEVAGE BRAS", s5: "BENNAGE & ATTACHE", L: "G", R: "D" },
+};
+function paintSkid(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SKID_TXT[lg] || SKID_TXT.en, S = skidState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 2 && st <= 5, T.a, fs); frame(1, st <= 2 || st === 4, T.b, fs); frame(2, false, T.c, fs);
+  // Col 0: live 2D side profile (Chassis, Cab, Rear Pivot Lift Arm, Bucket + L/R indicator)
+  {
+    const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, yG = H - 18, sc = Math.min(w * 0.011, (H - 36) * 0.017);
+    const cx = x0 + w * 0.38;
+    // Lower chassis tub
+    g.fillStyle = "#f97316"; g.strokeStyle = C.mute; g.lineWidth = 1.1;
+    g.fillRect(cx - 22 * sc, yG - 17 * sc, 42 * sc, 12 * sc); g.strokeRect(cx - 22 * sc, yG - 17 * sc, 42 * sc, 12 * sc);
+    // ROPS Cab cage
+    g.fillStyle = "rgba(148,163,184,0.18)"; g.strokeStyle = "#334155"; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(cx - 10 * sc, yG - 17 * sc); g.lineTo(cx - 8 * sc, yG - 36 * sc); g.lineTo(cx + 12 * sc, yG - 36 * sc); g.lineTo(cx + 16 * sc, yG - 17 * sc); g.closePath(); g.fill(); g.stroke();
+    // Rear tower pivot + Lift arm
+    const px = cx - 18 * sc, py = yG - 32 * sc;
+    const armAng = -0.34 + S.lift * 0.92;
+    const tipX = px + Math.cos(armAng) * 44 * sc, tipY = py - Math.sin(armAng) * 44 * sc;
+    g.strokeStyle = "#0ea5e9"; g.lineWidth = 2.0;
+    g.beginPath(); g.moveTo(cx - 16 * sc, yG - 12 * sc); g.lineTo(px + Math.cos(armAng) * 24 * sc, py - Math.sin(armAng) * 24 * sc); g.stroke();
+    g.strokeStyle = "#f8fafc"; g.lineWidth = 4.2; g.lineCap = "round";
+    g.beginPath(); g.moveTo(px, py); g.lineTo(tipX, tipY); g.stroke();
+    g.strokeStyle = "#475569"; g.lineWidth = 1.2; g.stroke();
+    // Bucket at tip
+    g.save(); g.translate(tipX, tipY); g.rotate(-S.curl * 0.65);
+    g.fillStyle = "#334155"; g.strokeStyle = C.ink; g.lineWidth = 1.1;
+    g.beginPath(); g.moveTo(0, -6 * sc); g.lineTo(0, 8 * sc); g.lineTo(17 * sc, 8 * sc); g.lineTo(11 * sc, -2 * sc); g.closePath(); g.fill(); g.stroke();
+    if (S.load > 0.05) {
+      g.fillStyle = "#b45309";
+      g.beginPath(); g.arc(7 * sc, 2 * sc, (4 + 4 * S.load) * sc, Math.PI, 0); g.fill();
+    }
+    g.restore();
+    // Fixed-axle wheels
+    g.fillStyle = "#1f2937";
+    for (const wx of [cx - 13 * sc, cx + 12 * sc]) {
+      g.beginPath(); g.arc(wx, yG - 3 * sc, 6.5 * sc, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#f97316"; g.beginPath(); g.arc(wx, yG - 3 * sc, 2.4 * sc, 0, Math.PI * 2); g.fill(); g.fillStyle = "#1f2937";
+    }
+    // L/R drive indicators
+    const dirTxt = (s) => s > 0.15 ? "▲" : s < -0.15 ? "▼" : "•";
+    fit(T.L + ":" + dirTxt(S.leftSpd) + "  " + T.R + ":" + dirTxt(S.rightSpd), x0 + w * 0.5, H - 5, w, fs2 - 0.5, true, "center", S.spin > 0.1 ? "#ea580c" : C.mute);
+  }
+  // Col 1: Hydraulic pressure (bar) & L/R drive speed across 36 s
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, top = small ? 22 : 26, bot = H - (small ? 17 : 21), h = bot - top;
+    const X = (t) => x0 + (t / SKID_T) * w;
+    g.strokeStyle = C.grid; g.lineWidth = 1;
+    for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(i * 6), top); g.lineTo(X(i * 6), bot); g.stroke(); }
+    g.strokeStyle = C.mute; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + w, bot); g.stroke();
+    const line = (f, col) => { g.strokeStyle = col; g.lineWidth = 1.7; g.beginPath(); for (let i = 0; i <= 90; i++) { const t = (i / 90) * 35.99, y = bot - _tc01(f(skidState(t))) * h; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); } g.stroke(); };
+    line((s) => s.hydBar / 250, "#0ea5e9");
+    line((s) => 0.5 + 0.45 * s.leftSpd, "#22c55e");
+    line((s) => 0.5 + 0.45 * s.rightSpd, "#f97316");
+    g.strokeStyle = C.ink; g.lineWidth = 1.1; g.beginPath(); g.moveTo(X(tc), top); g.lineTo(X(tc), bot); g.stroke();
+    fit(Math.round(S.hydBar) + " bar", x0, H - 6, w * 0.55, fs2, true, "left", "#0284c7");
+    fit(S.spin > 0.1 ? "360°" : Math.round(S.lift * 100) + "%", x0 + w, H - 6, w * 0.40, fs2, true, "right", "#ea580c");
+  }
+  stagePanel26(g, cols, H, small, st, ["#22c55e", "#38bdf8", "#f97316", "#eab308", "#a855f7", "#ef4444"][st], [T.s0, T.s1, T.s2, T.s3, T.s4, T.s5][st], fs2, fit);
+}
+paintSkid.cols = [0.40, 0.32, 0.28];
+export const makeSkidHud = () => makeHud("skidSteer", "skid-hud", "🚜", "Hide / show diagram", paintSkid);
