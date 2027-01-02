@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -12571,6 +12571,401 @@ export function buildPumperFireEngine() {
       // Step 6 drain puff
       drainPuff.visible = s.drain > 0.05;
 
+      hud.draw(t);
+    }
+  };
+}
+
+
+// ═══ v111: COMMUNITY PATROL CAR — TAIWANESE NEIGHBORHOOD-WATCH SUV (守望相助巡邏車) ═══
+export function buildCommunityPatrolCar() {
+  const K = new Kit();
+  const root = K.root;
+
+  const SC = 0.118;
+  const rig = new THREE.Group();
+  rig.scale.setScalar(SC);
+  rig.position.set(0.02, -0.02, 0);
+  root.add(rig);
+
+  // Canvas texture for authentic 「守望相助」 civilian reflective door decal
+  const mkDecalTex = () => {
+    const cv = document.createElement("canvas");
+    cv.width = 256; cv.height = 96;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, 256, 96);
+    ctx.fillStyle = "#0284c7"; ctx.fillRect(0, 0, 256, 22);
+    ctx.fillStyle = "#f59e0b"; ctx.fillRect(0, 74, 256, 22);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 40px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("守望相助", 128, 49);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const decalMat = new THREE.MeshStandardMaterial({ map: mkDecalTex(), roughness: 0.25, metalness: 0.18 });
+
+  const M = {
+    white:   new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.16 }),
+    bodyCut: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.22, transparent: true, opacity: 0.30, side: THREE.DoubleSide }),
+    sky:     new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.30, metalness: 0.24 }),
+    amber:   new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.24, metalness: 0.20, emissive: 0xd97706, emissiveIntensity: 0.15 }),
+    amberGl: new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.12, metalness: 0.10, transparent: true, opacity: 0.78, emissive: 0xf59e0b, emissiveIntensity: 0.25 }),
+    steel:   new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.68 }),
+    alu:     new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.24, metalness: 0.80 }),
+    dark:    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.50, metalness: 0.55 }),
+    chrome:  new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.15, metalness: 0.90 }),
+    tire:    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.88, metalness: 0.08 }),
+    red:     new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.30, metalness: 0.35 }),
+    orange:  new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.30, metalness: 0.30 }),
+    green:   new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.30, metalness: 0.24, emissive: 0x16a34a, emissiveIntensity: 0.1 }),
+    teal:    new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.28, metalness: 0.28, emissive: 0x14b8a6, emissiveIntensity: 0.0 }),
+    glass:   new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.12, metalness: 0.18, transparent: true, opacity: 0.50 }),
+    beam:    new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.1, metalness: 0.0, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }),
+    wave:    new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.65, side: THREE.DoubleSide }),
+    rfWave:  new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.70, side: THREE.DoubleSide }),
+    road:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92, metalness: 0.04 }),
+    stripe:  new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.70, metalness: 0.05 }),
+    pick:    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const B = (p, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
+  const C = (p, rt, rb, h, m, x, y, z, seg = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); p.add(o); return o; };
+  const CZ = (p, rt, rb, h, m, x, y, z, seg = 18) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.x = Math.PI / 2; return o; };
+  const CX = (p, rt, rb, h, m, x, y, z, seg = 18) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.z = Math.PI / 2; return o; };
+
+  const mkPart = (id, parent = rig) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[id] = { obj: g, meshes: [] };
+    return g;
+  };
+
+  // Road apron with scrolling dashes
+  const roadG = new THREE.Group(); rig.add(roadG);
+  B(roadG, 8.2, 0.08, 3.60, M.road, 0, -0.04, 0);
+  const stripes = [];
+  for (let i = -3; i <= 3; i++) {
+    stripes.push(B(roadG, 0.56, 0.015, 0.07, M.stripe, i * 1.15, 0.01, 1.48));
+    stripes.push(B(roadG, 0.56, 0.015, 0.07, M.stripe, i * 1.15, 0.01, -1.48));
+  }
+
+  // Body bounce container for realistic suspension travel
+  const sprungG = new THREE.Group(); rig.add(sprungG);
+
+  // ── 1. UNIBODY / MONOCOQUE SHELL, A/B/C PILLARS & CRASH STRUCTURES (monocoqueBody) ──
+  const bodyG = mkPart("monocoqueBody", sprungG);
+  // Floor pan + rocker sills + front aluminum crash beam & crush cans
+  B(bodyG, 3.70, 0.10, 1.56, M.steel, 0.05, 0.42, 0);
+  B(bodyG, 0.14, 0.22, 1.52, M.alu, -2.18, 0.58, 0); // front crash beam
+  for (const s of [-1, 1]) {
+    B(bodyG, 0.36, 0.14, 0.14, M.orange, -1.94, 0.58, s * 0.48); // crush cans
+    B(bodyG, 3.80, 0.14, 0.10, M.white, 0.05, 0.42, s * 0.80); // side rocker sills
+  }
+  // Rear quarter body & opaque -Z side wall + semi-transparent cutaway +Z side & hood
+  B(bodyG, 4.15, 0.62, 0.06, M.white, 0.02, 0.82, -0.82); // streetside lower body
+  B(bodyG, 1.05, 0.62, 0.05, M.bodyCut, -1.52, 0.82, 0.82); // cutaway front fender (+Z)
+  B(bodyG, 1.15, 0.06, 1.62, M.bodyCut, -1.52, 1.14, 0); // cutaway hood
+  B(bodyG, 0.12, 0.96, 1.64, M.white, 2.08, 1.06, 0); // rear tailgate
+  B(bodyG, 0.16, 0.24, 1.68, M.dark, 2.16, 0.48, 0); // rear bumper
+  B(bodyG, 0.14, 0.24, 1.68, M.dark, -2.24, 0.48, 0); // front bumper fascia
+  B(bodyG, 2.38, 0.08, 1.54, M.white, 0.62, 1.80, 0); // roof panel
+  // A, B, C pillars (both sides)
+  for (const s of [-1, 1]) {
+    const aP = B(bodyG, 0.09, 0.82, 0.09, M.white, -0.78, 1.46, s * 0.76); aP.rotation.z = -0.44;
+    B(bodyG, 0.10, 0.70, 0.09, M.white, 0.24, 1.46, s * 0.76); // B-pillar
+    const cP = B(bodyG, 0.12, 0.74, 0.09, M.white, 1.68, 1.46, s * 0.76); cP.rotation.z = 0.28;
+  }
+  const ws = B(bodyG, 0.05, 0.76, 1.42, M.glass, -0.78, 1.46, 0); ws.rotation.z = -0.44; // windshield
+  B(bodyG, 0.05, 0.56, 1.38, M.glass, 1.98, 1.46, 0); // rear glass
+  B(bodyG, 2.40, 0.46, 1.60, M.pick, 0.62, 1.68, 0);
+
+  // ── 2. TRANSVERSE ENGINE, TRANSAXLE & CV DRIVESHAFTS (transverseDrivetrain) ──
+  const engG = mkPart("transverseDrivetrain", sprungG);
+  B(engG, 0.64, 0.54, 0.68, M.alu, -1.48, 0.80, -0.18); // transverse 4-cyl engine block
+  B(engG, 0.56, 0.12, 0.62, M.dark, -1.48, 1.10, -0.18); // valve cover
+  B(engG, 0.44, 0.44, 0.44, M.steel, -1.48, 0.74, 0.36); // mated transaxle gearbox
+  B(engG, 0.10, 0.48, 0.96, M.dark, -2.02, 0.80, 0); // front radiator
+  // Left & right CV driveshafts with corrugated rubber boots to front wheel hubs
+  const cvShaft = CZ(engG, 0.045, 0.045, 1.46, M.chrome, -1.42, 0.52, 0, 12);
+  for (const sz of [-0.46, 0.46]) CZ(engG, 0.085, 0.065, 0.16, M.dark, -1.42, 0.52, sz, 12);
+  B(engG, 0.82, 0.66, 1.18, M.pick, -1.48, 0.84, 0.12);
+
+  // ── 3. MACPHERSON STRUT FRONT SUSPENSION (macPhersonFront) ──
+  const frSuspG = mkPart("macPhersonFront");
+  const frontStruts = [];
+  for (const s of [-1, 1]) {
+    const sg = new THREE.Group(); sg.position.set(-1.42, 0.52, s * 0.64); frSuspG.add(sg);
+    C(sg, 0.04, 0.04, 0.62, M.chrome, 0, 0.32, 0, 12); // damper rod
+    for (let k = 0; k < 5; k++) {
+      C(sg, 0.10, 0.10, 0.045, M.sky, 0, 0.16 + k * 0.09, 0, 14); // coil spring turns
+    }
+    B(sg, 0.32, 0.06, 0.44, M.steel, 0.04, -0.06, -s * 0.22); // lower A-arm control arm
+    frontStruts.push(sg);
+  }
+  CZ(frSuspG, 0.03, 0.03, 1.24, M.orange, -1.16, 0.46, 0, 10); // front anti-roll bar
+  B(frSuspG, 0.56, 0.78, 0.42, M.pick, -1.42, 0.86, 0.68);
+
+  // ── 4. TORSION-BEAM REAR SUSPENSION (torsionBeamRear) ──
+  const rrSuspG = mkPart("torsionBeamRear");
+  CZ(rrSuspG, 0.06, 0.06, 1.32, M.steel, 1.18, 0.44, 0, 12); // twist torsion beam
+  const rearCoils = [];
+  for (const s of [-1, 1]) {
+    B(rrSuspG, 0.58, 0.08, 0.08, M.steel, 1.18, 0.44, s * 0.64); // trailing arm
+    const rg = new THREE.Group(); rg.position.set(1.36, 0.44, s * 0.56); rrSuspG.add(rg);
+    C(rg, 0.035, 0.035, 0.52, M.chrome, 0.08, 0.28, 0, 10); // rear damper
+    for (let k = 0; k < 4; k++) C(rg, 0.09, 0.09, 0.04, M.orange, -0.06, 0.12 + k * 0.09, 0, 12);
+    rearCoils.push(rg);
+  }
+  B(rrSuspG, 0.68, 0.64, 0.48, M.pick, 1.32, 0.68, 0.62);
+
+  // ── 5. RACK-AND-PINION STEERING GEAR (rackPinionSteering) ──
+  const strG = mkPart("rackPinionSteering", sprungG);
+  // Steering wheel & angled column inside cabin down to pinion + rack housing
+  const sCol = B(strG, 0.05, 0.72, 0.05, M.dark, -0.82, 0.96, -0.34); sCol.rotation.z = -0.68;
+  const sWhl = CX(strG, 0.18, 0.18, 0.04, M.dark, -0.52, 1.18, -0.34, 16); sWhl.rotation.z = Math.PI / 2 - 0.52;
+  const rackBar = CZ(strG, 0.045, 0.045, 1.18, M.alu, -1.16, 0.52, 0, 12); // steering rack housing
+  B(strG, 0.16, 0.16, 0.16, M.red, -1.16, 0.58, -0.32); // pinion gear housing
+  for (const s of [-1, 1]) {
+    CZ(strG, 0.025, 0.025, 0.34, M.chrome, -1.24, 0.50, s * 0.62, 10); // tie rods
+  }
+  B(strG, 0.68, 0.62, 0.88, M.pick, -0.96, 0.92, -0.18);
+
+  // ── 6. DISC BRAKES, CALIPERS & WHEELS (discBrakes) ──
+  const brkG = mkPart("discBrakes");
+  const wheels = [], frontHubs = [];
+  const mkWheel = (wx, wz, isFront) => {
+    const hub = new THREE.Group(); hub.position.set(wx, 0.42, wz); brkG.add(hub);
+    const wg = new THREE.Group(); hub.add(wg);
+    CZ(wg, 0.42, 0.42, 0.24, M.tire, 0, 0, 0, 20);
+    CZ(wg, 0.25, 0.25, 0.25, M.alu, 0, 0, 0, 14);
+    for (let i = 0; i < 5; i++) {
+      const sp = B(wg, 0.40, 0.05, 0.26, M.chrome, 0, 0, 0);
+      sp.rotation.z = (i * Math.PI) / 5;
+    }
+    // Ventilated brake rotor & bright red caliper visible behind spokes
+    CZ(hub, 0.22, 0.22, 0.06, M.chrome, 0, 0, wz > 0 ? -0.06 : 0.06, 16);
+    B(hub, 0.12, 0.18, 0.12, M.red, -0.16, 0.08, wz > 0 ? -0.04 : 0.04);
+    wheels.push(wg);
+    if (isFront) frontHubs.push(hub);
+  };
+  for (const s of [-1, 1]) {
+    mkWheel(-1.42, s * 0.84, true);
+    mkWheel(1.36, s * 0.84, false);
+  }
+  B(brkG, 0.92, 0.88, 0.36, M.pick, -1.42, 0.42, 0.88);
+  B(brkG, 0.92, 0.88, 0.36, M.pick, 1.36, 0.42, 0.88);
+
+  // ── 7. 12V BATTERY, ALTERNATOR & AUX POWER BOX (auxPowerSystem) ──
+  const pwrG = mkPart("auxPowerSystem", sprungG);
+  // Belt-driven alternator on front-right of engine + 12V starter battery
+  const altPulley = CZ(pwrG, 0.12, 0.12, 0.16, M.chrome, -1.44, 0.96, 0.56, 14);
+  B(pwrG, 0.30, 0.24, 0.22, M.dark, -1.82, 0.88, 0.52); // 12V battery
+  B(pwrG, 0.06, 0.04, 0.06, M.red, -1.74, 1.02, 0.56); // + terminal
+  // Auxiliary power distribution & inverter box in rear cargo bay (+Z visible)
+  B(pwrG, 0.48, 0.32, 0.42, M.steel, 1.56, 0.72, 0.34);
+  const auxLED = B(pwrG, 0.16, 0.08, 0.06, M.green, 1.56, 0.78, 0.56);
+  // Power conduit running from battery to rear aux box
+  CX(pwrG, 0.025, 0.025, 3.32, M.red, -0.14, 0.56, 0.56, 8);
+  B(pwrG, 0.68, 0.56, 0.56, M.pick, 1.56, 0.74, 0.42);
+  B(pwrG, 0.68, 0.48, 0.48, M.pick, -1.66, 0.92, 0.56);
+
+  // ── 8. ROOF RACK & AMBER ROTATING/LED BEACON BAR (roofBeaconBar) ──
+  const bcnG = mkPart("roofBeaconBar", sprungG);
+  // Aluminum roof rails & crossbars
+  for (const s of [-1, 1]) B(bcnG, 2.05, 0.06, 0.06, M.alu, 0.66, 1.88, s * 0.64);
+  for (const rx of [-0.08, 1.36]) B(bcnG, 0.08, 0.05, 1.32, M.steel, rx, 1.90, 0);
+  // Wide civilian amber LED & rotating beacon light bar on front crossbar
+  B(bcnG, 0.34, 0.08, 1.24, M.dark, 0.14, 1.96, 0);
+  B(bcnG, 0.30, 0.16, 1.18, M.amberGl, 0.14, 2.08, 0);
+  const rotL = B(bcnG, 0.12, 0.12, 0.12, M.amber, 0.14, 2.08, -0.36);
+  const rotR = B(bcnG, 0.12, 0.12, 0.12, M.amber, 0.14, 2.08, 0.36);
+  const ledMid = B(bcnG, 0.16, 0.10, 0.32, M.white, 0.14, 2.08, 0);
+  B(bcnG, 0.52, 0.36, 1.36, M.pick, 0.14, 2.04, 0);
+
+  // ── 9. PA AMPLIFIER & HORN LOUDSPEAKER (paHornSpeaker) ──
+  const paG = mkPart("paHornSpeaker", sprungG);
+  B(paG, 0.28, 0.16, 0.26, M.dark, -0.26, 0.94, 0.14); // cabin PA amplifier
+  // Directional bullhorn loudspeaker mounted forward of roof light bar
+  const horn = CX(paG, 0.16, 0.06, 0.32, M.alu, -0.18, 2.02, 0.0, 16);
+  horn.rotation.z = -Math.PI / 2;
+  // Animated concentric PA acoustic sound waves
+  const paWaves = [];
+  for (let i = 0; i < 3; i++) {
+    const wg = new THREE.Mesh(new THREE.TorusGeometry(0.18 + i * 0.14, 0.022, 8, 24), M.wave);
+    wg.position.set(-0.46 - i * 0.24, 2.02, 0);
+    wg.rotation.y = Math.PI / 2;
+    paG.add(wg);
+    paWaves.push(wg);
+  }
+  B(paG, 0.56, 0.38, 0.48, M.pick, -0.20, 2.02, 0);
+
+  // ── 10. ROOF / A-PILLAR SWIVEL SPOTLIGHT (patrolSpotlight) ──
+  const sptG = mkPart("patrolSpotlight", sprungG);
+  const spotHead = new THREE.Group(); spotHead.position.set(-0.56, 1.88, 0.58); sptG.add(spotHead);
+  C(spotHead, 0.05, 0.06, 0.18, M.dark, 0, 0.06, 0, 12); // swivel post
+  CZ(spotHead, 0.13, 0.10, 0.22, M.dark, 0, 0.18, 0.06, 16); // spotlight housing
+  CZ(spotHead, 0.11, 0.11, 0.04, M.amberGl, 0, 0.18, 0.17, 16); // lens
+  const spotCone = new THREE.Mesh(new THREE.ConeGeometry(0.72, 2.20, 20, 1, true), M.beam);
+  spotCone.position.set(0, 0.06, 1.24);
+  spotCone.rotation.x = -Math.PI / 2 + 0.14;
+  spotHead.add(spotCone);
+  B(sptG, 0.42, 0.42, 0.46, M.pick, -0.56, 2.02, 0.62);
+
+  // ── 11. TWO-WAY RADIO TRANSCEIVER & ROOF WHIP ANTENNA (twoWayRadio) ──
+  const radG = mkPart("twoWayRadio", sprungG);
+  B(radG, 0.26, 0.14, 0.30, M.dark, -0.44, 1.06, 0.18); // dashboard transceiver
+  const txLED = B(radG, 0.08, 0.06, 0.10, M.teal, -0.44, 1.12, 0.32);
+  // Roof-mounted VHF/UHF whip antenna on rear roof + RF emission arcs
+  C(radG, 0.06, 0.08, 0.10, M.dark, 1.44, 1.88, -0.26, 12);
+  C(radG, 0.015, 0.022, 0.96, M.chrome, 1.44, 2.38, -0.26, 8);
+  const rfWaves = [];
+  for (let i = 0; i < 3; i++) {
+    const rw = new THREE.Mesh(new THREE.TorusGeometry(0.16 + i * 0.15, 0.018, 8, 24), M.rfWave);
+    rw.position.set(1.44, 2.74, -0.26);
+    rw.rotation.x = Math.PI / 2;
+    radG.add(rw);
+    rfWaves.push(rw);
+  }
+  B(radG, 0.44, 1.10, 0.44, M.pick, 1.44, 2.36, -0.26);
+
+  // ── 12. REFLECTIVE 「守望相助」 DOOR DECALS & CHEVRONS (watchDecals) ──
+  const decG = mkPart("watchDecals", sprungG);
+  // High-visibility 「守望相助」 reflective door panel on curbside (+Z) & streetside (-Z)
+  B(decG, 1.54, 0.48, 0.05, decalMat, 0.22, 0.86, 0.84);
+  B(decG, 1.54, 0.48, 0.05, decalMat, 0.22, 0.86, -0.85);
+  // Sky-blue & amber reflective side stripes + rear safety chevrons
+  for (const s of [-1, 1]) {
+    B(decG, 0.92, 0.12, 0.06, M.sky, 1.52, 0.88, s * 0.84);
+    B(decG, 0.92, 0.10, 0.06, M.amber, 1.52, 0.76, s * 0.84);
+  }
+  B(decG, 0.05, 0.22, 1.44, M.amber, 2.15, 0.84, 0);
+  B(decG, 0.06, 0.10, 1.44, M.sky, 2.16, 0.84, 0);
+  B(decG, 1.66, 0.58, 0.22, M.pick, 0.22, 0.86, 0.86);
+
+  // Register meshes for picking
+  for (const [id, entry] of Object.entries(K.parts)) {
+    entry.obj.traverse((o) => {
+      if (o.isMesh) { o.userData.part = id; o.userData.partId = id; entry.meshes.push(o); }
+    });
+  }
+
+  // Non-clipping 3D step labels
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · START ENGINE & AUX POWER ON", "#16a34a", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "2 · PATROL DRIVE — DRIVETRAIN & SUSPENSION", "#0284c7", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "3 · AMBER BEACON LIGHT BAR FLASHING", "#d97706", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "4 · PA LOUDSPEAKER ANNOUNCEMENT", "#ea580c", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "5 · STOP & SWEEP ALLEY SPOTLIGHT", "#7c3aed", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "6 · TWO-WAY RADIO REPORT & RETURN", "#0d9488", 0.0, 0.68, 0, 0.24),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makeCommunityPatrolCarHud();
+
+  const CAMS = [
+    [[0.00, 0.14, 0], 0.62, [-0.34, 0.28, 1.0]],
+    [[0.02, 0.14, 0], 0.64, [0.10, 0.26, 1.0]],
+    [[0.02, 0.16, 0], 0.64, [-0.18, 0.30, 1.0]],
+    [[-0.04, 0.16, 0], 0.64, [-0.38, 0.28, 1.0]],
+    [[-0.02, 0.16, 0], 0.66, [-0.24, 0.30, 1.0]],
+    [[0.06, 0.18, 0], 0.66, [0.32, 0.30, 1.0]],
+  ];
+  const MCAMS = [
+    [[0.00, 0.20, 0], 0.54, [-0.32, 0.30, 1.0]],
+    [[0.02, 0.20, 0], 0.56, [0.10, 0.28, 1.0]],
+    [[0.02, 0.22, 0], 0.56, [-0.16, 0.32, 1.0]],
+    [[-0.04, 0.22, 0], 0.56, [-0.36, 0.30, 1.0]],
+    [[-0.02, 0.22, 0], 0.58, [-0.22, 0.32, 1.0]],
+    [[0.06, 0.24, 0], 0.58, [0.30, 0.32, 1.0]],
+  ];
+
+  return {
+    K, deskLift: 0.14, deskZoom: 1.54, mobZoom: 1.24, stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.10 : 1.96),
+    closeup: "transverseDrivetrain", closeDir: [-0.36, 0.26, 0.96], steps: PATROL_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      monocoqueBody:        [0, 0.42, -0.45],
+      transverseDrivetrain: [-1.15, 0.15, 0.25],
+      macPhersonFront:      [-0.85, -0.25, 0.85],
+      torsionBeamRear:      [0.85, -0.35, 0.55],
+      rackPinionSteering:   [-0.55, 0.10, -0.85],
+      discBrakes:           [0, -0.32, 1.05],
+      auxPowerSystem:       [0.65, 0.18, 0.95],
+      roofBeaconBar:        [0.10, 1.08, 0],
+      paHornSpeaker:        [-0.45, 0.96, 0],
+      patrolSpotlight:      [-0.65, 0.88, 0.85],
+      twoWayRadio:          [0.85, 0.92, -0.55],
+      watchDecals:          [0.25, 0.10, 1.18],
+    },
+    animate(t) {
+      const s = patrolState(t);
+
+      // Step 1: Engine & alternator spin, aux power box LED glow
+      altPulley.rotation.z = -t * (1 + s.engRpm * 16);
+      M.green.emissiveIntensity = s.auxOn > 0.5 ? (0.7 + 0.3 * Math.sin(t * 6)) : 0.05;
+
+      // Step 2: Driving wheels, CV shaft spin, steering & suspension bounce
+      if (s.speed > 0.5) {
+        const shift = ((t * (s.speed * 0.14)) % 1.15);
+        stripes.forEach((stMesh, idx) => {
+          const base = (Math.floor(idx / 2) - 3) * 1.15;
+          stMesh.position.x = base + shift;
+        });
+        for (const w of wheels) w.rotation.z = t * (s.speed * 0.22);
+        cvShaft.rotation.z = t * (s.speed * 0.22);
+      }
+      sprungG.position.y = s.suspBounce * 0.06;
+      for (const fs of frontStruts) fs.scale.y = 1 + s.suspBounce * 0.08;
+      for (const rc of rearCoils) rc.scale.y = 1 - s.suspBounce * 0.07;
+      for (const fh of frontHubs) fh.rotation.y = s.steerAng;
+      rackBar.position.z = s.steerAng * 0.18;
+
+      // Step 3: Amber rotating/LED beacon bar
+      if (s.beaconOn > 0.1) {
+        rotL.rotation.y = t * 14;
+        rotR.rotation.y = -t * 14;
+        const flash = Math.sin(t * 18) > 0 ? 1.25 : 0.35;
+        M.amber.emissiveIntensity = flash * s.beaconOn;
+        M.amberGl.emissiveIntensity = (0.35 + 0.65 * Math.abs(Math.sin(t * 10))) * s.beaconOn;
+        ledMid.visible = Math.sin(t * 22) > 0;
+      } else {
+        M.amber.emissiveIntensity = 0.08;
+        M.amberGl.emissiveIntensity = 0.12;
+        ledMid.visible = true;
+      }
+
+      // Step 4: PA visual acoustic sound waves
+      paWaves.forEach((wg, i) => {
+        wg.visible = s.paOn > 0.05;
+        if (wg.visible) {
+          const ph = ((t * 2.4 + i * 0.33) % 1);
+          wg.position.x = -0.38 - ph * 1.05;
+          wg.scale.setScalar(0.5 + ph * 1.4);
+          wg.material.opacity = (1 - ph) * 0.75 * s.paOn;
+        }
+      });
+
+      // Step 5: Spotlight sweep over dark alley
+      spotHead.rotation.y = s.spotPan;
+      spotCone.visible = s.spotOn > 0.05;
+      if (spotCone.visible) M.beam.opacity = 0.30 * s.spotOn;
+
+      // Step 6: Two-way radio TX waves
+      M.teal.emissiveIntensity = s.radioTx > 0.1 ? (0.8 + 0.4 * Math.sin(t * 18)) : 0.0;
+      rfWaves.forEach((rw, i) => {
+        rw.visible = s.radioTx > 0.05;
+        if (rw.visible) {
+          const ph = ((t * 2.2 + i * 0.33) % 1);
+          rw.scale.setScalar(0.4 + ph * 1.9);
+          rw.position.y = 2.66 + ph * 0.25;
+          rw.material.opacity = (1 - ph) * 0.78 * s.radioTx;
+        }
+      });
+
+      fadeLb40(LABELS, s.st);
+      fitLabels40(LABELS, s.st, 32);
       hud.draw(t);
     }
   };

@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud, tankerTruck: makeTankerTruckHud, pumperFireEngine: makePumperFireEngineHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud, tankerTruck: makeTankerTruckHud, pumperFireEngine: makePumperFireEngineHud, communityPatrolCar: makeCommunityPatrolCarHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -12876,3 +12876,167 @@ function paintPumperFireEngine(g, W, H, tc, { C, fit, lg, small, cols, frame }) 
 }
 paintPumperFireEngine.cols = [0.36, 0.38, 0.26];
 export const makePumperFireEngineHud = () => makeHud("pumperFireEngine", "pump-hud", "🚒", "Hide / show diagram", paintPumperFireEngine);
+
+
+// ═══ v111: COMMUNITY PATROL CAR (守望相助巡邏車) ═══
+export const PATROL_T = 36;
+export const PATROL_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const PATROL_COLS = ["#16a34a", "#0284c7", "#d97706", "#ea580c", "#7c3aed", "#0d9488"];
+
+export function patrolState(t) {
+  const cyc = ((t % PATROL_T) + PATROL_T) % PATROL_T;
+  const st = Math.min(5, Math.floor(cyc / 6));
+  const u = (cyc - st * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+
+  let engRpm = 0, volts = 12.4, auxOn = 0, speed = 0, suspBounce = 0;
+  let steerAng = 0, beaconOn = 0, paOn = 0, spotOn = 0, spotPan = 0, radioTx = 0;
+
+  if (st === 0) {
+    engRpm = sm((u - 0.15) / 0.45) * 0.45;
+    volts = 12.4 + 1.9 * sm((u - 0.28) / 0.50);
+    auxOn = sm((u - 0.48) / 0.35);
+  } else if (st === 1) {
+    engRpm = 0.78; volts = 14.3; auxOn = 1;
+    speed = 32 * sm(u / 0.25);
+    suspBounce = Math.sin(u * Math.PI * 6) * 0.85;
+    steerAng = Math.sin(u * Math.PI * 2) * 0.22;
+  } else if (st === 2) {
+    engRpm = 0.68; volts = 14.2; auxOn = 1;
+    speed = 26;
+    suspBounce = Math.sin(u * Math.PI * 4) * 0.45;
+    beaconOn = sm(u / 0.25);
+  } else if (st === 3) {
+    engRpm = 0.52; volts = 14.1; auxOn = 1;
+    speed = 12 * (1 - 0.5 * sm(u / 0.4));
+    beaconOn = 1;
+    paOn = sm((u - 0.12) / 0.18) * (1 - sm((u - 0.82) / 0.16));
+  } else if (st === 4) {
+    engRpm = 0.42; volts = 14.0; auxOn = 1;
+    speed = 0;
+    beaconOn = 1;
+    spotOn = sm(u / 0.22);
+    spotPan = Math.sin(u * Math.PI * 2.4) * 0.68;
+  } else {
+    engRpm = 0.48 + 0.24 * sm((u - 0.55) / 0.35);
+    volts = 14.2; auxOn = 1;
+    speed = 24 * sm((u - 0.55) / 0.38);
+    beaconOn = 1 - sm((u - 0.75) / 0.22);
+    spotOn = 1 - sm(u / 0.22);
+    radioTx = sm((u - 0.12) / 0.16) * (1 - sm((u - 0.60) / 0.18));
+  }
+
+  return { cyc, st, u, engRpm, volts, auxOn, speed, suspBounce, steerAng, beaconOn, paOn, spotOn, spotPan, radioTx };
+}
+
+function paintCommunityPatrolCar(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const s = patrolState(tc);
+  const accent = PATROL_COLS[s.st];
+  const fs = small ? 9.5 : 10.5, fs2 = small ? 8.2 : 9.2;
+  const T = {
+    en: { h: ["Power & Suspension", "Patrol Systems", "Active Stage"],
+      lbl: ["Batt.", "Speed", "Beacon", "PA dB", "Spot/RF"],
+      st: ["AUX POWER", "PATROL DRIVE", "BEACON ON", "PA ANNOUNCE", "SPOTLIGHT", "RADIO TX"] },
+    "zh-TW": { h: ["電力與懸吊系統", "巡邏裝備狀態", "目前步驟"],
+      lbl: ["電壓", "車速", "警示燈", "廣播", "探照/無線"],
+      st: ["啟動充電", "巡邏行駛", "開啟警示燈", "社區廣播", "暗巷探照", "無線電回報"] },
+    id: { h: ["Daya & Suspensi", "Sistem Patroli", "Tahap Aktif"],
+      lbl: ["Aki", "Laju", "Suar", "PA dB", "Sorot/RF"],
+      st: ["DAYA AUX", "PATROLI", "SUAR NYALA", "SIARAN PA", "SOROT GANG", "LAPOR RADIO"] },
+    ja: { h: ["電源・サスペンション", "巡回装備状態", "作動段階"],
+      lbl: ["電圧", "車速", "回転灯", "拡声", "投光/無線"],
+      st: ["始動充電", "巡回走行", "回転灯点灯", "広報放送", "路地投光", "無線報告"] },
+    fr: { h: ["Énergie & Suspension", "Équipements", "Étape active"],
+      lbl: ["Batt.", "Vit.", "Gyroph.", "Sono", "Proj/RF"],
+      st: ["ALIM. AUX", "PATROUILLE", "GYROPHARE", "ANNONCE PA", "PROJECTEUR", "RADIO TX"] },
+  }[lg] || {
+    h: ["Power & Suspension", "Patrol Systems", "Active Stage"],
+    lbl: ["Batt.", "Speed", "Beacon", "PA dB", "Spot/RF"],
+    st: ["AUX POWER", "PATROL DRIVE", "BEACON ON", "PA ANNOUNCE", "SPOTLIGHT", "RADIO TX"]
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  frame(0, s.st >= 0, T.h[0], fs);
+  frame(1, s.st >= 1, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Alternator + 12V Battery + Aux Power + Suspension travel diagram
+  {
+    const [a, b] = cols[0], x0 = a + 8, w0 = b - a - 16;
+    fit(s.volts.toFixed(1) + "V", x0, small ? 28 : 31, w0 * 0.45, fs2, true, "left", s.volts > 13.5 ? "#16a34a" : "#d97706");
+    fit(s.auxOn > 0.5 ? "AUX ON" : "STANDBY", x0 + w0, small ? 28 : 31, w0 * 0.52, fs2, true, "right", s.auxOn > 0.5 ? "#0284c7" : C.mute);
+
+    const by = small ? 37 : 42, bh = H - by - 12;
+    // Left box: Battery + Alternator circle
+    const rx = x0 + 18, ry = by + bh * 0.5, rr = Math.min(15, bh * 0.36);
+    g.strokeStyle = s.engRpm > 0.1 ? "#16a34a" : "#64748b"; g.lineWidth = 1.8;
+    g.beginPath(); g.arc(rx, ry, rr, 0, Math.PI * 2); g.stroke();
+    const ang = tc * (1 + s.engRpm * 12);
+    g.strokeStyle = "#0284c7"; g.lineWidth = 1.6;
+    for (let k = 0; k < 4; k++) {
+      const al = ang + (k * Math.PI) / 2;
+      g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx + Math.cos(al) * (rr - 3), ry + Math.sin(al) * (rr - 3)); g.stroke();
+    }
+    // Middle-right: Front & Rear suspension travel zig-zag springs
+    const sx1 = x0 + w0 * 0.52, sx2 = x0 + w0 * 0.84;
+    const drawSpring = (cx, offset, col) => {
+      const topY = by + 4 + offset * 4, botY = by + bh - 4;
+      g.strokeStyle = col; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(cx, topY);
+      const segs = 5;
+      for (let i = 1; i <= segs; i++) {
+        const yy = topY + ((botY - topY) * i) / segs;
+        const xx = cx + (i % 2 === 0 ? -5 : 5);
+        g.lineTo(i === segs ? cx : xx, yy);
+      }
+      g.stroke();
+      g.fillStyle = col; g.beginPath(); g.arc(cx, botY, 3, 0, Math.PI * 2); g.fill();
+    };
+    drawSpring(sx1, s.suspBounce, "#0284c7");
+    drawSpring(sx2, -s.suspBounce * 0.7, "#ea580c");
+    fit("F", sx1, H - 5, 14, fs2 - 1, true, "center", "#0284c7");
+    fit("R", sx2, H - 5, 14, fs2 - 1, true, "center", "#ea580c");
+  }
+
+  // Col 1: 5 Patrol Systems bars
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16;
+    const rows = [
+      [T.lbl[0], Math.max(0, (s.volts - 11.5) / 3.2), s.volts.toFixed(1) + "V", "#16a34a"],
+      [T.lbl[1], s.speed / 40, Math.round(s.speed) + "km/h", "#0284c7"],
+      [T.lbl[2], s.beaconOn, s.beaconOn > 0.5 ? "FLASH" : "OFF", "#d97706"],
+      [T.lbl[3], s.paOn, s.paOn > 0.2 ? "92dB" : "IDLE", "#ea580c"],
+      [T.lbl[4], Math.max(s.spotOn, s.radioTx), s.radioTx > 0.2 ? "TX" : (s.spotOn > 0.2 ? "SPOT" : "OFF"), "#7c3aed"],
+    ];
+    const topY = small ? 26 : 30, stepY = (H - topY - 18) / 5;
+    rows.forEach(([nm, frac, val, col], idx) => {
+      const ry = topY + idx * stepY;
+      fit(nm, x0, ry + 5, 38, fs2 - 0.5, false, "left", C.mute);
+      const bx = x0 + 40, bw = Math.max(22, w - 78);
+      g.fillStyle = "rgba(100,116,139,0.18)";
+      g.fillRect(bx, ry, bw, 5.5);
+      g.fillStyle = col;
+      g.fillRect(bx, ry, bw * Math.max(0, Math.min(1, frac)), 5.5);
+      fit(val, x0 + w, ry + 5, 36, fs2 - 0.5, true, "right", col);
+    });
+    fit(s.volts > 13.5 ? "ALT CHARGE" : "BATT ONLY", x0, H - 7, w * 0.50, fs2 - 0.5, true, "left", s.volts > 13.5 ? "#16a34a" : C.mute);
+    fit(s.radioTx > 0.2 ? "CH-04 TX" : (s.spotOn > 0.2 ? "ALLEY SCAN" : "PATROL OK"), x0 + w, H - 7, w * 0.48, fs2 - 0.5, true, "right", accent);
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[s.st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === s.st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintCommunityPatrolCar.cols = [0.36, 0.38, 0.26];
+export const makeCommunityPatrolCarHud = () => makeHud("communityPatrolCar", "patrol-hud", "🚨", "Hide / show diagram", paintCommunityPatrolCar);

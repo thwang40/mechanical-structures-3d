@@ -14983,5 +14983,80 @@
   "file": "douse-ex2.mp3",
   "text": "Firefighters used the preconnected crosslay line to douse hotspots inside the stairwell.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "monocoque-word.mp3",
+  "text": "monocoque",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "monocoque-ex1.mp3",
+  "text": "Modern compact SUVs rely on a rigid steel monocoque with front crumple zones instead of a separate truck frame.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "monocoque-ex2.mp3",
+  "text": "A welded monocoque keeps the community patrol car light enough for agile narrow-alley driving.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "alternator-word.mp3",
+  "text": "alternator",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "alternator-ex1.mp3",
+  "text": "Once the engine starts, the alternator raises system voltage to 14.3 volts and powers the roof beacon.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "alternator-ex2.mp3",
+  "text": "A high-output alternator prevents auxiliary spotlights and radios from draining the starter battery.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "beacon-word.mp3",
+  "text": "beacon",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "beacon-ex1.mp3",
+  "text": "Volunteers switch on the amber roof beacon to make their slow-moving patrol SUV visible at dusk.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "beacon-ex2.mp3",
+  "text": "Unlike police red-blue strobes, a civilian amber beacon signals neighborhood-watch assistance.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "decal-word.mp3",
+  "text": "decal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "decal-ex1.mp3",
+  "text": "Each patrol door carries a reflective community-watch decal that glows brightly in oncoming headlights.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "decal-ex2.mp3",
+  "text": "Weatherproof vinyl decals distinguish civilian volunteer vehicles from municipal police cruisers.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "transceiver-word.mp3",
+  "text": "transceiver",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transceiver-ex1.mp3",
+  "text": "The patrol captain keyed the dashboard transceiver to report an unlit streetlight to the community station.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "transceiver-ex2.mp3",
+  "text": "A roof whip antenna extends the handheld transceiver's range across dense apartment blocks.",
+  "voice": "en-US-GuyNeural"
  }
 ]
