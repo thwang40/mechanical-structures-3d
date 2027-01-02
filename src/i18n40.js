@@ -5101,3 +5101,141 @@ MECHS.extendableTrailer = {
     ),
   },
 };
+
+
+// v109: Transportation — liquid tanker truck for fuel and chemicals
+{
+  const cat = CATEGORIES.find((c) => c.id === "transport");
+  if (!cat.mechanisms.includes("tankerTruck")) cat.mechanisms.push("tankerTruck");
+}
+
+MECHS.tankerTruck = {
+  icon: "⛽", color: "#dc2626",
+  name: L("Liquid Tanker Truck", "液體槽車", "Truk Tangki Cair", "タンクローリー", "Camion-citerne liquide"),
+  summary: L(
+    "A liquid tanker truck safely hauls flammable fuel or industrial chemicals in an elliptical aluminum barrel bolted onto heavy chassis saddle mounts. Inside the barrel, solid bulkheads separate multiple compartments while perforated anti-surge baffles break up violent liquid sloshing during braking and cornering. Before filling, the driver clips a static grounding cable to drain electrostatic charge, connects bottom-loading API dry-break hoses and a closed-loop vapor recovery line, and opens the air-operated internal emergency foot valves. At the destination, a PTO-driven rear transfer pump, flow meter, and hose reel deliver exact volumes while diamond hazard placards, fire extinguishers, and a rear underride guard protect surrounding traffic.",
+    "液體槽車透過鎖固於底盤鞍座上的橢圓鋁合金槽體，安全運送易燃燃油或工業化學液體。槽體內部由實心隔艙壁區分為多組獨立儲艙，並設有帶圓孔的防浪擋板，在急煞與過彎時大幅抑制液體晃動。裝油前駕駛員先夾上靜電接地線導除靜電，再接妥底部裝載 API 乾式快速接頭與密閉油氣回收管路，並由氣動致動器開啟槽底緊急底閥自下而上平順裝填。抵達卸油站時，由車尾機櫃內的 PTO 輸油泵、流量計與軟管捲盤精準計量供油，全車並配備菱形危險品標示牌、滅火器箱與後方防捲入護桿。",
+    "Truk tangki cair mengangkut bahan bakar mudah terbakar atau bahan kimia dalam tangki aluminium elips di atas dudukan pelana sasis. Di dalamnya, sekat kokoh membagi beberapa kompartemen sementara penyekat anti-gelombang berlubang meredam guncangan cairan saat mengerem. Sebelum pengisian, pengemudi menjepit kabel grounding untuk membuang muatan elektrostatik, menyambungkan selang API bottom-loading dan jalur pemulihan uap, lalu membuka katup kaki darurat pneumatik. Di lokasi tujuan, pompa PTO belakang, meteran aliran, dan gulungan selang menyalurkan cairan secara akurat.",
+    "タンクローリーは、低重心の楕円アルミタンクをサドル架台でシャシに固定し、可燃性燃料や化学薬品を安全に輸送する車両です。内部は隔壁で複数室に仕切られ、穴あき防波バッフルが制動や旋回時の液体の揺れ（スロッシング）を抑えます。積込前に静電接地ケーブルを接続して静電気を逃がし、底部APIカプラと蒸気回収ラインを繋いで空圧式緊急底弁を開きボトムローディングします。配送先では後部キャビネットのPTOポンプ・流量計・ホースリールで正確に荷卸しします。",
+    "Un camion-citerne liquide transporte carburants inflammables ou produits chimiques dans une citerne elliptique en aluminium fixée sur berceaux. Des cloisons séparent plusieurs compartiments équipés de brise-flots perforés limitant le ballottement au freinage. Avant le remplissage par le bas, le chauffeur relie le câble de mise à la terre électrostatique, branche les coupleurs API et la récupération des vapeurs, puis ouvre les clapets de fond pneumatiques. À la livraison, la pompe PTO, le compteur et l'enrouleur arrière assurent le dépotage."
+  ),
+  facts: [
+    L("Bottom loading fills compartments smoothly from beneath the liquid surface, cutting splash turbulence and electrostatic charge generation far more safely than old top-hatch loading.",
+      "底部裝載從液面下方平順進油，大幅減少飛濺擾動與靜電累積，比傳統槽頂開蓋注油安全得多。",
+      "Pengisian dari bawah mengalirkan cairan di bawah permukaan sehingga mengurangi percikan dan penumpukan muatan elektrostatik.",
+      "ボトムローディングは液面下から穏やかに注入するため、飛沫による静電気発生を大幅に抑えられます。",
+      "Le chargement par le bas évite les éclaboussures et réduit fortement l'accumulation d'électricité statique."),
+    L("Elliptical cross-sections lower a fuel tanker's center of gravity by 15–20 cm compared with a cylindrical tank of equal volume, sharply improving highway cornering stability.",
+      "同容積下橢圓截面槽體可比圓筒槽降低重心約 15 至 20 公分，顯著提升公路過彎抗傾覆穩定性。",
+      "Penampang elips menurunkan pusat gravitasi tangki 15–20 cm dibanding tabung bundar sehingga lebih stabil di tikungan.",
+      "楕円断面は同容量の円筒タンクより重心を15〜20 cm低くでき、旋回時の横転リスクを大幅に下げます。",
+      "La section elliptique abaisse le centre de gravité de 15 à 20 cm par rapport à une citerne cylindrique."),
+  ],
+  analogy: L(
+    "Think of a giant metal ice-cube tray with tiny drain holes between sections sealed inside a thermos—each wall slows the slosh so the drink never slams the sides when you walk.",
+    "就像把一個格間留有小洞的巨型金屬製冰盒封進保溫瓶裡，每道擋板都會緩衝液體晃動，讓你走快或急停時裡面也不會劇烈撞擊。",
+    "Bayangkan cetakan es batu berlubang kecil di dalam termos raksasa—setiap sekat menahan ombak cairan agar tidak membentur dinding saat berjalan.",
+    "仕切りに小さな穴がある製氷皿を巨大な魔法瓶に入れたような構造で、急停止しても中身が激しく揺れません。",
+    "Imaginez un grand bac à glaçons percé de petits trous enfermé dans un thermos : chaque cloison calme le mouvement du liquide."
+  ),
+  glossary: [
+    ["Elliptical Tank", "橢圓槽體", "Oval-section aluminum or steel vessel that lowers center of gravity for high rollover stability.", "可降低重心並提升過彎防傾覆穩定性的橢圓截面鋁合金或鋼製槽體。"],
+    ["Anti-Surge Baffle", "防浪擋板", "Perforated internal steel or aluminum partition that slows liquid sloshing during braking and turns.", "設有流通圓孔的槽內隔板，可於煞車與轉彎時削弱液體湧動衝擊。"],
+    ["Internal Foot Valve", "槽底緊急底閥", "Air-operated fail-closed emergency valve recessed inside each compartment floor with an external shear groove.", "埋設於各儲艙底部的氣動常閉式緊急閥，遇撞擊時外部管線剪斷仍能密封防漏。"],
+    ["API Dry-Break Coupler", "API 乾式快速接頭", "Standardized bottom-loading coupling that seals both halves automatically before disconnecting to prevent fuel drips.", "分離前自動雙向封閉的標準底部裝油接頭，徹底防止滴漏。"],
+    ["Vapor Recovery", "油氣回收系統", "Closed-loop pipe returning displaced flammable fuel vapors from the tank top back into the depot storage system.", "將裝油時排出的易燃油氣由槽頂密閉導回油庫槽的環保安全管路。"],
+    ["Static Grounding", "靜電接地裝置", "Spring-rewind copper cable and clamp equalizing electrical potential between tanker and depot earth before fueling.", "裝卸前平衡槽車與油庫電位、安全導除靜電的捲盤式銅線與接地夾。"],
+    ["P/V Relief Vent", "呼吸壓力安全閥", "Pressure/vacuum vent on each manhole dome that prevents overpressure or vacuum collapse during pumping.", "裝於人孔蓋上的正負壓平衡閥，防止裝卸時槽體超壓或抽真空凹陷。"],
+    ["PTO Transfer Pump", "PTO 動力輸油泵", "Rotary fuel pump driven by the truck transmission power take-off to discharge liquid smoothly at delivery.", "由變速箱取力器驅動的旋轉輸油泵，供卸油時穩定輸出液體。"],
+    ["Hazard Placard", "危險品標示牌", "Standardized diamond warning sign (such as UN 1203 Flammable) identifying the chemical class carried.", "張貼於車身四面、標明載運化學品類別的標準菱形警示牌。"],
+    ["Fold-Up Catwalk Rail", "折疊式檢修護欄", "Pneumatically raised handrail along the top aluminum walkway protecting technicians inspecting manhole domes.", "沿槽頂防滑走道設置的氣動折疊護欄，保障人員檢修人孔蓋時的安全。"],
+  ],
+  steps: [
+    S(
+      ["Park & Clip Static Grounding Cable", "停車並夾上靜電接地夾", "Parkir & Pasang Kabel Grounding", "停車・静電接地クリップ接続", "Stationner et relier la terre électrostatique"],
+      ["The tanker parks at the loading bay, the operator clips the yellow static grounding clamp onto the depot earth post to drain electrostatic charge to 0 kV, and the top catwalk handrail folds up.", "槽車停妥於裝油台後，操作員拉出黃色靜電接地夾扣上接地樁將靜電降至 0 kV，同時升起槽頂折疊安全護欄。", "Truk parkir di dermaga pengisian, operator menjepit kabel grounding ke tiang bumi hingga 0 kV, dan pagar pengaman atas naik.", "積込バースに停車後、静電接地クランプをアース棒へ接続して静電気を0 kVへ逃がし、上部安全手すりを展開します。", "Le camion se gare, l'opérateur pince le câble de mise à la terre jusqu'à 0 kV et relève la rambarde de passerelle."]
+    ),
+    S(
+      ["Connect Bottom-Loading & Vapor Recovery Hoses", "接上底部裝載 API 管與油氣回收線", "Sambungkan Selang API & Pemulihan Uap", "底部APIホース・蒸気回収ライン接続", "Brancher les flexibles API et récupération de vapeurs"],
+      ["Color-coded bottom-loading API dry-break hoses lock onto the curbside manifold adaptors while the green vapor recovery return hose connects to capture displaced flammable fumes.", "將分色防呆的底部裝載 API 乾式快速接頭鎖上車側歧管，並接妥綠色油氣回收軟管以密閉捕捉易燃油氣。", "Selang API bottom-loading berkode warna dikunci ke adaptor samping sementara selang pemulihan uap hijau disambungkan.", "色分けされたボトムローディングAPIホースを側方マニホールドへ接続し、緑色の蒸気回収ホースで可燃性蒸気を捕集します。", "Les flexibles API de chargement par le bas et la conduite verte de récupération des vapeurs sont verrouillés au collecteur."]
+    ),
+    S(
+      ["Open Internal Foot Valves & Fill Bottom-Up", "開啟氣動底閥並自下而上裝油", "Buka Katup Kaki & Isi dari Bawah", "緊急底弁開放・ボトムローディング", "Ouvrir les clapets de fond et remplir par le bas"],
+      ["The pneumatic actuator lifts all three internal emergency foot valves so fuel fills each compartment smoothly from the bottom up while displaced vapor returns through the green overhead recovery line.", "氣動致動器同時打開三組槽底緊急底閥，燃油自各艙底部平順注入，同時被擠出的油氣經綠色管路密閉回流至油庫。", "Aktuator pneumatik membuka ketiga katup kaki internal sehingga bahan bakar mengisi tiap kompartemen dari bawah sementara uap kembali ke depot.", "空圧アクチュエーターが3室の緊急底弁を開き、底部から穏やかに注油しつつ押し出された蒸気を上部回収管へ戻します。", "L'actionneur pneumatique ouvre les trois clapets de fond pour remplir par le bas tandis que les vapeurs retournent au dépôt."]
+    ),
+    S(
+      ["Drive — Baffles Damp Liquid Surge", "行駛途中防浪擋板抑制液體晃動", "Melaju — Penyekat Redam Guncangan Cairan", "走行中・防波バッフルが液面揺れを抑制", "Rouler — les brise-flots amortissent le ballottement"],
+      ["With valves shut and hoses stowed, the tanker accelerates and brakes on the highway while the perforated internal anti-surge baffles break up sloshing waves inside each compartment.", "關閉底閥並收好管路後上路行駛，槽內多孔防浪擋板在加減速與過彎時有效分散並衰減各艙液體的晃動湧浪。", "Dengan katup tertutup dan selang tersimpan, truk melaju di jalan raya sementara penyekat berlubang meredam ombak cairan di tiap kompartemen.", "底弁を閉じて走行中、内部の穴あき防波バッフルが加減速時のスロッシング波を速やかに減衰させます。", "Vannes fermées et flexibles rangés, le camion roule tandis que les brise-flots perforés amortissent le ballottement dans chaque compartiment."]
+    ),
+    S(
+      ["Delivery — PTO Pump & Meter Discharge", "卸油站啟動 PTO 泵與流量計供油", "Pengiriman — Pompa PTO & Meteran Menyalurkan", "配送先・PTOポンプと流量計で荷卸し", "Livraison — dépotage par pompe PTO et compteur"],
+      ["At the delivery station, static grounding is re-clipped, the rear delivery hose unreels, and the PTO-driven transfer pump and flow meter discharge fuel smoothly from the compartments.", "抵達卸油站重新夾妥靜電接地後，拉出車尾紅色輸油軟管，由 PTO 動力泵與流量計精準計量並將各艙燃油平順輸出。", "Di stasiun tujuan, grounding dipasang kembali, selang belakang diulur, dan pompa PTO beserta meteran menyalurkan bahan bakar.", "配送先で再び接地後、後部ホースを引き出し、PTO駆動ポンプと流量計で規定量の燃料を正確に荷卸しします。", "À destination, la terre est rebranchée, le flexible arrière déroulé, et la pompe PTO avec compteur assure le dépotage."]
+    ),
+    S(
+      ["Close Valves, Disconnect & Reel In", "關閉底閥、脫開接頭並捲收管線", "Tutup Katup, Lepas & Gulung Semua Jalur", "底弁閉鎖・配管切離し・巻取り収納", "Fermer les vannes, débrancher et enrouler"],
+      ["The internal emergency foot valves snap shut, the PTO pump stops, and both the rear discharge hose and static grounding cable reel neatly back inside before departure.", "卸油完畢後氣動底閥自動關閉鎖緊、PTO 泵停止運轉，車尾輸油軟管與靜電接地線依序捲收歸位，準備安全駛離。", "Katup kaki darurat menutup rapat, pompa PTO berhenti, lalu selang buang dan kabel grounding digulung rapi sebelum berangkat.", "緊急底弁を閉じてPTOポンプを停止し、荷卸しホースと静電接地ケーブルをきれいに巻き取って出発準備を完了します。", "Les clapets de fond se referment, la pompe PTO s'arrête et le flexible ainsi que le câble de terre s'enroulent avant le départ."]
+    ),
+  ],
+  parts: {
+    tankerCab: P("#dc2626",
+      ["Forward-Control Tanker Cab", "槽車前傾駕駛室", "Kabin Truk Tangki", "タンクローリー・キャブ", "Cabine avancée de camion-citerne"],
+      ["High-visibility white-and-red forward-control steel cab with panoramic windshield, roof safety beacon, wide mirrors, and front steel bumper.", "高辨識白紅塗裝前傾式鋼製駕駛室，配有全景前擋風玻璃、車頂警示燈、大型後視鏡與重型前鋼保桿。", "Kabin baja putih-merah dengan kaca panorama, lampu suar atap, spion lebar, dan bumper baja depan.", "高視認性の白赤キャブにパノラマフロントガラス、ルーフ警告灯、大型ミラー、鋼製バンパーを備えます。", "Cabine avancée blanche et rouge à pare-brise panoramique, gyrophare de toit, rétroviseurs larges et pare-chocs acier."],
+      [["Fuel-tanker cabs route exhaust pipes forward or shield them away from tank fittings so hot metal never meets flammable vapor.", "油槽車排氣管皆經前置或隔熱導流設計，避免高溫排氣口靠近槽體閥件與易燃油氣。", "Knalpot truk tangki bahan bakar diarahkan menjauh dari katup tangki agar panas tidak menyulut uap mudah terbakar.", "燃料タンクローリーの排気管は高温部が可燃性蒸気に近づかないよう前方排気や遮熱処理が施されます。", "L'échappement est déporté et calorifugé loin des vannes afin d'éviter tout contact avec les vapeurs inflammables."]]
+    ),
+    tankerChassis: P("#475569",
+      ["3-Axle Ladder Chassis & Saddle Mounts", "三軸梯形大樑與鞍座支架", "Sasis Tangga 3-Gandar & Dudukan Pelana", "3軸ラダーフレーム・サドル架台", "Châssis-échelle 3 essieux et berceaux"],
+      ["Heavy C-channel steel frame with front steer axle, dual-wheel tandem rear drive axles, and four welded structural saddle mounts cradling the elliptical tank.", "重型 C 型鋼梯形大樑搭配前轉向軸、雙胎串聯後驅動軸，以及四組焊接結構鞍座穩穩托住橢圓槽體。", "Rangka baja kanal-C dengan gandar kemudi depan, gandar belakang tandem roda ganda, dan empat dudukan pelana penopang tangki.", "前操舵軸・複輪タンデム後駆動軸と4基の溶接サドル架台で楕円アルミタンクを強固に支持するC形鋼シャシです。", "Châssis en C à essieu avant directeur, tandem arrière jumelé et quatre berceaux soudés portant la citerne elliptique."],
+      [["Flexible rubber-bushed saddle mounts let the chassis flex slightly over bumps without cracking the welded aluminum tank shell.", "鞍座支架內嵌彈性橡膠襯套，容許大樑在顛簸路面微幅扭轉而不致拉裂鋁合金槽體焊縫。", "Dudukan pelana berbantalan karet menyerap puntiran sasis agar cangkang tangki aluminium tidak retak.", "サドル架台のゴムマウントが路面凹凸でのフレームねじれを吸収し、アルミタンクの亀裂を防ぎます。", "Les berceaux sur silentblocs absorbent les torsions du châssis pour préserver les soudures de la citerne aluminium."]]
+    ),
+    ellipticalTank: P("#94a3b8",
+      ["Elliptical Aluminum Tank Barrel", "橢圓鋁合金槽體", "Tabung Tangki Aluminium Elips", "楕円アルミタンク胴体", "Citerne elliptique en aluminium"],
+      ["Lightweight brushed-aluminum elliptical pressure vessel with dished end heads and circumferential stiffening rings; cutaway window reveals internal compartments and fuel level.", "輕量化拉絲鋁合金橢圓槽體，附碟形封頭與環向加強箍，並以半透明剖視窗清晰呈現內部隔艙與液位動態。", "Tabung aluminium elips ringan dengan tutup cembung dan cincin penguat; jendela potong menampilkan kompartemen serta level cairan.", "鏡板と補強リングを備えた軽量楕円アルミタンク胴体で、カットアウェイ窓から内部隔壁と液面を観察できます。", "Citerne elliptique légère en aluminium brossé à fonds bombés et cerces de renfort, avec vue en coupe sur les compartiments."],
+      [["Aluminum tank barrels save several tons over steel, allowing higher legal fuel payloads while naturally resisting corrosion.", "鋁合金槽體較鋼槽減重數公噸，可載運更多合法油量且具備優異抗蝕能力。", "Tangki aluminium jauh lebih ringan daripada baja sehingga kapasitas muat bahan bakar lebih besar dan tahan karat.", "アルミ製タンクは鋼製より数トン軽く、耐食性に優れるうえ積載量を大幅に増やせます。", "L'aluminium fait gagner plusieurs tonnes de tare par rapport à l'acier tout en résistant naturellement à la corrosion."]]
+    ),
+    baffleCompartments: P("#f59e0b",
+      ["Internal Bulkheads & Anti-Surge Baffles", "內部隔艙壁與防浪擋板", "Sekat Kompartemen & Penyekat Anti-Gelombang", "内部隔壁・防波バッフル", "Cloisons internes et brise-flots"],
+      ["Two solid bulkheads dividing three independent fuel compartments plus perforated anti-surge baffle plates that damp liquid sloshing during braking and turns.", "兩道實心隔艙壁將槽體分為三個獨立油艙，各艙內設多孔防浪擋板以緩衝行駛與急煞時的液體湧動。", "Dua sekat kokoh membagi tiga kompartemen terpisah ditambah pelat penyekat berlubang yang meredam guncangan cairan.", "3つの独立タンク室を分ける2枚の隔壁と、制動・旋回時の液面スロッシングを抑える穴あき防波バッフルです。", "Deux cloisons étanches formant trois compartiments dotés de brise-flots perforés amortissant le ballottement."],
+      [["Separate compartments let one tanker deliver regular gasoline, premium fuel, and diesel in a single trip without cross-contamination.", "多隔艙設計讓一趟槽車即可同時運送 92、95 無鉛汽油與柴油，絕不互相混油。", "Kompartemen terpisah memungkinkan satu truk mengangkut beberapa jenis bahan bakar sekaligus tanpa tercampur.", "独立した隔壁構造により、1台でレギュラー・ハイオク・軽油を混載せずに同時配送できます。", "Les compartiments indépendants permettent de livrer plusieurs carburants lors d'une seule tournée sans mélange."]]
+    ),
+    topManholes: P("#cbd5e1",
+      ["Top Manhole Domes & P/V Vents", "槽頂人孔蓋與呼吸安全閥", "Tutup Manhole Atas & Katup P/V", "上部マンホール蓋・呼吸弁", "Trous d'homme supérieurs et soupapes P/V"],
+      ["Three hinged circular manhole inspection domes along the tank crown fitted with pressure/vacuum relief vents and rollover protection coaming rails.", "設於槽頂中央的三組鉸鏈人孔檢修蓋，整合正負壓呼吸安全閥與防翻覆護欄圍緣。", "Tiga kubah manhole berengsel di puncak tangki lengkap dengan katup pelepas tekanan/vakum dan rel pelindung guling.", "タンク頂部の3基のヒンジ式マンホール蓋に、圧力・真空安全弁（P/Vベント）と横転保護コーミングを備えます。", "Trois dômes de visite articulés munis de soupapes pression/dépression et de rails de protection anti-retournement."],
+      [["Rollover coaming rails stand taller than the manhole domes so valves cannot shear off even if a tanker tips onto its roof.", "槽頂防翻覆護欄圍緣高於人孔蓋與呼吸閥，即使發生側翻也能保護閥件不致剪斷外洩。", "Rel pelindung guling lebih tinggi dari kubah manhole agar katup tidak patah saat truk terguling.", "横転保護コーミングはマンホールより高く作られ、万一の横転時にも安全弁の破損と漏洩を防ぎます。", "Les rails de protection dépassent les dômes afin de protéger les soupapes en cas de retournement."]]
+    ),
+    catwalkHandrail: P("#eab308",
+      ["Top Catwalk & Fold-Up Handrail", "車頂檢修走道與折疊護欄", "Jalur Jalan Atas & Pagar Lipat", "上部キャットウォーク・折りたたみ手すり", "Passerelle supérieure et rambarde pliante"],
+      ["Anti-slip perforated aluminum walkway along the tank shoulder reached by a rear ladder, guarded by a pneumatic fold-up safety handrail.", "沿槽頂肩部延伸的防滑鋁製檢修走道與車尾爬梯，配有可隨裝卸作業自動升起收摺的氣動安全護欄。", "Jalur jalan aluminium anti-selip di bahu atas tangki dengan tangga belakang dan pagar pengaman lipat pneumatik.", "後部梯子から昇る滑り止めアルミ歩廊と、作業時に空圧で立ち上がる折りたたみ式安全手すりです。", "Passerelle antidérapante en aluminium desservie par l'échelle arrière et sécurisée par une rambarde pneumatique pliante."],
+      [["Interlocks apply the tanker's parking brakes automatically whenever the fold-up safety handrail is raised so the truck cannot move with someone on top.", "安全護欄升起時連鎖裝置會自動鎖定駐車煞車，防止有人在車頂檢修時誤開車輛。", "Sistem interlock otomatis mengunci rem parkir saat pagar lipat naik agar truk tidak bergerak ketika teknisi di atas.", "手すりを展開すると駐車ブレーキが自動インターロックされ、上部作業中の誤発進を防ぎます。", "Un verrouillage serre automatiquement le frein de parc dès que la rambarde est relevée."]]
+    ),
+    bottomLoadApi: P("#0284c7",
+      ["Bottom-Loading API Couplers & Hoses", "底部裝載 API 快速接頭與軟管", "Kopler API Bottom-Loading & Selang", "底部APIカプラ・積込ホース", "Coupleurs API de chargement par le bas"],
+      ["Three color-coded curbside API dry-break bottom-loading adaptors and connecting depot hoses allowing fast, drip-free compartment filling from ground level.", "位於車側底部的三組分色 API 乾式快速裝載接頭與站內軟管，讓操作員在地面即可高速無滴漏完成裝油。", "Tiga adaptor API dry-break berkode warna di sisi bawah beserta selang depot untuk pengisian cepat bebas tetesan dari permukaan tanah.", "地上から安全かつ無漏洩で高速積込できる、色分けされた3口のAPIドライ・ブレイクカプラと積込ホースです。", "Trois coupleurs API à rupture sèche codés par couleur permettant un remplissage rapide et sans goutte depuis le sol."],
+      [["Optical overfill sensors inside each dome cut off the depot loading pump automatically in milliseconds if fuel ever reaches 95% full.", "各艙頂皆配有光學防溢感測器，液位達 95% 時能在毫秒內自動切斷油庫裝油泵防止溢流。", "Sensor optik anti-luap di tiap kubah memutus pompa depot dalam hitungan milidetik jika cairan mencapai 95%.", "各室の光学式過充填防止センサーが液面95%で瞬時に積込ポンプを自動停止させます。", "Des sondes optiques anti-débordement coupent instantanément les pompes du dépôt dès 95 % de remplissage."]]
+    ),
+    internalFootValves: P("#f97316",
+      ["Internal Emergency Foot Valves", "槽底緊急底閥與氣動致動器", "Katup Kaki Darurat Internal", "緊急遮断底弁・空圧アクチュエーター", "Clapets de fond d'urgence pneumatiques"],
+      ["Three fail-closed internal emergency foot valves recessed inside the bottom sumps of each compartment, opened by a curbside pneumatic master actuator.", "埋設於各油艙底部的三組常閉式緊急底閥，由車側氣動主致動器集中開啟並具撞擊剪斷保護。", "Tiga katup kaki darurat fail-closed di dasar tiap kompartemen yang dibuka melalui aktuator pneumatik sisi jalan.", "各タンク室底面に内蔵された3基のフェイルクローズ緊急底弁で、側方の空圧アクチュエーターで一括開閉します。", "Trois clapets de fond d'urgence à fermeture automatique logés sous chaque compartiment et pilotés par air comprimé."],
+      [["If air pressure is lost or a fusible fire link melts, heavy springs slam every internal foot valve shut automatically to trap fuel inside the tank.", "一旦氣壓失壓或火災熔斷片熔解，強力彈簧會立即將所有槽底閥關閉，把燃油牢牢鎖在槽內。", "Jika tekanan udara hilang atau sekring panas meleleh, pegas kuat otomatis menutup semua katup kaki agar bahan bakar tak bocor.", "空圧喪失や火災時のヒューズ溶断時には、強力ばねが全底弁を自動閉鎖して燃料漏洩を防ぎます。", "En cas de perte d'air ou d'incendie, des ressorts puissants referment instantanément tous les clapets de fond."]]
+    ),
+    vaporRecovery: P("#16a34a",
+      ["Vapor Recovery Line & Return Hose", "油氣回收管路與迴流軟管", "Jalur Pemulihan Uap & Selang Balik", "蒸気回収配管・リターンホース", "Circuit de récupération des vapeurs"],
+      ["Closed-loop green vapor collection header connecting all top compartment vents down to a curbside vapor coupler and return hose back to the depot.", "串聯槽頂各艙油氣閥並引導至車側接頭的綠色密閉油氣回收管路與軟管，將易燃油氣完全送回油庫。", "Pipa hijau tertutup yang menghubungkan ventilasi atas semua kompartemen ke kopler uap samping dan selang balik depot.", "上部ベントから側方カプラへ繋がる緑色の密閉蒸気回収配管で、積込時に押し出される可燃性蒸気を油槽所へ戻します。", "Collecteur vert en boucle fermée ramenant les vapeurs inflammables déplacées du sommet des compartiments vers le dépôt."],
+      [["Closed-loop vapor recovery prevents over 98% of volatile hydrocarbon fumes from escaping into the air during fuel loading.", "密閉油氣回收系統在裝油時可阻隔超過 98% 的揮發性碳氫化合物逸散至大氣中。", "Pemulihan uap tertutup mencegah lebih dari 98% uap hidrokarbon terlepas ke udara saat pengisian.", "密閉式の蒸気回収により、積込時の揮発性炭化水素ガスの大気放出を98%以上削減します。", "La récupération en boucle fermée évite le rejet dans l'air de plus de 98 % des vapeurs d'hydrocarbures."]]
+    ),
+    groundingReel: P("#facc15",
+      ["Static Grounding Reel & Clamp", "靜電接地捲盤與接地夾", "Gulungan Kabel Grounding & Penjepit", "静電接地リール・アースクランプ", "Enrouleur de mise à la terre et pince"],
+      ["Spring-rewind yellow static grounding cable reel mounted on the side chassis with a green conductive wire and heavy alligator clamp for depot earth posts.", "裝於車側大樑的黃色彈簧自動捲收接地捲盤，附綠色導線與重型接地夾以連接站內接地樁。", "Gulungan kabel grounding kuning pegas balik di sisi sasis dengan kawat hijau dan penjepit buaya untuk tiang bumi.", "側方フレームに取り付けられた自動巻取り式アースリールと導電ケーブル、油槽所アース棒用クランプです。", "Enrouleur jaune à rappel par ressort équipé d'un câble conducteur vert et d'une pince crocodile de mise à la terre."],
+      [["Flowing fuel generates thousands of volts of electrostatic charge; bonding the truck to earth equalizes potential before any hose opens.", "高速流動的燃油會產生數千伏特靜電，裝卸前先接地可平衡電位，杜絕靜電火花引燃風險。", "Aliran bahan bakar menghasilkan ribuan volt muatan elektrostatik; grounding menyamakan potensial sebelum selang dibuka.", "燃料の流動は数千ボルトの静電気を生むため、ホース接続前のアース接地が着火防止の必須手順です。", "L'écoulement du carburant génère des milliers de volts ; la mise à la terre élimine tout risque d'étincelle."]]
+    ),
+    ptoPumpCabinet: P("#2563eb",
+      ["Rear PTO Transfer Pump, Meter & Hose Reel", "車尾 PTO 輸油泵、流量計與軟管捲盤", "Pompa Transfer PTO, Meteran & Gulungan Selang", "後部PTOポンプ・流量計・ホースリール", "Pompe PTO, compteur et enrouleur arrière"],
+      ["Rear steel equipment cabinet housing the transmission PTO-driven rotary fuel pump, precision flow meter display, and red delivery hose reel.", "位於槽尾下方的鋼製作業機櫃，整合變速箱 PTO 旋轉輸油泵、精密流量計顯示器與紅色卸油軟管捲盤。", "Kabinet peralatan belakang berisi pompa putar penggerak PTO, layar meteran aliran presisi, dan gulungan selang pengiriman merah.", "タンク後部下の鋼製キャビネット内に、PTO駆動ロータリーポンプ・精密流量計・赤色荷卸しホースリールを収めます。", "Coffret arrière en acier abritant la pompe rotative sur prise de force, le compteur volumétrique et l'enrouleur rouge."],
+      [["Positive-displacement meters inside the rear cabinet measure delivered fuel to within 0.2% accuracy and print delivery tickets.", "機櫃內的容積式精密流量計計量精度可達 0.2% 以內，並可直接列印交油憑證。", "Meteran perpindahan positif di kabinet belakang mengukur volume pengiriman dengan akurasi 0,2%.", "後部キャビネット内の容積式流量計は誤差0.2%以内の高精度で荷卸し量を計量します。", "Le compteur volumétrique mesure le carburant livré avec une précision de 0,2 %."] ]
+    ),
+    safetyPlacards: P("#ef4444",
+      ["Hazard Placards, Extinguishers & Underride Guard", "危險品標示牌、滅火器箱與防捲入護桿", "Plakat Bahaya, Pemadam & Pelindung Kolong", "危険物標識・消火器箱・突入防止装置", "Plaques danger, extincteurs et barre anti-encastrement"],
+      ["Diamond UN 1203 Flammable hazard placards on sides and rear, twin chassis-mounted red fire extinguisher boxes, and heavy yellow rear underride bumper guard.", "車側與車尾的菱形 UN 1203 易燃危險品標示牌、車架雙側紅色滅火器箱，以及尾端重型黃色防捲入保護桿。", "Plakat bahaya berlian UN 1203 di samping dan belakang, dua kotak pemadam kebakaran merah, serta bumper pelindung belakang.", "側面・後部のUN 1203引火性危険物標識、左右の赤い消火器収納箱、後部の黄色い突入防止バンパーです。", "Plaques losange UN 1203 Inflammable, deux coffrets d'extincteurs rouges et barre anti-encastrement arrière jaune."],
+      [["UN 1203 on a red diamond placard immediately tells firefighters the cargo is gasoline so they deploy foam rather than plain water.", "紅色菱形牌上的 UN 1203 編號讓消防人員一眼辨識載運汽油，立即採用化學泡沫而非純水滅火。", "Kode UN 1203 pada plakat merah memberi tahu pemadam bahwa muatannya bensin agar memakai busa khusus.", "赤い菱形標識のUN 1203はガソリン積載を示し、消防隊が水ではなく泡消火剤を選ぶ判断材料となります。", "Le code UN 1203 indique immédiatement aux secours qu'il s'agit d'essence nécessitant une extinction à la mousse."]]
+    ),
+  },
+};

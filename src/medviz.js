@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud, tankerTruck: makeTankerTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -12532,3 +12532,177 @@ function paintExtendableTrailer(g, W, H, tc, { C, fit, lg, small, cols, frame })
 }
 paintExtendableTrailer.cols = [0.36, 0.38, 0.26];
 export const makeExtendableTrailerHud = () => makeHud("extendableTrailer", "ext-hud", "📏", "Hide / show diagram", paintExtendableTrailer);
+
+
+// ═══ LIQUID TANKER TRUCK (COMPARTMENTALIZED FUEL / CHEMICAL TANKER) ═══
+export const TANK_T = 36;
+export const TANK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function tankState(t) {
+  const p = ((t % TANK_T) + TANK_T) % TANK_T;
+  const sm = (u) => { const x = Math.max(0, Math.min(1, u)); return x * x * (3 - 2 * x); };
+  let ph = 0, grounded = 0, railUp = 0, apiConn = 0, vapConn = 0, valveOpen = 0, fillFrac = 0.14, sloshDeg = 0, pumpOn = 0, hoseOut = 0, speedKmh = 0, flowLpm = 0, vaporFlow = 0;
+  if (p < 6) {
+    ph = 0;
+    grounded = sm((p - 0.8) / 3.8);
+    railUp = sm((p - 1.4) / 3.6);
+    fillFrac = 0.14;
+  } else if (p < 12) {
+    ph = 1;
+    grounded = 1; railUp = 1; fillFrac = 0.14;
+    apiConn = sm((p - 6.4) / 3.8);
+    vapConn = sm((p - 7.4) / 3.6);
+  } else if (p < 18) {
+    ph = 2;
+    grounded = 1; railUp = 1; apiConn = 1; vapConn = 1;
+    valveOpen = sm((p - 12.2) / 1.4);
+    const f = sm((p - 12.8) / 4.8);
+    fillFrac = 0.14 + f * 0.72;
+    flowLpm = Math.sin(f * Math.PI) * 1800;
+    vaporFlow = valveOpen * (f < 0.98 ? 1 : 0);
+  } else if (p < 24) {
+    ph = 3;
+    grounded = 0; railUp = 0; apiConn = 0; vapConn = 0; valveOpen = 0;
+    fillFrac = 0.86;
+    const u = (p - 18) / 6;
+    speedKmh = 62 * Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.85);
+    // Damped liquid surge slosh wave across baffles
+    sloshDeg = 14 * Math.sin(u * Math.PI * 4) * Math.exp(-u * 1.2);
+  } else if (p < 30) {
+    ph = 4;
+    grounded = 1;
+    hoseOut = sm((p - 24.2) / 1.6);
+    valveOpen = sm((p - 24.8) / 1.0);
+    const d = sm((p - 25.0) / 4.6);
+    pumpOn = d > 0.02 && d < 0.98 ? 1 : 0;
+    fillFrac = 0.86 - d * 0.64;
+    flowLpm = pumpOn ? 950 : 0;
+  } else {
+    ph = 5;
+    fillFrac = 0.22;
+    valveOpen = 1 - sm((p - 30.2) / 1.4);
+    hoseOut = 1 - sm((p - 31.2) / 2.2);
+    grounded = 1 - sm((p - 32.8) / 2.2);
+  }
+  const staticKv = (1 - grounded) * (ph === 3 ? 6.5 : 4.2);
+  const volL = Math.round(fillFrac * 24000);
+  return { ph, grounded, railUp, apiConn, vapConn, valveOpen, fillFrac, sloshDeg, pumpOn, hoseOut, speedKmh, flowLpm, vaporFlow, staticKv, volL, p };
+}
+
+function paintTankerTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const S = tankState(tc), st = S.ph;
+  const T = {
+    en: { h: ["Compartments & Baffles", "Level, Valves & Flow", "Active Stage"],
+      lbl: ["Level", "Valve", "Flow", "Vapor", "Surge"],
+      st: ["GROUNDING", "API HOSES", "BOTTOM FILL", "BAFFLE DAMP", "PTO PUMP", "REEL & STOW"],
+      gnd: "GROUNDED", ungd: "UNGROUNDED", vOpen: "VALVES OPEN", vShut: "VALVES SHUT" },
+    "zh-TW": { h: ["槽內隔艙與防浪板", "液位、底閥與流量", "動作階段"],
+      lbl: ["液位", "底閥", "流量", "油氣", "晃動"],
+      st: ["靜電接地", "接裝油管", "底部裝載", "擋板抑浪", "泵浦卸油", "收管啟程"],
+      gnd: "已接地 0kV", ungd: "未接地", vOpen: "底閥開啟", vShut: "底閥關閉" },
+    id: { h: ["Kompartemen & Penyekat", "Level, Katup & Aliran", "Tahap Aktif"],
+      lbl: ["Level", "Katup", "Alir", "Uap", "Gunc."],
+      st: ["GROUNDING", "SELANG API", "ISI BAWAH", "REDAM OMBAK", "POMPA PTO", "GULUNG RAPAT"],
+      gnd: "TERBUMI", ungd: "BELUM", vOpen: "KATUP BUKA", vShut: "KATUP TUTUP" },
+    ja: { h: ["隔壁・防波バッフル", "液面・底弁・流量", "動作段階"],
+      lbl: ["液面", "底弁", "流量", "蒸気", "揺れ"],
+      st: ["静電接地", "配管接続", "底部積込", "波抑走行", "PTO荷卸", "閉弁収納"],
+      gnd: "接地済", ungd: "未接地", vOpen: "底弁開", vShut: "底弁閉" },
+    fr: { h: ["Compartiments & Brise-Flots", "Niveau, Vannes & Débit", "Étape active"],
+      lbl: ["Niv.", "Vanne", "Débit", "Vap.", "Ballot"],
+      st: ["TERRE", "FLEXIBLES", "REMPLISSAGE", "BRISE-FLOTS", "POMPE PTO", "RANGEMENT"],
+      gnd: "À LA TERRE", ungd: "NON RELIÉ", vOpen: "OUVERTES", vShut: "FERMÉES" },
+  }[lg] || {
+    h: ["Compartments & Baffles", "Level, Valves & Flow", "Active Stage"],
+    lbl: ["Level", "Valve", "Flow", "Vapor", "Surge"],
+    st: ["GROUNDING", "API HOSES", "BOTTOM FILL", "BAFFLE DAMP", "PTO PUMP", "REEL & STOW"],
+    gnd: "GROUNDED", ungd: "UNGROUNDED", vOpen: "VALVES OPEN", vShut: "VALVES SHUT"
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.2 : 9.6;
+  const accent = ["#16a34a", "#0284c7", "#d97706", "#7c3aed", "#ea580c", "#475569"][st];
+  frame(0, st >= 1, T.h[0], fs);
+  frame(1, st >= 1, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Side cutaway of 3 compartments, perforated baffles, sloshing fuel & vapor return line
+  {
+    const [a, b] = cols[0], w = b - a;
+    const tx = a + 10, tw = w - 20, ty = small ? 36 : 42, th = H - ty - 14;
+    // Tank outer shell rounded rect
+    g.strokeStyle = "#64748b"; g.lineWidth = 1.6;
+    g.beginPath(); g.roundRect(tx, ty, tw, th, 8); g.stroke();
+    // Clip inside tank for sloshing liquid
+    g.save();
+    g.beginPath(); g.roundRect(tx + 1, ty + 1, tw - 2, th - 2, 7); g.clip();
+    const ly = ty + th * (1 - S.fillFrac);
+    const tilt = Math.tan((S.sloshDeg * Math.PI) / 180) * (tw * 0.25);
+    g.fillStyle = "rgba(245,158,11,0.78)";
+    g.beginPath();
+    g.moveTo(tx, ty + th);
+    g.lineTo(tx, ly - tilt);
+    g.lineTo(tx + tw, ly + tilt);
+    g.lineTo(tx + tw, ty + th);
+    g.closePath(); g.fill();
+    // 2 solid bulkheads + 3 dashed perforated anti-surge baffles
+    g.strokeStyle = "#334155"; g.lineWidth = 1.6;
+    for (const f of [0.333, 0.666]) {
+      g.beginPath(); g.moveTo(tx + tw * f, ty); g.lineTo(tx + tw * f, ty + th); g.stroke();
+    }
+    g.strokeStyle = "#475569"; g.lineWidth = 1.1; g.setLineDash([3, 3]);
+    for (const f of [0.166, 0.5, 0.833]) {
+      g.beginPath(); g.moveTo(tx + tw * f, ty + 2); g.lineTo(tx + tw * f, ty + th - 2); g.stroke();
+    }
+    g.setLineDash([]);
+    g.restore();
+    // Top vapor return line indicator
+    if (S.vaporFlow > 0.2) {
+      g.strokeStyle = "#16a34a"; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(tx + 8, ty - 4); g.lineTo(tx + tw - 8, ty - 4); g.stroke();
+    }
+    fit(Math.round(S.fillFrac * 100) + "% · " + (S.volL / 1000).toFixed(1) + "kL", a + 6, small ? 28 : 32, w * 0.62, fs2, true, "left", "#d97706");
+    fit(S.grounded > 0.5 ? "0 kV" : S.staticKv.toFixed(1) + "kV", b - 6, small ? 28 : 32, w * 0.36, fs2, true, "right", S.grounded > 0.5 ? "#16a34a" : "#dc2626");
+  }
+
+  // Col 1: 5 Telemetry Bars
+  {
+    const [a, b] = cols[1], x0 = a + 7, w = b - a - 14;
+    const rows = [
+      [T.lbl[0], S.fillFrac, Math.round(S.fillFrac * 100) + "%", "#d97706"],
+      [T.lbl[1], S.valveOpen, S.valveOpen > 0.5 ? "OPEN" : "SHUT", S.valveOpen > 0.5 ? "#16a34a" : "#64748b"],
+      [T.lbl[2], S.flowLpm / 1800, Math.round(S.flowLpm) + "L/m", "#0284c7"],
+      [T.lbl[3], S.vaporFlow, S.vaporFlow > 0.5 ? "RET" : "0%", "#16a34a"],
+      [T.lbl[4], Math.abs(S.sloshDeg) / 14, Math.abs(S.sloshDeg).toFixed(0) + "°", "#7c3aed"],
+    ];
+    const topY = small ? 26 : 30, stepY = (H - topY - 18) / 5;
+    rows.forEach(([nm, frac, val, col], idx) => {
+      const ry = topY + idx * stepY;
+      fit(nm, x0, ry + 5, 34, fs2 - 0.5, false, "left", C.mute);
+      const bx = x0 + 36, bw = Math.max(24, w - 74);
+      g.fillStyle = "rgba(100,116,139,0.18)";
+      g.fillRect(bx, ry, bw, 5.5);
+      g.fillStyle = col;
+      g.fillRect(bx, ry, bw * Math.max(0, Math.min(1, frac)), 5.5);
+      fit(val, x0 + w, ry + 5, 36, fs2 - 0.5, true, "right", col);
+    });
+    fit(S.grounded > 0.5 ? T.gnd : T.ungd, x0, H - 7, w * 0.50, fs2 - 0.5, true, "left", S.grounded > 0.5 ? "#16a34a" : "#dc2626");
+    fit(S.valveOpen > 0.5 ? T.vOpen : T.vShut, x0 + w, H - 7, w * 0.48, fs2 - 0.5, true, "right", S.valveOpen > 0.5 ? "#16a34a" : C.mute);
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintTankerTruck.cols = [0.36, 0.38, 0.26];
+export const makeTankerTruckHud = () => makeHud("tankerTruck", "tank-hud", "⛽", "Hide / show diagram", paintTankerTruck);

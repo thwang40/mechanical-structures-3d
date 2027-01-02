@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -11709,6 +11709,445 @@ export function buildExtendableTrailer() {
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph, 32);
       // Keep step label cleanly above highest visible mesh and clear of mobile Info button
+      {
+        const cam = LABEL_CAM.cam, l = LABELS[S.ph];
+        if (cam && l) {
+          const W = window.innerWidth, H = window.innerHeight;
+          cam.updateMatrixWorld(); root.updateMatrixWorld(true);
+          let modelTop = Infinity;
+          const v = new THREE.Vector3();
+          for (const part of Object.values(K.parts)) for (const mesh of part.meshes) {
+            let shown = true;
+            for (let o = mesh; o; o = o.parent) if (!o.visible) { shown = false; break; }
+            if (!shown || !mesh.geometry || mesh.material === M.pick) continue;
+            if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+            const b = mesh.geometry.boundingBox;
+            for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+              v.set(x, y, z).applyMatrix4(mesh.matrixWorld).project(cam);
+              modelTop = Math.min(modelTop, (1 - v.y) * 0.5 * H);
+            }
+          }
+          const wp = l.getWorldPosition(new THREE.Vector3());
+          const pr = wp.clone().project(cam), sy = (1 - pr.y) * 0.5 * H;
+          const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+          const delta = 0.01;
+          const pr2 = wp.clone().addScaledVector(up, delta).project(cam);
+          const pxPerUnit = ((pr2.y - pr.y) * 0.5 * H) / delta;
+          const lh = l.getWorldScale(new THREE.Vector3()).y * pxPerUnit;
+          const mb = document.getElementById("mechbar");
+          const top = (mb ? mb.getBoundingClientRect().bottom : 0) + 6;
+          let desired = sy;
+          if (W > 860 && document.getElementById("step-cap") && !document.getElementById("step-cap").hidden) desired = top + lh / 2;
+          if (desired + lh / 2 > modelTop - 10) desired = modelTop - 10 - lh / 2;
+          if (W <= 860) {
+            const info = document.querySelector(".info-reopen");
+            if (info && !info.hidden) {
+              const r = info.getBoundingClientRect(), cs = getComputedStyle(info);
+              const lw = l.getWorldScale(new THREE.Vector3()).x * pxPerUnit;
+              const sx = (pr.x + 1) * 0.5 * W;
+              if (r.width > 0 && r.height > 0 && cs.display !== "none" && cs.visibility !== "hidden" &&
+                  sx + lw / 2 > r.left - 4 && sx - lw / 2 < r.right + 4 &&
+                  desired + lh / 2 > r.top - 4 && desired - lh / 2 < r.bottom + 4) {
+                desired = r.bottom + 6 + lh / 2;
+              }
+            }
+          }
+          desired = Math.max(top + lh / 2, desired);
+          if (pxPerUnit > 0 && Math.abs(desired - sy) > 0.1) {
+            l.position.addScaledVector(up, (sy - desired) / pxPerUnit);
+          }
+        }
+      }
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ═══ LIQUID TANKER TRUCK — COMPARTMENTALIZED ELLIPTICAL FUEL / CHEMICAL TANKER ═══
+export function buildTankerTruck() {
+  const K = new Kit();
+  const root = K.root;
+
+  const SC = 0.098;
+  const rig = new THREE.Group();
+  rig.scale.setScalar(SC);
+  rig.position.set(0.02, -0.02, 0);
+  root.add(rig);
+
+  const M = {
+    white:    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.30, metalness: 0.14 }),
+    cabRed:   new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.32, metalness: 0.22 }),
+    alu:      new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.22, metalness: 0.80 }),
+    aluCut:   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.20, metalness: 0.65, transparent: true, opacity: 0.34, side: THREE.DoubleSide }),
+    baffle:   new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.44, metalness: 0.72 }),
+    fuel:     new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.18, metalness: 0.10, transparent: true, opacity: 0.86 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.68 }),
+    dark:     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.50, metalness: 0.62 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.90 }),
+    tire:     new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.86, metalness: 0.08 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.12, metalness: 0.20, transparent: true, opacity: 0.74 }),
+    orange:   new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.32, metalness: 0.28, emissive: 0x9a3412, emissiveIntensity: 0 }),
+    amber:    new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.32, metalness: 0.22 }),
+    green:    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.32, metalness: 0.24, emissive: 0x14532d, emissiveIntensity: 0 }),
+    blue:     new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.32, metalness: 0.24 }),
+    red:      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.32, metalness: 0.22 }),
+    road:     new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92, metalness: 0.04 }),
+    stripe:   new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.70, metalness: 0.05 }),
+    pick:     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const B = (p, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
+  const C = (p, rt, rb, h, m, x, y, z, seg = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); p.add(o); return o; };
+  const CZ = (p, rt, rb, h, m, x, y, z, seg = 18) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.x = Math.PI / 2; return o; };
+  const CX = (p, rt, rb, h, m, x, y, z, seg = 18) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.z = Math.PI / 2; return o; };
+
+  const mkPart = (id, parent = rig) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[id] = { obj: g, meshes: [] };
+    return g;
+  };
+
+  // Road apron with scrolling stripes + roadside depot grounding post
+  const roadG = new THREE.Group(); rig.add(roadG);
+  B(roadG, 9.6, 0.08, 3.60, M.road, 0.25, -0.04, 0);
+  const stripes = [];
+  for (let i = -4; i <= 4; i++) {
+    stripes.push(B(roadG, 0.56, 0.015, 0.07, M.stripe, 0.25 + i * 1.12, 0.01, 1.50));
+    stripes.push(B(roadG, 0.56, 0.015, 0.07, M.stripe, 0.25 + i * 1.12, 0.01, -1.50));
+  }
+  // Roadside static grounding post (non-part visual reference)
+  C(roadG, 0.04, 0.04, 0.72, M.amber, -1.05, 0.36, 1.56, 10);
+
+  const wheels = [];
+  const mkWheel = (parent, x, y, z, dual = false) => {
+    const wg = new THREE.Group(); wg.position.set(x, y, z); parent.add(wg);
+    const offsets = dual ? [-0.11, 0.11] : [0];
+    for (const oz of offsets) {
+      CZ(wg, 0.38, 0.38, 0.18, M.tire, 0, 0, oz, 20);
+      CZ(wg, 0.21, 0.21, 0.20, M.chrome, 0, 0, oz, 14);
+      CZ(wg, 0.08, 0.08, 0.22, M.dark, 0, 0, oz, 10);
+      B(wg, 0.32, 0.04, 0.22, M.steel, 0, 0, oz);
+    }
+    wheels.push(wg);
+    return wg;
+  };
+
+  // ── 1. RIGID 3-AXLE LADDER CHASSIS & SADDLE MOUNTS (tankerChassis) ──
+  const chasG = mkPart("tankerChassis");
+  for (const rz of [-0.46, 0.46]) B(chasG, 6.80, 0.22, 0.10, M.dark, 0.35, 0.68, rz);
+  for (const cx of [-2.85, -1.55, -0.15, 1.25, 2.55, 3.65]) B(chasG, 0.12, 0.18, 0.92, M.steel, cx, 0.68, 0);
+  // 4 welded structural saddle cradles bolting the elliptical tank barrel to the frame
+  for (const sx of [-0.95, 0.35, 1.65, 2.95]) {
+    B(chasG, 0.22, 0.26, 1.48, M.steel, sx, 0.92, 0);
+    for (const sz of [-0.66, 0.66]) B(chasG, 0.24, 0.28, 0.14, M.dark, sx, 1.04, sz);
+  }
+  // Front steer axle + tandem rear drive axles with dual wheels
+  CZ(chasG, 0.075, 0.075, 1.72, M.steel, -2.28, 0.38, 0, 12);
+  mkWheel(chasG, -2.28, 0.38, 0.86, false);
+  mkWheel(chasG, -2.28, 0.38, -0.86, false);
+  for (const ax of [1.65, 2.55]) {
+    CZ(chasG, 0.08, 0.08, 1.74, M.steel, ax, 0.38, 0, 12);
+    mkWheel(chasG, ax, 0.38, 0.82, true);
+    mkWheel(chasG, ax, 0.38, -0.82, true);
+  }
+  B(chasG, 1.85, 0.72, 0.44, M.pick, 2.10, 0.44, 0.92);
+  B(chasG, 0.90, 0.72, 0.38, M.pick, -2.28, 0.44, 0.90);
+
+  // ── 2. FORWARD-CONTROL TANKER CAB (tankerCab) ──
+  const cabG = mkPart("tankerCab");
+  B(cabG, 1.56, 1.54, 1.82, M.white, -2.28, 1.56, 0);
+  B(cabG, 1.58, 0.42, 1.84, M.cabRed, -2.28, 1.02, 0);
+  B(cabG, 0.14, 0.28, 1.86, M.steel, -3.10, 0.56, 0); // front steel bumper
+  B(cabG, 0.08, 0.58, 1.56, M.glass, -3.07, 1.82, 0); // panoramic windshield
+  B(cabG, 0.06, 0.44, 1.16, M.dark, -3.07, 1.14, 0);  // radiator grille
+  for (const lz of [-0.70, 0.70]) B(cabG, 0.06, 0.16, 0.24, M.amber, -3.08, 0.90, lz);
+  for (const sz of [-0.92, 0.92]) {
+    B(cabG, 0.74, 0.48, 0.05, M.glass, -2.44, 1.82, sz);
+    B(cabG, 0.10, 0.34, 0.10, M.dark, -2.92, 1.76, sz * 1.12);
+    B(cabG, 0.48, 0.06, 0.18, M.chrome, -2.30, 0.68, sz * 0.98);
+  }
+  C(cabG, 0.09, 0.11, 0.16, M.amber, -2.28, 2.42, 0, 12); // roof safety beacon
+  B(cabG, 1.72, 1.85, 1.92, M.pick, -2.28, 1.56, 0);
+
+  // ── 3. ELLIPTICAL ALUMINUM TANK BARREL (ellipticalTank) ──
+  const tankG = mkPart("ellipticalTank");
+  // Elliptical cross-section: wide Z (r=1.06), lower Y (r=0.78) centered at x=1.00, y=1.78
+  // Back solid polished aluminum half-shell + front & rear dished end heads
+  const barrelBack = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.0, 1.0, 4.50, 28, 1, false, Math.PI * 0.12, Math.PI * 1.38),
+    M.alu
+  );
+  barrelBack.rotation.z = Math.PI / 2;
+  barrelBack.scale.set(0.76, 1.0, 1.06);
+  barrelBack.position.set(1.00, 1.78, 0);
+  tankG.add(barrelBack);
+  // Semi-transparent cutaway window on near (+Z) side so compartments, baffles & sloshing fuel are clearly visible!
+  const barrelCut = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.004, 1.004, 4.48, 24, 1, true, -Math.PI * 0.38, Math.PI * 0.50),
+    M.aluCut
+  );
+  barrelCut.rotation.z = Math.PI / 2;
+  barrelCut.scale.set(0.76, 1.0, 1.06);
+  barrelCut.position.set(1.00, 1.78, 0);
+  tankG.add(barrelCut);
+  // Front & rear elliptical dished end-caps + circumferential stiffening rings
+  for (const ex of [-1.25, 3.25]) {
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(1.0, 24, 16), M.alu);
+    cap.scale.set(0.24, 0.76, 1.06);
+    cap.position.set(ex, 1.78, 0);
+    tankG.add(cap);
+  }
+  for (const rx of [-1.10, 0.30, 1.70, 3.10]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.01, 0.032, 10, 28), M.chrome);
+    ring.rotation.y = Math.PI / 2;
+    ring.scale.set(1.06, 0.76, 1.0);
+    ring.position.set(rx, 1.78, 0);
+    tankG.add(ring);
+  }
+  // Pick proxy along upper-rear solid shell (leaves cutaway baffle window cleanly clickable!)
+  B(tankG, 1.40, 0.62, 1.80, M.pick, 2.55, 2.18, 0.15);
+
+  // ── 4. INTERNAL BULKHEADS, ANTI-SURGE BAFFLES & SLOSHING LIQUID (baffleCompartments) ──
+  const bafG = mkPart("baffleCompartments");
+  // 2 solid internal compartment bulkheads (x = 0.25 and x = 1.75) dividing 3 fuel bays
+  for (const bx of [0.25, 1.75]) {
+    const bh = new THREE.Mesh(new THREE.CylinderGeometry(0.96, 0.96, 0.05, 24), M.steel);
+    bh.rotation.z = Math.PI / 2; bh.scale.set(0.73, 1.0, 1.02); bh.position.set(bx, 1.78, 0);
+    bafG.add(bh);
+  }
+  // 3 perforated anti-surge baffle plates (with central flow-damping holes) inside each bay
+  for (const bx of [-0.50, 1.00, 2.50]) {
+    const bf = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.24, 8, 22), M.baffle);
+    bf.rotation.y = Math.PI / 2; bf.scale.set(1.02, 0.72, 0.20); bf.position.set(bx, 1.78, 0);
+    bafG.add(bf);
+  }
+  // 3 animated sloshing fuel volume meshes (one per compartment)
+  const fuelMeshes = [];
+  for (const fx of [-0.50, 1.00, 2.50]) {
+    const fg = new THREE.Group(); fg.position.set(fx, 1.08, 0); bafG.add(fg);
+    const fm = B(fg, 1.38, 1.24, 1.72, M.fuel, 0, 0.62, 0);
+    fuelMeshes.push({ fg, fm });
+  }
+  // Cutaway side pick proxy right on the visible middle compartment & baffle!
+  B(bafG, 2.40, 1.08, 0.42, M.pick, 0.55, 1.76, 0.96);
+
+  // ── 5. TOP MANHOLE DOMES & P/V VENTS (topManholes) ──
+  const manG = mkPart("topManholes");
+  // Rollover protection coaming rails along tank crown
+  for (const sz of [-0.36, 0.36]) B(manG, 4.30, 0.16, 0.06, M.alu, 1.00, 2.60, sz);
+  // 3 hinged circular manhole dome covers + pressure/vacuum relief vents
+  for (const mx of [-0.50, 1.00, 2.50]) {
+    C(manG, 0.26, 0.28, 0.14, M.chrome, mx, 2.60, 0, 18);
+    C(manG, 0.07, 0.07, 0.14, M.orange, mx + 0.18, 2.68, 0.12, 10); // P/V vent valve
+    B(manG, 0.14, 0.08, 0.10, M.dark, mx - 0.24, 2.64, 0); // dome hinge
+  }
+  B(manG, 3.60, 0.36, 0.72, M.pick, 1.00, 2.68, 0);
+
+  // ── 6. TOP CATWALK & FOLD-UP SAFETY HANDRAIL (catwalkHandrail) ──
+  const catG = mkPart("catwalkHandrail");
+  // Anti-slip aluminum catwalk along +Z top shoulder + rear access ladder
+  B(catG, 4.34, 0.05, 0.34, M.steel, 1.00, 2.56, 0.56);
+  // Rear climb ladder on tank back
+  for (const lz of [0.36, 0.68]) C(catG, 0.025, 0.025, 1.72, M.chrome, 3.48, 1.72, lz, 8);
+  for (let i = 0; i < 6; i++) CZ(catG, 0.018, 0.018, 0.32, M.chrome, 3.48, 1.02 + i * 0.28, 0.52, 8);
+  // Pneumatic fold-up safety handrail pivoting at y=2.58, z=0.72
+  const railPiv = new THREE.Group(); railPiv.position.set(1.00, 2.58, 0.72); catG.add(railPiv);
+  B(railPiv, 4.26, 0.04, 0.04, M.amber, 0, 0.52, 0);
+  B(railPiv, 4.26, 0.035, 0.035, M.amber, 0, 0.26, 0);
+  for (const px of [-2.05, -0.68, 0.68, 2.05]) C(railPiv, 0.022, 0.022, 0.54, M.amber, px, 0.27, 0, 8);
+  B(catG, 4.20, 0.42, 0.40, M.pick, 1.00, 2.66, 0.76);
+
+  // ── 7. BOTTOM-LOADING API COUPLERS & HOSES (bottomLoadApi) ──
+  const apiG = mkPart("bottomLoadApi");
+  // Curbside bottom-loading manifold box with 3 color-coded API dry-break couplers
+  B(apiG, 1.38, 0.38, 0.28, M.dark, 0.22, 0.64, 0.94);
+  const apiHoses = [];
+  const apiCols = [M.red, M.amber, M.blue];
+  for (let i = 0; i < 3; i++) {
+    const ax = -0.22 + i * 0.44;
+    CZ(apiG, 0.09, 0.09, 0.22, apiCols[i], ax, 0.64, 1.10, 14);
+    const hs = new THREE.Group(); hs.position.set(ax, 0.64, 1.18); apiG.add(hs);
+    CZ(hs, 0.055, 0.055, 0.68, apiCols[i], 0, -0.14, 0.32, 12);
+    apiHoses.push(hs);
+  }
+  B(apiG, 1.48, 0.52, 0.46, M.pick, 0.22, 0.64, 1.12);
+
+  // ── 8. INTERNAL EMERGENCY FOOT VALVES & AIR ACTUATOR (internalFootValves) ──
+  const fvG = mkPart("internalFootValves");
+  const fvStems = [];
+  for (const fx of [-0.50, 1.00, 2.50]) {
+    // Sump bowl & shear-section bottom outlet pipe under each compartment
+    C(fvG, 0.14, 0.12, 0.22, M.chrome, fx, 1.00, 0.10, 14);
+    const stem = C(fvG, 0.09, 0.09, 0.14, M.orange, fx, 1.12, 0.10, 12);
+    fvStems.push(stem);
+    CZ(fvG, 0.05, 0.05, 0.72, M.steel, fx, 0.88, 0.46, 10);
+  }
+  // Pneumatic master emergency valve actuator block on curbside (+Z)
+  B(fvG, 0.42, 0.28, 0.22, M.orange, 1.02, 0.86, 0.94);
+  const fvInd = B(fvG, 0.14, 0.14, 0.10, M.red, 1.02, 0.86, 1.08);
+  B(fvG, 0.62, 0.44, 0.42, M.pick, 1.02, 0.86, 1.02);
+
+  // ── 9. VAPOR RECOVERY LINE & RETURN HOSE (vaporRecovery) ──
+  const vapG = mkPart("vaporRecovery");
+  // Green vapor collection header pipe along top + down rear-side to bottom vapor coupler
+  CX(vapG, 0.045, 0.045, 3.60, M.green, 1.00, 2.62, -0.22, 12);
+  C(vapG, 0.045, 0.045, 1.96, M.green, -1.04, 1.64, 0.96, 12);
+  CZ(vapG, 0.085, 0.085, 0.24, M.green, -1.04, 0.66, 1.08, 12);
+  const vapHose = new THREE.Group(); vapHose.position.set(-1.04, 0.66, 1.18); vapG.add(vapHose);
+  CZ(vapHose, 0.05, 0.05, 0.64, M.green, 0, -0.14, 0.30, 12);
+  B(vapG, 0.42, 1.98, 0.40, M.pick, -1.04, 1.62, 1.04);
+
+  // ── 10. STATIC GROUNDING CABLE REEL & CLAMP (groundingReel) ──
+  const gndG = mkPart("groundingReel");
+  // Yellow spring-rewind grounding reel mounted behind cab on +Z chassis rail
+  CZ(gndG, 0.18, 0.18, 0.12, M.amber, -1.42, 0.62, 0.96, 16);
+  CZ(gndG, 0.10, 0.10, 0.14, M.dark, -1.42, 0.62, 0.96, 12);
+  // Extending static grounding wire + alligator clamp clipping to roadside post
+  const gndWire = new THREE.Group(); gndWire.position.set(-1.42, 0.62, 1.02); gndG.add(gndWire);
+  CZ(gndWire, 0.018, 0.018, 0.64, M.green, 0.18, -0.12, 0.28, 8);
+  const gndClamp = B(gndWire, 0.12, 0.08, 0.14, M.amber, 0.36, -0.24, 0.56);
+  B(gndG, 0.48, 0.48, 0.42, M.pick, -1.42, 0.62, 1.02);
+
+  // ── 11. REAR PTO TRANSFER PUMP, METER & HOSE REEL CABINET (ptoPumpCabinet) ──
+  const ptoG = mkPart("ptoPumpCabinet");
+  // Rear steel cabinet housing under tank tail (x = 3.30..3.90)
+  B(ptoG, 0.66, 0.88, 1.54, M.steel, 3.58, 1.04, 0);
+  B(ptoG, 0.06, 0.72, 1.36, M.dark, 3.90, 1.04, 0); // recessed cabinet interior
+  // PTO rotary transfer pump + spinning impeller indicator + digital flow meter
+  const pumpRotor = CX(ptoG, 0.14, 0.14, 0.18, M.blue, 3.84, 0.86, -0.34, 14);
+  B(ptoG, 0.14, 0.22, 0.28, M.white, 3.86, 1.24, -0.32); // flow meter display
+  B(ptoG, 0.16, 0.10, 0.22, M.green, 3.87, 1.24, -0.32);
+  // Red delivery hose reel + unreeling delivery hose
+  const hoseReel = CX(ptoG, 0.24, 0.24, 0.20, M.red, 3.82, 1.02, 0.30, 18);
+  const delivHose = new THREE.Group(); delivHose.position.set(3.92, 0.90, 0.30); ptoG.add(delivHose);
+  CX(delivHose, 0.045, 0.045, 0.85, M.red, 0.42, -0.22, 0.18, 10);
+  B(ptoG, 0.82, 0.96, 1.66, M.pick, 3.64, 1.04, 0);
+
+  // ── 12. HAZARD PLACARDS, FIRE EXTINGUISHER BOXES & UNDERRIDE GUARD (safetyPlacards) ──
+  const safG = mkPart("safetyPlacards");
+  // Diamond red/orange UN 1203 FLAMMABLE hazard placards on rear & sides
+  const mkPlacard = (x, y, z, rotY = 0) => {
+    const pg = new THREE.Group(); pg.position.set(x, y, z); pg.rotation.y = rotY; safG.add(pg);
+    const d = B(pg, 0.04, 0.36, 0.36, M.red, 0, 0, 0); d.rotation.x = Math.PI / 4;
+    const w = B(pg, 0.05, 0.14, 0.34, M.white, 0.01, 0, 0);
+    return pg;
+  };
+  mkPlacard(3.52, 1.88, 0, 0);                 // rear diamond placard
+  mkPlacard(3.02, 1.26, 1.06, Math.PI / 2);    // curbside rear diamond placard
+  mkPlacard(3.02, 1.26, -1.06, -Math.PI / 2);  // streetside diamond placard
+  // Twin red fire extinguisher boxes mounted behind tandem wheels on +Z/-Z
+  for (const sz of [-0.94, 0.94]) B(safG, 0.28, 0.56, 0.24, M.red, 3.12, 0.72, sz);
+  // Heavy rear steel underride bumper guard
+  B(safG, 0.16, 0.18, 1.84, M.amber, 4.00, 0.44, 0);
+  for (const sz of [-0.66, 0.66]) B(safG, 0.12, 0.34, 0.12, M.dark, 3.92, 0.58, sz);
+  B(safG, 0.66, 0.88, 0.48, M.pick, 3.12, 0.96, 1.04);
+  B(safG, 0.36, 0.44, 1.90, M.pick, 4.00, 0.46, 0);
+
+  // Register meshes for picking
+  for (const [id, entry] of Object.entries(K.parts)) {
+    entry.obj.traverse((o) => {
+      if (o.isMesh) { o.userData.part = id; o.userData.partId = id; entry.meshes.push(o); }
+    });
+  }
+
+  // Auto-sized non-clipping 3D step labels
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · PARK & CLIP STATIC GROUND CABLE", "#16a34a", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "2 · CONNECT API & VAPOR RECOVERY HOSES", "#0284c7", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "3 · OPEN FOOT VALVES & FILL BOTTOM-UP", "#d97706", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "4 · DRIVE — BAFFLES DAMP LIQUID SURGE", "#7c3aed", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "5 · PTO PUMP & METER DISCHARGE", "#ea580c", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "6 · CLOSE VALVES & REEL IN ALL LINES", "#475569", 0.0, 0.68, 0, 0.24),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makeTankerTruckHud();
+
+  const CAMS = [
+    [[0.02, 0.12, 0], 0.64, [-0.32, 0.28, 1.0]],
+    [[0.02, 0.12, 0], 0.64, [-0.22, 0.28, 1.0]],
+    [[0.04, 0.13, 0], 0.66, [0.16, 0.26, 1.0]],
+    [[0.04, 0.13, 0], 0.66, [0.28, 0.28, 1.0]],
+    [[0.08, 0.12, 0], 0.66, [0.58, 0.28, 1.0]],
+    [[0.06, 0.12, 0], 0.66, [0.46, 0.28, 1.0]],
+  ];
+  const MCAMS = [
+    [[0.02, 0.20, 0], 0.54, [-0.30, 0.30, 1.0]],
+    [[0.02, 0.20, 0], 0.54, [-0.20, 0.30, 1.0]],
+    [[0.04, 0.21, 0], 0.56, [0.16, 0.28, 1.0]],
+    [[0.04, 0.21, 0], 0.56, [0.26, 0.30, 1.0]],
+    [[0.08, 0.20, 0], 0.56, [0.56, 0.30, 1.0]],
+    [[0.06, 0.20, 0], 0.56, [0.44, 0.30, 1.0]],
+  ];
+
+  return {
+    K, deskLift: 0.14, deskZoom: 1.56, mobZoom: 1.24, stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.10 : 1.96),
+    closeup: "bottomLoadApi", closeDir: [0.22, 0.28, 0.96], steps: TANK_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      tankerCab:          [-1.25, 0.20, 0],
+      tankerChassis:      [0, -0.32, 0],
+      ellipticalTank:     [0, 0.45, -0.55],
+      baffleCompartments: [0, 0.38, 0.45],
+      topManholes:        [0, 0.95, 0],
+      catwalkHandrail:    [0, 0.92, 0.65],
+      bottomLoadApi:      [-0.10, -0.15, 0.95],
+      internalFootValves: [0.15, -0.05, 0.72],
+      vaporRecovery:      [-0.55, 0.38, 0.85],
+      groundingReel:      [-0.75, -0.22, 0.92],
+      ptoPumpCabinet:     [1.15, 0.08, 0],
+      safetyPlacards:     [0.95, -0.22, 0.68],
+    },
+    animate(t) {
+      const p = ((t % TANK_T) + TANK_T) % TANK_T;
+      const S = tankState(p);
+
+      // Step 1: Static grounding cable & clamp extend to roadside post + top safety handrail folds up
+      gndWire.visible = S.grounded > 0.04;
+      gndWire.scale.setScalar(Math.max(0.1, S.grounded));
+      railPiv.rotation.x = -(1 - S.railUp) * 1.48;
+
+      // Step 2: Bottom-loading API hoses & vapor recovery hose connect
+      for (const hs of apiHoses) { hs.visible = S.apiConn > 0.05; hs.scale.z = Math.max(0.1, S.apiConn); }
+      vapHose.visible = S.vapConn > 0.05;
+      vapHose.scale.z = Math.max(0.1, S.vapConn);
+      M.green.emissiveIntensity = S.vaporFlow > 0.3 ? (0.35 + 0.35 * Math.sin(p * 8)) : 0.0;
+
+      // Step 3 & 5: Internal foot valves lift open; fuel levels rise/drop & slosh in Step 4
+      for (const stMesh of fvStems) stMesh.position.y = 1.12 + S.valveOpen * 0.14;
+      fvInd.material = S.valveOpen > 0.5 ? M.green : M.red;
+      M.orange.emissiveIntensity = S.valveOpen > 0.5 ? 0.30 : 0.0;
+      const sloshRad = (S.sloshDeg * Math.PI) / 180;
+      for (let i = 0; i < fuelMeshes.length; i++) {
+        const { fg, fm } = fuelMeshes[i];
+        fm.scale.y = Math.max(0.08, S.fillFrac);
+        fm.position.y = 0.62 * fm.scale.y;
+        fg.rotation.z = sloshRad * (i === 1 ? 0.75 : 1.0);
+      }
+
+      // Step 4: Driving wheels spin & road stripes scroll
+      const driveDist = S.ph === 3 ? (p - 18) * 1.9 : 0;
+      for (const w of wheels) w.rotation.z = driveDist * 1.6;
+      for (let i = 0; i < stripes.length; i++) {
+        const base = 0.25 + (Math.floor(i / 2) - 4) * 1.12;
+        let sx = base + (driveDist * 1.8) % 10.08;
+        if (sx > 5.05) sx -= 10.08;
+        stripes[i].position.x = sx;
+      }
+
+      // Step 5 & 6: Rear PTO pump spins & delivery hose unreels / reels back in
+      delivHose.visible = S.hoseOut > 0.05;
+      delivHose.scale.x = Math.max(0.1, S.hoseOut);
+      if (S.pumpOn > 0.5) {
+        pumpRotor.rotation.x = p * 12;
+        hoseReel.rotation.x = S.hoseOut * 4;
+      }
+
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 32);
       {
         const cam = LABEL_CAM.cam, l = LABELS[S.ph];
         if (cam && l) {

@@ -14833,5 +14833,80 @@
   "file": "binder-ex2.mp3",
   "text": "Inspect every chain binder after the first ten kilometers of heavy haulage.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "elliptical-word.mp3",
+  "text": "elliptical",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "elliptical-ex1.mp3",
+  "text": "An elliptical aluminum tank sits lower on the chassis than a round drum, reducing rollover risk on highway ramps.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "elliptical-ex2.mp3",
+  "text": "Planets orbit the sun along elliptical paths.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "sloshing-word.mp3",
+  "text": "sloshing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sloshing-ex1.mp3",
+  "text": "Perforated anti-surge baffles break up violent fuel sloshing whenever the tanker brakes hard.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "sloshing-ex2.mp3",
+  "text": "Carry the bucket slowly to keep the water from sloshing over the rim.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "electrostatic-word.mp3",
+  "text": "electrostatic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "electrostatic-ex1.mp3",
+  "text": "Clipping the grounding clamp onto the depot post drains electrostatic charge safely to earth before loading begins.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "electrostatic-ex2.mp3",
+  "text": "Anti-static wristbands prevent electrostatic discharge from damaging circuit boards.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "flammable-word.mp3",
+  "text": "flammable",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flammable-ex1.mp3",
+  "text": "Closed-loop vapor recovery keeps flammable gasoline fumes sealed inside the depot tank during bottom loading.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flammable-ex2.mp3",
+  "text": "Store all flammable solvents inside a ventilated steel cabinet.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "placard-word.mp3",
+  "text": "placard",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "placard-ex1.mp3",
+  "text": "Red diamond UN 1203 hazard placards warn emergency responders that the tanker carries flammable motor fuel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "placard-ex2.mp3",
+  "text": "Every chemical transport truck must display legible placards on all four sides.",
+  "voice": "en-US-GuyNeural"
  }
 ]
