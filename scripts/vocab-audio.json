@@ -15508,5 +15508,80 @@
   "file": "propane-ex2.mp3",
   "text": "Always turn off the main propane cylinder valve before driving the motorhome onto the highway.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tiller-word.mp3",
+  "text": "tiller",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tiller-ex1.mp3",
+  "text": "Tilting the spring-return tiller down into the operating zone releases the electric pallet truck's parking brake.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tiller-ex2.mp3",
+  "text": "An ergonomic tiller head lets warehouse operators steer and adjust speed with either thumb.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "contactor-word.mp3",
+  "text": "contactor",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "contactor-ex1.mp3",
+  "text": "When the operator turns the key switch, the main contactor clicks shut and energizes the AC inverter.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "contactor-ex2.mp3",
+  "text": "Pressing the red emergency-stop button immediately opens the contactor to cut all traction power.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "regenerative-word.mp3",
+  "text": "regenerative",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "regenerative-ex1.mp3",
+  "text": "Releasing the butterfly throttle activates regenerative braking that slows the pallet truck smoothly down warehouse ramps.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "regenerative-ex2.mp3",
+  "text": "Regenerative braking extends shift runtime and minimizes wear on the mechanical parking brake.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "electromagnetic-word.mp3",
+  "text": "electromagnetic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "electromagnetic-ex1.mp3",
+  "text": "A spring-applied electromagnetic brake automatically locks the drive wheel whenever power is removed.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "electromagnetic-ex2.mp3",
+  "text": "Energizing the electromagnetic coil pulls the friction disc open so the AC drive motor can spin freely.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "ergonomic-word.mp3",
+  "text": "ergonomic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ergonomic-ex1.mp3",
+  "text": "The stand-on pallet truck pairs an ergonomic tiller grip with a cushioned platform for eight-hour warehouse shifts.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "ergonomic-ex2.mp3",
+  "text": "Ergonomic switch placement allows operators to lift forks and sound the horn without releasing the handle.",
+  "voice": "en-US-GuyNeural"
  }
 ]

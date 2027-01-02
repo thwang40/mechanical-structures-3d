@@ -7818,6 +7818,7 @@ export const HUD_REGISTRY = {
   postalTruck: makePostalTruckHud,
   tourCoach: makeTourCoachHud,
   camperVan: makeCamperVanHud,
+  electricPalletTruck: makeElectricPalletTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -13906,3 +13907,147 @@ function paintCamperVan(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintCamperVan.cols = [0.36, 0.38, 0.26];
 export const makeCamperVanHud = () => makeHud("camperVan", "camper-hud", "🚐", "Hide / show diagram", paintCamperVan);
+
+// ── v118: Electric Pallet Truck (電動搬運車 — electricPalletTruck) ──
+export const PALLET_T = 24;
+export const PALLET_STEPS = [[0, 4], [4, 8], [8, 12], [12, 16], [16, 20], [20, 24]];
+const PALLET_COLS = ["#2563eb", "#0d9488", "#ea580c", "#16a34a", "#dc2626", "#7c3aed"];
+const _ep = (v) => Math.max(0, Math.min(1, v));
+const _epS = (x) => { const c = _ep(x); return c * c * (3 - 2 * c); };
+export function palletState(t) {
+  const p = ((t % PALLET_T) + PALLET_T) % PALLET_T;
+  const st = Math.min(5, Math.floor(p / 4));
+  const u = (p - st * 4) / 4;
+  let power = 0, tiller = 0, brakeOff = 0, enter = 0, lift = 0, drive = 0, steer = 0, regen = 0, belly = 0, charge = 0;
+  if (st === 0) {
+    power = _epS(u / 0.45);
+  } else if (st === 1) {
+    power = 1;
+    tiller = _epS(u / 0.35);
+    brakeOff = _epS((u - 0.12) / 0.25);
+    enter = _epS((u - 0.30) / 0.65);
+    drive = enter > 0.02 && enter < 0.98 ? 0.55 : 0;
+  } else if (st === 2) {
+    power = 1; tiller = 1; brakeOff = 1; enter = 1;
+    lift = _epS(u / 0.72);
+  } else if (st === 3) {
+    power = 1; tiller = 1; brakeOff = 1; enter = 1; lift = 1;
+    drive = _epS(u / 0.25) * (1 - 0.35 * _epS((u - 0.68) / 0.30));
+    steer = Math.sin(u * Math.PI * 2) * 0.42;
+    regen = _epS((u - 0.58) / 0.25);
+  } else if (st === 4) {
+    power = 1; tiller = 1; brakeOff = 1; enter = 1; lift = 1;
+    belly = _epS((u - 0.25) / 0.18) * (1 - _epS((u - 0.82) / 0.18));
+    drive = belly > 0.2 ? 0.5 : -0.35;
+  } else {
+    power = 1 - _epS((u - 0.55) / 0.25);
+    lift = 1 - _epS(u / 0.32);
+    enter = 1 - _epS((u - 0.28) / 0.25);
+    tiller = 1 - _epS((u - 0.45) / 0.22);
+    brakeOff = tiller > 0.25 ? 1 : 0;
+    charge = _epS((u - 0.62) / 0.30);
+  }
+  return { p, st, u, power, tiller, brakeOff, enter, lift, drive, steer, regen, belly, charge };
+}
+
+function paintElectricPalletTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const s = palletState(tc);
+  const accent = PALLET_COLS[s.st];
+  const fs = small ? 9.5 : 10.5, fs2 = small ? 8.2 : 9.2;
+  const T = {
+    en: { h: ["Pallet Truck & Forks", "Drive & Lift Systems", "Active Stage"],
+      lbl: ["Controller", "EM Brake", "Hyd Lift", "Regen", "Safety"],
+      st: ["KEY ON PWR", "ENTER LOAD", "HYD LIFT", "STEER REGEN", "BELLY STOP", "LOWER CHG"] },
+    "zh-TW": { h: ["電動搬運車與牙叉", "驅動與油壓系統", "目前步驟"],
+      lbl: ["控制器", "電磁煞車", "油壓舉升", "動能回充", "防撞安全"],
+      st: ["開電啟動", "下壓進叉", "油壓舉升", "轉向回充", "防撞反轉", "降叉充電"] },
+    id: { h: ["Truk Palet & Garpu", "Sistem Penggerak", "Tahap Aktif"],
+      lbl: ["Kontroler", "Rem EM", "Angkat Hyd", "Regen", "Pengaman"],
+      st: ["NYALA DAYA", "MASUK PALET", "ANGKAT HYD", "BELOK REGEN", "TOMBOL PERUT", "TURUN CAS"] },
+    ja: { h: ["電動パレットとフォーク", "駆動・油圧系統", "現在の工程"],
+      lbl: ["コントローラ", "電磁ブレーキ", "油圧リフト", "回生制動", "安全反転"],
+      st: ["電源オン", "パレット進入", "油圧上昇", "走行・回生", "ベリー安全", "下降・充電"] },
+    fr: { h: ["Transpalette & Fourches", "Systèmes Traction", "Étape Active"],
+      lbl: ["Variateur", "Frein EM", "Levage", "Régén.", "Sécurité"],
+      st: ["MISE SOUS", "ENTRÉE", "LEVAGE HYD", "ROULAGE", "ANTI-ÉCRAS.", "CHARGE"] },
+  }[lg] || {
+    h: ["Pallet Truck & Forks", "Drive & Lift Systems", "Active Stage"],
+    lbl: ["Controller", "EM Brake", "Hyd Lift", "Regen", "Safety"],
+    st: ["KEY ON PWR", "ENTER LOAD", "HYD LIFT", "STEER REGEN", "BELLY STOP", "LOWER CHG"]
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  frame(0, s.st === 1 || s.st === 2 || s.st === 4, T.h[0], fs);
+  frame(1, s.st === 0 || s.st === 3 || s.st === 5, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Side-profile stand-on electric pallet truck + forks + pallet load
+  {
+    const [a, b] = cols[0], sx = a + 8, sw = b - a - 16, gy = H - 18;
+    const status = s.belly > 0.3 ? "BELLY REV!" : (s.charge > 0.4 ? "CHARGING" : (s.regen > 0.3 ? "REGEN ON" : (s.lift > 0.5 ? "FORKS UP" : "READY")));
+    fit(status, sx, small ? 28 : 31, sw * 0.56, fs2, true, "left", s.belly > 0.3 ? "#dc2626" : accent);
+    fit(s.charge > 0.4 ? "24V CHG" : (s.power > 0.3 ? "BDI 88%" : "KEY OFF"), sx + sw, small ? 28 : 31, sw * 0.42, fs2, true, "right", s.charge > 0.4 ? "#7c3aed" : C.mute);
+
+    g.strokeStyle = "rgba(100,116,139,0.32)"; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(sx, gy); g.lineTo(sx + sw, gy); g.stroke();
+
+    const ux = sx + sw * 0.24, uw = sw * 0.22, uh = small ? 22 : 26, uy = gy - uh - 4;
+    const fx = ux + uw, fw = sw * 0.46, fy = gy - 6 - s.lift * 7;
+    // Stand-on platform behind drive unit
+    g.fillStyle = "#334155"; g.fillRect(ux - 14, gy - 6, 14, 3);
+    // Orange power unit housing
+    g.fillStyle = "#ea580c"; g.strokeStyle = "#9a3412"; g.lineWidth = 1.1;
+    g.fillRect(ux, uy, uw, uh); g.strokeRect(ux, uy, uw, uh);
+    // Tiller arm tilting
+    g.strokeStyle = "#1e293b"; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(ux + 4, uy + 6); g.lineTo(ux - 8 - s.tiller * 8, uy - 10 + s.tiller * 8); g.stroke();
+    // Forks + load rollers + wooden pallet + box
+    g.fillStyle = "#475569"; g.fillRect(fx, fy, fw, 4);
+    g.fillStyle = "#b45309"; g.fillRect(fx + 6, fy - 5, fw - 10, 5);
+    g.fillStyle = "#d97706"; g.fillRect(fx + 10, fy - 18, fw - 18, 13);
+    // Wheels
+    g.fillStyle = "#0f172a";
+    g.beginPath(); g.arc(ux + uw * 0.45, gy - 4, 4.5, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(fx + fw - 8, gy - 3, 3.0, 0, Math.PI * 2); g.fill();
+    fit("24V ELECTRIC PALLET TRUCK", sx + sw * 0.5, H - 7, sw, fs2 - 0.5, true, "center", "#ea580c");
+  }
+
+  // Col 1: Drive & Lift telemetry bars (exact postalTruck spacing)
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, yStart = small ? 26 : 30, rowH = small ? 13.5 : 15;
+    const rows = [
+      [T.lbl[0], s.power,    s.power > 0.5 ? "MOSFET" : "OFF", "#2563eb"],
+      [T.lbl[1], s.brakeOff, s.brakeOff > 0.5 ? "OPEN" : "LOCK", "#0d9488"],
+      [T.lbl[2], s.lift,     s.lift > 0.7 ? "RAISED" : (s.lift > 0.1 ? "LIFT" : "LOW"), "#ea580c"],
+      [T.lbl[3], s.regen,    s.regen > 0.3 ? "CHARGE" : "STBY", "#16a34a"],
+      [T.lbl[4], s.belly,    s.belly > 0.3 ? "REV!" : "SAFE", "#dc2626"],
+    ];
+    rows.forEach(([lbl, frac, val, col], i) => {
+      const ry = yStart + i * rowH;
+      fit(lbl, x0, ry + 5, w * 0.34, fs2 - 0.4, false, "left", C.mute);
+      const bx = x0 + w * 0.35, bw = w * 0.38;
+      g.fillStyle = "rgba(100,116,139,0.20)"; g.fillRect(bx, ry, bw, 5);
+      g.fillStyle = col; g.fillRect(bx, ry, bw * _ep(frac), 5);
+      fit(val, x0 + w, ry + 5, 44, fs2 - 0.5, true, "right", frac > 0.2 ? col : C.mute);
+    });
+    fit(s.charge > 0.4 ? "ANDERSON: CHG" : "AC TRACTION", x0, H - 7, w * 0.54, fs2 - 0.5, true, "left", s.charge > 0.4 ? "#7c3aed" : C.mute);
+    fit("NO MAST · LOW", x0 + w, H - 7, w * 0.44, fs2 - 0.5, true, "right", C.mute);
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots (exact postalTruck geometry)
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[s.st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === s.st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintElectricPalletTruck.cols = [0.36, 0.38, 0.26];
+export const makeElectricPalletTruckHud = () => makeHud("electricPalletTruck", "pallet-hud", "🔋", "Hide / show diagram", paintElectricPalletTruck);

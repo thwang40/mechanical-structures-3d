@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState, makeLedSignPoliceCarHud, LEDPOL_STEPS, ledpolState, makePostalTruckHud, POSTAL_STEPS, postalState, COACH_T, COACH_STEPS, coachState, makeTourCoachHud, CAMPER_T, CAMPER_STEPS, camperState, makeCamperVanHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState, makeLedSignPoliceCarHud, LEDPOL_STEPS, ledpolState, makePostalTruckHud, POSTAL_STEPS, postalState, COACH_T, COACH_STEPS, coachState, makeTourCoachHud, CAMPER_T, CAMPER_STEPS, camperState, makeCamperVanHud, PALLET_T, PALLET_STEPS, palletState, makeElectricPalletTruckHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -15409,6 +15409,309 @@ export function buildCamperVan() {
       if (s.drive > 0.02) {
         wheels.forEach((w) => { w.rotation.z += s.drive * 0.24; });
       }
+
+      fadeLb40(LABELS, s.st);
+      fitLabels40(LABELS, s.st, 32);
+      hud.draw(t);
+    },
+  };
+}
+
+// ── v118: Electric Pallet Truck (電動搬運車 — electricPalletTruck) ──
+export function buildElectricPalletTruck() {
+  const K = new Kit();
+  const RG = K.root;
+  const mkPart = (id, par = RG) => {
+    const gr = new THREE.Group();
+    par.add(gr);
+    K.parts[id] = { obj: gr, meshes: [] };
+    return gr;
+  };
+  const B = (g, w, h, d, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o;
+  };
+  const C = (g, rt, rb, h, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, seg = 16) => {
+    const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
+    o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o;
+  };
+
+  const M = {
+    orange:  new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.32, metalness: 0.24 }),
+    charc:   new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.48, metalness: 0.56 }),
+    steel:   new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.68 }),
+    alum:    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.30, metalness: 0.72 }),
+    poly:    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.52, metalness: 0.14 }), // polyurethane drive/load wheels
+    motor:   new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.42, metalness: 0.58 }),
+    brake:   new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.38, metalness: 0.50, emissive: 0xef4444, emissiveIntensity: 0.15 }),
+    batt:    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.36, metalness: 0.28, emissive: 0x3b82f6, emissiveIntensity: 0.10 }),
+    ander:   new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.36, metalness: 0.20, emissive: 0xef4444, emissiveIntensity: 0.10 }),
+    mosfet:  new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.30, metalness: 0.70, emissive: 0x22c55e, emissiveIntensity: 0.08 }),
+    copper:  new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.80 }),
+    oil:     new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.24, metalness: 0.10, transparent: true, opacity: 0.78 }),
+    rod:     new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.30, metalness: 0.62 }),
+    belly:   new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.30, metalness: 0.18, emissive: 0xdc2626, emissiveIntensity: 0.20 }),
+    bdi:     new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.25, metalness: 0.10, emissive: 0x4ade80, emissiveIntensity: 0.20 }),
+    wood:    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.76, metalness: 0.04 }),
+    carton:  new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.70, metalness: 0.05 }),
+    strap:   new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.55, metalness: 0.10 }),
+    floor:   new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.84, metalness: 0.06 }),
+    lane:    new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.60 }),
+    pick:    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  // Warehouse concrete floor slab with yellow safety aisle lines
+  const flrG = new THREE.Group(); RG.add(flrG);
+  B(flrG, 1.06, 0.014, 0.54, M.floor, 0, -0.048, 0);
+  B(flrG, 1.02, 0.004, 0.014, M.lane, 0, -0.040,  0.22);
+  B(flrG, 1.02, 0.004, 0.014, M.lane, 0, -0.040, -0.22);
+
+  // Scaled rig (operator platform at -X, power unit center-left, twin forks extend toward +X!)
+  const rig = new THREE.Group();
+  rig.scale.setScalar(0.145);
+  rig.position.set(-0.02, -0.04, 0);
+  RG.add(rig);
+
+  // Moving truck root (slides forward into pallet during Step 2 & pulls back in Step 6)
+  const truckRoot = new THREE.Group();
+  rig.add(truckRoot);
+
+  // ── 1. steelChassisHousing (Welded Steel Chassis & Cutaway Drive-Unit Housing) ──
+  const chasG = mkPart("steelChassisHousing", truckRoot);
+  // Lower heavy steel skirt & rear bumper
+  B(chasG, 1.48, 0.36, 1.38, M.charc,  -1.16, 0.30,  0);
+  // Rear & far-side (-Z) safety-orange power-unit hood (curbside +Z open cutaway!)
+  B(chasG, 1.42, 0.94, 0.09, M.orange, -1.16, 0.92, -0.68);
+  B(chasG, 0.12, 0.96, 1.40, M.orange, -1.86, 0.92,  0);
+  B(chasG, 0.14, 1.04, 1.38, M.orange, -0.44, 0.96,  0); // fork-side steel bulkhead / backrest
+  // Top deck surround
+  B(chasG, 1.42, 0.08, 0.56, M.orange, -1.16, 1.40, -0.42);
+  B(chasG, 1.18, 0.68, 0.58, M.pick,   -1.82, 0.92,  0.22);
+
+  // ── 2. acDriveMotorBrake (Vertical AC Drive Motor, Gearbox, Steered PU Wheel & EM Brake) ──
+  const drvG = mkPart("acDriveMotorBrake", truckRoot);
+  const steerCol = new THREE.Group(); steerCol.position.set(-1.46, 0.56, 0); drvG.add(steerCol);
+  // Vertical AC drive motor
+  C(steerCol, 0.22, 0.22, 0.50, M.motor, 0, 0.32, 0, 0, 0, 0, 18);
+  // Top-mounted spring-applied electromagnetic brake
+  C(steerCol, 0.18, 0.18, 0.14, M.brake, 0, 0.64, 0, 0, 0, 0, 16);
+  // Reduction gearbox housing
+  B(steerCol, 0.32, 0.24, 0.28, M.alum,  0, -0.02, 0);
+  // Steered polyurethane drive wheel
+  const driveWheel = new THREE.Group(); driveWheel.position.set(0, -0.26, 0); steerCol.add(driveWheel);
+  C(driveWheel, 0.28, 0.28, 0.18, M.poly,  0, 0, 0, Math.PI / 2, 0, 0, 20);
+  C(driveWheel, 0.14, 0.14, 0.20, M.steel, 0, 0, 0, Math.PI / 2, 0, 0, 14);
+  B(drvG, 0.72, 0.92, 0.72, M.pick, -1.46, 0.68, 0.36);
+
+  // ── 3. casterStabilizers (Twin Spring-Loaded Swivel Caster Stabilizer Wheels) ──
+  const casG = mkPart("casterStabilizers", truckRoot);
+  for (const sz of [0.54, -0.54]) {
+    C(casG, 0.08, 0.08, 0.20, M.steel, -1.48, 0.30, sz); // spring strut
+    B(casG, 0.16, 0.10, 0.12, M.alum,  -1.48, 0.18, sz); // swivel fork
+    C(casG, 0.12, 0.12, 0.09, M.poly,  -1.48, 0.12, sz, Math.PI / 2, 0, 0, 14);
+  }
+  B(casG, 0.56, 0.44, 0.52, M.pick, -1.48, 0.22, 0.76);
+
+  // ── 4. tillerControlHead (Spring-Return Tiller Arm, Throttle, Belly-Reverse Button & Horn) ──
+  const tilG = mkPart("tillerControlHead", truckRoot);
+  const tilPivot = new THREE.Group(); tilPivot.position.set(-1.52, 1.38, 0); tilG.add(tilPivot);
+  // Tiller tubular shaft
+  C(tilPivot, 0.055, 0.065, 1.18, M.charc, 0, 0.58, 0, 0, 0, 0.14);
+  // Ergonomic butterfly control head
+  const headG = new THREE.Group(); headG.position.set(-0.16, 1.16, 0); tilPivot.add(headG);
+  B(headG, 0.22, 0.18, 0.66, M.charc, 0, 0, 0);
+  // Twin butterfly thumb throttles + lift/lower rockers
+  C(headG, 0.06, 0.06, 0.14, M.orange, 0.02, 0.08,  0.18, Math.PI / 2, 0, 0);
+  C(headG, 0.06, 0.06, 0.14, M.orange, 0.02, 0.08, -0.18, Math.PI / 2, 0, 0);
+  // Red belly-reverse safety switch facing operator (-X)!
+  const bellyBtn = B(headG, 0.10, 0.16, 0.22, M.belly, -0.14, 0.02, 0);
+  B(tilG, 0.78, 1.24, 0.86, M.pick, -1.78, 2.24, 0.08);
+
+  // ── 5. tractionBatteryCharger (Traction Battery Box, Anderson Connector & Onboard Charger) ──
+  const batG = mkPart("tractionBatteryCharger", truckRoot);
+  B(batG, 0.72, 0.74, 1.06, M.batt,  -0.86, 0.88, -0.04); // 24V/48V battery pack
+  B(batG, 0.66, 0.08, 0.96, M.charc, -0.86, 1.28, -0.04); // cell bus cover
+  // Red Anderson quick-disconnect plug
+  B(batG, 0.14, 0.10, 0.18, M.ander, -0.86, 1.36,  0.34);
+  // Onboard charger cable (appears & connects during Step 6)
+  const chgPlug = new THREE.Group(); chgPlug.position.set(-0.86, 1.48, 0.66); batG.add(chgPlug);
+  B(chgPlug, 0.24, 0.16, 0.22, M.charc, 0, 0, 0);
+  B(chgPlug, 0.12, 0.08, 0.26, M.ander, 0, -0.06, -0.20);
+  B(batG, 0.86, 0.88, 0.92, M.pick, -0.86, 0.96, 0.44);
+
+  // ── 6. mosfetControllerContactor (MOSFET AC Inverter Controller & Main Contactor) ──
+  const ctlG = mkPart("mosfetControllerContactor", truckRoot);
+  B(ctlG, 0.36, 0.42, 0.24, M.mosfet, -1.36, 1.04, 0.48); // finned MOSFET inverter
+  for (let i = 0; i < 4; i++) B(ctlG, 0.34, 0.03, 0.04, M.alum, -1.36, 0.90 + i * 0.09, 0.61);
+  // Heavy-duty main contactor & copper busbars
+  C(ctlG, 0.08, 0.08, 0.20, M.charc,  -1.08, 1.04, 0.56);
+  B(ctlG, 0.28, 0.04, 0.04, M.copper, -1.20, 1.14, 0.56);
+  B(ctlG, 0.64, 0.56, 0.52, M.pick,   -1.26, 1.06, 0.68);
+
+  // ── 7. hydraulicLiftPump (Hydraulic Pump Motor, Oil Reservoir & Vertical Lift Cylinder) ──
+  const hydG = mkPart("hydraulicLiftPump", truckRoot);
+  C(hydG, 0.13, 0.13, 0.34, M.steel, -0.62, 0.72,  0.46); // pump motor
+  C(hydG, 0.12, 0.12, 0.28, M.oil,   -0.62, 1.04,  0.46); // translucent oil reservoir
+  // Vertical single-acting hydraulic lift cylinder
+  C(hydG, 0.11, 0.11, 0.64, M.charc, -0.44, 0.84,  0.00);
+  const cylRod = C(hydG, 0.065, 0.065, 0.54, M.alum, -0.44, 1.14, 0.00);
+  B(hydG, 0.66, 0.76, 0.68, M.pick,  -0.56, 0.88,  0.64);
+
+  // ── 8. forkLiftLinkage (Bellcranks, Torsion Bar & Internal Fork Push Rods) ──
+  const lnkG = mkPart("forkLiftLinkage", truckRoot);
+  // Rear torsion bar & bellcrank arms driven by lift cylinder
+  C(lnkG, 0.06, 0.06, 1.12, M.rod, -0.32, 0.42, 0, Math.PI / 2, 0, 0);
+  const pushRods = [];
+  for (const fz of [0.38, -0.38]) {
+    B(lnkG, 0.26, 0.10, 0.08, M.rod, -0.26, 0.46, fz); // bellcrank
+    const pr = B(lnkG, 1.88, 0.055, 0.055, M.rod, 0.72, 0.16, fz); // push rod through fork channel
+    pushRods.push(pr);
+  }
+  B(lnkG, 1.24, 0.42, 0.52, M.pick, 0.48, 0.24, 0.54);
+
+  // ── 9. twinForksRollers (Twin Low-Lift Forks, Pivoting Load-Roller Bogies & Entry Rollers) ──
+  const frkG = mkPart("twinForksRollers", truckRoot);
+  const forkLiftGrp = new THREE.Group(); frkG.add(forkLiftGrp);
+  const bogies = [];
+  for (const fz of [0.38, -0.38]) {
+    // Low-profile tapered steel fork blade
+    B(forkLiftGrp, 2.38, 0.12, 0.30, M.orange, 0.82, 0.18, fz);
+    B(forkLiftGrp, 0.26, 0.08, 0.28, M.orange, 2.10, 0.15, fz, 0, 0, -0.14); // tapered entry tip
+    // Entry/exit nylon tip roller
+    C(forkLiftGrp, 0.045, 0.045, 0.22, M.alum, 2.12, 0.10, fz, Math.PI / 2, 0, 0, 12);
+    // Pivoting tandem load-roller bogie (swings DOWN to lift forks!)
+    const bog = new THREE.Group(); bog.position.set(1.68, 0.14, fz); frkG.add(bog);
+    B(bog, 0.36, 0.07, 0.24, M.steel, 0, -0.04, 0);
+    C(bog, 0.09, 0.09, 0.22, M.poly, -0.10, -0.06, 0, Math.PI / 2, 0, 0, 14);
+    C(bog, 0.09, 0.09, 0.22, M.poly,  0.10, -0.06, 0, Math.PI / 2, 0, 0, 14);
+    bogies.push(bog);
+  }
+  B(frkG, 1.38, 0.44, 0.62, M.pick, 1.62, 0.24, 0.56);
+
+  // ── 10. standOnPlatformArms (Fold-Down Stand-On Operator Platform & Folding Side Arms) ──
+  const pltG = mkPart("standOnPlatformArms", truckRoot);
+  B(pltG, 0.82, 0.10, 1.06, M.charc, -2.32, 0.22, 0); // cushioned anti-slip platform
+  B(pltG, 0.72, 0.04, 0.94, M.steel, -2.32, 0.28, 0);
+  // Twin folding padded side protection arms
+  for (const sz of [0.58, -0.58]) {
+    B(pltG, 0.92, 0.08, 0.08, M.charc, -2.26, 1.24, sz);
+    B(pltG, 0.08, 0.52, 0.08, M.steel, -1.86, 1.02, sz);
+    B(pltG, 0.08, 0.30, 0.08, M.orange,-2.68, 1.12, sz);
+  }
+  B(pltG, 0.96, 1.16, 1.24, M.pick, -2.38, 0.74, 0.24);
+
+  // ── 11. bdiKeySwitch (Battery Discharge Indicator Gauge, Key Switch & E-Stop) ──
+  const bdiG = mkPart("bdiKeySwitch", truckRoot);
+  B(bdiG, 0.46, 0.12, 0.56, M.charc, -1.24, 1.48,  0.04); // top instrument bezel
+  const bdiBar = B(bdiG, 0.18, 0.04, 0.32, M.bdi, -1.22, 1.55, 0.04); // green BDI LED bar
+  C(bdiG, 0.06, 0.06, 0.10, M.belly, -1.08, 1.56,  0.18); // red E-stop mushroom
+  C(bdiG, 0.035, 0.035, 0.08, M.alum,-1.08, 1.56, -0.12); // key switch
+  B(bdiG, 0.64, 0.42, 0.72, M.pick,  -1.22, 1.58,  0.14);
+
+  // ── 12. warehousePalletLoad (Wooden Warehouse Pallet & Strapped Cargo Cartons) ──
+  const palG = mkPart("warehousePalletLoad", rig);
+  const palletObj = new THREE.Group(); palletObj.position.set(1.18, 0.0, 0); palG.add(palletObj);
+  // Wooden pallet deckboards & stringers
+  B(palletObj, 1.72, 0.06, 1.46, M.wood, 0, 0.24, 0);
+  for (const pz of [-0.62, 0, 0.62]) B(palletObj, 1.72, 0.20, 0.14, M.wood, 0, 0.10, pz);
+  // Stacked warehouse cartons + blue straps
+  B(palletObj, 1.52, 0.72, 1.28, M.carton, 0, 0.64, 0);
+  B(palletObj, 1.38, 0.52, 1.18, M.carton, 0, 1.26, 0);
+  B(palletObj, 1.54, 1.26, 0.07, M.strap,  0, 0.92,  0.34);
+  B(palletObj, 1.54, 1.26, 0.07, M.strap,  0, 0.92, -0.34);
+  B(palG, 1.66, 1.38, 1.44, M.pick, 1.24, 0.96, 0.12);
+
+  // Dark high-contrast 3D step labels
+  const LABELS = [
+    mkLabel40(RG, "1 · KEY ON — BATTERY POWERS CONTROLLER",   "#60a5fa", 0.0, 0.70, 0, 0.24),
+    mkLabel40(RG, "2 · TILT TILLER — RELEASE BRAKE & ENTER",  "#2dd4bf", 0.0, 0.70, 0, 0.24),
+    mkLabel40(RG, "3 · HYDRAULIC LIFT — LINKAGE RAISES FORKS","#fb923c", 0.0, 0.70, 0, 0.24),
+    mkLabel40(RG, "4 · TRAVEL, STEER DRIVE WHEEL & REGEN",    "#4ade80", 0.0, 0.70, 0, 0.24),
+    mkLabel40(RG, "5 · BELLY-REVERSE SAFETY SWITCH TRIGGERS", "#f87171", 0.0, 0.70, 0, 0.24),
+    mkLabel40(RG, "6 · LOWER FORKS, RELEASE & CHARGE",        "#c084fc", 0.0, 0.70, 0, 0.24),
+  ];
+
+  // Generous close framing keeping pallet truck large & cleanly above HUD (37/37 desktop & mobile)
+  const CAMS = [
+    { t: [-0.08, 0.12, 0.02], r: 0.50, d: [ 0.62, 0.26, 0.88] },
+    { t: [-0.02, 0.12, 0.02], r: 0.52, d: [ 0.58, 0.24, 0.90] },
+    { t: [ 0.08, 0.10, 0.02], r: 0.50, d: [ 0.56, 0.22, 0.92] },
+    { t: [ 0.00, 0.12, 0.02], r: 0.52, d: [ 0.64, 0.26, 0.86] },
+    { t: [-0.10, 0.16, 0.02], r: 0.48, d: [ 0.68, 0.24, 0.86] },
+    { t: [-0.04, 0.12, 0.02], r: 0.52, d: [ 0.60, 0.26, 0.88] },
+  ];
+  const MCAMS = [
+    { t: [-0.06, 0.10, 0.02], r: 0.50, d: [ 0.60, 0.28, 0.90] },
+    { t: [-0.02, 0.10, 0.02], r: 0.52, d: [ 0.56, 0.26, 0.90] },
+    { t: [ 0.06, 0.08, 0.02], r: 0.50, d: [ 0.54, 0.24, 0.92] },
+    { t: [ 0.00, 0.10, 0.02], r: 0.52, d: [ 0.62, 0.28, 0.88] },
+    { t: [-0.08, 0.14, 0.02], r: 0.48, d: [ 0.66, 0.26, 0.88] },
+    { t: [-0.04, 0.10, 0.02], r: 0.52, d: [ 0.58, 0.28, 0.90] },
+  ];
+
+  const hud = makeElectricPalletTruckHud();
+
+  for (const [pid, rec] of Object.entries(K.parts)) {
+    rec.obj.traverse((o) => { if (o.isMesh) { o.userData.part = pid; rec.meshes.push(o); } });
+  }
+
+  return {
+    K, deskLift: 0.15, deskZoom: 1.50, mobZoom: 1.24,
+    stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 0.98 : 1.50),
+    closeup: "acDriveMotorBrake", closeDir: [0.58, 0.26, 0.90],
+    steps: PALLET_STEPS, hud: hud.el,
+    stepCam: (i) => {
+      const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[Math.max(0, Math.min(5, i | 0))];
+      return c && { target: c.t, r: c.r, dir: c.d };
+    },
+    explode: {
+      steelChassisHousing:       [-0.65,  0.38, -0.58],
+      acDriveMotorBrake:         [-0.65, -0.52,  0.22],
+      casterStabilizers:         [-0.78, -0.62,  0.75],
+      tillerControlHead:         [-1.05,  0.92,  0.00],
+      tractionBatteryCharger:    [-0.18,  0.88, -0.32],
+      mosfetControllerContactor: [-0.55,  0.42,  0.96],
+      hydraulicLiftPump:         [ 0.05,  0.36,  0.92],
+      forkLiftLinkage:           [ 0.48, -0.46,  0.35],
+      twinForksRollers:          [ 0.92, -0.24,  0.52],
+      standOnPlatformArms:       [-1.32,  0.08,  0.18],
+      bdiKeySwitch:              [-0.45,  1.04,  0.12],
+      warehousePalletLoad:       [ 1.18,  0.62,  0.00],
+    },
+    animate(t) {
+      const s = palletState(t);
+
+      // Step 1: Key on -> BDI lights up, battery & controller energize
+      M.bdi.emissiveIntensity = 0.15 + s.power * 2.2;
+      M.batt.emissiveIntensity = 0.08 + s.power * 0.8 + s.charge * 1.4;
+      M.mosfet.emissiveIntensity = 0.06 + s.power * 0.45 + s.regen * 2.0;
+
+      // Step 2 & 4: Tiller tilt (releases EM dead-man brake) + steering + drive into pallet
+      tilPivot.rotation.z = s.tiller * 0.62;
+      tilPivot.rotation.y = s.steer;
+      steerCol.rotation.y = s.steer;
+      M.brake.emissiveIntensity = s.brakeOff > 0.5 ? 0.10 : 1.6;
+      truckRoot.position.x = -0.58 + s.enter * 0.58 + (s.st === 4 ? (s.belly > 0.2 ? 0.22 : -0.18) : 0);
+      if (Math.abs(s.drive) > 0.02) {
+        driveWheel.rotation.z -= s.drive * 0.28;
+      }
+
+      // Step 3: Hydraulic cylinder pushes linkage rods -> load rollers pivot down -> forks & pallet rise!
+      cylRod.position.y = 1.14 + s.lift * 0.24;
+      pushRods.forEach((pr) => { pr.position.x = 0.72 + s.lift * 0.16; });
+      bogies.forEach((bog) => { bog.rotation.z = -s.lift * 0.52; });
+      forkLiftGrp.position.y = s.lift * 0.28;
+      palletObj.position.y = s.lift * 0.28;
+      palletObj.position.x = 1.18 + (s.st === 4 ? (s.belly > 0.2 ? 0.22 : -0.18) : 0);
+
+      // Step 5: Belly-reverse safety button flashes bright red
+      M.belly.emissiveIntensity = s.belly > 0.2 ? (1.4 + 1.2 * Math.sin(t * 28)) : 0.20;
+      bellyBtn.position.x = -0.14 + s.belly * 0.05;
+
+      // Step 6: Onboard Anderson charger plugs in
+      chgPlug.visible = s.charge > 0.08;
+      chgPlug.position.z = 0.88 - s.charge * 0.34;
+      M.ander.emissiveIntensity = 0.10 + s.charge * 2.0;
 
       fadeLb40(LABELS, s.st);
       fitLabels40(LABELS, s.st, 32);
