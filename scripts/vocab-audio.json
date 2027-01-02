@@ -14683,5 +14683,80 @@
   "file": "weatherproof-ex2.mp3",
   "text": "Make sure the outdoor junction box has a weatherproof cover.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "intermodal-word.mp3",
+  "text": "intermodal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "intermodal-ex1.mp3",
+  "text": "A 40-foot ISO container is the standard intermodal unit transferred directly from port cranes onto skeletal truck chassis.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "intermodal-ex2.mp3",
+  "text": "Intermodal rail terminals cut long-distance freight emissions.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "skeletal-word.mp3",
+  "text": "skeletal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "skeletal-ex1.mp3",
+  "text": "A skeletal container chassis omits a solid floor so the heavy ISO container carries its own cargo weight on four corner bolsters.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "skeletal-ex2.mp3",
+  "text": "The skeletal steel frame keeps trailer tare weight low for higher legal payloads.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "haulage-word.mp3",
+  "text": "haulage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "haulage-ex1.mp3",
+  "text": "Container trucks form the backbone of highway haulage linking ocean ports to inland distribution hubs.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "haulage-ex2.mp3",
+  "text": "Rising diesel prices directly increase road haulage costs.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "uncouple-word.mp3",
+  "text": "uncouple",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "uncouple-ex1.mp3",
+  "text": "Drivers lower the landing gear and pull the fifth-wheel release handle before they uncouple the tractor from the trailer.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "uncouple-ex2.mp3",
+  "text": "Wait for the air lines to vent before you uncouple the glad-hand hoses.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "underride-word.mp3",
+  "text": "underride",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "underride-ex1.mp3",
+  "text": "A heavy steel underride guard bolted below the chassis tail protects passenger vehicles in rear-end collisions.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "underride-ex2.mp3",
+  "text": "Modern highway regulations require strong rear underride bars on all semi-trailers.",
+  "voice": "en-US-GuyNeural"
  }
 ]

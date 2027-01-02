@@ -4824,3 +4824,142 @@ MECHS.wingBodyTruck = {
     },
   },
 };
+
+
+
+// v107: Transportation — container truck (semi-tractor + 40 ft ISO container on skeletal chassis)
+{
+  const cat = CATEGORIES.find((c) => c.id === "transport");
+  if (!cat.mechanisms.includes("containerTruck")) cat.mechanisms.push("containerTruck");
+}
+
+MECHS.containerTruck = {
+  icon: "🚛", color: "#1d4ed8",
+  name: L("Container Truck", "貨櫃車", "Truk Kontainer", "コンテナトレーラー", "Camion porte-conteneurs"),
+  summary: L(
+    "A container truck pairs a heavy semi-tractor with a skeletal gooseneck chassis carrying a 40-foot corrugated ISO intermodal container for long-distance road haulage. Unlike a rigid box van, the tractor couples to the trailer through a greased fifth wheel whose steel jaws lock around a forged kingpin under the upper coupler plate—allowing drivers to couple or uncouple trailers in minutes. Coiled glad-hand pneumatic hoses and a 7-way electrical cable link the tractor's air system and lights to the trailer's tandem axle air brakes above the rear underride guard. Four cast-steel twist-locks at the chassis corners rotate 90 degrees inside the container's standardized corner castings, turning ship-and-rail cargo into road-ready freight.",
+    "貨櫃車由重型曳引車頭與承載 40 呎波紋鋼 ISO 標準貨櫃的鵝頸骨架拖車組成，是長途公路與多式聯運貨運的核心載具。與一體式貨車不同，曳引車透過塗有潤滑脂的第五輪聯結盤扣住拖車上聯結板下方的鍛鋼中心銷，讓駕駛員能在數分鐘內快速聯結或脫鉤拖車。紅藍雙色螺旋氣壓接頭管路與七芯電源線將壓縮空氣與燈號送至後方防捲入保險桿前的雙軸氣壓煞車系統，而車架四角的旋轉鎖頭伸入貨櫃角件旋轉 90 度鎖固，即可穩妥上路。",
+    "Truk kontainer memasangkan traktor semi berat dengan sasis rangka leher angsa yang mengangkut kontainer ISO intermodal bergelombang 40 kaki untuk angkutan jarak jauh. Traktor terhubung ke trailer melalui fifth wheel berpelumas yang rahang bajanya mengunci kingpin tempa di bawah pelat kopler atas sehingga mudah disambung atau dilepas. Selang udara glad-hand melingkar dan kabel 7-pin menyalurkan udara bertekanan ke rem angin gandar tandem, sementara empat twist-lock sudut berputar 90 derajat di dalam corner casting ISO.",
+    "コンテナトレーラーは、大型トラクターと40フィート波板ISOインターモーダルコンテナを積載するスケルトン・グースネックシャーシを組み合わせた長距離輸送車両です。第五輪カプラーの鋼製ジョーがアッパーカプラープレート下の鍛造キングピンをロックし、数分で連結・切り離しが可能です。コイル状エアホースと7極ケーブルが後部タンデム軸のエアブレーキへ圧縮空気を送り、四隅のツイストロックを角金具内で90度回して確実に固定します。",
+    "Un camion porte-conteneurs associe un tracteur routier lourd à un châssis squelette en col de cygne portant un conteneur ISO intermodal ondulé de 40 pieds. La sellette graissée verrouille le pivot d'attelage forgé sous la plaque de coupleur supérieure, permettant d'atteler ou de dételer rapidement. Les flexibles pneumatiques et le câble 7 broches alimentent les freins à air des essieux tandem, tandis que quatre verrous tournants à 90° bloquent les pièces de coin ISO."
+  ),
+  facts: [
+    L("A standard 40-foot ISO container is 12.19 m long and rated up to 30.48 metric tons gross weight, moving seamlessly between container ships, freight trains, and skeletal truck chassis.",
+      "標準 40 呎 ISO 貨櫃長 12.19 公尺、最大總重達 30.48 公噸，可在貨櫃輪、貨運列車與骨架拖車間無縫轉運。",
+      "Kontainer ISO 40 kaki standar memiliki panjang 12,19 m dan bobot kotor maksimum 30,48 ton metrik untuk perpindahan mulus antara kapal, kereta, dan truk.",
+      "標準40フィートISOコンテナは全長12.19 m、最大総重量30.48トンで、コンテナ船・貨物列車・トレーラー間をシームレスに輸送できます。",
+      "Un conteneur ISO standard de 40 pieds mesure 12,19 m pour une masse brute maximale de 30,48 tonnes entre navires, trains et camions."),
+    L("Spring-actuated trailer air brakes stay locked automatically whenever air lines are disconnected, so a detached container chassis cannot roll away.",
+      "拖車彈簧式氣壓煞車在氣管未接通時會自動鎖死，確保脫鉤停放的貨櫃拖車絕不會溜車。",
+      "Rem angin pegas trailer otomatis terkunci saat selang udara dilepas sehingga sasis yang terlepas tidak dapat menggelinding.",
+      "トレーラーのばね式エアブレーキはエアホースを外すと自動でロックされ、切り離し時の逸走を防ぎます。",
+      "Les freins pneumatiques à ressort restent serrés automatiquement dès que les flexibles sont débranchés."),
+  ],
+  analogy: L(
+    "Think of a giant LEGO shipping brick snapped onto a steel skateboard by four corner twist-pins, pulled by a muscular tugboat-on-wheels that latches onto its nose like a trailer hitch.",
+    "就像把一塊巨型樂高金屬積木用四個旋轉插銷鎖在鋼鐵滑板上，再由一台力大無窮的輪式拖船倒車扣住前端掛鉤拉著跑。",
+    "Bayangkan balok LEGO raksasa yang dikunci di atas papan seluncur baja dengan empat pin putar di sudutnya, lalu ditarik oleh kapal tunda beroda yang mengunci bagian hidungnya.",
+    "巨大なレゴブロックを四隅の回転ピンで鋼鉄のスケートボードに固定し、力持ちの車輪付きタグボートが先端をカチッと挟んで引っ張るような仕組みです。",
+    "Imaginez une brique LEGO géante verrouillée par quatre goupilles rotatives sur un chariot en acier, tirée par un remorqueur routier qui s'accroche à son nez."
+  ),
+  glossary: [
+    ["Intermodal Container", "多式聯運貨櫃", "Standardized 40 ft ISO steel freight box transferred directly among ships, trains, and trucks without unpacking.", "可在貨輪、鐵路與卡車之間直接轉運而不必拆櫃的 40 呎 ISO 標準鋼製貨櫃。"],
+    ["Fifth Wheel", "第五輪聯結盤", "Greased horseshoe steel plate on the tractor frame whose locking jaws grip the trailer kingpin while allowing steering articulation.", "裝於曳引車大樑上的馬蹄形鋼盤，以鎖爪扣住拖車中心銷並允許轉彎鉸接。"],
+    ["Kingpin", "拖車中心銷", "Forged vertical 2-inch steel pin welded under the trailer's upper coupler plate that locks into the fifth wheel jaws.", "焊接在拖車上聯結板下方、可插入第五輪鎖爪的 2 吋鍛鋼垂直銷。"],
+    ["Skeletal Chassis", "骨架式拖車架", "Open steel I-beam trailer frame without a solid deck, engineered solely to carry ISO containers on four corner bolsters.", "沒有實心底板的開放式工字樑鋼架，專為透過四角座承載 ISO 貨櫃而設計。"],
+    ["Gooseneck", "鵝頸樑", "Stepped upward front beam section of a container chassis that clears the tractor's fifth wheel while keeping container height low.", "貨櫃車架前端向上階梯狀隆起的大樑，可跨過第五輪並降低貨櫃重心。"],
+    ["Twist-Lock", "旋轉鎖頭", "Rotating conical steel lock head at each chassis corner that turns 90° inside an ISO corner casting to secure the container.", "位於車架四角的錐形旋轉鋼鎖，伸入 ISO 角件後旋轉 90° 即可鎖固貨櫃。"],
+    ["Corner Casting", "ISO 角件", "Heavy cast-steel block with standardized oval apertures welded at all eight corners of an ISO container for lifting and locking.", "焊在 ISO 貨櫃八個頂點的重型鑄鋼塊，附標準橢圓孔供吊裝與旋轉鎖固。"],
+    ["Glad-Hand Coupler", "氣壓快速接頭", "Interlocking pneumatic hose coupling (red emergency, blue service) linking the tractor's air system to trailer air brakes.", "連接曳引車與拖車氣壓管路（紅緊急、藍常用）的互鎖式氣壓快速接頭。"],
+    ["Landing Gear", "伸縮支撐腳架", "Twin crank-operated telescopic steel legs under the trailer nose that support a detached semi-trailer when uncoupled.", "拖車前端下方以手搖變速箱升降的雙伸縮鋼腳，在脫鉤時支撐拖車重量。"],
+    ["Underride Guard", "防捲入保險桿", "Heavy rear steel bumper bar bolted below the trailer tail to prevent passenger cars from sliding underneath.", "鎖固於拖車尾端下方的重型鋼製防捲入護桿，防止後方小型車鑽入車底。"],
+  ],
+  steps: [
+    S(
+      ["Tractor Reverses Under Trailer", "曳引車倒車入位", "Traktor Mundur ke Bawah Trailer", "トラクター後退進入", "Le tracteur recule sous la remorque"],
+      ["The semi-tractor backs squarely beneath the trailer's stepped gooseneck nose while the telescopic landing gear supports the detached skeletal chassis.", "重型曳引車平直倒車進入拖車階梯式鵝頸前端下方，此時伸縮支撐腳架穩穩撐住尚未聯結的骨架拖車。", "Traktor semi mundur lurus di bawah hidung leher angsa trailer sementara kaki penopang teleskopis menahan sasis rangka.", "トラクターがグースネック前端の下へ真っすぐ後退し、伸縮式ランディングギアが切り離されたシャーシを支えます。", "Le tracteur recule droit sous le col de cygne de la remorque tandis que les béquilles télescopiques soutiennent le châssis squelette."]
+    ),
+    S(
+      ["Kingpin Locks in Fifth Wheel", "中心銷進入第五輪並鎖爪扣合", "Kingpin Mengunci di Fifth Wheel", "キングピンが第五輪でロック", "Le pivot d'attelage se verrouille dans la sellette"],
+      ["The forged kingpin slides down the greased horseshoe throat of the fifth wheel, snapping the steel locking jaws shut and retracting the side release handle until the driver chooses to uncouple.", "拖車上聯結板下方的鍛鋼中心銷滑入第五輪馬蹄形開口，鋼製鎖爪瞬間扣合並收回側邊釋放拉桿，直到卸櫃脫鉤時才拉開。", "Kingpin baja meluncur masuk ke celah fifth wheel berpelumas, mengatupkan rahang pengunci baja dan menarik tuas pelepas samping.", "鍛造キングピンがグリース塗布済みの第五輪スロートへ入り、鋼製ロックジョーが閉じて解除ハンドルが引き込まれます。", "Le pivot d'attelage glisse dans la gorge graissée de la sellette, refermant les mâchoires de verrouillage et rentrant la poignée latérale."]
+    ),
+    S(
+      ["Connect Air & Electric Lines", "接上氣壓管路與七芯電源線", "Sambungkan Selang Udara & Kabel Listrik", "エアホースと電源ケーブル接続", "Brancher les flexibles d'air et le câble électrique"],
+      ["The operator snaps the coiled red emergency and blue service glad-hand couplers plus the 7-way lighting cable onto the trailer nose, charging the air brake tank to 8.5 bar.", "駕駛員將紅藍雙色螺旋氣壓快速接頭與七芯燈號電源線扣上拖車前端接頭盒，將拖車氣壓煞車儲氣筒加壓至 8.5 bar。", "Operator mengaitkan kopler glad-hand merah darurat, biru layanan, dan kabel listrik 7-pin ke hidung trailer, mengisi tangki rem udara hingga 8,5 bar.", "赤色の非常用・青色の常用エアホースと7極電源ケーブルをトレーラー前端に接続し、エアタンクを8.5 barまで加圧します。", "L'opérateur enclenche les têtes d'accouplement rouge et bleue ainsi que le câble 7 broches, mettant le réservoir d'air à 8,5 bar."]
+    ),
+    S(
+      ["Crank Up Landing Gear", "手搖收起伸縮支撐腳架", "Putar Naik Kaki Penopang", "ランディングギアを巻き上げ", "Relever les béquilles télescopiques"],
+      ["With trailer weight now carried by the fifth wheel, the two-speed hand crank retracts both telescopic steel legs and sand shoes clear of the asphalt.", "待拖車前端重量完全由第五輪承接後，轉動二速手搖變速箱曲柄，將雙支伸縮鋼腳與底座高高收離路面。", "Setelah beban trailer ditopang fifth wheel, engkol dua kecepatan menarik kedua kaki baja teleskopis dan sepatu pasir menjauh dari aspal.", "トレーラー荷重が第五輪へ移った後、2段変速ハンドクランクを回して伸縮脚とサンドシューを路面から十分に引き上げます。", "Le poids étant repris par la sellette, la manivelle à deux vitesses remonte les deux béquilles télescopiques loin de la chaussée."]
+    ),
+    S(
+      ["Rotate 4-Corner Twist-Locks", "旋轉四角鎖頭鎖固貨櫃", "Putar 4 Twist-Lock Sudut", "四隅のツイストロックを回転固定", "Pivoter les 4 verrous tournants d'angle"],
+      ["All four corner twist-lock levers swing 90 degrees, turning the conical steel lock heads inside the ISO corner castings to lock the 40-foot intermodal container rigidly to the chassis.", "扳動車架四角的旋轉鎖撥桿 90 度，使錐形鎖頭在 ISO 角件內橫向卡緊，將 40 呎多式聯運波紋鋼貨櫃牢牢固定於骨架車架上。", "Keempat tuas twist-lock sudut diputar 90 derajat, memutar kepala kunci kerucut di dalam corner casting ISO untuk mengunci kontainer 40 kaki dengan kokoh.", "四隅のツイストロックレバーを90度回し、ISO角金具内の円錐ロックヘッドを回転させて40フィートコンテナをシャーシに強固に固定します。", "Les quatre leviers pivotent de 90 degrés, faisant tourner les têtes coniques dans les pièces de coin ISO pour solidariser le conteneur de 40 pieds."]
+    ),
+    S(
+      ["Release Air Brakes & Drive Away", "釋放氣壓煞車並駛離", "Lepas Rem Udara & Melaju", "エアブレーキ解除・発進走行", "Desserrer les freins à air et partir"],
+      ["Pressurized air compresses the trailer spring brake chambers to release the tandem axle brakes, and the articulated semi-tractor accelerates smoothly down the highway for long-distance haulage.", "8.5 bar 壓縮空氣推開拖車雙軸彈簧煞車分泵釋放駐車煞車，聯結完成的貨櫃車平順起步展開長途公路貨運。", "Udara bertekanan mendorong ruang rem pegas trailer untuk melepas rem gandar tandem, lalu truk kontainer berakselerasi mulus di jalan raya.", "圧縮空気がトレーラーのばねブレーキチャンバーを押し戻してブレーキを解除し、連結されたコンテナトレーラーが滑らかに発進します。", "L'air comprimé repousse les cylindres à ressort des essieux tandem pour libérer les freins, et l'ensemble articulé s'élance sur la route."]
+    ),
+  ],
+  parts: {
+    tractorCab: P("#0284c7",
+      ["Semi-Tractor Sleeper Cab", "曳引車駕駛室", "Kabin Tidur Traktor Semi", "トラクター・スリーパーキャブ", "Cabine couchette du tracteur"],
+      ["Heavy-duty sleeper cab with aerodynamic roof wind deflector, chrome radiator grille, wide West Coast mirrors, vertical exhaust stack, and side aluminum diesel tanks.", "重型長途曳引車駕駛室，整合車頂空力導流罩、鍍鉻水箱護罩、大型後視鏡、垂直排氣煙囪與雙側鋁合金柴油箱。", "Kabin tidur tugas berat dengan deflektor angin atap aerodinamis, gril krom, spion lebar, knalpot vertikal, dan tangki solar aluminium.", "空力ルーフ風防、クロームグリル、大型ミラー、垂直排気管、アルミ燃料タンクを備えた長距離トラクターキャブです。", "Cabine couchette lourde avec déflecteur aérodynamique de toit, calandre chromée, rétroviseurs larges, échappement vertical et réservoirs aluminium."],
+      [["Roof fairings smoothly guide airflow over the tall 40-foot container face, cutting highway fuel consumption by up to 15%.", "車頂導流罩可把氣流平順導過高大的貨櫃前端，降低高達 15% 的高速油耗。", "Deflektor atap mengalirkan udara melewati dinding depan kontainer yang tinggi untuk menghemat bahan bakar hingga 15%.", "ルーフ風防が背の高いコンテナ前面への風抵抗を抑え、高速走行時の燃費を最大15%改善します。", "Le déflecteur de toit dirige le flux d'air par-dessus le conteneur, réduisant la consommation sur autoroute jusqu'à 15 %."]]
+    ),
+    tractorFrame: P("#475569",
+      ["Tractor Ladder Frame & Tandem Drive Axles", "曳引車梯形大樑與雙驅動軸", "Rangka Tangga & Gandar Penggerak Tandem", "トラクター・ラダーフレームとタンデム駆動軸", "Châssis-échelle et essieux moteurs tandem"],
+      ["Twin C-channel steel frame rails bolted to crossmembers, supporting the front steer axle and dual-tire tandem rear drive axles with air-ride suspension bags.", "兩根重型 C 型鋼縱樑與橫樑構成的梯形車架，承載前轉向軸與附氣囊懸吊的雙胎串聯後驅動軸。", "Rel baja kanal-C ganda dengan palang melintang yang menopang gandar kemudi depan dan gandar penggerak tandem ban ganda bersuspensi udara.", "2本のC形鋼メインレールと横桁で前操舵軸とエアサス付き複輪タンデム後駆動軸を強固に支持します。", "Deux longerons en C reliés par des traverses portant l'essieu directeur avant et les essieux moteurs tandem à coussins d'air."],
+      [["Air-ride bags on the tandem drive axles automatically level the fifth wheel height regardless of whether the container is empty or fully loaded.", "後驅動軸氣囊懸吊會依空櫃或滿載自動調整高度，維持第五輪與路面水平。", "Suspensi udara pada gandar penggerak otomatis menjaga ketinggian fifth wheel tetap rata saat kosong maupun penuh.", "タンデム駆動軸のエアサスは積載量に応じて車高を自動調整し、第五輪高さを一定に保ちます。", "Les coussins pneumatiques maintiennent automatiquement la hauteur de la sellette à vide comme en pleine charge."]]
+    ),
+    fifthWheel: P("#d97706",
+      ["Fifth Wheel Coupling & Locking Jaws", "第五輪聯結盤與鎖爪", "Pelat Fifth Wheel & Rahang Pengunci", "第五輪カプラー・ロックジョー", "Sellette d'attelage et mâchoires"],
+      ["Greased horseshoe steel saddle mounted on trunnion brackets bolted to the tractor frame; internal steel jaws snap around the kingpin and are released by the side pull handle.", "裝於曳引車大樑樞軸座上的馬蹄形鋼盤，內部鋼製鎖爪於中心銷進入時自動扣合，並由側邊拉桿控制釋放。", "Pelat tapal kuda baja berpelumas pada braket trunnion dengan rahang baja internal yang mengunci kingpin dan dilepas lewat tuas samping.", "トラニオン支持のグリース付き馬蹄形プレートで、内蔵ロックジョーがキングピンを自動締結し側方ハンドルで解除します。", "Sellette en fer à cheval graissée sur tourillons dont les mâchoires verrouillent le pivot et se libèrent via la poignée latérale."],
+      [["A tug test in low gear confirms the fifth wheel jaws have completely wrapped around the kingpin before raising the landing gear.", "收起腳架前駕駛員會以低速檔輕拉測試，確認第五輪鎖爪已完全咬合中心銷。", "Uji tarik gigi rendah memastikan rahang fifth wheel telah mengunci kingpin sepenuhnya sebelum kaki penopang dinaikkan.", "発進前のタグテストにより、ランディングギア収納前にロックジョーの完全締結を確認します。", "Un essai de traction en première confirme le verrouillage complet des mâchoires avant de relever les béquilles."]]
+    ),
+    airElectricLines: P("#2563eb",
+      ["Glad-Hand Air Lines & 7-Way Cable", "氣壓接頭管路與七芯電源線", "Selang Udara Glad-Hand & Kabel 7-Pin", "エアホース・7極電源ケーブル", "Flexibles pneumatiques et câble 7 broches"],
+      ["Coiled red emergency air hose, blue service air hose, and green 7-way electrical lighting cable suspended from a pogo-stick mast to the trailer nose glad-hand couplers.", "懸掛於駕駛室後方支架上的紅緊急、藍常用螺旋氣壓軟管與七芯電源線，接上拖車前端快速接頭供應氣壓與燈號。", "Selang udara merah darurat, biru layanan, dan kabel listrik 7-pin melingkar dari tiang pogo di belakang kabin ke kopler glad-hand trailer.", "キャブ後部のポゴスティックから伸びる赤・青のコイル状エアホースと7極配線がトレーラーへ空気圧と電源を供給します。", "Flexibles rouge d'urgence et bleu de service en spirale plus câble 7 broches reliant le tracteur aux têtes d'accouplement de la remorque."],
+      [["Color-coded glad-hand couplers (red for emergency supply, blue for service braking) are keyed so they cannot be cross-connected by mistake.", "紅藍氣壓快速接頭具防呆配色與鍵槽設計，避免緊急供氣與常用煞車管路誤接。", "Kopler glad-hand berkode warna merah dan biru dirancang khusus agar tidak tertukar saat pemasangan.", "赤（非常用）と青（常用）のグラッドハンドは色分け・形状識別され誤接続を防ぎます。", "Les têtes d'accouplement rouge et bleue sont détrompées pour empêcher toute inversion entre frein de service et urgence."]]
+    ),
+    kingpinPlate: P("#f59e0b",
+      ["Upper Coupler Plate & Kingpin", "上聯結板與拖車中心銷", "Pelat Kopler Atas & Kingpin", "アッパーカプラープレート・キングピン", "Plaque de coupleur supérieure et pivot"],
+      ["Heavy steel skid plate bolted beneath the trailer gooseneck nose carrying the forged vertical 2-inch steel kingpin with its lower mushroom locking collar.", "鎖固於拖車鵝頸前端下方的厚鋼滑板，中央焊有帶下端鎖定凸緣的 2 吋鍛鋼垂直中心銷。", "Pelat luncur baja tebal di bawah hidung leher angsa yang menopang kingpin baja tempa vertikal 2 inci beserta kerah pengunci bawah.", "グースネック先端下面の厚鋼スキッドプレート中央に、抜け止めフランジ付き鍛造2インチ・キングピンを溶接しています。", "Plaque d'appui en acier sous le col de cygne portant le pivot forgé vertical de 2 pouces à collerette de verrouillage."],
+      [["The entire longitudinal pulling and braking force of a 30-ton container passes through this single forged alloy-steel kingpin.", "整台 30 公噸滿載貨櫃的牽引力與煞車剪力全數經由這支鍛造合金鋼中心銷傳遞。", "Seluruh gaya tarik dan pengereman kontainer 30 ton disalurkan melalui satu kingpin baja paduan tempa ini.", "30トン満積コンテナの牽引力と制動力はすべてこの1本の鍛造合金鋼キングピンに集中します。", "Toute la force de traction et de freinage d'un conteneur de 30 tonnes transite par ce seul pivot en acier forgé."]]
+    ),
+    skeletalChassis: P("#334155",
+      ["Skeletal Gooseneck Chassis", "鵝頸式骨架拖車車架", "Sasis Rangka Leher Angsa", "スケルトン・グースネックシャーシ", "Châssis squelette en col de cygne"],
+      ["Open steel I-beam trailer frame featuring a stepped front gooseneck, twin main longitudinal rails, welded crossmembers, front/rear bolsters, and a rear steel underride guard.", "開放式工字鋼拖車骨架，包含前端階梯式鵝頸樑、雙主縱樑、多道橫樑、前後角座與後方防捲入保險桿。", "Rangka trailer balok-I terbuka dengan leher angsa depan bertingkat, dua rel utama, palang melintang, bolster sudut, dan bumper anti-kolong belakang.", "段付きグースネック、2本のI形主桁、溶接横桁、前後ボルスター、後部突入防止バンパーからなる軽量スケルトンシャーシです。", "Châssis ouvert à poutres en I avec col de cygne avant, traverses soudées, traverses d'angle et barre anti-encastrement arrière."],
+      [["Omitting a solid wooden floor shaves over a ton of dead weight because the ISO container itself acts as the structural cargo box.", "省去實心底板可減重超過一公噸，因 ISO 貨櫃本身即為高剛性承重結構箱體。", "Menghilangkan lantai kayu solid menghemat lebih dari satu ton bobot kosong karena kontainer ISO sudah menopang muatannya sendiri.", "ISOコンテナ自体が強度部材となるため床板を省け、自重を1トン以上軽量化できます。", "L'absence de plancher plein fait gagner plus d'une tonne de tare, le conteneur ISO assurant lui-même la rigidité."]]
+    ),
+    landingGear: P("#ea580c",
+      ["Telescopic Landing Gear & Gearbox", "伸縮支撐腳架與手搖變速箱", "Kaki Penopang Teleskopis & Girboks", "伸縮式ランディングギア・減速機", "Béquilles télescopiques et boîtier"],
+      ["Twin heavy square telescopic steel drop-legs with wide sand shoes, linked by a cross-shaft to a two-speed reduction gearbox and foldable hand crank.", "附寬大防陷底座的雙方形伸縮鋼腳，透過橫向傳動軸連接二速減速箱與可摺疊手搖曲柄。", "Dua kaki baja persegi teleskopis dengan sepatu pasir lebar yang dihubungkan poros silang ke girboks dua kecepatan dan engkol tangan.", "幅広サンドシュー付きの角形伸縮脚2本をクロスシャフトと2段減速ギアボックス、ハンドクランクで昇降させます。", "Deux béquilles carrées télescopiques à patins larges reliées par un arbre transversal à un réducteur à deux vitesses et sa manivelle."],
+      [["Low gear lifts a fully loaded 30-ton trailer nose easily by hand, while high gear rapidly retracts the legs once weight is off them.", "低速檔可用人力輕鬆頂起滿載 30 噸的拖車前端，脫離地面後再切高速檔快速收腳。", "Gigi rendah mengangkat hidung trailer penuh 30 ton dengan ringan, sedangkan gigi tinggi menarik kaki dengan cepat setelah bebas beban.", "低速ギアで30トン積載状態でも手動昇降でき、荷重が抜けたら高速ギアで素早く巻き上げます。", "La vitesse lente soulève une remorque chargée sans effort, tandis que la vitesse rapide remonte les béquilles à vide."]]
+    ),
+    trailerAxles: P("#1e293b",
+      ["Tandem Trailer Axles & Air Brakes", "拖車雙軸與氣壓煞車系統", "Gandar Tandem Trailer & Rem Udara", "トレーラータンデム軸・エアブレーキ", "Essieux tandem de remorque et freins à air"],
+      ["Dual-wheel tandem rear axles with equalizer suspension hangers, cylindrical air reservoir tank, and spring-actuated air brake chambers on every wheel.", "雙胎串聯後軸搭配平衡懸吊吊耳、圓筒形氣壓儲氣筒，以及裝於各輪軸的彈簧式氣壓煞車分泵。", "Gandar belakang tandem ban ganda dengan suspensi penyeimbang, tangki udara silinder, dan ruang rem pegas di tiap roda.", "イコライザー懸架付き複輪タンデム後軸、円筒エアタンク、各車輪のスプリングブレーキチャンバーを備えます。", "Essieux tandem arrière à roues jumelées avec suspension à balancier, réservoir d'air cylindrique et cylindres de frein à ressort."],
+      [["Eight rear tires on the tandem bogie distribute heavy intermodal container axle loads to protect highway bridges and pavement.", "雙軸八輪配置可均勻分散重型多式聯運貨櫃軸重，保護公路橋樑與鋪面。", "Delapan ban belakang pada bogie tandem membagi beban gandar berat demi melindungi jalan dan jembatan.", "後部タンデム8輪で重量貨櫃の軸重を分散し、道路や橋梁への負荷を抑えます。", "Huit pneus arrière sur le bogie tandem répartissent la charge à l'essieu pour préserver chaussées et ponts."]]
+    ),
+    twistLocks: P("#7c3aed",
+      ["4-Corner Twist-Lock Castings", "四角旋轉鎖頭機構", "Kunci Putar 4 Sudut (Twist-Lock)", "四隅ツイストロック機構", "Verrous tournants aux 4 coins"],
+      ["Four cast-steel bolster housings at the chassis corners containing rotating conical lock heads turned 90 degrees by bright-orange side levers.", "設於車架四角的鑄鋼角座，扳動亮橘色側邊撥桿可使錐形鋼製鎖頭在角件內旋轉 90 度鎖緊。", "Empat rumah bolster baja cor di sudut sasis berisi kepala kunci kerucut yang diputar 90 derajat oleh tuas samping oranye.", "シャーシ四隅の鋳鋼ボルスター内に円錐ロックヘッドを収め、側方レバーの90度操作でコンテナを確実に固定します。", "Quatre boîtiers en acier moulé aux coins du châssis dont les têtes coniques pivotent à 90° grâce aux leviers orange."] ,
+      [["Once rotated 90 degrees, the conical head bridges across the narrow oval slot of the corner casting so the container cannot lift or shift in corners.", "旋轉 90 度後錐形鎖頭橫跨於角件橢圓窄孔之上，過彎或急煞時貨櫃絕不位移或掀起。", "Setelah diputar 90 derajat, kepala kerucut melintang di celah oval corner casting sehingga kontainer tak bergeser saat berbelok.", "90度回転させると円錐ヘッドが角金具の長穴と直交して掛かり、旋回や急制動でもコンテナの浮き上がりを防ぎます。", "Pivotée à 90°, la tête conique se place en travers de l'ouverture ovale, empêchant tout soulèvement en virage."]]
+    ),
+    isoContainer: P("#1d4ed8",
+      ["40 ft Corrugated ISO Container", "40 呎波紋鋼 ISO 標準貨櫃", "Kontainer ISO Bergelombang 40 Kaki", "40フィート波板ISOコンテナ", "Conteneur ISO ondulé de 40 pieds"],
+      ["Standardized intermodal Corten steel cargo box with vertical corrugated side panels, ribbed roof, heavy top/bottom side rails, and ISO identification markings.", "標準 40 呎多式聯運耐候鋼貨櫃，採垂直波紋側板、加強肋車頂、上下縱樑與標準 ISO 辨識標記。", "Kotak kargo baja Corten intermodal standar dengan dinding samping bergelombang vertikal, atap berusuk, dan tanda identifikasi ISO.", "垂直波板側壁・リブ付き屋根・上下サイドレールを備えた標準40フィート耐候性鋼ISOインターモーダルコンテナです。", "Caisse intermodale standard en acier Corten à parois ondulées verticales, toit nervuré et marquages ISO."],
+      [["Corrugated Corten steel forms a self-protecting oxide layer against salt spray while letting ships stack containers up to nine high.", "波紋耐候鋼可抵抗海風鹽霧腐蝕，並讓貨櫃輪甲板上的貨櫃安全堆疊達九層高。", "Baja Corten bergelombang tahan korosi garam laut dan memungkinkan penumpukan hingga sembilan tingkat di kapal.", "波板コルテン鋼は海塩腐食に強く、コンテナ船上で最大9段積みできる強度を持ちます。", "L'acier Corten ondulé résiste aux embruns marins et permet d'empiler les conteneurs jusqu'à neuf hauteurs en mer."]]
+    ),
+    cornerCastings: P("#64748b",
+      ["ISO Corner Castings & Posts", "ISO 角件與承重角柱", "Corner Casting & Tiang Sudut ISO", "ISOコーナーキャスティング・角柱", "Pièces de coin ISO et montants"],
+      ["Eight standardized cast-steel corner blocks with oval apertures welded to four heavy vertical corner posts that transfer all stacking and crane lifting loads.", "焊於四根重型垂直角柱上下兩端的八個 ISO 標準鑄鋼角件，橢圓開孔負責承受所有吊裝、堆疊與鎖固載重。", "Delapan blok baja cor sudut standar berlubang oval yang dilas pada empat tiang sudut vertikal penopang seluruh beban tumpukan dan derek.", "4本の極厚角柱上下に溶接された8個の標準鋳鋼角金具で、クレーン吊り上げと段積み荷重をすべて受け止めます。", "Huit blocs normalisés en acier moulé à ouvertures ovales soudés aux quatre montants reprenant tous les efforts de levage et gerbage."],
+      [["Every ISO container worldwide uses identical 178 × 162 × 118 mm corner casting geometry so any port crane or truck chassis fits without adapters.", "全球 ISO 貨櫃皆採用統一規格的角件尺寸，任何港口吊具與貨櫃車架皆可直接相容。", "Semua kontainer ISO di dunia memakai dimensi corner casting seragam sehingga cocok dengan derek dan sasis pelabuhan mana pun.", "世界中のISOコンテナが同一寸法のコーナーキャスティングを採用しているため、どの港湾クレーンやシャーシとも互換性があります。", "La géométrie universelle des pièces de coin ISO rend chaque conteneur compatible avec les portiques et châssis du monde entier."]]
+    ),
+    containerDoors: P("#0f172a",
+      ["Rear Cargo Doors & Cam-Lock Rods", "雙開貨櫃後門與凸輪鎖桿", "Pintu Kargo Belakang & Batang Cam-Lock", "後部観音扉・カムロックバー", "Portes cargo arrière et crémones"],
+      ["Twin corrugated steel swing doors hung on forged strap hinges, sealed by EPDM gaskets and locked by four vertical galvanized rods with cam keepers and handles.", "雙扇波紋鋼外開貨門，採鍛鋼長鉸鏈與橡膠氣密條，並以四支鍍鋅垂直凸輪鎖桿與把手上下鎖緊。", "Dua pintu ayun baja bergelombang berengsel tempa dengan segel EPDM dan empat batang kunci galvanis vertikal berpengait cam.", "鍛造ヒンジとEPDMガスケットを備えた波板両開き観音扉で、4本の亜鉛メッキ縦カムロックバーで確実に密閉します。", "Doubles portes battantes en acier ondulé sur charnières forgées, joint EPDM et quatre crémones galvanisées à cames."] ,
+      [["Turning the four cam-lock handles pulls both heavy doors tightly against the rubber perimeter seals, keeping sea spray and rain completely out.", "扳轉四支凸輪鎖把手可將厚重貨門緊壓於橡膠氣密條上，徹底阻隔海浪水氣與豪雨。", "Memutar empat tuas cam-lock menarik kedua pintu rapat ke karet segel agar air hujan dan percikan laut tidak masuk.", "4本のカムロックハンドルを回すと扉がゴムシールへ強く圧着され、海水しぶきや豪雨を完全に遮断します。", "Les quatre crémones à cames plaquent les portes contre les joints caoutchouc pour garantir une étanchéité totale."]]
+    ),
+  },
+};

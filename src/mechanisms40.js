@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -10864,6 +10864,472 @@ export function buildWingBodyTruck() {
         }
       }
 
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ═══ CONTAINER TRUCK — SEMI-TRACTOR + 40 FT ISO CONTAINER ON SKELETAL CHASSIS ═══
+export function buildContainerTruck() {
+  const K = new Kit();
+  const root = K.root;
+
+  const S_SCALE = 0.086;
+  const rig = new THREE.Group();
+  rig.scale.setScalar(S_SCALE);
+  rig.position.set(0.02, -0.02, 0);
+  root.add(rig);
+
+  const M = {
+    cabBlue:  new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.32, metalness: 0.25 }),
+    white:    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35, metalness: 0.12 }),
+    contBlue: new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.44, metalness: 0.30 }),
+    contRib:  new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.48, metalness: 0.32 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.68 }),
+    dark:     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.50, metalness: 0.60 }),
+    cast:     new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.72 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.90 }),
+    alu:      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.30, metalness: 0.72 }),
+    tire:     new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.86, metalness: 0.08 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.12, metalness: 0.20, transparent: true, opacity: 0.72 }),
+    orange:   new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.34, metalness: 0.30, emissive: 0x9a3412, emissiveIntensity: 0 }),
+    amber:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.34, metalness: 0.28 }),
+    red:      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.25 }),
+    blue:     new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35, metalness: 0.25 }),
+    green:    new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.35, metalness: 0.25 }),
+    road:     new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92, metalness: 0.04 }),
+    stripe:   new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.70, metalness: 0.05 }),
+    pick:     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const B = (p, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
+  const C = (p, rt, rb, h, m, x, y, z, seg = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); p.add(o); return o; };
+  const CZ = (p, rt, rb, h, m, x, y, z, seg = 18) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.x = Math.PI / 2; return o; };
+  const CX = (p, rt, rb, h, m, x, y, z, seg = 16) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.z = Math.PI / 2; return o; };
+
+  const mkPart = (id, parent = rig) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[id] = { obj: g, meshes: [] };
+    return g;
+  };
+
+  // Road apron with animated center dashed stripes (non-part visual base)
+  const roadG = new THREE.Group(); rig.add(roadG);
+  B(roadG, 10.6, 0.08, 3.30, M.road, 0.0, -0.04, 0);
+  const stripes = [];
+  for (let i = -4; i <= 4; i++) {
+    stripes.push(B(roadG, 0.58, 0.015, 0.07, M.stripe, i * 1.15, 0.01, 1.38));
+    stripes.push(B(roadG, 0.58, 0.015, 0.07, M.stripe, i * 1.15, 0.01, -1.38));
+  }
+
+  // Rolling assembly group (moves slightly in Step 6)
+  const rollG = new THREE.Group(); rig.add(rollG);
+  // Tractor sliding group (reverses in Step 1 from dx = -0.86 to dx = 0)
+  const tractorSlide = new THREE.Group(); rollG.add(tractorSlide);
+  // Trailer group (lifts slightly onto fifth wheel in Step 2)
+  const trailerSlide = new THREE.Group(); rollG.add(trailerSlide);
+
+  const wheels = [];
+  const mkWheel = (parent, x, y, z, dual = false) => {
+    const wg = new THREE.Group(); wg.position.set(x, y, z); parent.add(wg);
+    const offsets = dual ? [-0.11, 0.11] : [0];
+    for (const oz of offsets) {
+      CZ(wg, 0.36, 0.36, 0.18, M.tire, 0, 0, oz, 20);
+      CZ(wg, 0.20, 0.20, 0.20, M.alu, 0, 0, oz, 14);
+      CZ(wg, 0.08, 0.08, 0.22, M.dark, 0, 0, oz, 10);
+      B(wg, 0.30, 0.04, 0.22, M.steel, 0, 0, oz);
+    }
+    wheels.push(wg);
+    return wg;
+  };
+
+  // ── 1. TRACTOR LADDER FRAME & TANDEM DRIVE AXLES (tractorFrame) ──
+  const tFrameG = mkPart("tractorFrame", tractorSlide);
+  // Twin C-channel steel frame rails
+  for (const rz of [-0.42, 0.42]) B(tFrameG, 3.60, 0.22, 0.10, M.dark, -2.52, 0.62, rz);
+  // Crossmembers & front steel bumper
+  for (const cx of [-4.22, -3.40, -2.40, -1.65, -0.85]) B(tFrameG, 0.12, 0.18, 0.84, M.steel, cx, 0.62, 0);
+  B(tFrameG, 0.18, 0.26, 1.80, M.chrome, -4.34, 0.48, 0);
+  // Front steer axle + tandem rear drive axles with differential housings & air-ride bags
+  CZ(tFrameG, 0.07, 0.07, 1.66, M.steel, -3.65, 0.36, 0, 12);
+  mkWheel(tFrameG, -3.65, 0.36, 0.82, false);
+  mkWheel(tFrameG, -3.65, 0.36, -0.82, false);
+  for (const ax of [-1.96, -1.16]) {
+    CZ(tFrameG, 0.08, 0.08, 1.68, M.steel, ax, 0.36, 0, 12);
+    B(tFrameG, 0.24, 0.24, 0.28, M.dark, ax, 0.38, 0); // differential pumpkin
+    for (const sz of [-0.42, 0.42]) C(tFrameG, 0.11, 0.11, 0.22, M.tire, ax, 0.50, sz, 12); // air suspension bag
+    mkWheel(tFrameG, ax, 0.36, 0.78, true);
+    mkWheel(tFrameG, ax, 0.36, -0.78, true);
+  }
+  // Rear mudflaps & quarter fenders
+  for (const sz of [-0.78, 0.78]) B(tFrameG, 0.04, 0.42, 0.40, M.tire, -0.74, 0.38, sz);
+  // Generous pick proxies on rear tandem wheels & front steer wheel
+  B(tFrameG, 1.55, 0.70, 0.42, M.pick, -1.56, 0.44, 0.84);
+  B(tFrameG, 0.85, 0.70, 0.36, M.pick, -3.65, 0.44, 0.86);
+
+  // ── 2. SEMI-TRACTOR SLEEPER CAB (tractorCab) ──
+  const cabG = mkPart("tractorCab", tractorSlide);
+  // Main cab + aerodynamic hood & sleeper box
+  B(cabG, 1.48, 1.46, 1.72, M.white, -3.32, 1.54, 0);
+  B(cabG, 1.50, 0.42, 1.74, M.cabBlue, -3.32, 1.02, 0);
+  // Aerodynamic roof wind deflector
+  B(cabG, 1.18, 0.40, 1.62, M.cabBlue, -3.14, 2.44, 0);
+  // Front sloped hood & chrome radiator grille
+  B(cabG, 0.52, 0.82, 1.56, M.white, -4.16, 1.18, 0);
+  B(cabG, 0.08, 0.62, 1.10, M.chrome, -4.43, 1.18, 0);
+  for (let i = -3; i <= 3; i++) B(cabG, 0.10, 0.03, 1.02, M.dark, -4.44, 1.18 + i * 0.08, 0);
+  // Headlights, windshield & side windows
+  for (const lz of [-0.66, 0.66]) B(cabG, 0.06, 0.16, 0.24, M.amber, -4.42, 0.90, lz);
+  B(cabG, 0.08, 0.54, 1.48, M.glass, -4.06, 1.82, 0);
+  for (const sz of [-0.87, 0.87]) {
+    B(cabG, 0.72, 0.46, 0.05, M.glass, -3.56, 1.82, sz);
+    B(cabG, 0.10, 0.34, 0.10, M.dark, -3.96, 1.74, sz * 1.12); // West Coast mirror
+    // Cylindrical aluminum diesel fuel tank & boarding steps under cab door
+    CX(cabG, 0.20, 0.20, 0.92, M.alu, -2.96, 0.56, sz * 0.86, 16);
+    B(cabG, 0.50, 0.05, 0.18, M.chrome, -3.55, 0.66, sz * 0.96);
+  }
+  // Vertical chrome exhaust stack behind cab
+  C(cabG, 0.065, 0.065, 1.92, M.chrome, -2.52, 1.74, -0.76, 14);
+  B(cabG, 1.85, 1.95, 1.80, M.pick, -3.40, 1.66, 0);
+
+  // ── 3. FIFTH WHEEL COUPLING & LOCKING JAWS (fifthWheel) ──
+  const fwG = mkPart("fifthWheel", tractorSlide);
+  // Heavy trunnion mounting brackets bolted to tractor rails
+  for (const sz of [-0.42, 0.42]) B(fwG, 0.34, 0.22, 0.16, M.steel, -1.56, 0.82, sz);
+  // Greased horseshoe fifth wheel top plate with rear entry throat
+  C(fwG, 0.48, 0.50, 0.10, M.dark, -1.56, 0.94, 0, 22);
+  B(fwG, 0.46, 0.11, 0.34, M.cast, -1.24, 0.94, 0.28);
+  B(fwG, 0.46, 0.11, 0.34, M.cast, -1.24, 0.94, -0.28);
+  // Internal locking jaw pair + bright red/green side release handle
+  const jawL = B(fwG, 0.24, 0.08, 0.12, M.orange, -1.52, 0.95, 0.10);
+  const jawR = B(fwG, 0.24, 0.08, 0.12, M.orange, -1.52, 0.95, -0.10);
+  const relHandle = B(fwG, 0.08, 0.08, 0.48, M.red, -1.56, 0.86, 0.68);
+  const lockInd = B(fwG, 0.14, 0.14, 0.14, M.red, -1.56, 0.86, 0.94);
+  B(fwG, 0.92, 0.46, 1.38, M.pick, -1.52, 0.92, 0.34);
+
+  // ── 4. GLAD-HAND AIR LINES & 7-WAY ELECTRICAL CABLE (airElectricLines) ──
+  const linesG = mkPart("airElectricLines", tractorSlide);
+  // Chrome pogo-stick hose tender mast behind cab
+  C(linesG, 0.032, 0.032, 1.30, M.chrome, -2.50, 1.44, 0.52, 10);
+  B(linesG, 0.14, 0.14, 0.34, M.dark, -2.50, 2.04, 0.52);
+  // 3 dynamic coiled lines (red emergency, blue service, green 7-way electric)
+  const mkLine = (mat, oz) => {
+    const lg = new THREE.Group(); lg.position.set(-2.46, 1.98, 0.42 + oz); linesG.add(lg);
+    const seg = CX(lg, 0.032, 0.032, 1.0, mat, 0.5, -0.22, 0, 10);
+    // Decorative spring coils
+    for (let i = 0; i < 4; i++) C(lg, 0.055, 0.055, 0.04, mat, 0.2 + i * 0.2, -0.22, 0, 10);
+    return lg;
+  };
+  const redLine = mkLine(M.red, 0.14);
+  const blueLine = mkLine(M.blue, 0.0);
+  const elecLine = mkLine(M.green, -0.14);
+  B(linesG, 0.80, 1.15, 0.58, M.pick, -2.30, 1.62, 0.52);
+
+  // ── 5. UPPER COUPLER PLATE & TRAILER KINGPIN (kingpinPlate) ──
+  const kpG = mkPart("kingpinPlate", trailerSlide);
+  // Heavy steel upper coupler skid plate bolted under gooseneck nose
+  B(kpG, 1.04, 0.09, 1.56, M.steel, -1.32, 1.02, 0);
+  // Side yellow alignment flange clearly visible & clickable from outside
+  B(kpG, 0.72, 0.12, 0.10, M.amber, -1.32, 1.00, 0.82);
+  B(kpG, 0.72, 0.12, 0.10, M.amber, -1.32, 1.00, -0.82);
+  // Forged vertical 2-inch steel kingpin with lower locking mushroom collar
+  C(kpG, 0.065, 0.065, 0.22, M.chrome, -1.56, 0.88, 0, 16);
+  C(kpG, 0.095, 0.095, 0.06, M.chrome, -1.56, 0.76, 0, 16);
+  B(kpG, 1.08, 0.44, 1.72, M.pick, -1.34, 0.90, 0.16);
+
+  // ── 6. SKELETAL GOOSENECK CONTAINER CHASSIS (skeletalChassis) ──
+  const chasG = mkPart("skeletalChassis", trailerSlide);
+  // Stepped front gooseneck I-beams (x = -1.78 .. -0.30)
+  for (const rz of [-0.52, 0.52]) {
+    B(chasG, 1.48, 0.14, 0.12, M.dark, -1.04, 1.12, rz);
+    // Angled transition web down to main lower rails
+    B(chasG, 0.36, 0.28, 0.12, M.dark, -0.32, 1.02, rz);
+    // Main longitudinal skeletal I-beams (x = -0.20 .. +4.34)
+    B(chasG, 4.54, 0.22, 0.12, M.dark, 2.07, 0.94, rz);
+    B(chasG, 4.54, 0.05, 0.18, M.steel, 2.07, 1.06, rz);
+    B(chasG, 4.54, 0.05, 0.18, M.steel, 2.07, 0.82, rz);
+  }
+  // Open skeletal crossmembers & front/rear wide bolster beams
+  for (const cx of [-1.72, -0.82, 0.30, 1.25, 2.20, 3.20, 4.26]) {
+    B(chasG, 0.14, 0.14, cx === -1.72 || cx === 4.26 ? 1.88 : 1.14, M.steel, cx, cx < -0.5 ? 1.10 : 0.96, 0);
+  }
+  // Trailer front glad-hand coupler receptacle box on nose
+  B(chasG, 0.14, 0.28, 0.52, M.dark, -1.80, 1.24, 0.42);
+  B(chasG, 0.08, 0.08, 0.08, M.red, -1.86, 1.28, 0.56);
+  B(chasG, 0.08, 0.08, 0.08, M.blue, -1.86, 1.28, 0.42);
+  B(chasG, 0.08, 0.08, 0.08, M.green, -1.86, 1.28, 0.28);
+  // Rear ICC underride bumper guard & tail lights
+  B(chasG, 0.14, 0.16, 1.80, M.steel, 4.38, 0.50, 0);
+  for (const sz of [-0.62, 0.62]) B(chasG, 0.10, 0.40, 0.10, M.dark, 4.32, 0.70, sz);
+  for (const lz of [-0.72, 0.72]) B(chasG, 0.06, 0.10, 0.22, M.red, 4.36, 0.96, lz);
+  // Clean exposed chassis pick proxies along center open bay & rear ICC bumper
+  B(chasG, 2.20, 0.34, 0.36, M.pick, 1.15, 0.94, 0.78);
+  B(chasG, 0.40, 0.48, 1.76, M.pick, 4.36, 0.66, 0);
+
+  // ── 7. TELESCOPIC LANDING GEAR & CRANK GEARBOX (landingGear) ──
+  const lgG = mkPart("landingGear", trailerSlide);
+  const innerLegs = [];
+  for (const sz of [-0.62, 0.62]) {
+    // Upper square outer leg housing + diagonal gusset strut to chassis
+    B(lgG, 0.18, 0.56, 0.18, M.dark, -0.18, 0.70, sz);
+    B(lgG, 0.44, 0.08, 0.08, M.steel, 0.06, 0.80, sz);
+    // Retracting telescopic inner drop-leg + wide steel sand shoe
+    const il = new THREE.Group(); lgG.add(il);
+    B(il, 0.13, 0.44, 0.13, M.chrome, -0.18, 0.28, sz);
+    B(il, 0.34, 0.07, 0.28, M.orange, -0.18, 0.04, sz);
+    innerLegs.push(il);
+  }
+  // Cross-drive shaft, 2-speed reduction gearbox & spinning hand crank on +Z side
+  CZ(lgG, 0.035, 0.035, 1.28, M.steel, -0.18, 0.64, 0, 10);
+  B(lgG, 0.24, 0.28, 0.14, M.steel, -0.18, 0.64, 0.76);
+  const crankG = new THREE.Group(); crankG.position.set(-0.18, 0.64, 0.86); lgG.add(crankG);
+  B(crankG, 0.06, 0.28, 0.05, M.orange, 0, -0.12, 0);
+  CZ(crankG, 0.03, 0.03, 0.16, M.dark, 0, -0.24, 0.08, 10);
+  B(lgG, 0.62, 0.96, 0.54, M.pick, -0.18, 0.50, 0.74);
+
+  // ── 8. TANDEM TRAILER AXLES & AIR BRAKES (trailerAxles) ──
+  const taG = mkPart("trailerAxles", trailerSlide);
+  const brakeCams = [];
+  for (const ax of [2.76, 3.58]) {
+    CZ(taG, 0.08, 0.08, 1.68, M.steel, ax, 0.36, 0, 12);
+    // Suspension spring hangers & equalizer beam
+    for (const sz of [-0.52, 0.52]) {
+      B(taG, 0.78, 0.10, 0.10, M.steel, 3.17, 0.64, sz);
+      // Spring air-brake chamber + indicator cap
+      const bc = CX(taG, 0.09, 0.09, 0.16, M.red, ax - 0.16, 0.44, sz * 0.78, 12);
+      brakeCams.push(bc);
+    }
+    mkWheel(taG, ax, 0.36, 0.78, true);
+    mkWheel(taG, ax, 0.36, -0.78, true);
+  }
+  // Cylindrical trailer air-brake reservoir tank under chassis
+  CX(taG, 0.14, 0.14, 0.76, M.blue, 2.02, 0.60, 0.56, 14);
+  B(taG, 1.95, 0.76, 0.46, M.pick, 3.10, 0.44, 0.84);
+
+  // ── 9. 4-CORNER TWIST-LOCK CASTINGS (twistLocks) ──
+  const tlG = mkPart("twistLocks", trailerSlide);
+  const twistLevers = [];
+  for (const tx of [-1.72, 4.26]) {
+    for (const side of [1, -1]) {
+      // Heavy cast bolster housing at corner of skeletal chassis
+      B(tlG, 0.24, 0.16, 0.24, M.cast, tx, 1.06, side * 0.90);
+      // Rotating conical twist-lock head + bright orange side-actuating lever
+      const piv = new THREE.Group(); piv.position.set(tx, 1.08, side * 0.90); tlG.add(piv);
+      C(piv, 0.055, 0.075, 0.16, M.amber, 0, 0.08, 0, 8);
+      B(piv, 0.06, 0.06, 0.28, M.orange, 0, -0.02, side * 0.16);
+      twistLevers.push({ piv, side });
+    }
+  }
+  // Proud corner pick proxies so twistLocks are 100% clickable on both desktop & mobile
+  B(tlG, 0.48, 0.36, 0.44, M.pick, -1.72, 0.98, 1.14);
+  B(tlG, 0.50, 0.36, 0.44, M.pick, 4.28, 0.98, 1.14);
+
+  // ── 10. 40 FT CORRUGATED ISO SHIPPING CONTAINER (isoContainer) ──
+  const contG = mkPart("isoContainer", trailerSlide);
+  // Main structural Corten steel box body (x = -1.60 .. +4.14, y = 1.16 .. 3.00)
+  B(contG, 5.74, 1.82, 1.82, M.contBlue, 1.27, 2.09, 0);
+  // Corrugated vertical steel side ribs (authentic ISO 40 ft texture)
+  for (let i = 0; i < 22; i++) {
+    const rx = -1.46 + i * 0.26;
+    B(contG, 0.11, 1.62, 1.88, M.contRib, rx, 2.09, 0);
+    B(contG, 0.11, 0.06, 1.72, M.contRib, rx, 3.02, 0);
+  }
+  // Top & bottom longitudinal container header rails + crisp white ISO identification stripe
+  for (const ry of [1.22, 2.96]) B(contG, 5.78, 0.10, 1.86, M.contBlue, 1.27, ry, 0);
+  for (const sz of [-0.95, 0.95]) {
+    B(contG, 1.25, 0.22, 0.02, M.white, 3.20, 2.66, sz);
+    B(contG, 0.72, 0.12, 0.02, M.amber, -0.95, 2.68, sz);
+  }
+
+  // ── 11. ISO CORNER CASTINGS & STRUCTURAL CORNER POSTS (cornerCastings) ──
+  const ccG = mkPart("cornerCastings", trailerSlide);
+  for (const cx of [-1.72, 4.26]) {
+    for (const sz of [-0.92, 0.92]) {
+      // Heavy vertical corner post connecting lower & upper corner castings
+      B(ccG, 0.18, 1.84, 0.16, M.cast, cx, 2.09, sz);
+      // Lower & upper standardized ISO corner casting blocks with oval aperture recess
+      for (const cy of [1.20, 2.98]) {
+        B(ccG, 0.24, 0.20, 0.22, M.dark, cx, cy, sz);
+        B(ccG, 0.10, 0.07, 0.24, M.chrome, cx, cy, sz); // aperture highlight
+      }
+    }
+  }
+  // Generous exposed pick proxies on front-left & rear-left corner posts/castings
+  B(ccG, 0.34, 1.98, 0.32, M.pick, -1.74, 2.12, 1.00);
+  B(ccG, 0.34, 1.98, 0.32, M.pick, 4.28, 2.12, 1.00);
+
+  // ── 12. REAR DOUBLE CARGO DOORS & CAM-LOCK RODS (containerDoors) ──
+  const doorG = mkPart("containerDoors", trailerSlide);
+  for (const side of [-1, 1]) {
+    const zc = side * 0.44;
+    B(doorG, 0.08, 1.76, 0.84, M.contBlue, 4.27, 2.09, zc);
+    // Horizontal door panel ribs
+    for (let r = 0; r < 5; r++) B(doorG, 0.10, 0.10, 0.72, M.contRib, 4.28, 1.44 + r * 0.32, zc);
+    // 3 heavy forged strap hinges per door
+    for (const hy of [1.42, 2.09, 2.76]) B(doorG, 0.08, 0.08, 0.22, M.chrome, 4.31, hy, side * 0.78);
+    // Dual vertical galvanized cam-lock rods + top/bottom cam keepers + red handle
+    for (const rz of [side * 0.24, side * 0.54]) {
+      C(doorG, 0.022, 0.022, 1.72, M.chrome, 4.34, 2.09, rz, 10);
+      B(doorG, 0.06, 0.08, 0.08, M.dark, 4.34, 2.94, rz);
+      B(doorG, 0.06, 0.08, 0.08, M.dark, 4.34, 1.24, rz);
+      B(doorG, 0.05, 0.06, 0.20, M.red, 4.36, 1.72, rz + side * 0.08);
+    }
+  }
+  B(doorG, 0.30, 1.82, 1.72, M.pick, 4.34, 2.09, 0);
+
+  // Register meshes for picking
+  for (const [id, entry] of Object.entries(K.parts)) {
+    entry.obj.traverse((o) => {
+      if (o.isMesh) { o.userData.part = id; o.userData.partId = id; entry.meshes.push(o); }
+    });
+  }
+
+  // Auto-sized non-clipping 3D step labels
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · TRACTOR REVERSES UNDER TRAILER", "#0284c7", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "2 · KINGPIN LOCKS IN FIFTH WHEEL", "#d97706", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "3 · CONNECT AIR & ELECTRIC LINES", "#2563eb", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "4 · CRANK UP LANDING GEAR", "#ea580c", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "5 · ROTATE 4-CORNER TWIST-LOCKS", "#7c3aed", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "6 · RELEASE AIR BRAKES & DRIVE AWAY", "#16a34a", 0.0, 0.68, 0, 0.24),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makeContainerTruckHud();
+
+  const CAMS = [
+    [[-0.08, 0.11, 0], 0.66, [-0.36, 0.28, 1.0]],
+    [[-0.12, 0.11, 0], 0.62, [-0.32, 0.26, 1.0]],
+    [[-0.10, 0.12, 0], 0.62, [-0.28, 0.28, 1.0]],
+    [[-0.02, 0.11, 0], 0.66, [0.22, 0.26, 1.0]],
+    [[0.04, 0.12, 0], 0.70, [0.46, 0.28, 1.0]],
+    [[0.02, 0.12, 0], 0.70, [-0.42, 0.28, 1.0]],
+  ];
+  const MCAMS = [
+    [[-0.08, 0.20, 0], 0.56, [-0.34, 0.30, 1.0]],
+    [[-0.10, 0.20, 0], 0.54, [-0.30, 0.28, 1.0]],
+    [[-0.08, 0.20, 0], 0.54, [-0.26, 0.30, 1.0]],
+    [[-0.02, 0.20, 0], 0.56, [0.20, 0.28, 1.0]],
+    [[0.04, 0.21, 0], 0.60, [0.44, 0.30, 1.0]],
+    [[0.02, 0.21, 0], 0.60, [-0.40, 0.30, 1.0]],
+  ];
+
+  return {
+    K, deskLift: 0.14, deskZoom: 1.56, mobZoom: 1.24, stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.12 : 1.98),
+    closeup: "fifthWheel", closeDir: [-0.35, 0.32, 0.94], steps: CONT_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      tractorCab:       [-1.30, 0.42, 0],
+      tractorFrame:     [-0.95, -0.22, 0],
+      fifthWheel:       [-0.45, 0.35, 0.65],
+      airElectricLines: [-0.55, 0.62, 0.72],
+      kingpinPlate:     [-0.25, -0.18, 0.65],
+      skeletalChassis:  [0.10, -0.22, 0],
+      landingGear:      [0.0, -0.45, 0.65],
+      trailerAxles:     [0.55, -0.35, 0.45],
+      twistLocks:       [0.15, 0.18, 0.85],
+      isoContainer:     [0.10, 0.75, 0],
+      cornerCastings:   [0.10, 0.98, 0.55],
+      containerDoors:   [1.25, 0.55, 0],
+    },
+    animate(t) {
+      const p = ((t % CONT_T) + CONT_T) % CONT_T;
+      const S = contState(p);
+
+      // Step 1: Tractor reverses from dx = -0.84 under the trailer nose to dx = 0
+      tractorSlide.position.x = -(1 - S.reverseP) * 0.84;
+      // Step 2: Fifth wheel jaws close around kingpin & trailer lifts +0.03 onto plate
+      jawL.position.z = 0.12 - S.jawLock * 0.06;
+      jawR.position.z = -0.12 + S.jawLock * 0.06;
+      relHandle.position.z = 0.74 - S.jawLock * 0.14;
+      lockInd.material = S.jawLock > 0.5 ? M.green : M.red;
+      trailerSlide.position.y = S.jawLock * 0.03;
+
+      // Step 3: Glad-hand air & electrical lines extend to trailer nose box
+      const lineScale = 0.25 + S.linesConn * 0.62;
+      for (const lg of [redLine, blueLine, elecLine]) {
+        lg.scale.x = lineScale;
+        lg.rotation.z = -0.45 * (1 - S.linesConn) - 0.12 * S.linesConn;
+      }
+
+      // Step 4: Landing gear hand crank spins & telescopic inner drop-legs retract upward
+      for (const il of innerLegs) il.position.y = S.gearUp * 0.36;
+      crankG.rotation.z = S.gearUp * Math.PI * 10;
+
+      // Step 5: 4-corner twist-lock levers swing 90° to lock container corner castings
+      const tlRad = (S.twistDeg * Math.PI) / 180;
+      for (const tl of twistLevers) tl.piv.rotation.y = tl.side * tlRad;
+      M.orange.emissiveIntensity = S.ph === 4 ? 0.35 : 0.0;
+
+      // Step 6: Air brakes release (brake chambers turn green), wheels spin, road stripes scroll
+      const bMat = S.brakeRel > 0.5 ? M.green : M.red;
+      for (const bc of brakeCams) bc.material = bMat;
+      const driveDist = S.ph === 5 ? (p - 30) * (S.speedKmh / 65) * 2.4 : 0;
+      const revRot = S.ph === 0 ? S.reverseP * 2.2 : 0;
+      for (const w of wheels) w.rotation.z = driveDist * 1.4 - revRot;
+      for (let i = 0; i < stripes.length; i++) {
+        const base = (Math.floor(i / 2) - 4) * 1.15;
+        let sx = base + (driveDist * 1.8) % 10.35;
+        if (sx > 5.15) sx -= 10.35;
+        stripes[i].position.x = sx;
+      }
+      rollG.position.x = S.ph === 5 ? -Math.sin(Math.min(1, (p - 31) / 5) * Math.PI) * 0.18 : 0;
+
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 32);
+      // Keep step label cleanly above highest visible mesh and clear of mobile Info button
+      {
+        const cam = LABEL_CAM.cam, l = LABELS[S.ph];
+        if (cam && l) {
+          const W = window.innerWidth, H = window.innerHeight;
+          cam.updateMatrixWorld(); root.updateMatrixWorld(true);
+          let modelTop = Infinity;
+          const v = new THREE.Vector3();
+          for (const part of Object.values(K.parts)) for (const mesh of part.meshes) {
+            let shown = true;
+            for (let o = mesh; o; o = o.parent) if (!o.visible) { shown = false; break; }
+            if (!shown || !mesh.geometry || mesh.material === M.pick) continue;
+            if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+            const b = mesh.geometry.boundingBox;
+            for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+              v.set(x, y, z).applyMatrix4(mesh.matrixWorld).project(cam);
+              modelTop = Math.min(modelTop, (1 - v.y) * 0.5 * H);
+            }
+          }
+          const wp = l.getWorldPosition(new THREE.Vector3());
+          const pr = wp.clone().project(cam), sy = (1 - pr.y) * 0.5 * H;
+          const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+          const delta = 0.01;
+          const pr2 = wp.clone().addScaledVector(up, delta).project(cam);
+          const pxPerUnit = ((pr2.y - pr.y) * 0.5 * H) / delta;
+          const lh = l.getWorldScale(new THREE.Vector3()).y * pxPerUnit;
+          const mb = document.getElementById("mechbar");
+          const top = (mb ? mb.getBoundingClientRect().bottom : 0) + 6;
+          let desired = sy;
+          if (W > 860 && document.getElementById("step-cap") && !document.getElementById("step-cap").hidden) desired = top + lh / 2;
+          if (desired + lh / 2 > modelTop - 10) desired = modelTop - 10 - lh / 2;
+          if (W <= 860) {
+            const info = document.querySelector(".info-reopen");
+            if (info && !info.hidden) {
+              const r = info.getBoundingClientRect(), cs = getComputedStyle(info);
+              const lw = l.getWorldScale(new THREE.Vector3()).x * pxPerUnit;
+              const sx = (pr.x + 1) * 0.5 * W;
+              if (r.width > 0 && r.height > 0 && cs.display !== "none" && cs.visibility !== "hidden" &&
+                  sx + lw / 2 > r.left - 4 && sx - lw / 2 < r.right + 4 &&
+                  desired + lh / 2 > r.top - 4 && desired - lh / 2 < r.bottom + 4) {
+                desired = r.bottom + 6 + lh / 2;
+              }
+            }
+          }
+          desired = Math.max(top + lh / 2, desired);
+          if (pxPerUnit > 0 && Math.abs(desired - sy) > 0.1) {
+            l.position.addScaledVector(up, (sy - desired) / pxPerUnit);
+          }
+        }
+      }
       hud.draw(p);
     },
   };

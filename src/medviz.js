@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -12221,3 +12221,154 @@ function paintWingBodyTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintWingBodyTruck.cols = [0.35, 0.36, 0.29];
 export const makeWingBodyTruckHud = () => makeHud("wingBodyTruck", "wing-hud", "🪽", "Hide / show diagram", paintWingBodyTruck);
+
+
+// ═══ CONTAINER TRUCK (SEMI-TRACTOR + 40 FT ISO CONTAINER CHASSIS) ═══
+export const CONT_T = 36;
+export const CONT_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function contState(t) {
+  const p = ((t % CONT_T) + CONT_T) % CONT_T;
+  const sm = (u) => { const x = Math.max(0, Math.min(1, u)); return x * x * (3 - 2 * x); };
+  let ph = 0, reverseP = 0, jawLock = 0, linesConn = 0, airBar = 0, gearUp = 0, twistDeg = 0, brakeRel = 0, speedKmh = 0;
+  if (p < 6) {
+    ph = 0;
+    reverseP = sm(p / 5.4);
+  } else if (p < 12) {
+    ph = 1;
+    reverseP = 1;
+    jawLock = sm((p - 6.6) / 3.8);
+  } else if (p < 18) {
+    ph = 2;
+    reverseP = 1; jawLock = 1;
+    linesConn = sm((p - 12.4) / 3.6);
+    airBar = 8.5 * sm((p - 13.8) / 3.6);
+  } else if (p < 24) {
+    ph = 3;
+    reverseP = 1; jawLock = 1; linesConn = 1; airBar = 8.5;
+    gearUp = sm((p - 18.4) / 4.8);
+  } else if (p < 30) {
+    ph = 4;
+    reverseP = 1; jawLock = 1; linesConn = 1; airBar = 8.5; gearUp = 1;
+    twistDeg = 90 * sm((p - 24.4) / 4.4);
+  } else {
+    ph = 5;
+    reverseP = 1; jawLock = 1; linesConn = 1; airBar = 8.5; gearUp = 1; twistDeg = 90;
+    brakeRel = sm((p - 30.2) / 1.4);
+    speedKmh = 65 * sm((p - 31.0) / 3.8);
+  }
+  return { ph, reverseP, jawLock, linesConn, airBar, gearUp, twistDeg, brakeRel, speedKmh, p };
+}
+
+function paintContainerTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const S = contState(tc), st = S.ph;
+  const T = {
+    en: { h: ["Coupling & Twist-Lock", "Air, Locks & Gear", "Active Stage"],
+      lbl: ["Air", "Jaw", "Gear", "Twist", "Speed"],
+      st: ["REVERSE", "JAW LOCK", "AIR LINES", "CRANK GEAR", "TWIST-LOCK", "DRIVE AWAY"],
+      coupled: "COUPLED", open: "OPEN", free: "BRAKES FREE", set: "BRAKES SET" },
+    "zh-TW": { h: ["第五輪與旋轉鎖", "氣壓、鎖定與腳架", "動作階段"],
+      lbl: ["氣壓", "鎖爪", "腳架", "旋鎖", "車速"],
+      st: ["倒車入位", "鎖爪扣合", "接通氣電", "搖起腳架", "旋轉鎖固", "釋煞出發"],
+      coupled: "已聯結", open: "未聯結", free: "煞車釋放", set: "駐車煞車" },
+    id: { h: ["Kopling & Twist-Lock", "Udara, Kunci & Kaki", "Tahap Aktif"],
+      lbl: ["Udara", "Rahang", "Kaki", "Putar", "Laju"],
+      st: ["MUNDUR", "KUNCI", "SELANG", "NAIK KAKI", "TWIST-LOCK", "MELAJU"],
+      coupled: "TERKOPEL", open: "TERBUKA", free: "REM BEBAS", set: "REM AKTIF" },
+    ja: { h: ["カプラ・ツイストロック", "空気圧・ロック・脚", "動作段階"],
+      lbl: ["気圧", "ロック", "脚収納", "旋回鎖", "車速"],
+      st: ["後退連結", "ロック締結", "配管接続", "脚巻上げ", "旋回ロック", "発進走行"],
+      coupled: "連結済", open: "未連結", free: "ブレーキ解除", set: "駐車ブレーキ" },
+    fr: { h: ["Sellette & Verrous", "Air, Verrous & Béquilles", "Étape active"],
+      lbl: ["Air", "Mâch.", "Béquil.", "Verrou", "Vit."],
+      st: ["RECUL", "VERROU", "FLEXIBLES", "BÉQUILLES", "TWIST-LOCK", "DÉPART"],
+      coupled: "ATTELÉ", open: "OUVERT", free: "FREINS LIBRES", set: "FREINS SERRÉS" },
+  }[lg] || {
+    h: ["Coupling & Twist-Lock", "Air, Locks & Gear", "Active Stage"],
+    lbl: ["Air", "Jaw", "Gear", "Twist", "Speed"],
+    st: ["REVERSE", "JAW LOCK", "AIR LINES", "CRANK GEAR", "TWIST-LOCK", "DRIVE AWAY"],
+    coupled: "COUPLED", open: "OPEN", free: "BRAKES FREE", set: "BRAKES SET"
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.2 : 9.6;
+  const accent = ["#0284c7", "#d97706", "#2563eb", "#ea580c", "#7c3aed", "#16a34a"][st];
+  frame(0, st >= 1, T.h[0], fs);
+  frame(1, st >= 1, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Side Schematic of Fifth Wheel + Kingpin + Landing Gear + ISO Container
+  {
+    const [a, b] = cols[0], w = b - a, gy = H - 14;
+    g.strokeStyle = C.mute; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(a + 8, gy); g.lineTo(b - 8, gy); g.stroke();
+
+    const tx = a + w * 0.42, tw = w * 0.50, trY = gy - 20;
+    g.fillStyle = "#1d4ed8"; g.fillRect(tx + 2, trY - 26, tw - 4, 24);
+    g.fillStyle = "#334155"; g.fillRect(tx, trY - 2, tw, 4);
+    g.fillStyle = S.jawLock > 0.5 ? "#16a34a" : "#f59e0b"; g.fillRect(tx + 5, trY + 2, 4, 7);
+    const legH = 17 * (1 - S.gearUp * 0.65);
+    g.strokeStyle = "#ea580c"; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(tx + tw * 0.28, trY + 2); g.lineTo(tx + tw * 0.28, trY + 2 + legH); g.stroke();
+    g.fillStyle = "#1e293b";
+    g.beginPath(); g.arc(tx + tw * 0.72, gy - 5, 4.5, 0, Math.PI * 2); g.arc(tx + tw * 0.86, gy - 5, 4.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = S.twistDeg > 45 ? "#16a34a" : "#dc2626";
+    g.fillRect(tx + 2, trY - 4, 4, 4); g.fillRect(tx + tw - 6, trY - 4, 4, 4);
+
+    const dx = (1 - S.reverseP) * (w * 0.22);
+    const cx0 = tx - w * 0.28 - dx;
+    g.fillStyle = "#0284c7"; g.fillRect(cx0, trY - 18, w * 0.20, 20);
+    g.fillStyle = "#475569"; g.fillRect(cx0 + w * 0.16, trY + 4, w * 0.22, 4);
+    g.fillStyle = S.jawLock > 0.5 ? "#16a34a" : "#d97706"; g.fillRect(cx0 + w * 0.26, trY + 1, 10, 4);
+    g.fillStyle = "#1e293b";
+    g.beginPath(); g.arc(cx0 + 6, gy - 5, 4.5, 0, Math.PI * 2); g.arc(cx0 + w * 0.26, gy - 5, 4.5, 0, Math.PI * 2); g.arc(cx0 + w * 0.34, gy - 5, 4.5, 0, Math.PI * 2); g.fill();
+    if (S.linesConn > 0.2) {
+      g.strokeStyle = "#ef4444"; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(cx0 + w * 0.20, trY - 8); g.lineTo(tx, trY - 6); g.stroke();
+    }
+    fit("Twist " + Math.round(S.twistDeg) + "°", a + 6, small ? 28 : 32, w * 0.52, fs2, true, "left", S.twistDeg > 45 ? "#16a34a" : "#0284c7");
+    fit(S.jawLock > 0.5 ? T.coupled : T.open, b - 6, small ? 28 : 32, w * 0.44, fs2, true, "right", S.jawLock > 0.5 ? "#16a34a" : C.mute);
+  }
+
+  // Col 1: 5 Telemetry Bars
+  {
+    const [a, b] = cols[1], x0 = a + 7, w = b - a - 14;
+    const rows = [
+      [T.lbl[0], S.airBar / 8.5, S.airBar.toFixed(1) + "b", "#2563eb"],
+      [T.lbl[1], S.jawLock, Math.round(S.jawLock * 100) + "%", "#d97706"],
+      [T.lbl[2], S.gearUp, Math.round(S.gearUp * 100) + "%", "#ea580c"],
+      [T.lbl[3], S.twistDeg / 90, Math.round(S.twistDeg) + "°", "#7c3aed"],
+      [T.lbl[4], S.speedKmh / 65, Math.round(S.speedKmh) + "k", "#16a34a"],
+    ];
+    const topY = small ? 26 : 30, stepY = (H - topY - 18) / 5;
+    rows.forEach(([nm, frac, val, col], idx) => {
+      const ry = topY + idx * stepY;
+      fit(nm, x0, ry + 5, 34, fs2 - 0.5, false, "left", C.mute);
+      const bx = x0 + 36, bw = Math.max(24, w - 70);
+      g.fillStyle = "rgba(100,116,139,0.18)";
+      g.fillRect(bx, ry, bw, 5.5);
+      g.fillStyle = col;
+      g.fillRect(bx, ry, bw * Math.max(0, Math.min(1, frac)), 5.5);
+      fit(val, x0 + w, ry + 5, 32, fs2 - 0.5, true, "right", col);
+    });
+    fit(S.brakeRel > 0.5 ? T.free : T.set, x0, H - 7, w * 0.52, fs2 - 0.5, true, "left", S.brakeRel > 0.5 ? "#16a34a" : "#dc2626");
+    fit(S.jawLock > 0.5 ? T.coupled : T.open, x0 + w, H - 7, w * 0.46, fs2 - 0.5, true, "right", S.jawLock > 0.5 ? "#16a34a" : C.mute);
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+
+paintContainerTruck.cols = [0.36, 0.38, 0.26];
+export const makeContainerTruckHud = () => makeHud("containerTruck", "cont-hud", "🚛", "Hide / show diagram", paintContainerTruck);
