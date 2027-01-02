@@ -11613,17 +11613,17 @@ export const FTRAC_T = 36;
 export const FTRAC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
 const FTRAC_TXT = {
   "zh-TW": { t0: "側面剖視 · 三點懸掛·PTO·耕耘機", t1: "轉速·PTO·懸掛·耕阻·打滑" },
-  en: { t0: "Profile · 3-Pt Hitch, PTO & Tiller", t1: "RPM, PTO, Hitch, Draft & Slip" },
-  id: { t0: "Profil · Hitch 3-Titik, PTO & Tiller", t1: "RPM, PTO, Hitch, Tarik & Selip" },
+  en: { t0: "3-Pt Hitch, PTO & Tiller", t1: "Engine, PTO & Traction" },
+  id: { t0: "Hitch 3-Titik, PTO & Tiller", t1: "Mesin, PTO & Traksi" },
   ja: { t0: "側面図 · 3点リンク・PTO・ロータリー", t1: "回転数・PTO・昇降・牽引・スリップ" },
-  fr: { t0: "Profil · Attelage 3 pts, PDF & Fraise", t1: "Régime, PDF, Relevage, Effort" },
+  fr: { t0: "Attelage, PDF & Fraise", t1: "Moteur, PDF & Traction" },
 };
 const FTRAC_STAGE = {
   "zh-TW": ["啟動柴油引擎與選檔", "田間行駛·前軸擺動貼地", "三點懸掛降下耕耘機具", "PTO 540 rpm 驅動翻土", "泥地打滑·鎖定後差速鎖", "田頭舉升機具並轉向掉頭"],
-  en: ["ENGINE START & GEAR SELECT", "FIELD TRAVEL · AXLE PIVOT", "HITCH LOWERS ROTARY TILLER", "PTO 540 RPM · ACTIVE TILLAGE", "DIFF LOCK ON SLIPPERY SOIL", "HEADLAND RAISE & TURN"],
-  id: ["NYALAKAN MESIN & PILIH GIGI", "JALAN LADANG · POROS AYUN", "HITCH TURUNKAN MESIN TILLER", "PTO 540 RPM · OLAH TANAH", "KUNCI DIFERENSIAL DI LUMPUR", "ANGKAT DI UJUNG & BERBELOK"],
-  ja: ["ディーゼル始動・ギア選択", "圃場走行・前車軸揺動", "3点リンク降下・接地", "PTO 540回転・ロータリー耕うん", "軟弱地デフロック作動", "枕地で上昇・旋回折返し"],
-  fr: ["DÉMARRAGE & SÉLECTION RAPPORT", "ROULAGE · ESSIEU OSCILLANT", "DESCENTE DE LA FRAISE", "PDF 540 TR/MIN · LABOUR", "BLOCAGE DIFFÉRENTIEL BOUE", "RELEVAGE & DEMI-TOUR FOURRIÈRE"],
+  en: ["ENGINE START", "FIELD TRAVEL", "LOWER TILLER", "ROTARY TILLAGE", "DIFF LOCK", "RAISE & TURN"],
+  id: ["MULAI MESIN", "JALAN LADANG", "TURUNKAN ALAT", "OLAH TANAH", "KUNCI DIFF", "ANGKAT & BELOK"],
+  ja: ["エンジン始動", "圃場走行", "ロータリー降下", "ロータリー耕うん", "デフロック", "上昇・旋回"],
+  fr: ["DÉMARRAGE", "EN CHAMP", "ABAISSEMENT", "LABOURAGE", "BLOCAGE DIFF.", "DEMI-TOUR"],
 };
 
 export function ftracState(t) {
@@ -11710,6 +11710,8 @@ export function ftracState(t) {
 
 function paintFarmTractor(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
   const T = FTRAC_TXT[lg] || FTRAC_TXT.en, S = ftracState(tc), st = S.ph;
+  g.save();
+  g.textBaseline = "alphabetic";
   const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
   frame(0, st >= 1, T.t0, fs);
   frame(1, st >= 1, T.t1, fs);
@@ -11729,8 +11731,8 @@ function paintFarmTractor(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
       g.fillStyle = "rgba(37,99,235,0.28)";
       g.fillRect(x0 + w * 0.28, gY, w * 0.34, 6);
     }
-    const tx = x0 + w * 0.36, ty = gY - 2;
-    const sc = small ? 0.78 : 0.96;
+    const sc = Math.min(small ? 0.86 : 1.35, (w - 8) / 96, (gY - yTop - 24) / 45); const tx = x0 + (w - 95.5 * sc) / 2 + 38 * sc, ty = gY - 2;
+
     // Engine hood & stressed chassis
     g.fillStyle = "#16a34a"; g.fillRect(tx - 38 * sc, ty - 26 * sc, 36 * sc, 15 * sc);
     g.fillStyle = "#334155"; g.fillRect(tx - 36 * sc, ty - 13 * sc, 52 * sc, 7.5 * sc);
@@ -11777,39 +11779,39 @@ function paintFarmTractor(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
       g.fillStyle = "#78350f";
       g.fillRect(impX + 2, gY - 1, Math.max(8, x0 + w - impX - 6), 5);
     }
-    g.font = "600 " + fs2 + "px system-ui,sans-serif";
-    g.fillStyle = "#15803d"; g.textAlign = "left";
-    g.fillText(fit("Hitch " + Math.round(S.hitch * 100) + "%", w * 0.48), x0 + 2, yTop + 10);
-    g.fillStyle = S.ptoRpm > 50 ? "#ea580c" : "#64748b"; g.textAlign = "right";
-    g.fillText(fit("PTO " + Math.round(S.ptoRpm) + " rpm", w * 0.52), x0 + w - 2, yTop + 10);
+    fit("Hitch " + Math.round(S.hitch * 100) + "%", x0 + 2, yTop + 10, (w - 8) * 0.48, fs2, true, "left", C.dark ? "#86efac" : "#15803d");
+    fit("PTO " + Math.round(S.ptoRpm), x0 + w - 2, yTop + 10, (w - 8) * 0.46, fs2, true, "right", S.ptoRpm > 50 ? (C.dark ? "#fdba74" : "#ea580c") : C.mute);
   }
 
   // Col 1: Engine RPM, PTO, Hitch, Draft Force, Wheel Slip bars
   {
-    const [a1, b1] = cols[1], x0 = a1 + 6, w = b1 - a1 - 12, yTop = small ? 20 : 24;
-    const rowH = Math.max(12, Math.min(16, (H - yTop - 22) / 5));
+    const [a1, b1] = cols[1], x0 = a1 + 5, w = b1 - a1 - 10, yTop = small ? 20 : 24;
+    const rowH = Math.max(12, Math.min(24, (H - yTop - 25) / 5));
+    g.font = "600 " + fs2 + "px system-ui,sans-serif";
+    const labelW = Math.max(...["RPM", "PTO", "Hitch", "Draft", "Slip"].map(t => g.measureText(t).width));
+    const valueW = Math.max(...["2400", "100%", "36kN", "88%"].map(t => g.measureText(t).width));
     const bar = (row, lbl, frac, col, valTxt) => {
       const y = yTop + 4 + row * rowH;
       g.font = "600 " + fs2 + "px system-ui,sans-serif";
-      g.fillStyle = "#334155"; g.textAlign = "left";
+      g.fillStyle = C.ink; g.textAlign = "left";
       g.fillText(lbl, x0, y + 7);
-      const bx = x0 + (small ? 32 : 38), bw = Math.max(16, w - (small ? 72 : 84));
-      g.fillStyle = "#e2e8f0"; g.fillRect(bx, y, bw, small ? 6.5 : 8);
-      g.fillStyle = col; g.fillRect(bx, y, Math.max(0, Math.min(1, frac)) * bw, small ? 6.5 : 8);
-      g.fillStyle = col; g.textAlign = "right"; g.fillText(valTxt, x0 + w, y + 7);
+      const bx = x0 + labelW + 3, right = x0 + w - valueW - 3, bw = Math.max(2, right - bx);
+      const bh = small ? 6.5 : 8;
+      g.fillStyle = C.dark ? "rgba(148,163,184,0.3)" : "#e2e8f0"; g.fillRect(bx, y, bw, bh);
+      g.fillStyle = col; g.fillRect(bx, y, Math.max(0, Math.min(1, frac)) * bw, bh);
+      g.fillStyle = C.dark ? C.ink : col; g.textAlign = "right"; g.fillText(valTxt, x0 + w, y + 7);
     };
     bar(0, "RPM", S.rpm / 2400, "#16a34a", Math.round(S.rpm) + "");
     bar(1, "PTO", S.ptoRpm / 540, "#ea580c", Math.round(S.ptoRpm) + "");
     bar(2, "Hitch", S.hitch, "#0284c7", Math.round(S.hitch * 100) + "%");
-    bar(3, "Draft", S.draftKN / 40, "#7c3aed", Math.round(S.draftKN) + " kN");
+    bar(3, "Draft", S.draftKN / 40, "#7c3aed", Math.round(S.draftKN) + (small ? "kN" : " kN"));
     bar(4, "Slip", S.slipPct / 35, S.slipPct > 15 ? "#dc2626" : "#d97706", Math.round(S.slipPct) + "%");
-    g.font = "700 " + fs2 + "px system-ui,sans-serif";
-    g.fillStyle = S.diffLock > 0.5 ? "#dc2626" : "#64748b"; g.textAlign = "left";
-    g.fillText(S.diffLock > 0.5 ? "Diff LOCK" : "Diff OPEN", x0, H - 5);
-    g.fillStyle = S.ptoRpm > 50 ? "#ea580c" : "#64748b"; g.textAlign = "right";
-    g.fillText(S.ptoRpm > 50 ? "PTO ON" : "PTO OFF", x0 + w, H - 5);
+    const lock = S.diffLock > 0.5 ? (small ? "LOCKED" : "Diff LOCK") : (small ? "OPEN" : "Diff OPEN");
+    fit(lock, x0, H - 8, w * 0.52, fs2, true, "left", S.diffLock > 0.5 ? "#dc2626" : C.mute);
+    fit(S.ptoRpm > 50 ? "PTO ON" : "PTO OFF", x0 + w, H - 8, w * 0.45, fs2, true, "right", S.ptoRpm > 50 ? "#ea580c" : C.mute);
   }
   stagePanel26(g, cols, H, small, st, ["#16a34a", "#0284c7", "#d97706", "#ea580c", "#dc2626", "#7c3aed"][st], (FTRAC_STAGE[lg] || FTRAC_STAGE.en)[st], fs2, fit);
+  g.restore();
 }
-paintFarmTractor.cols = [0.42, 0.30, 0.28];
+paintFarmTractor.cols = [0.34, 0.37, 0.29];
 export const makeFarmTractorHud = () => makeHud("farmTractor", "ftrac-hud", "🚜", "Hide / show diagram", paintFarmTractor);

@@ -599,7 +599,8 @@ function updateMobileFrame(now) {
   const a = 1 - Math.exp(-dt * ((state.mech === "carCarrier" || state.mech === "rescueTruck") ? 45 : 9));
   mf.oy += (tOy - mf.oy) * a; mf.k += (k - mf.k) * a;
   if (Math.abs(mf.oy - tOy) < 0.3) mf.oy = tOy; if (Math.abs(mf.k - k) < 0.002) mf.k = k;
-  camera.setViewOffset(W, H, 0, mf.oy, W * mf.k, H * mf.k); mf.on = true;
+  const ox = state.mech === 'farmTractor' ? (W - W * mf.k) / 2 : 0;
+  camera.setViewOffset(W, H, ox, mf.oy, W * mf.k, H * mf.k); mf.on = true;
 }
 window.__mf = () => ({ ...mf, area: mobileClearArea() });
 const clock = new THREE.Clock();

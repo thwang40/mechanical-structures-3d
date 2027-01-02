@@ -9603,38 +9603,38 @@ export function buildFarmTractor() {
   const hud = makeFarmTractorHud();
 
   const CAMS = [
-    [[0.06, 0.08, 0], 0.48, [-0.52, 0.32, 1.0]],
-    [[0.06, 0.08, 0], 0.48, [-0.46, 0.30, 1.0]],
-    [[0.12, 0.06, 0], 0.48, [0.52, 0.32, 1.0]],
-    [[0.14, 0.05, 0], 0.50, [0.56, 0.30, 1.0]],
-    [[0.10, 0.05, 0], 0.50, [0.48, 0.32, 1.0]],
-    [[0.06, 0.06, 0], 0.48, [-0.44, 0.36, 1.0]],
+    [[0.06, 0.045, 0], 0.57, [-0.52, 0.32, 1.0]],
+    [[0.06, 0.045, 0], 0.57, [-0.46, 0.30, 1.0]],
+    [[0.12, 0.045, 0], 0.57, [0.52, 0.32, 1.0]],
+    [[0.14, 0.055, 0], 0.58, [0.56, 0.30, 1.0]],
+    [[0.10, 0.055, 0], 0.58, [0.48, 0.32, 1.0]],
+    [[0.06, 0.045, 0], 0.57, [-0.44, 0.36, 1.0]],
   ];
   const MCAMS = [
-    [[0.06, 0.20, 0], 0.74, [-0.52, 0.34, 1.0]],
-    [[0.06, 0.20, 0], 0.76, [-0.46, 0.32, 1.0]],
-    [[0.12, 0.19, 0], 0.74, [0.52, 0.34, 1.0]],
-    [[0.14, 0.19, 0], 0.74, [0.56, 0.32, 1.0]],
-    [[0.10, 0.20, 0], 0.76, [0.48, 0.34, 1.0]],
-    [[0.06, 0.20, 0], 0.78, [-0.44, 0.38, 1.0]],
+    [[0.08, 0.20, 0], 0.43, [-0.52, 0.34, 1.0]],
+    [[0.08, 0.20, 0], 0.44, [-0.46, 0.32, 1.0]],
+    [[0.12, 0.19, 0], 0.43, [0.52, 0.34, 1.0]],
+    [[0.14, 0.19, 0], 0.43, [0.56, 0.32, 1.0]],
+    [[0.10, 0.20, 0], 0.44, [0.48, 0.34, 1.0]],
+    [[0.08, 0.20, 0], 0.45, [-0.44, 0.38, 1.0]],
   ];
 
   return {
-    K, deskLift: 0.16, deskZoom: 1.48, mobZoom: 1.10, stepBox: 1.94, closeup: "threePointHitch", closeDir: [0.55, 0.30, 0.92], steps: FTRAC_STEPS, hud: hud.el,
+    K, deskLift: 0.16, deskZoom: 1.48, mobZoom: 1.10, stepBox: window.innerWidth <= 860 ? 1.05 : 1.94, closeup: "threePointHitch", closeDir: [0.55, 0.30, 0.92], steps: FTRAC_STEPS, hud: hud.el,
     stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: {
-      chassisEngine:   [-1.10, 0.28, 0],
+      chassisEngine:   [-0.95, 0.28, 0],
       clutchGearbox:   [-0.22, -0.35, 0],
       differentialLock:[0.18, -0.35, 0],
       finalDrives:     [0.20, -0.10, 0.95],
       frontAxle:       [-1.05, -0.58, 0],
-      ropsCab:         [0.10, 1.15, 0],
+      ropsCab:         [0.25, 0.62, -0.30],
       ptoShaft:        [0.65, -0.45, 0.55],
       hydraulicLift:   [0.35, 0.80, 0],
       threePointHitch: [0.72, 0.10, -0.62],
       tillerGearbox:   [1.22, 0.38, 0],
       rotaryTines:     [1.28, -0.58, 0],
-      rearShield:      [1.75, 0.12, 0],
+      rearShield:      [1.50, 0.12, 0],
     },
     animate(t) {
       const p = ((t % FTRAC_T) + FTRAC_T) % FTRAC_T;
@@ -9697,7 +9697,59 @@ export function buildFarmTractor() {
       furrowMesh.scale.x = 0.45 + 0.55 * S.tillDepth;
 
       fadeLb40(LABELS, S.ph);
-      fitLabels40(LABELS, S.ph, 32);
+      fitLabels40(LABELS, S.ph, 30);
+      // Keep the tractor's step label above every visible part, including the exploded cab.
+      {
+        const cam = LABEL_CAM.cam, l = LABELS[S.ph];
+        if (cam && l) {
+          const W = window.innerWidth, H = window.innerHeight;
+          cam.updateMatrixWorld(); root.updateMatrixWorld(true);
+          let modelTop = Infinity;
+          const v = new THREE.Vector3();
+          for (const part of Object.values(K.parts)) for (const mesh of part.meshes) {
+            let shown = true;
+            for (let o = mesh; o; o = o.parent) if (!o.visible) { shown = false; break; }
+            if (!shown || !mesh.geometry || mesh.material === M.pick) continue;
+            if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+            const b = mesh.geometry.boundingBox;
+            for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+              v.set(x, y, z).applyMatrix4(mesh.matrixWorld).project(cam);
+              modelTop = Math.min(modelTop, (1 - v.y) * 0.5 * H);
+            }
+          }
+          const wp = l.getWorldPosition(new THREE.Vector3());
+          const pr = wp.clone().project(cam), sy = (1 - pr.y) * 0.5 * H;
+          const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+          const delta = 0.01;
+          const pr2 = wp.clone().addScaledVector(up, delta).project(cam);
+          const pxPerUnit = ((pr2.y - pr.y) * 0.5 * H) / delta;
+          const lh = l.getWorldScale(new THREE.Vector3()).y * pxPerUnit;
+          const mb = document.getElementById("mechbar");
+          const top = (mb ? mb.getBoundingClientRect().bottom : 0) + 6;
+          let desired = sy;
+          if (W > 860 && document.getElementById("step-cap") && !document.getElementById("step-cap").hidden) desired = top + lh / 2;
+          if (desired + lh / 2 > modelTop - 8) desired = modelTop - 8 - lh / 2;
+          if (W <= 860) {
+            const info = document.querySelector(".info-reopen");
+            if (info && !info.hidden) {
+              const r = info.getBoundingClientRect(), cs = getComputedStyle(info);
+              const lw = l.getWorldScale(new THREE.Vector3()).x * pxPerUnit;
+              const sx = (pr.x + 1) * 0.5 * W;
+              if (r.width > 0 && r.height > 0 && cs.display !== "none" && cs.visibility !== "hidden" &&
+                  sx + lw / 2 > r.left - 4 && sx - lw / 2 < r.right + 4 &&
+                  desired + lh / 2 > r.top - 4 && desired - lh / 2 < r.bottom + 4) {
+                desired = r.bottom + 6 + lh / 2;
+              }
+            }
+          }
+          desired = Math.max(top + lh / 2, desired);
+          if (pxPerUnit > 0 && Math.abs(desired - sy) > 0.1) {
+            const target = wp.addScaledVector(up, (sy - desired) / pxPerUnit);
+            l.position.copy(l.parent.worldToLocal(target));
+            l.updateMatrixWorld(true);
+          }
+        }
+      }
 
       // Sync detached part inner groups to kinematic dummies
       RG.updateMatrixWorld(true);
