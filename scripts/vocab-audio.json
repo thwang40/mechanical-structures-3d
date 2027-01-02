@@ -15283,5 +15283,80 @@
   "file": "signage-ex2.mp3",
   "text": "Mobile electronic signage lets police adapt messages instantly between accident warnings and sobriety checkpoints.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "consignment-word.mp3",
+  "text": "consignment",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "consignment-ex1.mp3",
+  "text": "The morning consignment of express parcels filled two rolling cage trolleys at the sorting dock.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "consignment-ex2.mp3",
+  "text": "Couriers scan every consignment barcode before rolling the rear shutter closed.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "itinerary-word.mp3",
+  "text": "itinerary",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "itinerary-ex1.mp3",
+  "text": "The cab terminal loads the courier's morning itinerary so parcels are sorted in exact street order.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "itinerary-ex2.mp3",
+  "text": "Updating the itinerary on the handheld PDA immediately reroutes priority express deliveries.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "manifest-word.mp3",
+  "text": "manifest",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "manifest-ex1.mp3",
+  "text": "The onboard cab terminal syncs the daily route manifest straight to the courier's handheld PDA.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "manifest-ex2.mp3",
+  "text": "Checking the manifest confirmed that all twelve registered envelopes were locked in the steel safe.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "courier-word.mp3",
+  "text": "courier",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "courier-ex1.mp3",
+  "text": "The courier slid open the green side door and handed the scanned parcel to the shopkeeper.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "courier-ex2.mp3",
+  "text": "Pre-sorted route shelves save each courier dozens of minutes across a hundred daily stops.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "lockbox-word.mp3",
+  "text": "lockbox",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lockbox-ex1.mp3",
+  "text": "Passports and legal notices travel inside a steel registered-mail lockbox bolted to the truck floor.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lockbox-ex2.mp3",
+  "text": "A green LED confirms the lockbox deadbolt is engaged before the postal truck reverses onto the street.",
+  "voice": "en-US-GuyNeural"
  }
 ]

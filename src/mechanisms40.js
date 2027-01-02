@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState, makeLedSignPoliceCarHud, LEDPOL_STEPS, ledpolState } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState, makeLedSignPoliceCarHud, LEDPOL_STEPS, ledpolState, makePostalTruckHud, POSTAL_STEPS, postalState } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -11218,7 +11218,7 @@ export function buildContainerTruck() {
   ];
 
   return {
-    K, deskLift: 0.14, deskZoom: 1.56, mobZoom: 1.24, stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.12 : 1.98),
+    K, deskLift: 0.14, deskZoom: 1.56, mobZoom: 1.24, stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 0.96 : 1.48),
     closeup: "fifthWheel", closeDir: [-0.35, 0.32, 0.94], steps: CONT_STEPS, hud: hud.el,
     stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
     explode: {
@@ -13859,7 +13859,7 @@ export function buildLedSignPoliceCar() {
       ledCtx.fillStyle = "#ef4444";
       ledCtx.fillRect(10, 10, 492, 12);
       ledCtx.fillRect(10, 170, 492, 12);
-      ledCtx.font = "bold 68px sans-serif";
+      ledCtx.font = "bold 78px sans-serif";
       ledCtx.fillStyle = "#fde047";
       const txt = "前方事故 請減速   ★   臨檢   ★   前方事故 請減速";
       const scrollX = 40 - ((phase * 520) % 520);
@@ -14126,20 +14126,20 @@ export function buildLedSignPoliceCar() {
   const hud = makeLedSignPoliceCarHud();
 
   const CAMS = [
-    [[0.02, 0.14, 0], 0.66, [-0.28, 0.26, 1.0]],
-    [[0.02, 0.14, 0], 0.66, [-0.18, 0.24, 1.0]],
-    [[0.04, 0.18, 0], 0.68, [-0.20, 0.28, 1.0]],
-    [[0.06, 0.20, 0], 0.68, [ 0.34, 0.26, 1.0]],
-    [[0.10, 0.18, 0], 0.72, [ 0.42, 0.26, 1.0]],
-    [[0.02, 0.14, 0], 0.66, [-0.26, 0.26, 1.0]],
+    [[0.00, 0.13, 0], 0.44, [-0.26, 0.22, 0.98]],
+    [[0.02, 0.13, 0], 0.44, [-0.16, 0.22, 1.00]],
+    [[0.06, 0.18, 0], 0.40, [ 0.48, 0.20, 0.88]],
+    [[0.10, 0.21, 0], 0.36, [ 0.66, 0.16, 0.74]],
+    [[0.10, 0.16, 0], 0.46, [ 0.48, 0.22, 0.88]],
+    [[0.00, 0.13, 0], 0.44, [-0.24, 0.22, 0.98]],
   ];
   const MCAMS = [
-    [[0.02, 0.20, 0], 0.58, [-0.26, 0.28, 1.0]],
-    [[0.02, 0.20, 0], 0.58, [-0.18, 0.26, 1.0]],
-    [[0.04, 0.24, 0], 0.60, [-0.20, 0.30, 1.0]],
-    [[0.06, 0.25, 0], 0.60, [ 0.34, 0.28, 1.0]],
-    [[0.10, 0.24, 0], 0.64, [ 0.42, 0.28, 1.0]],
-    [[0.02, 0.20, 0], 0.58, [-0.26, 0.28, 1.0]],
+    [[0.00, 0.19, 0], 0.42, [-0.24, 0.24, 0.98]],
+    [[0.02, 0.19, 0], 0.42, [-0.16, 0.24, 1.00]],
+    [[0.06, 0.22, 0], 0.38, [ 0.46, 0.22, 0.88]],
+    [[0.10, 0.24, 0], 0.35, [ 0.64, 0.18, 0.76]],
+    [[0.10, 0.21, 0], 0.44, [ 0.46, 0.24, 0.88]],
+    [[0.00, 0.19, 0], 0.42, [-0.24, 0.24, 0.98]],
   ];
 
   // Register all meshes under each part for picking, highlighting & screenBounds
@@ -14222,6 +14222,417 @@ export function buildLedSignPoliceCar() {
         const ty = 0.56 - s.cones * 0.55;
         const tz = (-0.34 + i * 0.34) * (1 - s.cones) + (0.95 - i * 0.35) * s.cones;
         cg.position.set(tx, ty, tz);
+      });
+
+      fadeLb40(LABELS, s.st);
+      fitLabels40(LABELS, s.st, 32);
+      hud.draw(t);
+    },
+  };
+}
+
+// ═══ v115: POSTAL DELIVERY TRUCK — TAIWANESE CHUNGHWA POST (中華郵政郵務車) ═══
+export function buildPostalTruck() {
+  const K = new Kit();
+  const root = K.root;
+
+  const SC = 0.104;
+  const rig = new THREE.Group();
+  rig.scale.setScalar(SC);
+  rig.position.set(0.02, -0.04, 0);
+  root.add(rig);
+
+  const mkPart = (id, parent = rig) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[id] = { obj: g, meshes: [] };
+    return g;
+  };
+
+  // Authentic Taiwanese 「中華郵政 CHUNGHWA POST」 emerald-green livery CanvasTexture
+  const mkPostLiveryTex = () => {
+    const cv = document.createElement("canvas");
+    cv.width = 512; cv.height = 192;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#15803d"; ctx.fillRect(0, 0, 512, 192);
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 118, 512, 22);
+    ctx.fillStyle = "#facc15"; ctx.fillRect(0, 140, 512, 8);
+    ctx.fillStyle = "#14532d"; ctx.fillRect(0, 148, 512, 44);
+    // Iconic circular white/green Chunghwa Post emblem
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(68, 60, 32, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#15803d"; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(68, 60, 21, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#15803d"; ctx.fillRect(45, 56, 46, 8);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 46px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("中華郵政  郵務車", 116, 76);
+    ctx.fillStyle = "#14532d"; ctx.font = "bold 17px sans-serif";
+    ctx.fillText("CHUNGHWA POST · TAIWAN", 118, 135);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const postTex = mkPostLiveryTex();
+
+  // Onboard route terminal CanvasTexture
+  const mkTermTex = () => {
+    const cv = document.createElement("canvas");
+    cv.width = 128; cv.height = 96;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 128, 96);
+    ctx.fillStyle = "#16a34a"; ctx.fillRect(6, 6, 116, 16);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px monospace"; ctx.fillText("POST ROUTE #08", 12, 18);
+    ctx.fillStyle = "#fde047"; ctx.font = "bold 12px monospace"; ctx.fillText("TW-882419-E", 12, 46);
+    ctx.fillStyle = "#4ade80"; ctx.font = "bold 10px monospace"; ctx.fillText("PDA: SCANNED", 12, 70);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const termTex = mkTermTex();
+
+  const M = {
+    road:   new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92, metalness: 0.05 }),
+    stripe: new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 }),
+    green:  new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.34, metalness: 0.16 }),
+    dkGrn:  new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.42, metalness: 0.22 }),
+    white:  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.30, metalness: 0.12 }),
+    alum:   new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.28, metalness: 0.78 }),
+    steel:  new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.72 }),
+    dark:   new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.45 }),
+    tire:   new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.88, metalness: 0.08 }),
+    glass:  new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.12, metalness: 0.26, transparent: true, opacity: 0.48 }),
+    livery: new THREE.MeshStandardMaterial({ map: postTex, roughness: 0.34, metalness: 0.10 }),
+    term:   new THREE.MeshStandardMaterial({ map: termTex, emissive: 0x22c55e, emissiveIntensity: 0.35, roughness: 0.2 }),
+    box:    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.78, metalness: 0.04 }),
+    boxLt:  new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.76, metalness: 0.04 }),
+    bag:    new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.82, metalness: 0.04 }),
+    yellow: new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.38, metalness: 0.28 }),
+    safe:   new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38, metalness: 0.82 }),
+    ledG:   new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.35, roughness: 0.2 }),
+    ledR:   new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.35, roughness: 0.2 }),
+    beam:   new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }),
+    revCone:new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }),
+    beepMat:new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }),
+    pick:   new THREE.MeshBasicMaterial({ visible: false }),
+  };
+
+  const B = (p, w, h, d, m, x = 0, y = 0, z = 0) => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    o.position.set(x, y, z); p.add(o); return o;
+  };
+  const C = (p, rt, rb, h, seg, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
+    o.position.set(x, y, z); o.rotation.set(rx, ry, rz); p.add(o); return o;
+  };
+
+  // Depot / street road pad
+  const roadG = new THREE.Group(); rig.add(roadG);
+  B(roadG, 10.2, 0.08, 4.2, M.road, 0, -0.04, 0.15);
+  const roadDashes = [];
+  for (let i = -4; i <= 4; i++) {
+    roadDashes.push(B(roadG, 0.62, 0.015, 0.09, M.stripe, i * 1.15, 0.01, -1.55));
+  }
+
+  // ── 1. cabLadderFrame (Green Chunghwa Post Cab-Over Cab & Steel Ladder Frame) ──
+  const cabG = mkPart("cabLadderFrame", rig);
+  // Steel C-channel ladder frame rails + crossmembers
+  B(cabG, 5.65, 0.18, 0.13, M.steel, -0.04, 0.60, -0.42);
+  B(cabG, 5.65, 0.18, 0.13, M.steel, -0.04, 0.60,  0.42);
+  for (const cx of [-2.3, -1.0, 0.3, 1.6, 2.65]) {
+    B(cabG, 0.13, 0.14, 0.84, M.steel, cx, 0.60, 0);
+  }
+  // Iconic emerald-green Chunghwa Post cab-over cab
+  B(cabG, 1.54, 1.32, 1.82, M.green, -2.06, 1.42, 0);
+  B(cabG, 1.56, 0.16, 1.84, M.white, -2.06, 0.94, 0); // crisp white beltline stripe
+  B(cabG, 0.06, 0.62, 1.60, M.glass, -2.84, 1.64, 0); // front windshield
+  B(cabG, 0.86, 0.54, 0.06, M.glass, -2.18, 1.64,  0.92);
+  B(cabG, 0.86, 0.54, 0.06, M.glass, -2.18, 1.64, -0.92);
+  // Front bumper, grille, headlights
+  B(cabG, 0.22, 0.24, 1.88, M.dark,  -2.90, 0.68, 0);
+  B(cabG, 0.08, 0.26, 1.18, M.dark,  -2.85, 1.08, 0);
+  B(cabG, 0.08, 0.15, 0.24, M.white, -2.86, 1.00,  0.68);
+  B(cabG, 0.08, 0.15, 0.24, M.white, -2.86, 1.00, -0.68);
+  B(cabG, 1.72, 1.50, 1.98, M.pick,  -2.06, 1.24, 0);
+
+  // ── 2. dieselRwdDrivetrain (Under-Cab Diesel Engine, Gearbox, Propshaft, Rear Diff & Wheels) ──
+  const drvG = mkPart("dieselRwdDrivetrain", rig);
+  B(drvG, 0.86, 0.44, 0.54, M.steel, -1.62, 0.66, 0); // inline-4 diesel block
+  B(drvG, 0.56, 0.34, 0.40, M.alum,  -0.92, 0.60, 0); // 5-speed RWD gearbox
+  const propShaft = C(drvG, 0.055, 0.055, 2.28, 10, M.alum, 0.38, 0.48, 0, 0, 0, Math.PI / 2);
+  C(drvG, 0.18, 0.18, 0.34, 12, M.steel, 1.52, 0.44, 0, 0, 0, Math.PI / 2); // rear diff pumpkin
+  C(drvG, 0.065, 0.065, 1.86, 10, M.steel, 1.52, 0.44, 0, Math.PI / 2, 0, 0); // rear axle
+  C(drvG, 0.06, 0.06, 1.84, 10, M.steel, -1.96, 0.44, 0, Math.PI / 2, 0, 0); // front axle
+  const wheels = [];
+  for (const [wx, wz, dual] of [[-1.96, 0.88, false], [-1.96, -0.88, false], [1.52, 0.84, true], [1.52, -0.84, true]]) {
+    const wg = new THREE.Group(); wg.position.set(wx, 0.44, wz); drvG.add(wg);
+    C(wg, 0.44, 0.44, dual ? 0.34 : 0.24, 18, M.tire, 0, 0, 0, Math.PI / 2, 0, 0);
+    C(wg, 0.23, 0.23, dual ? 0.36 : 0.26, 12, M.alum, 0, 0, 0, Math.PI / 2, 0, 0);
+    B(wg, 0.30, 0.06, dual ? 0.38 : 0.28, M.dark, 0, 0, 0);
+    wheels.push(wg);
+  }
+  B(drvG, 2.20, 0.56, 0.86, M.pick, 0.35, 0.48, 0.44);
+
+  // ── 3. aluminumBoxSubframe (Uninsulated Aluminum Cargo Box, Subframe & 中華郵政 Livery) ──
+  const boxG = mkPart("aluminumBoxSubframe", rig);
+  // Steel subframe runners bolted atop ladder frame
+  B(boxG, 3.84, 0.12, 0.12, M.steel, 0.82, 0.74, -0.52);
+  B(boxG, 3.84, 0.12, 0.12, M.steel, 0.82, 0.74,  0.52);
+  // Uninsulated bare-aluminum interior floor, roof, front bulkhead, far wall (-Z), and partial +Z cutaway frame
+  B(boxG, 3.92, 0.10, 1.98, M.alum,  0.82, 0.84,  0);
+  B(boxG, 3.92, 0.10, 1.98, M.green, 0.82, 2.66,  0);
+  B(boxG, 0.10, 1.84, 1.98, M.alum, -1.10, 1.75,  0);
+  B(boxG, 3.92, 1.84, 0.10, M.alum,  0.82, 1.75, -0.94); // bare aluminum inner far wall
+  // Ribbed interior aluminum stiffener posts (shows uninsulated cargo box!)
+  for (const rx of [-0.6, 0.2, 1.0, 1.8, 2.4]) {
+    B(boxG, 0.07, 1.74, 0.06, M.steel, rx, 1.75, -0.88);
+  }
+  // Curbside (+Z) rear panel & top header leaving wide open side-door & cutaway inspection bay
+  B(boxG, 1.32, 1.84, 0.10, M.green, 2.12, 1.75,  0.94);
+  B(boxG, 2.60, 0.20, 0.10, M.green, 0.20, 2.56,  0.94);
+  // Authentic green 「中華郵政 郵務車」 livery decals on exterior far wall & curbside panel
+  B(boxG, 3.74, 1.56, 0.03, M.livery, 0.82, 1.75, -1.00);
+  B(boxG, 1.24, 1.48, 0.03, M.livery, 2.12, 1.74,  1.00);
+  B(boxG, 3.92, 0.28, 2.02, M.pick,   0.82, 2.66,  0);
+
+  // ── 4. rollUpShutterDoor (Rear Roll-Up Shutter Slats, Spring Drum & Guide Rails) ──
+  const shutG = mkPart("rollUpShutterDoor", rig);
+  // Vertical side guide rails at rear opening (x = 2.74)
+  B(shutG, 0.08, 1.80, 0.10, M.steel, 2.74, 1.74,  0.90);
+  B(shutG, 0.08, 1.80, 0.10, M.steel, 2.74, 1.74, -0.90);
+  // Overhead torsion spring drum inside rear roof header
+  const springDrum = C(shutG, 0.14, 0.14, 1.76, 14, M.yellow, 2.56, 2.48, 0, Math.PI / 2, 0, 0);
+  // 8 interlocking horizontal aluminum shutter slats that wind up into the spring drum!
+  const slats = [];
+  for (let i = 0; i < 8; i++) {
+    const sl = B(shutG, 0.06, 0.20, 1.74, i % 2 === 0 ? M.alum : M.white, 2.76, 0.98 + i * 0.205, 0);
+    slats.push(sl);
+  }
+  B(shutG, 0.42, 1.84, 1.92, M.pick, 2.76, 1.75, 0);
+
+  // ── 5. sideSlidingDoor (Curbside Sliding Postal Door & Roller Tracks) ──
+  const sDoorG = mkPart("sideSlidingDoor", rig);
+  // Upper & lower aluminum sliding tracks along +Z side
+  B(sDoorG, 2.45, 0.07, 0.08, M.alum, 0.25, 2.46, 1.02);
+  B(sDoorG, 2.45, 0.07, 0.08, M.alum, 0.25, 0.88, 1.02);
+  // Sliding green-and-white postal door panel (starts partially open or closed, glides +X in Step 4!)
+  const sideDoorPanel = new THREE.Group(); sideDoorPanel.position.set(-0.34, 1.66, 1.02); sDoorG.add(sideDoorPanel);
+  B(sideDoorPanel, 1.24, 1.54, 0.07, M.green,  0, 0, 0);
+  B(sideDoorPanel, 1.24, 0.22, 0.08, M.white,  0, -0.22, 0);
+  B(sideDoorPanel, 0.96, 0.56, 0.08, M.glass,  0,  0.34, 0);
+  B(sideDoorPanel, 0.08, 0.24, 0.09, M.dark,  -0.46, -0.04, 0.03); // handle
+  B(sDoorG, 1.18, 1.24, 0.28, M.pick, -0.44, 1.84, 1.08);
+
+  // ── 6. mailSortingShelves (Interior Route Mail Sorting Shelves & Mail Bags) ──
+  const shlfG = mkPart("mailSortingShelves", rig);
+  // 2-tier tubular steel sorting racks bolted along far interior wall (-Z)
+  B(shlfG, 2.90, 0.06, 0.58, M.alum,  0.72, 1.48, -0.58);
+  B(shlfG, 2.90, 0.06, 0.58, M.alum,  0.72, 2.02, -0.58);
+  for (const sx of [-0.68, 0.72, 2.12]) {
+    B(shlfG, 0.06, 1.55, 0.06, M.steel, sx, 1.66, -0.32);
+    B(shlfG, 0.06, 1.55, 0.06, M.steel, sx, 1.66, -0.84);
+  }
+  // Chunghwa Post green canvas mail bags hanging/stacked on lower rack
+  C(shlfG, 0.16, 0.20, 0.44, 10, M.bag, -0.22, 1.14, -0.56);
+  C(shlfG, 0.16, 0.20, 0.44, 10, M.bag,  0.22, 1.14, -0.56);
+  // Route-sorted parcel boxes on shelves (animated scale/position in Step 2!)
+  const sortedBoxes = [];
+  for (let i = 0; i < 4; i++) {
+    sortedBoxes.push(B(shlfG, 0.42, 0.32, 0.38, i % 2 === 0 ? M.box : M.boxLt, -0.22 + i * 0.62, 1.68, -0.56));
+  }
+  B(shlfG, 2.96, 1.28, 0.72, M.pick, 0.72, 1.72, -0.34);
+
+  // ── 7. hydraulicTailLift (Rear Hydraulic Tail-Lift Platform & Wheeled Cage Trolley) ──
+  const liftG = mkPart("hydraulicTailLift", rig);
+  // Twin hydraulic lift arms under rear frame
+  const liftArmL = B(liftG, 0.96, 0.10, 0.10, M.steel, 2.92, 0.54,  0.64);
+  const liftArmR = B(liftG, 0.96, 0.10, 0.10, M.steel, 2.92, 0.54, -0.64);
+  // Raising steel diamond-plate tail-lift platform
+  const liftPlat = new THREE.Group(); liftPlat.position.set(3.42, 0.12, 0); liftG.add(liftPlat);
+  B(liftPlat, 1.16, 0.08, 1.82, M.alum,  0, 0, 0);
+  B(liftPlat, 0.14, 0.09, 1.82, M.yellow, 0.52, 0, 0); // safety warning edge
+  // Wheeled postal cage trolley riding on the tail-lift in Step 1
+  const trolley = new THREE.Group(); trolley.position.set(0.04, 0.06, 0); liftPlat.add(trolley);
+  B(trolley, 0.74, 0.06, 0.92, M.steel, 0, 0.08, 0);
+  B(trolley, 0.05, 0.92, 0.92, M.alum, -0.34, 0.56, 0);
+  B(trolley, 0.74, 0.92, 0.05, M.alum,  0, 0.56,  0.44);
+  B(trolley, 0.74, 0.92, 0.05, M.alum,  0, 0.56, -0.44);
+  B(trolley, 0.48, 0.40, 0.52, M.box,   0, 0.32, 0);
+  B(trolley, 0.42, 0.34, 0.46, M.boxLt, 0, 0.70, 0);
+  B(liftG, 1.38, 1.15, 1.92, M.pick, 3.42, 0.62, 0);
+
+  // ── 8. registeredLockbox (Secure Registered-Mail Steel Lockbox) ──
+  const safeG = mkPart("registeredLockbox", rig);
+  B(safeG, 0.64, 0.62, 0.56, M.safe,  0.48, 1.20, 0.36);
+  B(safeG, 0.08, 0.24, 0.08, M.alum,  0.80, 1.22, 0.64); // deadbolt handle
+  const safeLed = B(safeG, 0.09, 0.09, 0.06, M.ledG,  0.60, 1.38, 0.66);
+  B(safeG, 0.82, 0.78, 0.76, M.pick,  0.52, 1.24, 0.84);
+
+  // ── 9. pdaScannerTerminal (Handheld PDA Barcode Scanner Dock & Onboard Terminal) ──
+  const pdaG = mkPart("pdaScannerTerminal", rig);
+  // Onboard route terminal in cab
+  B(pdaG, 0.14, 0.26, 0.32, M.dark, -2.12, 1.34, 0.24);
+  B(pdaG, 0.16, 0.20, 0.26, M.term, -2.11, 1.34, 0.24);
+  // Detachable handheld PDA scanner + red laser scan cone (scans curbside parcel in Step 4!)
+  const pdaUnit = new THREE.Group(); pdaUnit.position.set(-0.34, 1.50, 1.34); pdaG.add(pdaUnit);
+  B(pdaUnit, 0.12, 0.24, 0.08, M.dark, 0, 0, 0);
+  B(pdaUnit, 0.10, 0.12, 0.09, M.ledG, 0, 0.04, 0);
+  const scanBeam = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.72, 12, 1, true), M.beam);
+  scanBeam.position.set(0, -0.32, -0.26); scanBeam.rotation.set(0.68, 0, 0); pdaUnit.add(scanBeam);
+  B(pdaG, 0.72, 0.64, 0.68, M.pick, -1.96, 1.38, 0.76);
+
+  // ── 10. rearStepGrabHandle (Rear/Side Access Step & Yellow Safety Grab Handle) ──
+  const stepG = mkPart("rearStepGrabHandle", rig);
+  B(stepG, 0.76, 0.07, 0.30, M.alum,   0.78, 0.56, 1.12); // curbside step under sliding door
+  B(stepG, 0.06, 0.26, 0.06, M.steel,  0.46, 0.70, 1.04);
+  B(stepG, 0.06, 0.26, 0.06, M.steel,  1.10, 0.70, 1.04);
+  // Yellow safety grab handle at rear curbside pillar
+  B(stepG, 0.06, 0.78, 0.06, M.yellow, 2.66, 1.46, 1.06);
+  B(stepG, 0.06, 0.06, 0.14, M.yellow, 2.66, 1.82, 1.00);
+  B(stepG, 0.06, 0.06, 0.14, M.yellow, 2.66, 1.10, 1.00);
+  B(stepG, 0.94, 0.56, 0.52, M.pick,   0.78, 0.62, 1.16);
+  B(stepG, 0.42, 0.96, 0.42, M.pick,   2.66, 1.46, 1.12);
+
+  // ── 11. mirrorsReversingCam (Wide-Angle Side Mirrors, Reversing Camera & Beeper) ──
+  const camG = mkPart("mirrorsReversingCam", rig);
+  // Twin wide-angle cab mirrors on steel brackets
+  B(camG, 0.10, 0.36, 0.12, M.dark, -2.76, 1.56,  1.06);
+  B(camG, 0.10, 0.36, 0.12, M.dark, -2.76, 1.56, -1.06);
+  // Rear roof-edge reversing camera housing + guideline cone + audible beeper waves
+  B(camG, 0.16, 0.14, 0.22, M.dark,  2.82, 2.64, 0);
+  C(camG, 0.05, 0.05, 0.08, 10, M.glass, 2.90, 2.62, 0, 0, 0, Math.PI / 2);
+  const revCone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.35, 14, 1, true), M.revCone);
+  revCone.position.set(3.88, 1.46, 0); revCone.rotation.set(0, 0, 0.72); camG.add(revCone);
+  const beepRings = [];
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28 + i * 0.16, 0.03, 8, 20), M.beepMat.clone());
+    ring.position.set(3.05 + i * 0.36, 1.05, 0); ring.rotation.y = Math.PI / 2;
+    camG.add(ring); beepRings.push(ring);
+  }
+  B(camG, 0.56, 0.62, 0.56, M.pick, -2.76, 1.56, 1.06);
+  B(camG, 0.54, 0.46, 0.58, M.pick,  2.82, 2.62, 0);
+
+  // ── 12. cargoParcelsTrolley (Delivery Parcels & Big Unload Parcel) ──
+  const parG = mkPart("cargoParcelsTrolley", rig);
+  const sideParcel = B(parG, 0.46, 0.36, 0.42, M.boxLt, -0.18, 1.12, 0.52);
+  const bigParcel  = B(parG, 0.74, 0.62, 0.76, M.box,    1.76, 1.24, 0.06);
+  B(parG, 0.12, 0.10, 0.78, M.white, 1.76, 1.38, 0.06); // shipping label strip
+  B(parG, 0.88, 0.78, 0.86, M.pick, 1.18, 1.26, 0.88);
+
+  // High-contrast readable 3D step labels (bright light text on dark charcoal pill)
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · LOAD PARCELS — TAIL-LIFT RAISES TROLLEY", "#4ade80", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "2 · SORT PARCELS INTO ROUTE SHELVES", "#fde047", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "3 · DRIVE POSTAL ROUTE — RWD DIESEL ACTIVE", "#38bdf8", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "4 · SIDE DOOR OPEN & HANDHELD PDA SCAN", "#60a5fa", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "5 · ROLL-UP SHUTTER DRUM & UNLOAD PARCEL", "#fb923c", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "6 · LOCK SAFE, REVERSE CAMERA & DEPART", "#a7f3d0", 0.0, 0.66, 0, 0.24),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makePostalTruckHud();
+
+  // Tight, generous step-mode camera framing so the truck is LARGE & CLEAR in every step!
+  const CAMS = [
+    [[0.08, 0.14, 0], 0.50, [ 0.36, 0.24, 0.96]],
+    [[0.02, 0.15, 0], 0.48, [-0.14, 0.24, 1.00]],
+    [[0.00, 0.14, 0], 0.50, [-0.30, 0.24, 0.98]],
+    [[-0.02, 0.14, 0], 0.46, [-0.22, 0.22, 1.00]],
+    [[0.12, 0.15, 0], 0.48, [ 0.48, 0.24, 0.90]],
+    [[0.08, 0.15, 0], 0.50, [ 0.38, 0.25, 0.94]],
+  ];
+  const MCAMS = [
+    [[0.08, 0.20, 0], 0.46, [ 0.34, 0.26, 0.96]],
+    [[0.02, 0.20, 0], 0.44, [-0.14, 0.26, 1.00]],
+    [[0.00, 0.20, 0], 0.46, [-0.28, 0.26, 0.98]],
+    [[-0.02, 0.20, 0], 0.42, [-0.22, 0.24, 1.00]],
+    [[0.12, 0.20, 0], 0.44, [ 0.46, 0.26, 0.90]],
+    [[0.08, 0.20, 0], 0.46, [ 0.36, 0.26, 0.94]],
+  ];
+
+  for (const [pid, rec] of Object.entries(K.parts)) {
+    rec.obj.traverse((o) => { if (o.isMesh) { o.userData.part = pid; rec.meshes.push(o); } });
+  }
+
+  return {
+    K, deskLift: 0.14, deskZoom: 1.50, mobZoom: 1.22,
+    stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.04 : 1.58),
+    closeup: "rollUpShutterDoor", closeDir: [0.48, 0.26, 0.90],
+    steps: POSTAL_STEPS, hud: hud.el,
+    stepCam: (i) => {
+      const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i];
+      return c && { target: c[0], r: c[1], dir: c[2] };
+    },
+    explode: {
+      cabLadderFrame:      [-0.85, -0.26,  0.00],
+      dieselRwdDrivetrain: [-0.10, -0.58,  0.15],
+      aluminumBoxSubframe: [ 0.15,  0.52, -0.45],
+      rollUpShutterDoor:   [ 1.15,  0.22,  0.00],
+      sideSlidingDoor:     [-0.15,  0.15,  1.05],
+      mailSortingShelves:  [ 0.15,  0.22, -0.92],
+      hydraulicTailLift:   [ 1.35, -0.35,  0.00],
+      registeredLockbox:   [-0.35,  0.12,  0.88],
+      pdaScannerTerminal:  [-0.95,  0.65,  0.75],
+      rearStepGrabHandle:  [ 0.72, -0.38,  0.88],
+      mirrorsReversingCam: [ 0.55,  0.98,  0.35],
+      cargoParcelsTrolley: [ 0.65,  0.10,  0.85],
+    },
+    animate(t) {
+      const s = postalState(t);
+
+      // Step 1: Hydraulic tail-lift raises cage trolley to box floor
+      liftPlat.visible = s.liftOpen > 0.04;
+      liftArmL.visible = s.liftOpen > 0.04;
+      liftArmR.visible = s.liftOpen > 0.04;
+      liftPlat.position.y = 0.12 + s.liftUp * 0.70;
+      liftArmL.rotation.z = s.liftUp * 0.55;
+      liftArmR.rotation.z = s.liftUp * 0.55;
+      trolley.position.x = 0.04 - (s.st === 1 ? s.u * 0.85 : 0);
+
+      // Step 2: Route-sorted boxes glide onto shelves
+      sortedBoxes.forEach((b, i) => {
+        const p = Math.max(0, Math.min(1, s.sortP * 1.4 - i * 0.12));
+        b.scale.setScalar(0.35 + 0.65 * p);
+        b.position.y = 1.68 + (1 - p) * 0.18;
+      });
+
+      // Step 3 & Step 6: RWD diesel powertrain & wheels spin
+      const moveDir = s.reverse > 0.05 ? -s.reverse * 0.45 : s.drive;
+      if (Math.abs(moveDir) > 0.02) {
+        wheels.forEach((w) => { w.rotation.z = t * 5.2 * moveDir; });
+        propShaft.rotation.x = t * 10.5 * moveDir;
+        roadDashes.forEach((d, idx) => {
+          d.position.x = ((((t * 3.2 * moveDir + idx * 1.15) % 10.35) + 10.35) % 10.35) - 5.175;
+        });
+      }
+
+      // Step 4: Side sliding door opens + handheld PDA barcode laser scan
+      sideDoorPanel.position.x = -0.34 + s.sideOpen * 1.18;
+      pdaUnit.visible = s.sideOpen > 0.2;
+      M.beam.opacity = s.pdaScan > 0.2 ? (0.35 + 0.20 * Math.sin(t * 22)) : 0;
+      sideParcel.position.z = 0.52 + s.pdaScan * 0.46;
+
+      // Step 5: Roll-up rear shutter winds onto spring drum + big parcel unloads
+      springDrum.rotation.z = s.shutter * Math.PI * 5;
+      slats.forEach((sl, i) => {
+        const y = 0.98 + i * 0.205 + s.shutter * 1.56;
+        sl.visible = y < 2.50;
+        sl.position.y = Math.min(2.48, y);
+      });
+      bigParcel.position.x = 1.76 + s.unload * 1.48;
+      bigParcel.position.y = 1.24 - Math.max(0, s.unload - 0.55) * 1.55;
+
+      // Step 6: Registered lockbox LED + reversing camera guideline cone & beeper waves
+      safeLed.material.emissiveIntensity = s.locked ? 2.4 : 0.25;
+      M.revCone.opacity = s.revCam * 0.26;
+      beepRings.forEach((ring, i) => {
+        ring.visible = s.revCam > 0.5;
+        if (ring.visible) {
+          const ph = ((t * 2.2 + i * 0.33) % 1);
+          ring.position.x = 2.95 + ph * 1.25;
+          ring.scale.setScalar(0.55 + ph * 1.1);
+          ring.material.opacity = (1 - ph) * 0.72;
+        }
       });
 
       fadeLb40(LABELS, s.st);

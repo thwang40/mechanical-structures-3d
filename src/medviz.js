@@ -7815,6 +7815,7 @@ export const HUD_REGISTRY = {
   articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud, tankerTruck: makeTankerTruckHud, pumperFireEngine: makePumperFireEngineHud, communityPatrolCar: makeCommunityPatrolCarHud, unmarkedPoliceCar: makeUnmarkedPoliceCarHud,
   mobilePoliceStation: makeMobilePoliceStationHud,
   ledSignPoliceCar: makeLedSignPoliceCarHud,
+  postalTruck: makePostalTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -13477,3 +13478,147 @@ function paintLedSignPoliceCar(g, W, H, tc, { C, fit, lg, small, cols, frame }) 
 }
 paintLedSignPoliceCar.cols = [0.36, 0.38, 0.26];
 export const makeLedSignPoliceCarHud = () => makeHud("ledSignPoliceCar", "ledpol-hud", "🚨", "Hide / show diagram", paintLedSignPoliceCar);
+
+// ═══ v115: POSTAL DELIVERY TRUCK — CHUNGHWA POST (中華郵政郵務車) — 2D HUD ═══
+export const POSTAL_T = 36;
+export const POSTAL_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const POSTAL_COLS = ["#15803d", "#ca8a04", "#0284c7", "#2563eb", "#ea580c", "#059669"];
+
+export function postalState(t) {
+  const cyc = ((t % POSTAL_T) + POSTAL_T) % POSTAL_T;
+  const st = Math.min(5, Math.floor(cyc / 6));
+  const u = (cyc - st * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+
+  const liftUp   = st === 0 ? sm(u * 1.35) : st === 1 ? (1 - sm(u * 1.8)) : 0;
+  const liftOpen = st === 0 ? 1 : st === 1 ? (1 - sm((u - 0.35) * 1.8)) : 0;
+  const sortP    = st === 1 ? sm(u * 1.35) : st >= 2 ? 1 : 0;
+  const drive    = st === 2 ? 1 : st === 5 ? sm((u - 0.55) * 2.2) : 0;
+  const reverse  = st === 5 ? (u < 0.48 ? sm(u * 2.4) * (1 - sm((u - 0.32) * 5)) : 0) : 0;
+  const speed    = st === 2 ? 54 : st === 5 ? (reverse > 0.1 ? -8 : Math.round(drive * 36)) : 0;
+  const sideOpen = st === 3 ? sm(u * 1.6) : 0;
+  const pdaScan  = st === 3 ? sm((u - 0.3) * 1.8) : 0;
+  const shutter  = st === 4 ? sm(u * 1.45) : 0;
+  const unload   = st === 4 ? sm((u - 0.32) * 1.6) : 0;
+  const locked   = st === 5 ? 1 : (st >= 2 ? 1 : 0);
+  const revCam   = st === 5 ? (u < 0.52 ? 1 : 0) : 0;
+  return { st, u, liftUp, liftOpen, sortP, drive, reverse, speed, sideOpen, pdaScan, shutter, unload, locked, revCam };
+}
+
+function paintPostalTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const s = postalState(tc);
+  const accent = POSTAL_COLS[s.st];
+  const fs = small ? 9.5 : 10.5, fs2 = small ? 8.2 : 9.2;
+  const T = {
+    en: { h: ["Postal Cargo & Lift", "Route & Delivery Ops", "Active Stage"],
+      lbl: ["Tail-Lift", "Shelves", "Side/PDA", "Shutter", "Rev Cam"],
+      st: ["LOAD CAGE", "ROUTE SORT", "DRIVE RWD", "PDA SCAN", "SHUTTER OUT", "LOCK & REV"] },
+    "zh-TW": { h: ["郵務車廂與尾門圖", "理貨與投遞系統", "目前步驟"],
+      lbl: ["油壓尾門", "分區貨架", "側門/PDA", "捲門卸貨", "倒車鏡頭"],
+      st: ["尾門裝載", "依線理貨", "後驅巡迴", "側門掃碼", "捲門卸件", "上鎖倒車"] },
+    id: { h: ["Kargo Pos & Lift", "Operasi Pengiriman", "Tahap Aktif"],
+      lbl: ["Tail-Lift", "Rak Pos", "Pintu/PDA", "Shutter", "Kamera"],
+      st: ["MUAT TROL", "SORTIR RAK", "JALAN RWD", "PINDAI PDA", "BUKA ROLL", "KUNCI MUNDUR"] },
+    ja: { h: ["郵便荷室・リフト図", "仕分け・配達システム", "作動段階"],
+      lbl: ["リフト", "仕分棚", "側扉/PDA", "シャッター", "後方カメラ"],
+      st: ["カゴ積込", "ルート仕分", "後輪走行", "PDA読取", "シャッター", "施錠後退"] },
+    fr: { h: ["Fourgon & Hayon", "Tournée & Livraison", "Étape active"],
+      lbl: ["Hayon", "Étagères", "Porte/PDA", "Rideau", "Caméra"],
+      st: ["CHARGEM.", "TRI ROUTE", "CONDUITE", "SCAN PDA", "RIDEAU AR", "VERR. RECUL"] },
+  }[lg] || {
+    h: ["Postal Cargo & Lift", "Route & Delivery Ops", "Active Stage"],
+    lbl: ["Tail-Lift", "Shelves", "Side/PDA", "Shutter", "Rev Cam"],
+    st: ["LOAD CAGE", "ROUTE SORT", "DRIVE RWD", "PDA SCAN", "SHUTTER OUT", "LOCK & REV"]
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  frame(0, s.st >= 1, T.h[0], fs);
+  frame(1, s.st >= 1, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Side-profile green Chunghwa Post truck + tail-lift + roll-up shutter
+  {
+    const [a, b] = cols[0], sx = a + 8, sw = b - a - 16, gy = H - 18;
+    const spTxt = s.speed < 0 ? "REV " + Math.abs(s.speed) + " km/h" : (s.speed > 0 ? s.speed + " km/h" : "POSTAL STOP");
+    fit(spTxt, sx, small ? 28 : 31, sw * 0.56, fs2, true, "left", s.speed < 0 ? "#ea580c" : "#15803d");
+    fit(s.locked ? "BOX LOCKED" : "LOAD BAY", sx + sw, small ? 28 : 31, sw * 0.42, fs2, true, "right", s.locked ? "#059669" : "#ca8a04");
+
+    g.strokeStyle = "rgba(100,116,139,0.32)"; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(sx, gy); g.lineTo(sx + sw, gy); g.stroke();
+
+    const bx = sx + sw * 0.28, bw = sw * 0.48, bh = small ? 24 : 28, by = gy - bh - 7;
+    const cw = sw * 0.17, cx = bx - cw - 2;
+    // Green Chunghwa Post cab + aluminum/green box
+    g.fillStyle = "#15803d"; g.strokeStyle = "#14532d"; g.lineWidth = 1.2;
+    g.fillRect(cx, by + 6, cw, bh - 6); g.strokeRect(cx, by + 6, cw, bh - 6);
+    g.fillRect(bx, by, bw, bh); g.strokeRect(bx, by, bw, bh);
+    g.fillStyle = "#f8fafc"; g.fillRect(bx, by + bh * 0.58, bw, 4); // white post stripe
+    g.fillStyle = "#38bdf8"; g.fillRect(cx + 2, by + 9, cw * 0.55, bh * 0.34);
+
+    // Side sliding door indicator
+    if (s.sideOpen > 0.1) {
+      g.fillStyle = "#fde047";
+      g.fillRect(bx + 6, by + 5, bw * 0.32 * s.sideOpen, bh - 9);
+    }
+    // Roll-up shutter & spring drum at rear
+    if (s.shutter > 0.05) {
+      g.fillStyle = "#cbd5e1";
+      g.fillRect(bx + bw - 4, by + 2, 4, bh * (1 - s.shutter * 0.85));
+    }
+    // Hydraulic tail-lift + cage trolley
+    if (s.liftOpen > 0.05) {
+      const ly = gy - 3 - s.liftUp * (bh * 0.45);
+      g.fillStyle = "#64748b"; g.fillRect(bx + bw + 1, ly, 16, 3);
+      g.fillStyle = "#d97706"; g.fillRect(bx + bw + 3, ly - 10, 11, 10);
+    }
+    // Reversing camera cone
+    if (s.revCam > 0.5) {
+      g.fillStyle = "rgba(52,211,153,0.32)";
+      g.beginPath(); g.moveTo(bx + bw, by + 4); g.lineTo(bx + bw + 20, gy); g.lineTo(bx + bw + 6, gy); g.closePath(); g.fill();
+    }
+    // Wheels
+    g.fillStyle = "#0f172a";
+    g.beginPath(); g.arc(cx + cw * 0.5, gy - 4, 4.6, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(bx + bw * 0.72, gy - 4, 4.6, 0, Math.PI * 2); g.fill();
+    fit("中華郵政 · CHUNGHWA POST", sx + sw * 0.5, H - 7, sw, fs2 - 0.5, true, "center", "#15803d");
+  }
+
+  // Col 1: Route & Delivery Ops bars
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, yStart = small ? 26 : 30, rowH = small ? 13.5 : 15;
+    const rows = [
+      [T.lbl[0], s.liftUp,   s.liftUp > 0.6 ? "DECK" : (s.liftOpen > 0.1 ? "LIFT" : "STOW"), "#15803d"],
+      [T.lbl[1], s.sortP,    s.sortP > 0.8 ? "SORTED" : (s.sortP > 0.1 ? "SORT" : "LOAD"),    "#ca8a04"],
+      [T.lbl[2], s.sideOpen, s.pdaScan > 0.4 ? "SCAN OK" : (s.sideOpen > 0.1 ? "OPEN" : "SHUT"), "#2563eb"],
+      [T.lbl[3], s.shutter,  s.shutter > 0.7 ? "DRUM UP" : (s.shutter > 0.1 ? "ROLL" : "SHUT"), "#ea580c"],
+      [T.lbl[4], s.revCam,   s.revCam ? "BEEP ●" : "STBY",                                      "#059669"],
+    ];
+    rows.forEach(([lbl, frac, val, col], i) => {
+      const ry = yStart + i * rowH;
+      fit(lbl, x0, ry + 5, w * 0.34, fs2 - 0.4, false, "left", C.mute);
+      const bx = x0 + w * 0.35, bw = w * 0.38;
+      g.fillStyle = "rgba(100,116,139,0.20)"; g.fillRect(bx, ry, bw, 5);
+      g.fillStyle = col; g.fillRect(bx, ry, bw * Math.max(0, Math.min(1, frac)), 5);
+      fit(val, x0 + w, ry + 5, 46, fs2 - 0.5, true, "right", frac > 0.1 ? col : C.mute);
+    });
+    fit(s.locked ? "REG SAFE: LOCK" : "REG SAFE: OPEN", x0, H - 7, w * 0.54, fs2 - 0.5, true, "left", s.locked ? "#059669" : "#d97706");
+    fit("RWD DIESEL", x0 + w, H - 7, w * 0.44, fs2 - 0.5, true, "right", C.mute);
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[s.st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === s.st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintPostalTruck.cols = [0.36, 0.38, 0.26];
+export const makePostalTruckHud = () => makeHud("postalTruck", "postal-hud", "📮", "Hide / show diagram", paintPostalTruck);
