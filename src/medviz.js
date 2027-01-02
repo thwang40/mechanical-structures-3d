@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -12039,3 +12039,185 @@ function paintReeferTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintReeferTruck.cols = [0.35, 0.36, 0.29];
 export const makeReeferTruckHud = () => makeHud("reeferTruck", "reefer-hud", "❄️", "Hide / show diagram", paintReeferTruck);
+
+
+// ── v106: Wing-Body Truck (翼開式貨車 — wingBodyTruck) ──
+export const WING_T = 36;
+export const WING_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const WING_TXT = {
+  "zh-TW": { t0: "後視剖面 · 歐翼舉升與側門", t1: "油壓·開翼角·側門·鎖定" },
+  en: { t0: "Rear Profile · Wings & Gates", t1: "Pressure, Angle & Gates" },
+  id: { t0: "Profil · Sayap & Pintu Samping", t1: "Tekanan, Sudut & Pintu" },
+  ja: { t0: "背面図 · ウイング開閉・あおり", t1: "油圧・開度・あおり・施錠" },
+  fr: { t0: "Vue arrière · Ailes & Ridelles", t1: "Pression, Angle & Ridelles" },
+};
+const WING_STAGE = {
+  "zh-TW": ["解除歐翼鎖鉤", "液壓動力站加壓", "油缸舉起雙側歐翼", "放下側欄板", "堆高機側向裝載", "關閉並鎖定防雨"],
+  en: ["UNLATCH WINGS", "PUMP PRESSURE", "LIFT WINGS", "DROP GATES", "SIDE-LOAD", "CLOSE & LOCK"],
+  id: ["BUKA KUNCI", "POMPA TEKANAN", "ANGKAT SAYAP", "TURUN PINTU", "MUAT PALET", "TUTUP & KUNCI"],
+  ja: ["ロック解除", "油圧ポンプ昇圧", "ウイング上昇", "あおり開放", "横積み荷役", "閉鎖・ロック"],
+  fr: ["DÉVERROUILLER", "MISE EN PRESSION", "LEVAGE AILES", "RIDELLES BAS", "CHARGEMENT", "FERMER & VERROU"],
+};
+
+export function wingState(t) {
+  const tc = ((t % WING_T) + WING_T) % WING_T;
+  const sm = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  let unlocked = 0, pumpOn = 0, bar = 0, wingOpen = 0, gateDrop = 0, stayLock = 0, palletIn = 0, forkIn = 0;
+
+  if (ph === 0) {
+    unlocked = sm(u / 0.72);
+    bar = 12 * unlocked;
+  } else if (ph === 1) {
+    unlocked = 1;
+    pumpOn = sm(u / 0.35);
+    bar = 12 + 168 * sm(u / 0.85);
+  } else if (ph === 2) {
+    unlocked = 1;
+    pumpOn = 1 - 0.3 * sm((u - 0.75) / 0.25);
+    wingOpen = sm(u / 0.84);
+    bar = 180 - 20 * wingOpen;
+    stayLock = sm((u - 0.72) / 0.24);
+  } else if (ph === 3) {
+    unlocked = 1;
+    wingOpen = 1;
+    stayLock = 1;
+    bar = 155;
+    gateDrop = sm(u / 0.78);
+  } else if (ph === 4) {
+    unlocked = 1;
+    wingOpen = 1;
+    stayLock = 1;
+    gateDrop = 1;
+    bar = 150;
+    const goIn = sm(u / 0.48);
+    const goOut = sm((u - 0.60) / 0.35);
+    palletIn = goIn;
+    forkIn = goIn * (1 - goOut);
+  } else {
+    palletIn = 1;
+    const gUp = sm(u / 0.28);
+    const wDn = sm((u - 0.26) / 0.48);
+    const lk = sm((u - 0.76) / 0.20);
+    gateDrop = 1 - gUp;
+    wingOpen = 1 - wDn;
+    stayLock = 1 - sm((u - 0.20) / 0.14);
+    unlocked = 1 - lk;
+    pumpOn = wDn > 0.02 && wDn < 0.98 ? 0.65 : 0;
+    bar = 145 * (1 - wDn);
+  }
+  return {
+    tc, ph, u, unlocked, pumpOn, bar, wingOpen, gateDrop, stayLock, palletIn, forkIn,
+    wingDeg: wingOpen * 82,
+    gateDeg: gateDrop * 150,
+  };
+}
+
+function paintWingBodyTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = WING_TXT[lg] || WING_TXT.en, S = wingState(tc), st = S.ph;
+  g.save();
+  g.textBaseline = "alphabetic";
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st >= 1, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+
+  // Col 0: Rear cross-section showing center roof ridge spine, gull-wings, cylinders & drop gates
+  {
+    const [a0, b0] = cols[0], x0 = a0 + 6, w = b0 - a0 - 12, yTop = small ? 20 : 24, yBot = H - 8;
+    const gY = yBot - 8;
+    const sc = Math.min(small ? 0.76 : 1.08, (w - 8) / 118, (gY - yTop - 22) / 62);
+    const cx = x0 + w * 0.5, by = gY - 2;
+
+    // Ground line
+    g.strokeStyle = C.mute; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(x0 + 2, gY); g.lineTo(x0 + w - 2, gY); g.stroke();
+
+    // Rear dual tires & chassis deck
+    for (const sx of [-1, 1]) {
+      g.fillStyle = "#18181b";
+      g.fillRect(cx + sx * 19 * sc - 4.5 * sc, by - 12 * sc, 9 * sc, 12 * sc);
+    }
+    g.fillStyle = "#334155"; g.fillRect(cx - 24 * sc, by - 15 * sc, 48 * sc, 4 * sc);
+    // Cargo deck
+    const deckY = by - 16 * sc;
+    g.fillStyle = "#64748b"; g.fillRect(cx - 26 * sc, deckY - 2 * sc, 52 * sc, 3 * sc);
+
+    // Center roof ridge spine post
+    const ridgeY = deckY - 38 * sc;
+    g.strokeStyle = "#475569"; g.lineWidth = 2.0;
+    g.beginPath(); g.moveTo(cx, deckY - 2 * sc); g.lineTo(cx, ridgeY); g.stroke();
+    g.fillStyle = "#0284c7"; g.beginPath(); g.arc(cx, ridgeY, 3 * sc, 0, Math.PI * 2); g.fill();
+
+    // Cargo pallet inside
+    if (S.palletIn > 0.05) {
+      const px = cx + (1 - S.palletIn) * 32 * sc;
+      g.fillStyle = "#d97706"; g.fillRect(px - 10 * sc, deckY - 17 * sc, 20 * sc, 15 * sc);
+    }
+
+    // Left & Right Gull-Wings pivoting around (cx, ridgeY)
+    const ang = (S.wingDeg * Math.PI) / 180;
+    for (const s of [-1, 1]) {
+      g.save();
+      g.translate(cx, ridgeY);
+      g.rotate(-s * ang);
+      g.strokeStyle = "#0284c7"; g.lineWidth = 2.4;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(s * 25 * sc, 0);
+      g.lineTo(s * 25 * sc, 24 * sc);
+      g.stroke();
+      g.restore();
+
+      // Hydraulic cylinder from lower center to wing roof midpoint
+      const wx = cx + s * Math.cos(ang) * 15 * sc;
+      const wy = ridgeY - Math.sin(ang) * 15 * sc;
+      g.strokeStyle = S.bar > 80 ? "#f97316" : "#64748b"; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(cx + s * 4 * sc, deckY - 14 * sc); g.lineTo(wx, wy); g.stroke();
+
+      // Drop-down lower side gate pivoting at (cx + s*25*sc, deckY)
+      const gAng = (S.gateDeg * Math.PI) / 180;
+      g.save();
+      g.translate(cx + s * 25 * sc, deckY - 1 * sc);
+      g.rotate(s * gAng);
+      g.strokeStyle = "#ea580c"; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -13 * sc); g.stroke();
+      g.restore();
+    }
+
+    fit("Wing " + Math.round(S.wingDeg) + "°", x0 + 2, yTop + 10, (w - 8) * 0.48, fs2, true, "left", C.dark ? "#7dd3fc" : "#0284c7");
+    fit(S.unlocked > 0.5 ? "OPEN" : "LOCKED", x0 + w - 2, yTop + 10, (w - 8) * 0.46, fs2, true, "right", S.unlocked > 0.5 ? "#16a34a" : "#dc2626");
+  }
+
+  // Col 1: Hydraulic Pressure, Wing Angle, Side Gate, Safety Stay, Pallet Load bars
+  {
+    const [a1, b1] = cols[1], x0 = a1 + 5, w = b1 - a1 - 10, yTop = small ? 20 : 24;
+    const rowH = Math.max(12, Math.min(24, (H - yTop - 25) / 5));
+    g.font = "600 " + fs2 + "px system-ui,sans-serif";
+    const labelW = Math.max(...["Hyd", "Wing", "Gate", "Stay", "Load"].map((t) => g.measureText(t).width));
+    const valueW = Math.max(...["180b", "150°", "100%"].map((t) => g.measureText(t).width));
+    const bar = (row, lbl, frac, col, valTxt) => {
+      const y = yTop + 4 + row * rowH;
+      g.font = "600 " + fs2 + "px system-ui,sans-serif";
+      g.fillStyle = C.ink; g.textAlign = "left";
+      g.fillText(lbl, x0, y + 7);
+      const bx = x0 + labelW + 3, right = x0 + w - valueW - 3, bw = Math.max(2, right - bx);
+      const bh = small ? 6.5 : 8;
+      g.fillStyle = C.dark ? "rgba(148,163,184,0.3)" : "#e2e8f0"; g.fillRect(bx, y, bw, bh);
+      g.fillStyle = col; g.fillRect(bx, y, Math.max(0, Math.min(1, frac)) * bw, bh);
+      g.fillStyle = C.dark ? C.ink : col; g.textAlign = "right"; g.fillText(valTxt, x0 + w, y + 7);
+    };
+    bar(0, "Hyd", S.bar / 200, "#ea580c", Math.round(S.bar) + "b");
+    bar(1, "Wing", S.wingOpen, "#0284c7", Math.round(S.wingDeg) + "°");
+    bar(2, "Gate", S.gateDrop, "#d97706", Math.round(S.gateDeg) + "°");
+    bar(3, "Stay", S.stayLock, "#16a34a", Math.round(S.stayLock * 100) + "%");
+    bar(4, "Load", S.palletIn, "#7c3aed", Math.round(S.palletIn * 100) + "%");
+    fit(S.pumpOn > 0.1 ? "PUMP ON" : "PUMP OFF", x0, H - 8, w * 0.50, fs2, true, "left", S.pumpOn > 0.1 ? "#ea580c" : C.mute);
+    fit(S.unlocked > 0.5 ? "UNLATCHED" : "LATCHED", x0 + w, H - 8, w * 0.48, fs2, true, "right", S.unlocked > 0.5 ? "#16a34a" : "#dc2626");
+  }
+  stagePanel26(g, cols, H, small, st, ["#d97706", "#ea580c", "#0284c7", "#f97316", "#7c3aed", "#16a34a"][st], (WING_STAGE[lg] || WING_STAGE.en)[st], fs2, fit);
+  g.restore();
+}
+paintWingBodyTruck.cols = [0.35, 0.36, 0.29];
+export const makeWingBodyTruckHud = () => makeHud("wingBodyTruck", "wing-hud", "🪽", "Hide / show diagram", paintWingBodyTruck);

@@ -14608,5 +14608,80 @@
   "file": "bulkhead-ex2.mp3",
   "text": "A reinforced steel bulkhead separates the driver's cab from the cargo bay.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "palletized-word.mp3",
+  "text": "palletized",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "palletized-ex1.mp3",
+  "text": "A wing-body truck opens both sides for rapid forklift loading of palletized freight.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "palletized-ex2.mp3",
+  "text": "Warehouses prefer palletized deliveries because one forklift can unload a truck in ten minutes.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "lashing-word.mp3",
+  "text": "lashing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lashing-ex1.mp3",
+  "text": "Recessed floor lashing rails hold heavy straps that keep freight from shifting during turns.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "lashing-ex2.mp3",
+  "text": "Check every cargo lashing before pulling onto the highway.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "unlatch-word.mp3",
+  "text": "unlatch",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unlatch-ex1.mp3",
+  "text": "First unlatch the four corner wing locks before energizing the hydraulic pump.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "unlatch-ex2.mp3",
+  "text": "She leaned over to unlatch the wooden garden gate.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "freight-word.mp3",
+  "text": "freight",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "freight-ex1.mp3",
+  "text": "Side-opening wings let drivers deliver palletized freight directly to street-level stores.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "freight-ex2.mp3",
+  "text": "Rail freight is often cheaper than air cargo for heavy industrial parts.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "weatherproof-word.mp3",
+  "text": "weatherproof",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "weatherproof-ex1.mp3",
+  "text": "Continuous rubber ridge seals keep the closed wing-body van completely weatherproof in heavy rain.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "weatherproof-ex2.mp3",
+  "text": "Make sure the outdoor junction box has a weatherproof cover.",
+  "voice": "en-US-GuyNeural"
  }
 ]

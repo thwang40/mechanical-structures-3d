@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -9890,9 +9890,14 @@ export function buildReeferTruck() {
     B(chasG, 0.08, 0.34, 0.08, M.dark, 3.16, 0.58, sz);
     B(chasG, 0.06, 0.10, 0.26, M.taillamp, 3.22, 0.76, sz);
   }
-  B(chasG, 3.20, 0.36, 0.28, M.pick, 0.15, 0.66, 0.84);
+  // mid-chassis pick moved to rear-overhang & front-axle clear of staged roadside pallet
+  B(chasG, 1.10, 0.46, 0.30, M.pick, -2.05, 0.42, 1.14);
 
   // ── 2. FORWARD-CONTROL TRUCK CAB (truckCab) ──
+  // Exposed rear-overhang chassis rail, rear dual wheels & rear steel underride bumper pick proxies
+  B(chasG, 1.45, 0.56, 0.32, M.pick, 2.65, 0.44, 1.18);
+  B(chasG, 0.46, 0.48, 1.68, M.pick, 3.30, 0.48, 0.0);
+
   const cabG = mkPart("truckCab");
   // Main cab body
   B(cabG, 1.88, 1.48, 2.02, M.white, -2.58, 1.56, 0);
@@ -10333,6 +10338,480 @@ export function buildReeferTruck() {
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph, 30);
       // Keep step label clear of model top (including exploded parts) and mobile Info button
+      {
+        const cam = LABEL_CAM.cam, l = LABELS[S.ph];
+        if (cam && l) {
+          const W = window.innerWidth, H = window.innerHeight;
+          cam.updateMatrixWorld(); root.updateMatrixWorld(true);
+          let modelTop = Infinity;
+          const v = new THREE.Vector3();
+          for (const part of Object.values(K.parts)) for (const mesh of part.meshes) {
+            let shown = true;
+            for (let o = mesh; o; o = o.parent) if (!o.visible) { shown = false; break; }
+            if (!shown || !mesh.geometry || mesh.material === M.pick) continue;
+            if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+            const b = mesh.geometry.boundingBox;
+            for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+              v.set(x, y, z).applyMatrix4(mesh.matrixWorld).project(cam);
+              modelTop = Math.min(modelTop, (1 - v.y) * 0.5 * H);
+            }
+          }
+          const wp = l.getWorldPosition(new THREE.Vector3());
+          const pr = wp.clone().project(cam), sy = (1 - pr.y) * 0.5 * H;
+          const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+          const delta = 0.01;
+          const pr2 = wp.clone().addScaledVector(up, delta).project(cam);
+          const pxPerUnit = ((pr2.y - pr.y) * 0.5 * H) / delta;
+          const lh = l.getWorldScale(new THREE.Vector3()).y * pxPerUnit;
+          const mb = document.getElementById("mechbar");
+          const top = (mb ? mb.getBoundingClientRect().bottom : 0) + 6;
+          let desired = sy;
+          if (W > 860 && document.getElementById("step-cap") && !document.getElementById("step-cap").hidden) desired = top + lh / 2;
+          if (desired + lh / 2 > modelTop - 8) desired = modelTop - 8 - lh / 2;
+          if (W <= 860) {
+            const info = document.querySelector(".info-reopen");
+            if (info && !info.hidden) {
+              const r = info.getBoundingClientRect(), cs = getComputedStyle(info);
+              const lw = l.getWorldScale(new THREE.Vector3()).x * pxPerUnit;
+              const sx = (pr.x + 1) * 0.5 * W;
+              if (r.width > 0 && r.height > 0 && cs.display !== "none" && cs.visibility !== "hidden" &&
+                  sx + lw / 2 > r.left - 4 && sx - lw / 2 < r.right + 4 &&
+                  desired + lh / 2 > r.top - 4 && desired - lh / 2 < r.bottom + 4) {
+                desired = r.bottom + 6 + lh / 2;
+              }
+            }
+          }
+          desired = Math.max(top + lh / 2, desired);
+          if (pxPerUnit > 0 && Math.abs(desired - sy) > 0.1) {
+            const target = wp.addScaledVector(up, (sy - desired) / pxPerUnit);
+            l.position.copy(l.parent.worldToLocal(target));
+            l.updateMatrixWorld(true);
+          }
+        }
+      }
+
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ── v106: Wing-Body Truck (翼開式貨車 — wingBodyTruck) ──
+export function buildWingBodyTruck() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.110;
+  const RG = new THREE.Group();
+  RG.scale.setScalar(SC);
+  root.add(RG);
+
+  const M = {
+    white:   new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.14 }),
+    silver:  new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.26, metalness: 0.72 }),
+    alu:     new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.32, metalness: 0.74 }),
+    steel:   new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.68 }),
+    dark:    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.58, metalness: 0.42 }),
+    chrome:  new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.12, metalness: 0.94 }),
+    rubber:  new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.88, metalness: 0.05 }),
+    blue:    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.28, metalness: 0.24 }),
+    orange:  new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.32, metalness: 0.22, emissive: 0x9a3412, emissiveIntensity: 0.0 }),
+    amber:   new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.26, metalness: 0.28 }),
+    red:     new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.30, metalness: 0.24, emissive: 0x991b1b, emissiveIntensity: 0.35 }),
+    green:   new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.30, metalness: 0.20, emissive: 0x166534, emissiveIntensity: 0.35 }),
+    wood:    new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.84, metalness: 0.04 }),
+    card:    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.76, metalness: 0.04 }),
+    crate:   new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.42, metalness: 0.10 }),
+    glass:   new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.42 }),
+    headlamp:new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 0.9, roughness: 0.15 }),
+    taillamp:new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.65, roughness: 0.2 }),
+    pick:    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const B = (g, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  const C = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, s), m); o.position.set(x, y, z); g.add(o); return o; };
+  const CX = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = C(g, rt, rb, h, m, x, y, z, s); o.rotation.z = Math.PI / 2; return o; };
+  const CZ = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = C(g, rt, rb, h, m, x, y, z, s); o.rotation.x = Math.PI / 2; return o; };
+
+  const mkPart = (id) => {
+    const outer = new THREE.Group();
+    RG.add(outer);
+    const inner = new THREE.Group();
+    outer.add(inner);
+    K.parts[id] = { obj: outer, meshes: [] };
+    return inner;
+  };
+
+  // Fixed loading bay pad
+  const envG = new THREE.Group(); RG.add(envG);
+  const padMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.90, metalness: 0.04 });
+  const lineMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.70, metalness: 0.02 });
+  B(envG, 9.2, 0.14, 4.4, padMat, -0.1, -0.07, 0);
+  for (const lz of [-1.85, 1.85]) B(envG, 8.6, 0.015, 0.09, lineMat, -0.1, 0.008, lz);
+
+  const mkWheel = (g, x, y, z, dual = false) => {
+    const wg = new THREE.Group(); wg.position.set(x, y, z); g.add(wg);
+    for (const dz of dual ? [-0.15, 0.15] : [0]) {
+      CZ(wg, 0.44, 0.44, 0.24, M.rubber, 0, 0, dz, 22);
+      CZ(wg, 0.25, 0.25, 0.255, M.silver, 0, 0, dz, 16);
+      CZ(wg, 0.12, 0.12, 0.27, M.dark, 0, 0, dz, 12);
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3;
+        CZ(wg, 0.022, 0.022, 0.265, M.chrome, Math.cos(a) * 0.17, Math.sin(a) * 0.17, dz, 6);
+      }
+    }
+    return wg;
+  };
+
+  // ── 1. LADDER CHASSIS, SUBFRAME & DUAL WHEELS (ladderChassis) ──
+  const chasG = mkPart("ladderChassis");
+  for (const rz of [-0.46, 0.46]) {
+    B(chasG, 6.75, 0.18, 0.08, M.dark, -0.12, 0.72, rz);
+    B(chasG, 6.75, 0.03, 0.12, M.steel, -0.12, 0.80, rz);
+    B(chasG, 6.75, 0.03, 0.12, M.steel, -0.12, 0.64, rz);
+  }
+  for (const cx of [-3.42, -2.15, -0.85, 0.55, 1.75, 3.12]) {
+    B(chasG, 0.12, 0.14, 0.92, M.steel, cx, 0.72, 0);
+  }
+  // Subframe sills & cross-outriggers supporting the wing-body box
+  for (const rz of [-0.48, 0.48]) B(chasG, 4.66, 0.09, 0.09, M.steel, 0.88, 0.86, rz);
+  for (const ox of [-1.25, -0.10, 1.05, 2.20, 3.05]) B(chasG, 0.10, 0.07, 2.12, M.steel, ox, 0.86, 0);
+  // Front steer axle & wheels
+  CZ(chasG, 0.07, 0.07, 1.82, M.dark, -2.35, 0.44, 0, 12);
+  for (const sz of [-0.46, 0.46]) B(chasG, 0.86, 0.07, 0.09, M.steel, -2.35, 0.56, sz);
+  mkWheel(chasG, -2.35, 0.44, 0.92, false);
+  mkWheel(chasG, -2.35, 0.44, -0.92, false);
+  // Rear drive axle, diff, driveshaft & dual wheels
+  CZ(chasG, 0.085, 0.085, 1.76, M.dark, 1.75, 0.44, 0, 12);
+  const diffSp = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12), M.dark);
+  diffSp.position.set(1.75, 0.44, 0); chasG.add(diffSp);
+  CX(chasG, 0.055, 0.055, 3.25, M.steel, 0.05, 0.54, 0, 10);
+  for (const sz of [-0.46, 0.46]) B(chasG, 1.05, 0.09, 0.10, M.steel, 1.75, 0.58, sz);
+  mkWheel(chasG, 1.75, 0.44, 0.88, true);
+  mkWheel(chasG, 1.75, 0.44, -0.88, true);
+  // Fuel tank (-z side) & rear underride guard
+  CX(chasG, 0.20, 0.20, 1.05, M.alu, -0.35, 0.58, -0.78, 16);
+  B(chasG, 0.12, 0.14, 2.16, M.steel, 3.22, 0.42, 0);
+  for (const sz of [-0.82, 0.82]) {
+    B(chasG, 0.08, 0.34, 0.08, M.dark, 3.16, 0.58, sz);
+    B(chasG, 0.06, 0.10, 0.26, M.taillamp, 3.22, 0.76, sz);
+  }
+  B(chasG, 2.80, 0.34, 0.26, M.pick, 0.45, 0.62, 0.82);
+
+  // ── 2. FORWARD-CONTROL TRUCK CAB (truckCab) ──
+  const cabG = mkPart("truckCab");
+  B(cabG, 1.88, 1.50, 2.02, M.white, -2.58, 1.57, 0);
+  B(cabG, 1.90, 0.38, 2.04, M.blue, -2.58, 1.02, 0);
+  B(cabG, 0.22, 0.88, 2.02, M.white, -3.52, 1.26, 0);
+  B(cabG, 0.16, 0.24, 2.08, M.dark, -3.60, 0.76, 0);
+  B(cabG, 0.06, 0.38, 1.38, M.dark, -3.62, 1.18, 0);
+  for (let i = 0; i < 4; i++) B(cabG, 0.08, 0.03, 1.32, M.chrome, -3.63, 1.06 + i * 0.08, 0);
+  for (const hz of [-0.78, 0.78]) B(cabG, 0.08, 0.14, 0.24, M.headlamp, -3.62, 1.02, hz);
+  const ws = B(cabG, 0.06, 0.64, 1.82, M.glass, -3.50, 1.88, 0); ws.rotation.z = -0.14;
+  for (const sz of [-1.015, 1.015]) {
+    B(cabG, 0.88, 0.56, 0.04, M.glass, -2.72, 1.88, sz);
+    B(cabG, 0.08, 0.64, 0.06, M.dark, -3.18, 1.88, sz);
+    B(cabG, 0.42, 0.05, 0.12, M.alu, -2.35, 0.74, sz * 0.98);
+    B(cabG, 0.08, 0.36, 0.14, M.dark, -3.38, 1.86, sz * 1.18);
+    B(cabG, 0.04, 0.04, 0.24, M.dark, -3.36, 2.02, sz * 1.08);
+    B(cabG, 0.04, 0.04, 0.24, M.dark, -3.36, 1.70, sz * 1.08);
+  }
+  // Aerodynamic cab roof wind deflector matching box height
+  const fair = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.55, 1.84), M.white);
+  fair.position.set(-2.32, 2.52, 0); fair.rotation.z = 0.26; cabG.add(fair);
+  for (const sz of [-1.02, 1.02]) B(cabG, 0.96, 0.12, 0.10, M.dark, -2.35, 0.94, sz);
+
+  // ── 3. FRONT/REAR BULKHEADS & CENTER ROOF RIDGE SPINE (bulkheadSpine) ──
+  const spineG = mkPart("bulkheadSpine");
+  // Front corrugated steel bulkhead wall (x = -1.42, y = 0.96..3.10, z = -1.10..+1.10)
+  B(spineG, 0.09, 2.16, 2.22, M.silver, -1.42, 2.04, 0);
+  for (let rz = -4; rz <= 4; rz++) B(spineG, 0.04, 2.06, 0.06, M.alu, -1.47, 2.04, rz * 0.24);
+  for (const cz of [-1.10, 1.10]) B(spineG, 0.12, 2.22, 0.10, M.steel, -1.42, 2.04, cz);
+  // Rear portal bulkhead frame (x = +3.18)
+  for (const cz of [-1.10, 1.10]) B(spineG, 0.12, 2.22, 0.10, M.steel, 3.18, 2.04, cz);
+  B(spineG, 0.12, 0.14, 2.28, M.steel, 3.18, 3.10, 0);
+  B(spineG, 0.12, 0.10, 2.28, M.steel, 3.18, 0.96, 0);
+  // Heavy longitudinal center roof ridge spine beam connecting front & rear bulkheads
+  B(spineG, 4.72, 0.16, 0.24, M.blue, 0.88, 3.12, 0);
+  B(spineG, 4.66, 0.06, 0.30, M.chrome, 0.88, 3.20, 0); // waterproof rubber-capped ridge seal
+  // Continuous stainless hinge knuckles along both edges of center ridge spine
+  for (let i = 0; i < 8; i++) {
+    const hx = -1.15 + i * 0.58;
+    for (const hz of [-0.14, 0.14]) CX(spineG, 0.032, 0.032, 0.22, M.chrome, hx, 3.14, hz, 10);
+  }
+  B(spineG, 0.34, 2.20, 0.36, M.pick, -1.42, 2.04, 1.02);
+
+  // ── 4 & 5. LEFT (+z) & RIGHT (-z) GULL-WING PANELS (leftWing, rightWing) ──
+  const mkWing = (id, side) => {
+    const g = mkPart(id);
+    const piv = new THREE.Group();
+    piv.position.set(0.88, 3.14, side * 0.12);
+    g.add(piv);
+    // Roof half extending outward from center spine to side edge (width = 1.00)
+    B(piv, 4.52, 0.06, 1.00, M.white, 0, 0, side * 0.50);
+    // Internal aluminum roof bow ribs
+    for (let i = -3; i <= 3; i++) B(piv, 0.06, 0.05, 0.96, M.alu, i * 0.68, -0.04, side * 0.50);
+    // Corner cant rail extrusion
+    B(piv, 4.56, 0.10, 0.10, M.alu, 0, -0.02, side * 0.99);
+    // Upper corrugated aluminum side wall hanging down from cant rail (h = 1.48, y = 3.12 -> 1.64)
+    B(piv, 4.52, 1.48, 0.06, M.silver, 0, -0.76, side * 0.99);
+    for (let r = 0; r < 5; r++) B(piv, 4.46, 0.045, 0.02, M.white, 0, -0.26 - r * 0.26, side * 1.025);
+    // Blue livery stripe along wing side
+    B(piv, 4.48, 0.18, 0.02, M.blue, 0, -1.24, side * 1.025);
+    // Bottom weatherproof rubber drip seal
+    B(piv, 4.54, 0.06, 0.08, M.rubber, 0, -1.50, side * 0.99);
+    return piv;
+  };
+  // Exposed front-corner bulkhead header & ridge end-cap pick proxies
+  B(spineG, 0.28, 0.46, 0.36, M.pick, -1.40, 3.16, 0.0);
+  B(spineG, 0.28, 0.46, 0.36, M.pick, 3.16, 3.16, 0.0);
+
+  const leftWingPiv = mkWing("leftWing", 1);
+  const rightWingPiv = mkWing("rightWing", -1);
+  // Roof-half pick slab on rightWing so elevated mobile overview hits cleanly
+  B(rightWingPiv, 4.30, 0.22, 0.92, M.pick, 0, 0.06, -0.58);
+
+  // ── 6. FRONT & REAR HYDRAULIC WING CYLINDERS (wingCylinders) ──
+  const cylG = mkPart("wingCylinders");
+  // 4 hydraulic cylinders: front (-1.30) and rear (+3.06), left (+1) and right (-1)
+  const hydCyls = [];
+  for (const cx of [-1.30, 3.06]) {
+    for (const side of [1, -1]) {
+      const basePos = new THREE.Vector3(cx, 1.68, side * 0.24);
+      // Welded lower clevis bracket on bulkhead
+      B(cylG, 0.10, 0.16, 0.16, M.dark, basePos.x, basePos.y, basePos.z);
+      const cg = new THREE.Group(); cg.position.copy(basePos); cylG.add(cg);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.92, 14), M.orange);
+      barrel.position.y = 0.46; cg.add(barrel);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.070, 0.070, 0.08, 14), M.dark);
+      collar.position.y = 0.90; cg.add(collar);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.0, 12), M.chrome);
+      cg.add(rod);
+      hydCyls.push({ cg, rod, basePos, cx, side });
+    }
+  }
+  // Exterior front-bulkhead hydraulic manifold & twin high-pressure steel lines (visible behind cab)
+  B(cylG, 0.10, 0.28, 0.34, M.dark, -1.44, 1.98, 0.96);
+  C(cylG, 0.024, 0.024, 0.92, M.orange, -1.44, 2.42, 0.90, 10);
+  C(cylG, 0.024, 0.024, 0.92, M.chrome, -1.44, 2.42, 1.02, 10);
+  // Exterior rear-bulkhead hydraulic manifold & lines (visible from rear-left overview)
+  B(cylG, 0.10, 0.26, 0.24, M.dark, 3.16, 2.26, 1.10);
+  C(cylG, 0.022, 0.022, 0.80, M.orange, 3.16, 2.60, 1.12, 10);
+  // Generous pick proxies on front/rear cylinders + exterior front & rear bulkhead manifolds
+  B(cylG, 0.30, 1.25, 0.34, M.pick, -1.44, 2.26, 1.02);
+  B(cylG, 0.32, 1.20, 0.34, M.pick, 3.18, 2.40, 1.18);
+  B(cylG, 0.28, 1.40, 0.42, M.pick, -1.26, 2.38, 0.62);
+  B(cylG, 0.28, 1.40, 0.42, M.pick, 3.02, 2.38, 0.62);
+
+  // ── 7. ELECTRO-HYDRAULIC POWER PACK & CONTROL BOX (hydPowerPack) ──
+  const packG = mkPart("hydPowerPack");
+  // Chassis-mounted power pack on +z side under front of cargo box
+  B(packG, 0.92, 0.34, 0.36, M.steel, -0.58, 0.62, 0.86); // steel mounting enclosure
+  CX(packG, 0.11, 0.11, 0.36, M.blue, -0.80, 0.64, 0.88, 16); // 24V electric motor
+  B(packG, 0.16, 0.18, 0.18, M.dark, -0.54, 0.64, 0.88); // hydraulic gear pump & solenoid manifold
+  B(packG, 0.30, 0.26, 0.28, M.amber, -0.28, 0.62, 0.88); // hydraulic oil reservoir tank
+  // Hydraulic pressure hoses routed up to front bulkhead cylinders
+  C(packG, 0.020, 0.020, 1.10, M.orange, -1.16, 1.20, 0.92, 8);
+  CX(packG, 0.020, 0.020, 0.64, M.orange, -0.84, 0.70, 0.92, 8);
+  // Roadside weatherproof control box with Up/Down buttons
+  B(packG, 0.22, 0.28, 0.10, M.dark, -1.18, 0.88, 1.04);
+  B(packG, 0.06, 0.06, 0.04, M.green, -1.22, 0.93, 1.10);
+  B(packG, 0.06, 0.06, 0.04, M.red, -1.14, 0.93, 1.10);
+  B(packG, 1.15, 0.54, 0.46, M.pick, -0.68, 0.70, 0.90);
+
+  // ── 8. FOLD-DOWN LOWER SIDE GATES & LATCHES (dropSideGates) ──
+  const gateG = mkPart("dropSideGates");
+  const mkGate = (side) => {
+    const piv = new THREE.Group();
+    piv.position.set(0.88, 0.96, side * 1.10);
+    gateG.add(piv);
+    // Extruded aluminum drop-side gate plank (h = 0.66, y = 0.96..1.62)
+    B(piv, 4.46, 0.66, 0.07, M.alu, 0, 0.33, 0);
+    for (let r = 0; r < 3; r++) B(piv, 4.42, 0.035, 0.085, M.silver, 0, 0.14 + r * 0.20, 0);
+    // 4 forged steel bottom hinges along floor side rail
+    for (const hx of [-1.80, -0.60, 0.60, 1.80]) B(piv, 0.10, 0.14, 0.12, M.dark, hx, 0.03, side * 0.02);
+    // Front & rear over-center gate latches
+    for (const lx of [-2.18, 2.18]) B(piv, 0.08, 0.22, 0.09, M.orange, lx, 0.46, side * 0.03);
+    return piv;
+  };
+  const leftGatePiv = mkGate(1);
+  const rightGatePiv = mkGate(-1);
+
+  // ── 9. WING LOCK HOOKS & MECHANICAL SAFETY STAYS (wingLocks) ──
+  const lockG = mkPart("wingLocks");
+  const lockPins = [];
+  const safetyStays = [];
+  for (const lx of [-1.36, 3.12]) {
+    for (const side of [1, -1]) {
+      // Exterior corner wing lock housing & indicator pin on bulkhead edge
+      B(lockG, 0.14, 0.26, 0.14, M.dark, lx, 1.66, side * 1.14);
+      const pin = B(lockG, 0.10, 0.14, 0.14, M.red, lx, 1.66, side * 1.20);
+      lockPins.push(pin);
+      // Mechanical overhead safety stay bar hinged near upper bulkhead
+      const st = new THREE.Group();
+      st.position.set(lx, 2.68, side * 0.22);
+      B(st, 0.05, 0.72, 0.05, M.amber, 0, 0.36, 0);
+      lockG.add(st);
+      safetyStays.push({ st, side });
+    }
+  }
+  B(lockG, 0.36, 0.58, 0.34, M.pick, -1.36, 1.62, 1.28);
+  B(lockG, 0.42, 0.60, 0.38, M.pick, 3.16, 1.62, 1.32);
+
+  // ── 10. REAR DOUBLE SWING DOORS & CAM-LOCKS (rearDoors) ──
+  const doorG = mkPart("rearDoors");
+  for (const side of [-1, 1]) {
+    const zc = side * 0.52;
+    B(doorG, 0.08, 2.04, 1.02, M.white, 3.21, 2.03, zc);
+    B(doorG, 0.04, 2.06, 1.04, M.rubber, 3.17, 2.03, zc);
+    for (const hy of [1.28, 2.03, 2.78]) B(doorG, 0.06, 0.08, 0.24, M.chrome, 3.25, hy, side * 0.94);
+    C(doorG, 0.024, 0.024, 2.00, M.chrome, 3.27, 2.03, side * 0.32, 10);
+    B(doorG, 0.05, 0.07, 0.24, M.dark, 3.29, 1.72, side * 0.42);
+  }
+  B(doorG, 0.26, 2.00, 0.24, M.pick, 3.24, 2.03, 1.06);
+
+  // ── 11. CARGO FLOOR & TIE-DOWN LASHING RAILS (cargoFloor) ──
+  const floorG2 = mkPart("cargoFloor");
+  // Hardwood plank cargo deck
+  B(floorG2, 4.58, 0.07, 2.16, M.wood, 0.88, 0.94, 0);
+  // Heavy steel perimeter rub rails (exposed sill below drop-side gates)
+  for (const rz of [-1.12, 1.12]) B(floorG2, 4.64, 0.12, 0.08, M.steel, 0.88, 0.90, rz);
+  // Twin recessed aluminum tie-down lashing rails with D-ring anchors
+  for (const rz of [-0.74, 0.74]) {
+    B(floorG2, 4.44, 0.025, 0.12, M.chrome, 0.88, 0.985, rz);
+    for (let i = -3; i <= 3; i++) B(floorG2, 0.10, 0.04, 0.08, M.orange, 0.88 + i * 0.64, 1.00, rz);
+  }
+  B(floorG2, 4.40, 0.20, 0.26, M.pick, 0.88, 0.88, 1.16);
+
+  // ── 12. PALLETIZED FREIGHT & SIDE-LOADING FORKLIFT TINES (sidePalletLoad) ──
+  const loadG = mkPart("sidePalletLoad");
+  // Two secured palletized freight stacks on deck (x = -0.52 and x = +2.20)
+  for (const px of [-0.52, 2.20]) {
+    B(loadG, 1.02, 0.12, 1.36, M.wood, px, 1.04, -0.04);
+    B(loadG, 0.96, 0.94, 1.24, px < 0 ? M.card : M.crate, px, 1.57, -0.04);
+    // Orange lashing straps over cargo down to tie-down rails
+    B(loadG, 0.08, 1.08, 1.48, M.orange, px, 1.52, -0.04);
+  }
+  // Third palletized freight stack side-loaded into center bay (x = +0.84) during Step 5
+  const movingPallet = new THREE.Group(); loadG.add(movingPallet);
+  B(movingPallet, 1.02, 0.12, 1.26, M.wood, 0.84, 1.04, 0);
+  B(movingPallet, 0.94, 0.88, 1.16, M.card, 0.84, 1.54, 0);
+  B(movingPallet, 0.96, 0.10, 1.18, M.blue, 0.84, 1.62, 0);
+  // Forklift carriage & steel tines sliding pallet in from +z side
+  const forkG = new THREE.Group(); loadG.add(forkG);
+  for (const fx of [0.54, 1.14]) B(forkG, 0.09, 0.045, 1.28, M.dark, fx, 1.01, 0.08);
+  B(forkG, 0.92, 0.72, 0.08, M.amber, 0.84, 1.34, 0.76);
+  B(forkG, 0.09, 1.10, 0.10, M.dark, 0.44, 1.32, 0.82);
+  B(forkG, 0.09, 1.10, 0.10, M.dark, 1.24, 1.32, 0.82);
+
+  // Register meshes for picking
+  for (const [id, entry] of Object.entries(K.parts)) {
+    entry.obj.traverse((o) => {
+      if (o.isMesh) { o.userData.part = id; o.userData.partId = id; entry.meshes.push(o); }
+    });
+  }
+
+  // Auto-sized non-clipping 3D step labels
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · UNLATCH WING LOCKS", "#d97706", 0.0, 0.72, 0, 0.25),
+    mkLabel40(lbL, "2 · HYDRAULIC PUMP PRESSURIZES", "#ea580c", 0.0, 0.72, 0, 0.25),
+    mkLabel40(lbL, "3 · CYLINDERS LIFT GULL-WINGS", "#0284c7", 0.0, 0.72, 0, 0.25),
+    mkLabel40(lbL, "4 · DROP LOWER SIDE GATES", "#f97316", 0.0, 0.72, 0, 0.25),
+    mkLabel40(lbL, "5 · SIDE-LOAD PALLETIZED FREIGHT", "#7c3aed", 0.0, 0.72, 0, 0.25),
+    mkLabel40(lbL, "6 · CLOSE & LOCK WEATHERPROOF", "#16a34a", 0.0, 0.72, 0, 0.25),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makeWingBodyTruckHud();
+
+  const CAMS = [
+    [[0.02, 0.12, 0], 0.62, [-0.46, 0.30, 1.0]],
+    [[0.00, 0.12, 0], 0.62, [-0.40, 0.28, 1.0]],
+    [[0.04, 0.15, 0], 0.68, [0.46, 0.28, 1.0]],
+    [[0.04, 0.15, 0], 0.68, [0.42, 0.28, 1.0]],
+    [[0.06, 0.15, 0], 0.70, [0.36, 0.28, 1.0]],
+    [[0.04, 0.13, 0], 0.64, [0.52, 0.30, 1.0]],
+  ];
+  const MCAMS = [
+    [[0.02, 0.22, 0], 0.50, [-0.44, 0.32, 1.0]],
+    [[0.00, 0.22, 0], 0.50, [-0.38, 0.30, 1.0]],
+    [[0.04, 0.24, 0], 0.56, [0.44, 0.30, 1.0]],
+    [[0.04, 0.24, 0], 0.56, [0.40, 0.30, 1.0]],
+    [[0.06, 0.24, 0], 0.58, [0.34, 0.30, 1.0]],
+    [[0.04, 0.22, 0], 0.52, [0.50, 0.32, 1.0]],
+  ];
+
+  const _up = new THREE.Vector3(0, 1, 0), _dir = new THREE.Vector3();
+
+  return {
+    K, deskLift: 0.15, deskZoom: 1.54, mobZoom: 1.24, stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.08 : 1.94),
+    closeup: "wingCylinders", closeDir: [0.48, 0.32, 0.92], steps: WING_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      truckCab:       [-1.15, 0.16, 0],
+      ladderChassis:  [0, -0.14, 0.22],
+      bulkheadSpine:  [0, 0.55, 0],
+      leftWing:       [0, 0.72, 0.95],
+      rightWing:      [0, 0.72, -0.95],
+      wingCylinders:  [0, 0.28, 0.58],
+      hydPowerPack:   [-0.38, -0.16, 0.92],
+      dropSideGates:  [0, -0.10, 0.90],
+      wingLocks:      [-0.35, 0.18, 0.95],
+      rearDoors:      [1.22, 0.12, 0],
+      cargoFloor:     [0, 0.08, 0.35],
+      sidePalletLoad: [0.12, 0.32, 0.55],
+    },
+    animate(t) {
+      const p = ((t % WING_T) + WING_T) % WING_T;
+      const S = wingState(p);
+
+      // Left & Right Gull-Wings pivot around center roof ridge spine
+      const wRad = (S.wingDeg * Math.PI) / 180;
+      leftWingPiv.rotation.x = -wRad;
+      rightWingPiv.rotation.x = wRad;
+
+      // Hydraulic cylinders dynamically aim from bulkhead clevis to moving wing bracket
+      for (const h of hydCyls) {
+        const zAttach = h.side * (0.12 + 0.62 * Math.cos(wRad));
+        const yAttach = 3.14 + 0.62 * Math.sin(wRad);
+        _dir.set(0, yAttach - h.basePos.y, zAttach - h.basePos.z);
+        const len = Math.max(0.4, _dir.length());
+        _dir.normalize();
+        h.cg.quaternion.setFromUnitVectors(_up, _dir);
+        h.rod.scale.y = len;
+        h.rod.position.y = len * 0.5;
+      }
+
+      // Hydraulic glow when pump is pressurizing
+      M.orange.emissiveIntensity = S.bar > 80 ? 0.25 + 0.45 * S.pumpOn : 0.0;
+
+      // Lower side gates fold downward around floor hinges
+      const gRad = (S.gateDeg * Math.PI) / 180;
+      leftGatePiv.rotation.x = gRad;
+      rightGatePiv.rotation.x = -gRad;
+
+      // Wing locks & mechanical overhead safety stays
+      const pinMat = S.unlocked > 0.5 ? M.green : M.red;
+      for (const pn of lockPins) {
+        pn.material = pinMat;
+        pn.position.y = 1.66 + S.unlocked * 0.08;
+      }
+      for (const s of safetyStays) {
+        s.st.rotation.x = -s.side * (0.15 + S.stayLock * 0.72);
+      }
+
+      // Staged roadside pallet (visible & clickable at t=0) lifted & side-loaded by forklift in Step 5
+      movingPallet.visible = true;
+      const onDeck = S.palletIn;
+      const liftY = onDeck > 0.01 && onDeck < 0.99 ? Math.sin(onDeck * Math.PI) * 0.22 : 0;
+      const baseY = onDeck < 0.05 ? -0.88 * (1 - onDeck / 0.05) : 0;
+      movingPallet.position.set((1 - onDeck) * -0.52, baseY + liftY, (1 - onDeck) * 1.62);
+      forkG.visible = S.forkIn > 0.02;
+      forkG.position.set((1 - S.forkIn) * -0.52, liftY, (1 - S.forkIn) * 1.62);
+
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 30);
+      // Keep step label above highest visible part (including raised open wings!) and clear of mobile Info button
       {
         const cam = LABEL_CAM.cam, l = LABELS[S.ph];
         if (cam && l) {

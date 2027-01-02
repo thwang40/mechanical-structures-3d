@@ -4490,3 +4490,337 @@ MECHS.reeferTruck = {
     },
   },
 };
+
+
+// ── v106: Wing-Body Truck (翼開式貨車 — wingBodyTruck) ──
+{
+  const cat = CATEGORIES.find((c) => c.id === "transport");
+  if (cat && !cat.mechanisms.includes("wingBodyTruck")) cat.mechanisms.push("wingBodyTruck");
+}
+MECHS.wingBodyTruck = {
+  icon: "🪽",
+  color: "#0284c7",
+  name: L("Wing-Body Truck", "翼開式貨車", "Truk Wingbox (Sayap Hidrolik)", "ウイング車（翼開式トラック）", "Camion à ouverture latérale papillon"),
+  summary: L(
+    "A wing-body truck combines the weatherproof protection of a closed van with the wide-open side access of a flatbed for rapid forklift loading of palletized freight. Mounted on a steel ladder-frame cab-chassis and subframe, its box has rigid front and rear bulkheads connected by a heavy longitudinal center roof ridge spine. Both aluminum-clad side wings—each combining half the roof and an upper sidewall—hinge along that center spine. When the operator unlatches the corner wing locks and energizes the chassis-mounted electro-hydraulic power pack, twin hydraulic cylinders at the front and rear bulkheads lift both wings skyward while mechanical safety stays engage overhead. Folding down the hinged lower side gates exposes the entire cargo floor and recessed lashing tie-down rails so forklifts can side-load pallets in minutes before the gates and wings close and lock.",
+    "翼開式貨車（歐翼車）結合了密閉廂式貨車的防風雨保護與平板車的整面側開優勢，能讓堆高機從左右兩側快速裝卸棧板化貨物。它以梯形大樑車架與副車架為底盤，貨廂前後設有堅固的鋼製隔板，並由車頂中央的縱向主脊樑串聯固定；左右兩片結合半邊車頂與上側板的鋁合金歐翼就鉸接在中央主脊樑上。作業時先解開角落的歐翼鎖鉤，啟動車架底部的電動液壓動力單元加壓，前後隔板上的雙組液壓舉翼缸便同步把左右歐翼高舉展開並卡入安全撐桿；接著下翻底部鉸接的側欄板，整個貨台地板與嵌入式繫固滑軌即完全敞開，讓堆高機迅速完成側向裝卸，再依序關閉並重新上鎖防雨。",
+    "Truk wingbox menggabungkan perlindungan tahan cuaca boks tertutup dengan akses samping lebar untuk memuat muatan palet dengan forklift. Di atas sasis tangga dan subrangka, boks ini memiliki sekat depan-belakang yang disatukan balok punggung atap tengah. Kedua sayap aluminium berengsel di balok tengah tersebut. Setelah kunci sayap dilepas dan unit pompa elektro-hidrolik bekerja, silinder hidrolik depan dan belakang mengangkat kedua sayap terbuka penuh bersama penyangga pengaman, lalu pintu samping bawah dilipat ke bawah agar forklift mudah memuat palet sebelum ditutup rapat kembali.",
+    "ウイング車（翼開式トラック）は、密閉バンボディの耐候性と平ボディ並みの側面荷役性を兼ね備え、パレット化貨物をフォークリフトで素早く積み降ろしできるトラックです。ラダーフレームとサブフレーム上に前後バルクヘッドと天井中央のメインスパインを備え、左右のアルミウイングが中央ヒンジで開閉します。ロック解除後に電動油圧パワーパックで加圧すると前後シリンダーがウイングを全開へ持ち上げ、安全ステーで保持。下部のあおり戸を倒せば荷台床とラッシングレールが全面開放され、側面から一気に荷役して再び施錠できます。",
+    "Un camion à ouverture papillon (wing-body) associe la protection étanche d'un fourgon à l'accès latéral total d'un plateau pour charger rapidement des marchandises palettisées au chariot élévateur. Sur un châssis-échelle, le caisson relie ses cloisons avant et arrière par une poutre faîtière centrale où s'articulent les deux ailes aluminium. Une fois les verrous libérés, le groupe électro-hydraulique actionne les vérins avant et arrière qui relèvent les ailes, les béquilles de sécurité s'enclenchent et les ridelles inférieures se rabattent pour le chargement latéral avant fermeture étanche."
+  ),
+  facts: [
+    L("A full gull-wing opening cuts side-loading turnaround times by more than half compared with backing up to a rear-door-only loading dock.",
+      "整面歐翼展開後，多台堆高機可同時從左右兩側上下貨，裝卸周轉時間比傳統只能從後門進出的廂車快上一倍以上。",
+      "Pembukaan sayap penuh memangkas waktu bongkar muat lebih dari separuh dibandingkan hanya memakai pintu belakang.",
+      "左右ウイング全開によりフォークリフトが側面全体へアクセスでき、後扉のみのバンに比べ荷役時間を半分以下に短縮できます。",
+      "L'ouverture latérale complète divise par deux le temps de chargement par rapport à un quai arrière classique."),
+    L("Dual hydraulic cylinders at both front and rear bulkheads keep long aluminum wings from twisting unevenly as they lift in crosswinds.",
+      "前後隔板同時配置雙組同步液壓缸，能防止長達數公尺的鋁合金歐翼在強側風下舉升時發生扭曲變形。",
+      "Silinder hidrolik ganda di sekat depan dan belakang mencegah sayap panjang melintir saat diangkat di angin kencang.",
+      "前後バルクヘッドの4本油圧シリンダーが同調作動することで、横風下でも長いウイングのねじれを防ぎます。",
+      "Les vérins synchronisés aux cloisons avant et arrière évitent toute torsion des longues ailes sous vent latéral."),
+    L("Continuous rubber ridge seals and overlapping drip channels along the center spine keep heavy highway rain out of dry freight.",
+      "車頂中央主脊樑設有連續橡膠防水條與導水溝槽，即使高速行駛遇上傾盆大雨也能讓乾貨保持防風雨乾燥。",
+      "Segel karet menerus di balok punggung atap menahan hujan deras agar kargo tetap kering selama perjalanan.",
+      "中央スパインの連続ゴムシールと排水溝により、高速走行時の豪雨でも庫内貨物を濡らしません。",
+      "Des joints caoutchouc continus sur la poutre faîtière empêchent la pluie d'entrer même sur autoroute."),
+  ],
+  bi: {
+    analogy: [
+      "可以把翼開式貨車想像成一隻會張開雙翼的大海鷗：平常把兩片鋁合金翅膀合起來，就像密閉貨櫃一樣防風擋雨；一到貨場按下液壓開關，油壓缸就把整面屋頂連側牆掀向天空，再放下矮圍欄，堆高機就能從側面一次把整排棧板擺進去。",
+      "Think of a wing-body truck as a giant mechanical gull: on the highway its folded wings form a weatherproof van, and at the warehouse hydraulic arms lift both sides skyward like wings so forklifts can slide pallets straight onto the open floor.",
+    ],
+    glossary: [
+      ["中央主脊樑", "Center Roof Spine", "貫穿車廂頂部中央、連接前後隔板並承載雙翼鉸鏈的主結構鋼樑", "Longitudinal top center beam joining front and rear bulkheads with wing hinges"],
+      ["歐翼側板", "Gull-Wing Panel", "結合半片車頂與上側牆的 L 型鋁合金翼板，可繞中央脊樑向上掀開", "L-shaped roof-and-sidewall aluminum panel hinging upward along the ridge"],
+      ["液壓舉翼缸", "Hydraulic Wing Cylinder", "裝在前後隔板上的雙組伸縮油壓缸，將液壓轉成推力舉起歐翼", "Front and rear telescopic hydraulic rams lifting the side wings smoothly"],
+      ["電動液壓單元", "Hydraulic Power Pack", "整合 24V 馬達、齒輪泵、油箱與電磁閥的車底液壓動力站", "Chassis-mounted 24V motor, gear pump, reservoir, and valve manifold"],
+      ["下翻側欄板", "Drop-Side Gate", "鉸接在貨台邊緣的鋁合金下側門，打開歐翼後可往下翻平方便側裝", "Hinged lower aluminum sidewall gate folding downward for forklift access"],
+      ["歐翼安全撐桿", "Wing Safety Stay", "歐翼全開後卡入的機械鋼製撐桿，防止油壓失壓時翼板意外下墜", "Mechanical steel prop locking raised wings overhead against hydraulic loss"],
+      ["貨台繫固滑軌", "Tie-Down Lashing Rail", "嵌入貨台地板的鋁合金滑槽與 D 型環，用來拉緊貨物固定帶", "Recessed floor rail with D-ring anchors for securing freight lashing straps"],
+      ["棧板化貨物", "Palletized Freight", "整齊堆疊在標準木棧板或塑膠棧板上、方便堆高機叉運的大宗貨件", "Commercial goods stacked on standard pallets for rapid forklift handling"],
+      ["防風雨氣密條", "Weatherproof Seal", "沿脊樑與歐翼邊緣安裝的橡膠止水條，阻隔雨水與強風灌入貨廂", "Continuous rubber perimeter and ridge gaskets keeping rain out of cargo"],
+      ["前隔板", "Front Bulkhead", "位於駕駛室正後方的強化鋼製前牆，承接液壓缸支座並擋住煞車移貨", "Reinforced steel front wall supporting cylinders and blocking cargo shift"],
+    ],
+  },
+  steps: [
+    {
+      title: L("Unlatch Wing Locks", "解開歐翼角落鎖鉤", "Lepas Kunci Sayap", "ウイングロック解除", "Déverrouillage des ailes"),
+      text: L(
+        "The operator releases the corner wing lock hooks at the front and rear bulkheads so the weatherproof seals break free and both gull-wings are ready to lift.",
+        "作業員先旋開前後隔板角落的歐翼鎖鉤，讓鎖銷退出扣座並釋放防風雨膠條壓力，準備舉升雙側歐翼。",
+        "Operator melepas pengait kunci sudut di sekat depan dan belakang agar kedua sayap siap diangkat.",
+        "前後バルクヘッド四隅のウイングロックを解除し、シールを解放してウイング上昇の準備を整えます。",
+        "L'opérateur déverrouille les crochets d'angle aux cloisons avant et arrière afin de libérer les deux ailes."
+      ),
+    },
+    {
+      title: L("Hydraulic Power Pack Pressurizes", "電動液壓動力單元加壓", "Unit Hidrolik Memberi Tekanan", "電動油圧パワーパック昇圧", "Mise en pression hydraulique"),
+      text: L(
+        "Pressing the roadside control switch starts the 24V electro-hydraulic power pack, pumping pressurized oil through the manifold and hoses to the four bulkhead cylinders.",
+        "按下車側控制箱的上升按鈕後，車底 24V 電動液壓動力單元啟動馬達與齒輪泵，把高壓液壓油送往前後四支舉翼油壓缸。",
+        "Tombol kontrol menyalakan pompa elektro-hidrolik 24V yang mengalirkan oli bertekanan ke empat silinder sayap.",
+        "車体側面のスイッチで24V電動油圧パワーパックが稼働し、高圧作動油を前後4本のシリンダーへ送ります。",
+        "Le boîtier de commande démarre le groupe électro-hydraulique 24 V qui pressurise l'huile vers les quatre vérins."
+      ),
+    },
+    {
+      title: L("Cylinders Raise Gull-Wings", "前後油壓缸舉起雙側歐翼", "Silinder Mengangkat Sayap", "油圧シリンダーでウイング全開", "Levage des ailes papillon"),
+      text: L(
+        "Front and rear hydraulic cylinders extend in unison, pivoting both L-shaped aluminum wings upward around the center roof ridge spine to full open while safety stays engage.",
+        "前後隔板上的四支液壓缸同步伸出，繞著車頂中央主脊樑將左右兩片鋁合金歐翼平穩舉高展開，同時卡入上方機械安全撐桿防墜。",
+        "Silinder depan dan belakang memanjang serempak mengangkat kedua sayap aluminium ke atas poros atap sementara penyangga pengaman mengunci.",
+        "前後シリンダーが同調伸長して左右アルミウイングを中央スパイン軸まわりに全開まで持ち上げ、安全ステーで保持します。",
+        "Les vérins avant et arrière se déploient en synchronie pour lever les deux ailes autour de la poutre faîtière tandis que les béquilles s'engagent."
+      ),
+    },
+    {
+      title: L("Drop Lower Side Gates", "解扣下翻側欄板", "Turunkan Pintu Samping Bawah", "下部あおり戸を下方開放", "Rabattement des ridelles"),
+      text: L(
+        "Unlatching the over-center catches lets the hinged aluminum lower side gates swing smoothly downward below deck level, exposing the entire cargo bed and lashing rails.",
+        "扳開側門偏心鎖扣，將鉸接在貨台邊緣的鋁合金下側欄板順勢往下翻平，從前隔板到後門框的整面貨台與繫固滑軌完全敞開。",
+        "Pengait dilepas sehingga pintu samping aluminium bagian bawah terlipat ke bawah membuka seluruh dek kargo.",
+        "あおりロックを外して下部アルミあおり戸を下方へ倒すと、荷台床とラッシングレールが側面全面にわたって開放されます。",
+        "Une fois les loquets libérés, les ridelles aluminium basculent sous le plancher et dégagent toute la longueur du plateau."
+      ),
+    },
+    {
+      title: L("Forklift Side-Loads Freight", "堆高機側向裝卸棧板貨物", "Forklift Memuat Palet dari Samping", "フォークリフトで側面からパレット積載", "Chargement latéral par chariot"),
+      text: L(
+        "With unobstructed side clearance, forklift tines glide in from the roadside, set palletized freight squarely onto the hardwood cargo floor next to the lashing rails, and back out.",
+        "受惠於毫無阻礙的大面積側開空間，堆高機貨叉從車側平順駛入，將棧板化貨物精準放到木質貨台地板上並退出，大幅加速周轉。",
+        "Dengan akses samping terbuka penuh, garpu forklift masuk dari samping meletakkan muatan palet di lantai kargo lalu mundur.",
+        "大きく開いた側面からフォークリフトの爪が差し込まれ、パレット貨物を木製床へ素早く定置して後退します。",
+        "Grâce au dégagement latéral total, les fourches du chariot posent la palette de fret sur le plancher puis se retirent."
+      ),
+    },
+    {
+      title: L("Close Gates, Lower Wings & Lock", "關閉側欄板與歐翼並上鎖防雨", "Tutup Pintu, Turunkan Sayap & Kunci", "あおり・ウイング閉鎖と施錠", "Fermeture et verrouillage étanche"),
+      text: L(
+        "The side gates fold back up and latch, hydraulic cylinders smoothly lower both wings onto the weatherproof seals, and the corner wing locks snap shut for highway transit.",
+        "貨品繫固完成後先抬起側欄板扣鎖，液壓缸緩緩收回讓雙側歐翼密合壓緊防風雨膠條，最後扣上四個角落鎖鉤即可安心上路。",
+        "Pintu samping ditutup dan dikunci, silinder menurunkan kedua sayap hingga rapat ke segel tahan cuaca, lalu kunci sudut dikaitkan kembali.",
+        "あおり戸を閉めて施錠した後、油圧シリンダーでウイングを降ろして防水シールへ密着させ、四隅ロックを掛けて走行状態に戻します。",
+        "Les ridelles se relèvent, les vérins abaissent les ailes sur leurs joints étanches et les verrous d'angle sécurisent le fourgon."
+      ),
+    },
+  ],
+  parts: {
+    truckCab: {
+      color: "#0284c7",
+      name: L("Forward-Control Truck Cab", "前傾式駕駛室", "Kabin Truk Kontrol Depan", "キャブオーバー運転室", "Cabine avancée"),
+      fn: L(
+        "Steel cab-over-engine operator cabin with panoramic windshield, mirrors, and roof wind deflector shaped to match the tall wing-body cargo box.",
+        "配置在車頭前方的鋼製前傾式駕駛室，車頂加裝與後方歐翼車廂齊高的流線導風罩，降低高速行駛風阻並留出最大貨廂長度。",
+        "Kabin baja di atas mesin dengan kaca lebar, spion, dan deflektor angin atap agar aerodinamis.",
+        "大型ウイングボディに合わせてルーフ導風板を備えたキャブオーバー運転室。荷室長を最大限確保します。",
+        "Cabine avancée en acier dotée d'un déflecteur de toit aérodynamique aligné sur la hauteur du caisson."
+      ),
+      facts: [
+        L("Roof wind deflectors cut highway fuel burn by guiding oncoming air smoothly up over the flat front bulkhead of the wing box.",
+          "車頂導風罩能把迎面氣流平順導過高大的貨廂前隔板，明顯節省長途高速油耗。",
+          "Deflektor angin atap mengarahkan aliran udara melewati sekat depan sehingga menghemat bahan bakar.",
+          "ルーフ導風板が走行風を前部バルクヘッド上へ流し、高速走行時の燃費を改善します。",
+          "Le déflecteur guide le flux d'air au-dessus de la cloison avant et réduit la consommation sur autoroute."),
+      ],
+    },
+    ladderChassis: {
+      color: "#475569",
+      name: L("Ladder Frame, Subframe & Wheels", "梯形大樑、副車架與輪組", "Sasis Tangga, Subrangka & Roda", "ラダーフレーム・サブフレーム・輪組", "Châssis-échelle, faux-châssis et roues"),
+      fn: L(
+        "Twin C-channel steel frame rails with crossmembers, subframe sills, leaf-spring front steer axle, dual-wheel rear drive axle, fuel tank, and underride guard.",
+        "雙根 C 型鋼縱樑與多道橫樑組成的梯形大樑，上方架設副車架縱樑與橫托架支撐貨廂，搭配前轉向軸與後雙輪驅動軸承受滿載貨重。",
+        "Rel baja profil-C ganda dengan balok melintang, subrangka penopang boks, poros depan, dan roda ganda belakang.",
+        "C形鋼メインフレームとサブフレーム、前後リーフサス、後輪ダブルタイヤで重いウイング荷台を強固に支えます。",
+        "Deux longerons en acier reliés par des traverses, faux-châssis porteur, essieu avant directeur et roues arrière jumelées."
+      ),
+      facts: [
+        L("A separate steel subframe cushions chassis twist on uneven loading yards so the aluminum wing body stays square and seals tightly.",
+          "獨立副車架能吸收貨場不平路面帶來的車架扭轉，確保上方歐翼貨廂不變形、能準確對齊鎖孔。",
+          "Subrangka baja meredam puntiran sasis di jalan tidak rata agar boks sayap tetap presisi saat ditutup.",
+          "サブフレームが路面のねじれを吸収し、ウイング開閉時の枠の歪みやシール隙間を防ぎます。",
+          "Le faux-châssis absorbe la torsion du cadre afin que les ailes se referment toujours parfaitement alignées."),
+      ],
+    },
+    bulkheadSpine: {
+      color: "#0ea5e9",
+      name: L("Bulkheads & Center Roof Spine", "前後隔板與車頂中央主脊樑", "Sekat Depan-Belakang & Balok Atap", "前後バルクヘッド・中央スパイン", "Cloisons et poutre faîtière centrale"),
+      fn: L(
+        "Corrugated steel front bulkhead, rear portal frame, and full-length longitudinal center roof ridge beam carrying the continuous hinge line for both side wings.",
+        "由波浪鋼板前隔板、強化後門框與貫穿車頂中央的縱向主脊樑組成的龍門骨幹，所有歐翼鉸鏈都沿中央脊樑排成一直線。",
+        "Sekat baja depan, rangka portal belakang, dan balok punggung atap tengah tempat engsel kedua sayap dipasang.",
+        "前部鋼製バルクヘッド・後部門枠・天井中央の縦通スパイン梁からなる主骨格で、左右ウイングの支点となります。",
+        "Cloison avant nervurée, portique arrière et poutre faîtière longitudinale portant l'axe continu des charnières d'ailes."
+      ),
+      facts: [
+        L("Because the side walls open completely, the center roof spine must carry the entire roof weight and wing hinge torque between the two bulkheads.",
+          "由於左右側牆展開時沒有中柱支撐，整條中央主脊樑必須獨力承受雙翼重量與掀開時的巨大扭力。",
+          "Karena sisi samping terbuka tanpa pilar tengah, balok atap tengah menanggung seluruh beban dan torsi kedua sayap.",
+          "側面中央に柱がないため、中央スパイン梁がウイング全重量と開閉トルクを前後端へ伝えます。",
+          "Sans montant latéral, la poutre faîtière supporte seule le poids et le couple de basculement des deux ailes."),
+      ],
+    },
+    leftWing: {
+      color: "#38bdf8",
+      name: L("Left Gull-Wing Panel", "左側歐翼車頂與側板", "Sayap Kiri Aluminium", "左側アルミウイングパネル", "Aile papillon gauche"),
+      fn: L(
+        "Lightweight L-shaped aluminum panel combining the left half of the roof and upper sidewall, hinged along the center roof spine with weatherproof perimeter seals.",
+        "結合左側半片車頂與上側板的輕量化 L 型鋁合金翼板，內部配有鋁合金頂弓肋條補強，底部裝有防風雨橡膠止水條。",
+        "Panel aluminium berbentuk-L yang menggabungkan separuh atap dan dinding samping kiri dengan segel karet tahan hujan.",
+        "左半分の屋根と上側板を一体化した軽量アルミL字ウイング。内部リブ補強と防水シールを備えます。",
+        "Panneau aluminium en L réunissant la demi-toiture et le flanc supérieur gauche, muni de joints périphériques étanches."
+      ),
+      facts: [
+        L("Corrugated aluminum skins maximize stiffness while keeping wing weight low so the hydraulic cylinders lift smoothly without straining the spine.",
+          "波浪壓紋鋁板能在極輕重量下提供高剛性，減輕油壓缸舉升負荷並防止長期開合下垂。",
+          "Pelat aluminium bergelombang memberi kekakuan tinggi sekaligus bobot ringan agar mudah diangkat silinder.",
+          "コルゲート（波形）アルミ外板により軽量かつ高剛性を両立し、油圧負荷を抑えています。",
+          "La tôle aluminium nervurée offre une grande rigidité pour un poids réduit afin de ménager les vérins."),
+      ],
+    },
+    rightWing: {
+      color: "#60a5fa",
+      name: L("Right Gull-Wing Panel", "右側歐翼車頂與側板", "Sayap Kanan Aluminium", "右側アルミウイングパネル", "Aile papillon droite"),
+      fn: L(
+        "Matching opposite-side L-shaped aluminum gull-wing panel hinged along the center spine so forklifts can load from either side of the truck.",
+        "與左側對稱的右側 L 型鋁合金歐翼板，同樣鉸接於中央主脊樑，讓貨車無論靠左或靠右停靠都能雙側同時裝卸。",
+        "Sayap aluminium berbentuk-L di sisi berlawanan agar forklift dapat memuat barang dari kiri maupun kanan truk.",
+        "反対側の対称アルミウイングパネル。左右どちら側からでもフォークリフト荷役が可能です。",
+        "Aile symétrique côté droit articulée sur la même poutre centrale pour charger indifféremment des deux côtés."
+      ),
+      facts: [
+        L("Each wing can be operated independently on tight city streets when only one side of the truck has clearance to open.",
+          "在狹窄市區街道只有單側空間時，駕駛可透過電磁閥單獨開啟其中一側歐翼進行作業。",
+          "Setiap sayap dapat dibuka secara terpisah jika hanya satu sisi truk yang memiliki ruang di jalan sempit.",
+          "狭い現場では片側ウイングのみ単独で開閉できる油圧切替機構を備えています。",
+          "Chaque aile peut être ouverte indépendamment lorsqu'un seul côté dispose d'espace en ville."),
+      ],
+    },
+    wingCylinders: {
+      color: "#f97316",
+      name: L("Front & Rear Hydraulic Cylinders", "前後雙組液壓舉翼缸", "Silinder Hidrolik Depan & Belakang", "前後油圧ウイングシリンダー", "Vérins hydrauliques avant et arrière"),
+      fn: L(
+        "Four double-acting telescopic hydraulic cylinders bolted to the front and rear bulkheads that push both aluminum wings up to 82 degrees and control their descent.",
+        "裝設在前後隔板內側的四支雙作用液壓舉翼缸，下端鉸接在隔板支座、上端連接歐翼頂弓，精準控制雙翼平穩舉升至 82 度與緩降。",
+        "Empat silinder hidrolik kerja ganda di sekat depan dan belakang yang mengangkat sayap hingga 82 derajat dengan halus.",
+        "前後バルクヘッドに計4本装着された複動油圧シリンダー。ウイングを約82度まで滑らかに昇降させます。",
+        "Quatre vérins hydrauliques double effet fixés aux cloisons avant et arrière qui lèvent et freinent les ailes jusqu'à 82 degrés."
+      ),
+      facts: [
+        L("Built-in hydraulic counterbalance valves throttle oil return so a heavy wing descends slowly and safely even if a hose bursts.",
+          "油壓缸內建防爆平衡閥，萬一油管破損也能鎖住回油，避免歐翼失控急速墜落。",
+          "Katup pengaman internal menahan aliran balik oli agar sayap tidak jatuh mendadak jika selang bocor.",
+          "内蔵の落下防止バルブ（カウンターバランス弁）により、万一ホースが破損しても急落下を防ぎます。",
+          "Des clapets d'équilibrage intégrés empêchent toute chute brutale de l'aile en cas de rupture de flexible."),
+      ],
+    },
+    hydPowerPack: {
+      color: "#ea580c",
+      name: L("Hydraulic Power Pack & Control Box", "電動液壓動力單元與控制箱", "Unit Pompa Hidrolik & Kotak Kontrol", "電動油圧パワーパック・操作盤", "Groupe électro-hydraulique et boîtier"),
+      fn: L(
+        "Chassis-mounted 24V electric motor, hydraulic gear pump, oil reservoir, solenoid manifold, pressure hoses, and weatherproof roadside control switch box.",
+        "吊掛於車架下方的 24V 電動液壓站，整合馬達、齒輪泵、油箱與電磁換向閥，搭配車側防水控制盒一鍵操作歐翼升降。",
+        "Motor listrik 24V, pompa roda gigi, tangki oli, katup solenoid, dan kotak tombol kontrol tahan cuaca di sisi sasis.",
+        "車台下に搭載された24Vモーター・ギアポンプ・作動油タンク・電磁弁と側面防水スイッチ盤の一体ユニットです。",
+        "Moteur électrique 24 V, pompe à engrenages, réservoir, distributeur et boîtier de commande étanche sous châssis."
+      ),
+      facts: [
+        L("Running off the truck's 24V battery bank lets the crew open and close the wings quietly inside warehouses with the diesel engine off.",
+          "直接由車輛 24V 電瓶供電，讓司機在室內倉儲熄火狀態下也能安靜操作歐翼開合，零廢氣。",
+          "Tenaga baterai 24V memungkinkan pengoperasian sayap secara senyap di dalam gudang tanpa menyalakan mesin diesel.",
+          "24Vバッテリー駆動のため、屋内倉庫でエンジンを止めたまま静かに無排気でウイング開閉ができます。",
+          "Alimenté par les batteries 24 V, il ouvre les ailes en silence dans les entrepôts moteur coupé."),
+      ],
+    },
+    dropSideGates: {
+      color: "#94a3b8",
+      name: L("Fold-Down Lower Side Gates", "下翻式側欄板與鉸鏈鎖扣", "Pintu Samping Bawah Lipat", "下部折りたたみあおり戸", "Ridelles latérales rabattables"),
+      fn: L(
+        "Hinged extruded-aluminum lower sidewalls with bottom strap hinges and over-center latches that fold flat below the cargo deck for unobstructed forklift entry.",
+        "鉸接在貨台左右下緣的鋁擠型下側欄板，附設重型下鉸鏈與偏心鎖扣，歐翼掀起後可向下翻折至低於貨台平面，不阻礙堆高機進出。",
+        "Dinding samping aluminium bawah berengsel dengan pengait yang dapat dilipat ke bawah dek agar forklift bebas masuk.",
+        "荷台縁にヒンジ固定されたアルミ押出あおり戸。ロックを外すと荷台下へ垂れ下がりフォークリフトの邪魔になりません。",
+        "Ridelles inférieures en aluminium extrudé montées sur charnières, se rabattant sous le plateau pour dégager l'accès."
+      ),
+      facts: [
+        L("When closed and latched, the sturdy aluminum side gates brace lower pallet stacks against lateral shifting during sharp turns.",
+          "關上扣鎖後，堅固的鋁合金側欄板能擋住下層棧板貨物，防止過彎時側向滑移碰撞外板。",
+          "Saat ditutup, pintu samping bawah menahan tumpukan palet dari pergeseran menyamping saat truk berbelok.",
+          "閉鎖時は下段パレットの横ずれを受け止め、旋回時の荷崩れからウイング外板を守ります。",
+          "Fermées et verrouillées, les ridelles retiennent latéralement le bas des palettes dans les virages."),
+      ],
+    },
+    wingLocks: {
+      color: "#dc2626",
+      name: L("Wing Lock Hooks & Safety Stays", "歐翼鎖鉤與防墜安全撐桿", "Pengait Kunci & Penyangga Pengaman", "ウイングロック・安全ステー", "Verrous d'ailes et béquilles de sécurité"),
+      fn: L(
+        "Corner mechanical lock latches with status indicators that clamp the closed wings tightly, plus overhead steel safety stays that lock raised wings during loading.",
+        "位於前後角落的機械歐翼鎖鉤與狀態指示銷負責在行車時夾緊翼板，搭配高舉時自動卡入的鋼製安全撐桿，雙重保障人員安全。",
+        "Pengait kunci sudut dengan indikator untuk mengunci sayap tertutup serta penyangga baja atas saat sayap terbuka.",
+        "走行時の四隅メカニカルロックと、全開時に作業者の頭上を守る機械式安全ステーの二重安全装置です。",
+        "Crochets de verrouillage d'angle avec témoins et béquilles mécaniques bloquant les ailes levées pendant la manutention."
+      ),
+      facts: [
+        L("Many wing-body trucks include a cab buzzer interlock that warns the driver if any wing lock hook is left unlatched before driving off.",
+          "許多翼開式貨車配有駕駛室警示蜂鳴器，只要有任何一處歐翼鎖鉤未扣緊就會立即提醒司機。",
+          "Banyak truk wingbox memiliki alarm kabin jika ada pengait sayap yang belum terkunci sebelum berangkat.",
+          "ロック未施錠のまま発進しようとするとキャブ内警報ブザーが鳴る安全インターロックが広く採用されています。",
+          "Un avertisseur en cabine alerte le conducteur si un crochet d'aile reste déverrouillé avant le départ."),
+      ],
+    },
+    rearDoors: {
+      color: "#cbd5e1",
+      name: L("Rear Double Swing Doors", "後雙開貨門與凸輪鎖桿", "Pintu Belakang Ganda & Kunci Cam", "後部観音開き扉・カムロック", "Portes battantes arrière"),
+      fn: L(
+        "Twin aluminum rear doors hung on the rear portal bulkhead with heavy strap hinges, rubber seals, and vertical stainless cam-lock bars for standard rear-dock access.",
+        "裝設在後門框上的雙開鋁合金貨門，配備重型絞鏈、氣密膠條與不鏽鋼垂直凸輪鎖桿，遇上傳統後靠式碼頭時也能照常從後方裝卸。",
+        "Dua pintu belakang aluminium dengan engsel berat, segel karet, dan batang kunci cam untuk bongkar muat di dermaga belakang.",
+        "後部観音開きアルミ扉とカムロックバー。標準的な後方バースでの荷役にも対応できます。",
+        "Doubles portes arrière à charnières renforcées et crémones inox permettant aussi l'accostage à un quai classique."
+      ),
+      facts: [
+        L("Having both full side wings and rear swing doors makes one wing-body truck versatile enough for both yard forklifts and elevated loading docks.",
+          "同時具備歐翼側開與後雙開門，讓同一台車既能在貨場用堆高機側裝，也能直接倒車對接高台碼頭。",
+          "Kombinasi sayap samping dan pintu belakang membuat truk fleksibel untuk forklift lapangan maupun dermaga tinggi.",
+          "側面ウイングと後部観音扉の両方を備えることで、平場荷役と高床ホームの両方に柔軟対応できます。",
+          "La double ouverture latérale et arrière rend le camion compatible aussi bien avec les cours qu'avec les quais."),
+      ],
+    },
+    cargoFloor: {
+      color: "#92400e",
+      name: L("Cargo Deck & Lashing Rails", "貨台地板與嵌入式繫固滑軌", "Lantai Kargo & Rel Pengikat", "木製荷台床・埋込ラッシングレール", "Plancher cargo et rails d'arrimage"),
+      fn: L(
+        "Heavy hardwood cargo deck bordered by steel rub rails and fitted with twin recessed aluminum tie-down lashing rails and D-rings for strapping freight.",
+        "高承重硬木貨台地板搭配周邊鋼製護緣，並內嵌兩道鋁合金繫固滑軌與 D 型錨環，讓貨運綁帶能牢固拉緊每一棧板貨物。",
+        "Dek kayu keras kuat dengan rel tepi baja serta dua rel pengikat aluminium tertanam lengkap dengan cincin-D.",
+        "高耐久木製フロアに鋼製縁枠と埋込式アルミラッシングレール・Dリングを備え、積荷を確実に固縛します。",
+        "Plancher en bois dur bordé de rives acier et équipé de deux rails d'arrimage encastrés à anneaux en D."
+      ),
+      facts: [
+        L("Recessed tie-down rails sit flush with the hardwood planks so pallet jacks and forklift tines never snag while sliding freight across the bed.",
+          "嵌入式繫固滑軌與木板表面齊平，托板車與堆高機貨叉在地板滑行時完全不會卡住絆腳。",
+          "Rel pengikat rata dengan papan kayu agar garpu forklift dan hand-pallet meluncur mulus tanpa tersangkut.",
+          "埋込レールは床面と段差がないため、ハンドリフトやフォーク爪が引っ掛からず安全に荷役できます。",
+          "Les rails encastrés affleurent le plancher pour que les transpalettes et fourches glissent sans accrocher."),
+      ],
+    },
+    sidePalletLoad: {
+      color: "#d97706",
+      name: L("Side-Loaded Palletized Freight", "側向裝卸棧板貨物與貨叉", "Muatan Palet & Garpu Forklift", "側面積載パレット貨物・フォーク爪", "Fret palettisé et fourches latérales"),
+      fn: L(
+        "Standardized palletized freight stacks secured with orange lashing straps, plus a side-entering pallet carried on steel forklift tines demonstrating rapid side loading.",
+        "以橘色繫固帶拉緊在貨台上的標準棧板化貨件，並搭配從車側伸入放置第三組棧板的堆高機貨叉，直觀展示翼開式貨車的高效側裝作業。",
+        "Tumpukan muatan palet terikat sabuk oranye bersama palet yang dimasukkan dari samping menggunakan garpu forklift.",
+        "ラッシングベルトで固定されたパレット貨物と、側面から積み込むフォークリフト爪による高速荷役を示します。",
+        "Palettes de fret sanglées sur le plateau et palette introduite latéralement par des fourches de chariot élévateur."
+      ),
+      facts: [
+        L("Side loading lets operators pick or drop any specific pallet along the bed without unloading every pallet stacked behind it.",
+          "側向裝卸能讓司機直接抽換車廂中段或前段的任一棧板，不必像傳統後門車一樣把後面的貨全部搬出來。",
+          "Pemuatan samping memungkinkan mengambil palet di bagian tengah tanpa membongkar muatan di belakangnya.",
+          "側面荷役なら荷室中央のパレットだけを直接積み降ろしでき、多点配送の効率が大きく向上します。",
+          "Le chargement latéral permet d'extraire n'importe quelle palette au milieu du camion sans décharger l'arrière."),
+      ],
+    },
+  },
+};
