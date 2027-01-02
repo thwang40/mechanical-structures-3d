@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -11414,3 +11414,196 @@ function paintAmphibiousBus(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintAmphibiousBus.cols = [0.42, 0.30, 0.28];
 export const makeAmphibiousBusHud = () => makeHud("amphibiousBus", "abus-hud", "🚌", "Hide / show diagram", paintAmphibiousBus);
+
+// ── v103: Aircraft Pushback Tug (飛機牽引車 — aircraftTug) ──
+export const ATUG_T = 36;
+export const ATUG_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const ATUG_TXT = {
+  "zh-TW": { t0: "側面剖視 · U型車架·夾緊·舉升", t1: "推力·車速·舉升·轉向角" },
+  en: { t0: "Profile · Cradle, Clamp & Lift", t1: "Pull, Speed, Lift & Steer" },
+  id: { t0: "Profil · Penjepit & Angkat", t1: "Dorong, Laju, Angkat & Kemudi" },
+  ja: { t0: "側面図 · クレードル・クランプ", t1: "牽引力・速度・揚程・舵角" },
+  fr: { t0: "Profil · Berceau, Pinces & Levage", t1: "Effort, Vitesse, Levée & Angle" },
+};
+const ATUG_STAGE = {
+  "zh-TW": ["倒車接近機鼻輪", "插入轉向旁通插銷", "關門並夾緊鼻輪", "液壓托架舉升離地", "四輪轉向後推滑行", "放下脫離並拔銷示清"],
+  en: ["REVERSE APPROACH", "INSERT BYPASS PIN", "CLOSE GATE & CLAMP", "HYDRAULIC LIFT · 26 cm", "STEERED PUSHBACK", "LOWER, RELEASE & CLEAR"],
+  id: ["MUNDUR DEKATI RODA", "PASANG PIN BYPASS", "TUTUP PINTU & JEPIT", "ANGKAT HIDROLIK · 26 cm", "DORONG BELOK KE TAXIWAY", "TURUNKAN & CABUT PIN"],
+  ja: ["後退接近・ゲート開放", "バイパスピン挿入", "ゲート閉鎖・タイヤ把持", "油圧リフト 26 cm", "4輪操舵プッシュバック", "降下解放・ピン抜去確認"],
+  fr: ["APPROCHE EN MARCHE AR", "BROCHE BY-PASS INSÉRÉE", "PORTE & SERRAGE ROUES", "LEVAGE HYDRAULIQUE 26 cm", "REPOUSSAGE DIRIGÉ", "DESCENTE & PIN RETIRÉE"],
+};
+export function atugState(t) {
+  const tc = ((t % ATUG_T) + ATUG_T) % ATUG_T;
+  const sm = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  let tugX = 0, planeX = 0, planeYaw = 0, cabLift = 0;
+  let gateOpen = 0, pinIn = 0, pinShow = 0, clamp = 0, lift = 0;
+  let steerDeg = 0, wheelSpd = 0, pullKN = 0, speed = 0;
+  if (ph === 0) {
+    // Reverse approach toward parked airliner nose gear
+    const app = sm(u / 0.85);
+    tugX = -0.92 + 0.92 * app;
+    planeX = 0;
+    gateOpen = 0.35 + 0.65 * sm(u / 0.45);
+    cabLift = 0.55 * sm(u / 0.50);
+    wheelSpd = app < 0.98 ? 0.75 * Math.sin(Math.min(1, u / 0.85) * Math.PI) : 0;
+    speed = 9.5 * Math.sin(Math.min(1, u / 0.85) * Math.PI);
+    pullKN = 18 * Math.sin(Math.min(1, u / 0.85) * Math.PI);
+  } else if (ph === 1) {
+    // Insert red-streamer steering bypass pin
+    tugX = 0; planeX = 0; gateOpen = 1.0; cabLift = 0.55;
+    pinIn = sm((u - 0.12) / 0.65);
+    speed = 0; pullKN = 0;
+  } else if (ph === 2) {
+    // Close rear capture gate and clamp twin nose wheels
+    tugX = 0; planeX = 0; pinIn = 1.0; cabLift = 0.65;
+    gateOpen = 1.0 - sm(u / 0.45);
+    clamp = sm((u - 0.35) / 0.55);
+    pullKN = 35 * clamp;
+  } else if (ph === 3) {
+    // Hydraulic cradle lifts nose wheels 26 cm off tarmac
+    tugX = 0; planeX = 0; pinIn = 1.0; gateOpen = 0; clamp = 1.0;
+    cabLift = 0.65 + 0.35 * sm(u / 0.6);
+    lift = sm((u - 0.08) / 0.78);
+    pullKN = 45 + 65 * lift;
+  } else if (ph === 4) {
+    // Steered pushback onto taxiway
+    pinIn = 1.0; gateOpen = 0; clamp = 1.0; lift = 1.0; cabLift = 1.0;
+    const push = sm(u / 0.92);
+    tugX = 0.56 * push;
+    planeX = 0.56 * push;
+    steerDeg = 20 * Math.sin(u * Math.PI * 1.45);
+    planeYaw = 0.085 * Math.sin(u * Math.PI);
+    wheelSpd = 0.85 * Math.sin(Math.min(1, u / 0.95) * Math.PI);
+    speed = 8.4 * Math.sin(Math.min(1, u / 0.95) * Math.PI);
+    pullKN = 95 + 185 * Math.sin(Math.min(1, u / 0.95) * Math.PI);
+  } else {
+    // Lower cradle, release clamp & gate, pull clear, remove bypass pin & show clear
+    const low = sm(u / 0.30);
+    const rel = sm((u - 0.25) / 0.28);
+    const exit = sm((u - 0.44) / 0.40);
+    const pullPin = sm((u - 0.52) / 0.32);
+    lift = 1.0 - low;
+    clamp = 1.0 - rel;
+    gateOpen = rel;
+    cabLift = 1.0 - 0.75 * exit;
+    planeX = 0.56;
+    tugX = 0.56 - 1.38 * exit;
+    pinIn = 1.0 - pullPin;
+    pinShow = sm((u - 0.72) / 0.24);
+    wheelSpd = exit > 0.02 && exit < 0.98 ? -0.82 : 0;
+    speed = exit > 0.02 && exit < 0.98 ? 10.2 : 0;
+    pullKN = 30 * (1 - low);
+  }
+  const liftCm = lift * 26;
+  const beaconPulse = 0.5 + 0.5 * Math.sin(tc * 11);
+  return { tc, ph, u, tugX, planeX, planeYaw, cabLift, gateOpen, pinIn, pinShow, clamp, lift, steerDeg, wheelSpd, pullKN, speed, liftCm, beaconPulse };
+}
+function paintAircraftTug(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ATUG_TXT[lg] || ATUG_TXT.en, S = atugState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st >= 1, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+  // Col 0: Live side-profile schematic
+  {
+    const [a0, b0] = cols[0], x0 = a0 + 6, w = b0 - a0 - 12, top = small ? 20 : 24, bot = H - 18;
+    const gndY = top + (bot - top) * 0.80;
+    // Tarmac apron & yellow lead-in line
+    g.fillStyle = "#cbd5e1"; g.fillRect(x0, gndY, w, bot - gndY);
+    g.strokeStyle = "#eab308"; g.lineWidth = 1.8;
+    g.setLineDash([6, 4]);
+    g.beginPath(); g.moveTo(x0 + 4, gndY + 3); g.lineTo(x0 + w - 4, gndY + 3); g.stroke();
+    g.setLineDash([]);
+    const sc = small ? 0.72 : 0.92;
+    const baseCx = x0 + w * 0.46;
+    const planeCx = baseCx + S.planeX * 26 * sc;
+    const tugCx = baseCx + S.tugX * 26 * sc;
+    const liftPx = S.lift * 9 * sc;
+    // Airliner partial nose fuselage + nose gear
+    g.save();
+    g.translate(planeCx, gndY - liftPx);
+    g.scale(sc, sc);
+    // Nose fuselage curve
+    g.fillStyle = "#f8fafc"; g.strokeStyle = "#475569"; g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(64, -56); g.lineTo(14, -56); g.quadraticCurveTo(-8, -50, -10, -40);
+    g.quadraticCurveTo(-8, -32, 16, -32); g.lineTo(64, -32); g.closePath();
+    g.fill(); g.stroke();
+    // Airline blue stripe & cockpit window
+    g.fillStyle = "#0284c7"; g.fillRect(10, -44, 54, 4);
+    g.fillStyle = "#0f172a"; g.fillRect(4, -53, 12, 5);
+    // Nose gear strut & twin tire
+    g.strokeStyle = "#64748b"; g.lineWidth = 3.5;
+    g.beginPath(); g.moveTo(22, -32); g.lineTo(22, -8); g.stroke();
+    g.fillStyle = "#18181b"; g.beginPath(); g.arc(22, -6.5, 6.5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#cbd5e1"; g.beginPath(); g.arc(22, -6.5, 2.8, 0, Math.PI * 2); g.fill();
+    // Red bypass pin indicator
+    if (S.pinIn > 0.1) {
+      g.strokeStyle = "#dc2626"; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(22, -21); g.lineTo(22 - 9 * S.pinIn, -17); g.stroke();
+    }
+    g.restore();
+    // Towbarless pushback tug
+    g.save();
+    g.translate(tugCx, gndY);
+    g.scale(sc, sc);
+    // U-shaped ballast chassis
+    g.fillStyle = "#facc15"; g.strokeStyle = "#334155"; g.lineWidth = 1.1;
+    g.fillRect(-52, -18, 86, 11); g.strokeRect(-52, -18, 86, 11);
+    g.fillStyle = "#1e293b"; g.fillRect(-52, -10, 86, 4);
+    // Elevating low cab
+    const cabY = -28 - S.cabLift * 7;
+    g.fillStyle = "#f8fafc"; g.fillRect(-48, cabY, 24, 11); g.strokeRect(-48, cabY, 24, 11);
+    g.fillStyle = "#38bdf8"; g.fillRect(-46, cabY + 2, 16, 6);
+    // Hydraulic lift cradle + clamp
+    g.fillStyle = S.clamp > 0.5 ? "#dc2626" : "#f97316";
+    g.fillRect(10, -10 - liftPx / sc, 24, 5);
+    // Rear capture gate
+    g.save(); g.translate(34, -12); g.rotate(-S.gateOpen * 1.15);
+    g.strokeStyle = "#ea580c"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 10); g.stroke();
+    g.restore();
+    // 4WD tug wheels
+    for (const wx of [-38, 12]) {
+      g.fillStyle = "#18181b"; g.beginPath(); g.arc(wx, -6.5, 6.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#facc15"; g.beginPath(); g.arc(wx, -6.5, 2.8, 0, Math.PI * 2); g.fill();
+    }
+    // Pushback force arrow in Step 4
+    if (S.pullKN > 110) {
+      g.strokeStyle = "#dc2626"; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(-12, -24); g.lineTo(14, -24); g.stroke();
+      g.fillStyle = "#dc2626"; g.beginPath(); g.moveTo(18, -24); g.lineTo(11, -28); g.lineTo(11, -20); g.closePath(); g.fill();
+    }
+    g.restore();
+    g.font = "700 " + fs2 + "px system-ui,sans-serif";
+    g.fillStyle = S.lift > 0.5 ? "#dc2626" : "#0284c7"; g.textAlign = "right";
+    g.fillText(S.lift > 0.5 ? "NOSE LIFTED" : S.clamp > 0.5 ? "CLAMPED" : "STANDBY", x0 + w, H - 5);
+  }
+  // Col 1: 4 live telemetry bars
+  {
+    const [a1, b1] = cols[1], x0 = a1 + 6, w = b1 - a1 - 12, yT = small ? 22 : 26;
+    const bar = (idx, lbl, frac, col, valTxt) => {
+      const y = yT + idx * (small ? 18 : 22);
+      g.font = "600 " + fs2 + "px system-ui,sans-serif"; g.fillStyle = "#334155"; g.textAlign = "left";
+      g.fillText(lbl, x0, y + 8);
+      const bx = x0 + (small ? 36 : 44), bw = Math.max(20, w - (small ? 82 : 98));
+      g.fillStyle = "#e2e8f0"; g.fillRect(bx, y, bw, small ? 8 : 10);
+      g.fillStyle = col; g.fillRect(bx, y, Math.max(0, Math.min(1, frac)) * bw, small ? 8 : 10);
+      g.fillStyle = col; g.textAlign = "right"; g.fillText(valTxt, x0 + w, y + 8);
+    };
+    bar(0, "Pull", S.pullKN / 300, "#dc2626", Math.round(S.pullKN) + " kN");
+    bar(1, "Speed", S.speed / 15, "#16a34a", S.speed.toFixed(1) + " km/h");
+    bar(2, "Lift", S.liftCm / 30, "#d97706", Math.round(S.liftCm) + " cm");
+    bar(3, "Steer", 0.5 + S.steerDeg / 50, "#7c3aed", (S.steerDeg >= 0 ? "+" : "") + Math.round(S.steerDeg) + "°");
+    g.font = "700 " + fs2 + "px system-ui,sans-serif";
+    g.fillStyle = S.pinIn > 0.5 ? "#dc2626" : "#16a34a"; g.textAlign = "left";
+    g.fillText(S.pinIn > 0.5 ? "Pin IN" : "Pin OUT", x0, H - 5);
+    g.fillStyle = S.gateOpen < 0.2 ? "#0284c7" : "#64748b"; g.textAlign = "right";
+    g.fillText(S.gateOpen < 0.2 ? "Gate LOCK" : "Gate OPEN", x0 + w, H - 5);
+  }
+  stagePanel26(g, cols, H, small, st, ["#0284c7", "#dc2626", "#f97316", "#d97706", "#7c3aed", "#16a34a"][st], (ATUG_STAGE[lg] || ATUG_STAGE.en)[st], fs2, fit);
+}
+paintAircraftTug.cols = [0.42, 0.30, 0.28];
+export const makeAircraftTugHud = () => makeHud("aircraftTug", "atug-hud", "✈️", "Hide / show diagram", paintAircraftTug);

@@ -14383,5 +14383,80 @@
   "file": "deflector-ex2.mp3",
   "text": "A plastic wind deflector above the sunroof cuts down loud air noise on the highway.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "apron-word.mp3",
+  "text": "apron",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "apron-ex1.mp3",
+  "text": "The towbarless pushback tractor reverses across the airport apron to meet the parked airliner.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "apron-ex2.mp3",
+  "text": "Ground crews wear reflective vests whenever they walk onto the busy terminal apron.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tarmac-word.mp3",
+  "text": "tarmac",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tarmac-ex1.mp3",
+  "text": "Dual lift cylinders raise the aircraft nose wheels twenty-six centimeters clear of the tarmac.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tarmac-ex2.mp3",
+  "text": "Passengers walked down the airstairs onto the warm tarmac after landing.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "intercom-word.mp3",
+  "text": "intercom",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "intercom-ex1.mp3",
+  "text": "The tug operator plugs a coiled headset cable into the nose intercom jack to confirm brake release with the pilots.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "intercom-ex2.mp3",
+  "text": "The receptionist buzzed the visitor in after speaking through the lobby intercom.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "taxiway-word.mp3",
+  "text": "taxiway",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "taxiway-ex1.mp3",
+  "text": "Four-wheel steering swings the airliner tail smoothly onto the yellow taxiway centerline.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "taxiway-ex2.mp3",
+  "text": "Our jet waited on the taxiway for two minutes while another plane took off.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "towbar-word.mp3",
+  "text": "towbar",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "towbar-ex1.mp3",
+  "text": "Unlike older tractors that need a heavy steel towbar, a towbarless tug lifts the nose wheels directly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "towbar-ex2.mp3",
+  "text": "The mechanic bolted a reinforced towbar onto the front bumper before pulling the camper.",
+  "voice": "en-US-GuyNeural"
  }
 ]

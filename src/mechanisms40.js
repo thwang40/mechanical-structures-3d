@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -8748,6 +8748,491 @@ export function buildAmphibiousBus() {
       follow(defG, defD);
       follow(rudG, rudD);
       follow(stairG, stairsD);
+
+      hud.draw(p);
+    },
+  };
+}
+
+// ── v103: Towbarless Aircraft Pushback Tug (飛機牽引車 — aircraftTug) ──
+export function buildAircraftTug() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.122;
+  const RG = new THREE.Group();
+  RG.scale.setScalar(SC);
+  root.add(RG);
+
+  const M = {
+    yellow:   new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.34, metalness: 0.18 }),
+    yellowD:  new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.42, metalness: 0.22 }),
+    slate:    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.54, metalness: 0.36 }),
+    slateL:   new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.48, metalness: 0.40 }),
+    white:    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.26, metalness: 0.14 }),
+    blue:     new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.30, metalness: 0.20 }),
+    navy:     new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.44, metalness: 0.30 }),
+    red:      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.32, metalness: 0.18 }),
+    orange:   new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.34, metalness: 0.16 }),
+    amber:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.20, metalness: 0.10, emissive: 0xf59e0b, emissiveIntensity: 0.65 }),
+    alu:      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.78 }),
+    aluD:     new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.38, metalness: 0.68 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.36, metalness: 0.80 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.12, metalness: 0.94 }),
+    rubber:   new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.88, metalness: 0.05 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.46 }),
+    tarmac:   new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.92, metalness: 0.04 }),
+    stripe:   new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.65, metalness: 0.04 }),
+    pick:     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const B = (g, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  const C = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, s), m); o.position.set(x, y, z); g.add(o); return o; };
+  const CX = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = C(g, rt, rb, h, m, x, y, z, s); o.rotation.z = Math.PI / 2; return o; };
+  const CZ = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = C(g, rt, rb, h, m, x, y, z, s); o.rotation.x = Math.PI / 2; return o; };
+
+  const partGroups = new Map();
+  const mkPart = (id) => {
+    const outer = new THREE.Group();
+    RG.add(outer);
+    const inner = new THREE.Group();
+    outer.add(inner);
+    K.parts[id] = { obj: outer, meshes: [] };
+    partGroups.set(outer, id);
+    return inner;
+  };
+
+  // Fixed airport apron tarmac slab with yellow taxiway lead-in centerline & nose-wheel stop bar
+  const envG = new THREE.Group(); RG.add(envG);
+  B(envG, 9.2, 0.16, 4.6, M.tarmac, 0.0, -0.08, 0);
+  // Yellow centerline & curved pushback lead-out line
+  B(envG, 8.6, 0.02, 0.10, M.stripe, 0.0, 0.01, 0);
+  // Nose-wheel stop bar & clearance stripes
+  B(envG, 0.10, 0.02, 1.45, M.white, 0.85, 0.012, 0);
+  for (const s of [-1.85, 1.85]) B(envG, 8.6, 0.02, 0.08, M.red, 0.0, 0.01, s);
+
+  // Kinematic dummy hierarchy
+  const tugD = new THREE.Group(); RG.add(tugD);
+  const cabD = new THREE.Group(); cabD.position.set(-2.35, 0.92, 0); tugD.add(cabD);
+  const cradleD = new THREE.Group(); cradleD.position.set(0.85, 0.24, 0); tugD.add(cradleD);
+  const gateD = new THREE.Group(); gateD.position.set(1.52, 0.56, 0.92); tugD.add(gateD);
+  const planeD = new THREE.Group(); RG.add(planeD);
+  const gearYawD = new THREE.Group(); gearYawD.position.set(0.85, 0, 0); planeD.add(gearYawD);
+  const pinD = new THREE.Group(); pinD.position.set(0.0, 1.38, 0.28); gearYawD.add(pinD);
+
+  // ── 1. U-SHAPED BALLAST CHASSIS (ballastChassis) ──
+  const chasG = mkPart("ballastChassis");
+  // Forward heavy steel ballast deck (-3.10 to -0.15)
+  B(chasG, 2.95, 0.54, 2.18, M.yellow, -1.62, 0.68, 0);
+  B(chasG, 3.05, 0.22, 2.26, M.slate, -1.62, 0.34, 0);
+  // Cast-iron ballast counterweight slabs bolted inside forward deck
+  for (const x of [-1.15, -0.58]) {
+    B(chasG, 0.44, 0.14, 1.72, M.slateL, x, 0.98, 0);
+    for (const s of [-0.68, 0.68]) C(chasG, 0.04, 0.04, 0.18, M.chrome, x, 1.02, s, 8);
+  }
+  // Twin rear U-bay side sponsons wrapping around the airliner nose wheels (-0.15 to +1.55)
+  for (const s of [-0.94, 0.94]) {
+    B(chasG, 1.78, 0.62, 0.42, M.yellow, 0.68, 0.66, s);
+    B(chasG, 1.82, 0.20, 0.46, M.slate, 0.68, 0.32, s);
+    // Heavy steel rub-rails & step recesses
+    B(chasG, 1.65, 0.08, 0.08, M.steel, 0.68, 0.96, s * 1.12);
+    // Rear bumper hazard chevron end caps
+    B(chasG, 0.14, 0.52, 0.40, M.red, 1.56, 0.62, s);
+    B(chasG, 0.15, 0.16, 0.41, M.white, 1.56, 0.62, s);
+  }
+  // Front heavy push bumper with tow-eye shackles
+  B(chasG, 0.24, 0.42, 2.28, M.slate, -3.14, 0.52, 0);
+  for (const s of [-0.72, 0.72]) {
+    B(chasG, 0.18, 0.16, 0.26, M.red, -3.26, 0.52, s);
+    CZ(chasG, 0.06, 0.06, 0.16, M.steel, -3.28, 0.44, s * 0.5, 10);
+  }
+  // Cross-brace structural bulkhead between forward deck & U-bay
+  B(chasG, 0.24, 0.68, 2.16, M.slateL, -0.18, 0.66, 0);
+  // Separate pick boxes for forward deck and twin side sponsons so U-bay interior stays open for clampingArms & liftCradle
+  B(chasG, 2.95, 0.78, 2.32, M.pick, -1.65, 0.64, 0);
+  B(chasG, 1.65, 0.66, 0.42, M.pick, 0.68, 0.62, -0.94);
+
+  // ── 2. ELEVATING LOW-PROFILE CAB (elevatingCab) ──
+  const cabG = mkPart("elevatingCab");
+  // Follows cabD (at -2.35, 0.92, 0 + vertical lift)
+  // Twin scissor-lift hydraulic legs connecting cab floor to chassis
+  const cabLegL = B(chasG, 0.14, 0.42, 0.14, M.steel, -2.35, 0.92, -0.62);
+  const cabLegR = B(chasG, 0.14, 0.42, 0.14, M.steel, -2.35, 0.92, 0.62);
+  // Cab floor & sloped low-profile body
+  B(cabG, 1.48, 0.12, 1.72, M.slate, 0, 0.06, 0);
+  B(cabG, 1.38, 0.26, 1.66, M.white, 0.04, 0.24, 0);
+  // Roof canopy with yellow airport safety trim
+  B(cabG, 1.24, 0.10, 1.62, M.white, 0.10, 0.92, 0);
+  B(cabG, 1.26, 0.05, 1.64, M.yellow, 0.10, 0.97, 0);
+  // Corner A/B pillars
+  for (const s of [-0.76, 0.76]) {
+    const aPil = B(cabG, 0.07, 0.64, 0.07, M.slate, -0.52, 0.62, s);
+    aPil.rotation.z = -0.24;
+    B(cabG, 0.08, 0.60, 0.08, M.slate, 0.64, 0.62, s);
+    // Side mirror arms & mirrors
+    B(cabG, 0.18, 0.04, 0.22, M.slate, -0.56, 0.74, s * 1.15);
+    B(cabG, 0.06, 0.22, 0.12, M.alu, -0.64, 0.68, s * 1.24);
+  }
+  // Panoramic sloped front windshield, side & rear windows
+  const fGlass = B(cabG, 0.05, 0.62, 1.48, M.glass, -0.54, 0.62, 0);
+  fGlass.rotation.z = -0.24;
+  for (const s of [-0.78, 0.78]) B(cabG, 1.06, 0.54, 0.05, M.glass, 0.08, 0.62, s);
+  B(cabG, 0.05, 0.54, 1.48, M.glass, 0.66, 0.62, 0);
+  // Interior dual-facing operator seat, steering wheel & joystick console
+  B(cabG, 0.34, 0.36, 0.40, M.navy, 0.18, 0.34, 0.26);
+  B(cabG, 0.10, 0.42, 0.38, M.navy, 0.32, 0.54, 0.26);
+  B(cabG, 0.34, 0.30, 1.32, M.slateL, -0.32, 0.36, 0);
+  const sw = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 16), M.rubber);
+  sw.position.set(-0.22, 0.56, 0.26); sw.rotation.y = Math.PI / 2; sw.rotation.x = 0.35; cabG.add(sw);
+  // Roof AC pod
+  B(cabG, 0.48, 0.12, 0.74, M.alu, 0.26, 1.04, 0);
+  B(cabG, 1.62, 1.15, 1.98, M.pick, 0.02, 0.54, 0);
+
+  // ── 3. 4-WHEEL STEERING & PLANETARY DRIVE AXLES (fourWheelSteer) ──
+  const steerG = mkPart("fourWheelSteer");
+  const wheelPivots = [];
+  const wheelSpins = [];
+  // Front & rear heavy axle beams + steering tie rods + hydraulic steer rams
+  for (const axX of [-2.22, 0.18]) {
+    CZ(steerG, 0.11, 0.11, 1.72, M.slate, axX, 0.42, 0, 12); // axle housing
+    CZ(steerG, 0.045, 0.045, 1.56, M.chrome, axX + 0.14, 0.38, 0, 10); // steering tie-rod
+    CZ(steerG, 0.065, 0.065, 0.62, M.orange, axX - 0.14, 0.40, 0, 10); // hydraulic steer cylinder
+    for (const s of [-0.94, 0.94]) {
+      // Steering knuckle kingpin housing
+      C(steerG, 0.09, 0.09, 0.28, M.steel, axX, 0.42, s * 0.88, 10);
+      const piv = new THREE.Group();
+      piv.position.set(axX, 0.42, s);
+      steerG.add(piv);
+      wheelPivots.push({ piv, front: axX < 0 });
+      const spin = new THREE.Group();
+      piv.add(spin);
+      wheelSpins.push(spin);
+      // Wide low-profile airport tire + planetary yellow hub + 6 lug bolts
+      CZ(spin, 0.42, 0.42, 0.38, M.rubber, 0, 0, 0, 22);
+      CZ(spin, 0.24, 0.24, 0.40, M.yellow, 0, 0, 0, 16);
+      CZ(spin, 0.13, 0.13, 0.43, M.slate, 0, 0, 0, 12);
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * TAU;
+        CZ(spin, 0.022, 0.022, 0.44, M.chrome, Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0, 6);
+      }
+      // Tire tread ribs
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * TAU;
+        const rib = B(spin, 0.06, 0.04, 0.39, M.slate, Math.cos(a) * 0.41, Math.sin(a) * 0.41, 0);
+        rib.rotation.z = a;
+      }
+    }
+  }
+  B(steerG, 3.35, 0.86, 2.38, M.pick, -1.02, 0.42, 0);
+
+  // ── 4. TURBO-DIESEL POWERPACK (dieselPowerpack) ──
+  const engG = mkPart("dieselPowerpack");
+  // Mounted along left sponson & mid-chassis (-1.15..-0.18, z = -0.96)
+  B(engG, 1.32, 0.56, 0.68, M.slateL, -0.82, 1.06, -0.64);
+  // Louvered radiator cooling grille on left side
+  B(engG, 0.86, 0.40, 0.08, M.navy, -0.82, 1.06, -1.00);
+  for (let i = 0; i < 6; i++) B(engG, 0.82, 0.03, 0.10, M.alu, -0.82, 0.90 + i * 0.062, -1.01);
+  // Air cleaner canister + turbo intake duct
+  CX(engG, 0.14, 0.14, 0.48, M.slate, -1.16, 1.38, -0.74, 14);
+  CX(engG, 0.06, 0.06, 0.34, M.orange, -0.80, 1.36, -0.74, 10);
+  // Vertical chrome exhaust stack with perforated heat shield
+  C(engG, 0.065, 0.065, 1.08, M.steel, -0.34, 1.54, -0.86, 12);
+  C(engG, 0.095, 0.095, 0.56, M.chrome, -0.34, 1.48, -0.86, 14);
+  const exTip = C(engG, 0.062, 0.062, 0.18, M.steel, -0.40, 2.10, -0.86, 10);
+  exTip.rotation.z = 0.60;
+  B(engG, 1.52, 1.32, 0.92, M.pick, -0.82, 1.36, -0.72);
+
+  // ── 5. HYDRAULIC PUMP & VALVE MANIFOLD (hydraulicManifold) ──
+  const hydG = mkPart("hydraulicManifold");
+  // Right-side service bay (-1.15..-0.18, z = +0.68..+1.06)
+  B(hydG, 0.92, 0.48, 0.58, M.aluD, -0.74, 1.08, 0.72);
+  // Hydrostatic axial-piston pump housing
+  CX(hydG, 0.16, 0.16, 0.38, M.blue, -1.02, 1.12, 0.88, 14);
+  // Proportional valve block with 4 solenoid coils
+  B(hydG, 0.52, 0.18, 0.22, M.steel, -0.54, 1.18, 0.92);
+  for (let i = 0; i < 4; i++) C(hydG, 0.042, 0.042, 0.14, M.orange, -0.72 + i * 0.12, 1.32, 0.92, 10);
+  // Twin vertical nitrogen hydraulic accumulators
+  for (const x of [-0.94, -0.74]) {
+    C(hydG, 0.085, 0.085, 0.46, M.red, x, 1.46, 0.58, 14);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 8), M.red);
+    cap.position.set(x, 1.69, 0.58); hydG.add(cap);
+  }
+  // High-pressure braided hose bundle routed aft along right sponson to cradle
+  for (let k = 0; k < 3; k++) {
+    const hose = new THREE.Mesh(new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.32, 1.16 - k * 0.06, 0.92),
+        new THREE.Vector3(0.20, 0.96 - k * 0.05, 0.96),
+        new THREE.Vector3(0.74, 0.86 - k * 0.04, 0.88),
+      ]), 12, 0.024, 8, false
+    ), M.rubber);
+    hydG.add(hose);
+  }
+  B(hydG, 1.56, 1.05, 0.94, M.pick, -0.52, 1.24, 0.78);
+
+  // ── 6. PIVOTING REAR CAPTURE GATE (captureGate) ──
+  const gateG = mkPart("captureGate");
+  // Follows gateD (hinged at +1.52, 0.56, +0.92): swings across Z from +0.92 to -0.92 behind nose tires
+  C(gateG, 0.09, 0.09, 0.46, M.steel, 0, 0, 0, 12); // heavy vertical hinge pin
+  // Main horizontal scoop bar with yellow-black safety stripes
+  B(gateG, 0.24, 0.30, 1.88, M.orange, 0, -0.10, -0.94);
+  for (let i = 0; i < 4; i++) B(gateG, 0.26, 0.14, 0.16, M.yellow, 0, -0.10, -0.26 - i * 0.44);
+  // Rubber tire-contact roller along inner face of gate
+  CZ(gateG, 0.10, 0.10, 1.10, M.rubber, -0.14, -0.14, -0.94, 14);
+  // Hydraulic gate-lock latch tongue at z = -1.86
+  B(gateG, 0.16, 0.18, 0.22, M.chrome, 0, -0.10, -1.88);
+  B(gateG, 0.58, 0.56, 2.08, M.pick, -0.05, -0.10, -0.94);
+
+  // ── 7. NOSE-WHEEL CLAMPING ARMS (clampingArms) ──
+  const clampG = mkPart("clampingArms");
+  // Follows cradleD (at 0.85, 0.24, 0 + vertical lift)
+  const clampArmL = new THREE.Group(); clampArmL.position.set(0, 0.16, -0.66); clampG.add(clampArmL);
+  const clampArmR = new THREE.Group(); clampArmR.position.set(0, 0.16, 0.66); clampG.add(clampArmR);
+  for (const [arm, s] of [[clampArmL, -1], [clampArmR, 1]]) {
+    // Articulated steel pinch arm + vertical rubber tire-gripping rollers
+    B(arm, 0.72, 0.18, 0.14, M.orange, 0, 0.02, 0);
+    for (const rx of [-0.26, 0.26]) {
+      C(arm, 0.11, 0.11, 0.28, M.rubber, rx, 0.06, -s * 0.10, 14);
+      C(arm, 0.045, 0.045, 0.34, M.chrome, rx, 0.06, -s * 0.10, 10);
+    }
+    // Hydraulic clamping cylinder & chrome rod
+    CZ(arm, 0.065, 0.065, 0.28, M.steel, 0, 0.02, s * 0.18, 12);
+    CZ(arm, 0.04, 0.04, 0.22, M.chrome, 0, 0.02, s * 0.06, 10);
+  }
+  B(clampG, 1.06, 0.58, 0.60, M.pick, 0.08, 0.50, 0.66);
+  B(clampG, 1.06, 0.58, 0.60, M.pick, 0.08, 0.50, -0.66);
+
+  // ── 8. HYDRAULIC LIFT CRADLE (liftCradle) ──
+  const cradleG = mkPart("liftCradle");
+  // Follows cradleD (at 0.85, 0.24, 0 + vertical lift)
+  // Low-slung curved steel tire scoop pan + side guide cheeks
+  B(cradleG, 1.12, 0.10, 1.24, M.slateL, 0, -0.10, 0);
+  B(cradleG, 0.20, 0.18, 1.24, M.yellowD, -0.52, -0.02, 0); // front tire wedge stop
+  B(cradleG, 0.18, 0.16, 1.24, M.yellowD, 0.50, -0.03, 0); // rear tire wedge stop
+  for (const s of [-0.68, 0.68]) {
+    B(cradleG, 1.18, 0.26, 0.12, M.steel, 0, 0.04, s);
+    // Twin vertical hydraulic lift cylinders & chrome piston rods anchored to side sponsons
+    C(cradleG, 0.085, 0.085, 0.52, M.yellowD, -0.28, 0.34, s * 1.10, 14);
+    C(cradleG, 0.052, 0.052, 0.48, M.chrome, -0.28, 0.10, s * 1.10, 12);
+    // Bell-crank lifting pivot link
+    B(cradleG, 0.38, 0.10, 0.10, M.alu, -0.08, 0.18, s * 1.06);
+  }
+  B(cradleG, 0.88, 0.72, 0.56, M.pick, -0.32, 0.36, 0.88);
+  B(cradleG, 1.18, 0.32, 1.28, M.pick, 0.0, -0.04, 0);
+
+  // ── 9. WARNING BEACONS & HEADSET INTERCOM (intercomBeacon) ──
+  const bcnG = mkPart("intercomBeacon");
+  // Follows tugD
+  // Dual amber rotating LED beacons on rear sponson masts
+  const beaconLamps = [];
+  for (const s of [-0.96, 0.96]) {
+    C(bcnG, 0.032, 0.032, 0.62, M.steel, -0.18, 1.26, s, 10);
+    C(bcnG, 0.08, 0.09, 0.08, M.slate, -0.18, 1.58, s, 12);
+    const dome = C(bcnG, 0.075, 0.08, 0.16, M.amber, -0.18, 1.70, s, 14);
+    beaconLamps.push(dome);
+  }
+  // Forward & rear work floodlights
+  for (const s of [-0.72, 0.72]) {
+    B(bcnG, 0.10, 0.12, 0.18, M.white, -3.08, 0.88, s);
+    B(bcnG, 0.10, 0.12, 0.18, M.white, 1.48, 0.96, s * 1.25);
+  }
+  // Ground-to-cockpit intercom junction box & coiled orange headset cable on right forward deck
+  B(bcnG, 0.24, 0.22, 0.16, M.orange, -1.58, 1.12, 0.96);
+  const cord = new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.58, 1.12, 1.04),
+      new THREE.Vector3(-1.26, 0.96, 1.14),
+      new THREE.Vector3(-0.88, 1.08, 1.12),
+      new THREE.Vector3(-0.56, 1.20, 1.02),
+    ]), 16, 0.028, 8, false
+  ), M.orange);
+  bcnG.add(cord);
+  B(bcnG, 2.25, 0.98, 2.28, M.pick, -0.78, 1.44, 0);
+
+  // ── 10. AIRLINER NOSE SECTION & GEAR BAY (noseFuselage) ──
+  const fuseG = mkPart("noseFuselage");
+  // Follows planeD: partial commercial jetliner forward nose (x = +0.15 to +2.85, y = 2.05 to 3.45)
+  // Main forward fuselage cylinder (horizontal along X)
+  const fBody = CX(fuseG, 0.86, 0.86, 1.75, M.white, 1.98, 2.86, 0, 24);
+  // Tapered nose cone & aerodynamic radome pointing -X
+  const fNose = CX(fuseG, 0.44, 0.86, 0.88, M.white, 0.68, 2.80, 0, 24);
+  const radome = new THREE.Mesh(new THREE.SphereGeometry(0.44, 20, 14), M.white);
+  radome.scale.set(1.28, 0.95, 0.95); radome.position.set(0.24, 2.74, 0); fuseG.add(radome);
+  // Airline blue cheatline stripe along both sides
+  for (const s of [-0.85, 0.85]) {
+    B(fuseG, 1.88, 0.14, 0.05, M.blue, 1.88, 2.78, s);
+    B(fuseG, 1.88, 0.06, 0.05, M.red, 1.88, 2.66, s);
+  }
+  // Cockpit flight-deck wraparound windshield panes
+  for (const s of [-0.36, 0.36]) {
+    const win = B(fuseG, 0.48, 0.24, 0.36, M.navy, 0.84, 3.22, s);
+    win.rotation.z = -0.26; win.rotation.y = s > 0 ? 0.38 : -0.38;
+  }
+  // Cutaway rear bulkhead ring (clean structural cross-section showing fuselage ribs)
+  CX(fuseG, 0.88, 0.88, 0.10, M.aluD, 2.85, 2.86, 0, 24);
+  CX(fuseG, 0.72, 0.72, 0.12, M.slateL, 2.86, 2.86, 0, 20);
+  // Pitot probes on nose sides
+  for (const s of [-0.66, 0.66]) CX(fuseG, 0.018, 0.018, 0.24, M.chrome, 0.56, 2.72, s, 8);
+  // Recessed nose-gear wheel well & twin open bay doors
+  B(fuseG, 1.18, 0.32, 0.88, M.slate, 0.92, 2.16, 0);
+  for (const s of [-0.52, 0.52]) {
+    const door = B(fuseG, 1.08, 0.42, 0.06, M.white, 0.92, 1.94, s);
+    door.rotation.x = s > 0 ? -0.18 : 0.18;
+    B(fuseG, 1.04, 0.36, 0.04, M.red, 0.92, 1.94, s * 0.94);
+  }
+  B(fuseG, 2.95, 1.72, 1.88, M.pick, 1.48, 2.78, 0);
+
+  // ── 11. NOSE GEAR OLEO STRUT & TWIN WHEELS (noseGearStrut) ──
+  const gearG = mkPart("noseGearStrut");
+  // Follows gearYawD (at 0.85, 0, 0 inside planeD)
+  // Upper outer shock-strut cylinder anchored into nose wheel well
+  C(gearG, 0.14, 0.14, 1.24, M.alu, 0, 1.68, 0, 18);
+  // Diagonal drag brace strut connecting forward into wheel well
+  const dragBrace = C(gearG, 0.055, 0.055, 0.96, M.steel, 0.28, 1.82, 0, 10);
+  dragBrace.rotation.z = 0.58;
+  // Lower chrome oleo-pneumatic shock piston
+  C(gearG, 0.105, 0.105, 0.84, M.chrome, 0, 0.82, 0, 16);
+  // Upper & lower scissor torque links (anti-rotation apex joint)
+  const tlUp = B(gearG, 0.34, 0.07, 0.12, M.steel, -0.18, 1.18, 0); tlUp.rotation.z = 0.48;
+  const tlDn = B(gearG, 0.34, 0.07, 0.12, M.steel, -0.18, 0.94, 0); tlDn.rotation.z = -0.48;
+  CZ(gearG, 0.045, 0.045, 0.18, M.chrome, -0.32, 1.06, 0, 10);
+  // Dual hydraulic steering actuators on upper collar
+  for (const s of [-0.18, 0.18]) {
+    CX(gearG, 0.055, 0.055, 0.32, M.blue, 0.08, 1.54, s, 10);
+  }
+  // Taxi/landing LED lamp on strut front
+  CX(gearG, 0.07, 0.07, 0.08, M.white, -0.16, 1.48, 0, 12);
+  // Axle beam & twin aircraft nose tires
+  CZ(gearG, 0.075, 0.075, 0.86, M.steel, 0, 0.38, 0, 12);
+  const noseTires = [];
+  for (const s of [-0.28, 0.28]) {
+    const nt = new THREE.Group(); nt.position.set(0, 0.38, s); gearG.add(nt);
+    noseTires.push(nt);
+    CZ(nt, 0.38, 0.38, 0.24, M.rubber, 0, 0, 0, 22);
+    CZ(nt, 0.20, 0.20, 0.26, M.alu, 0, 0, 0, 16);
+    CZ(nt, 0.09, 0.09, 0.28, M.slate, 0, 0, 0, 12);
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * TAU;
+      CZ(nt, 0.018, 0.018, 0.29, M.chrome, Math.cos(a) * 0.14, Math.sin(a) * 0.14, 0, 6);
+    }
+  }
+  B(gearG, 0.92, 2.05, 0.98, M.pick, 0, 1.05, 0);
+
+  // ── 12. STEERING BYPASS PIN & STREAMER (bypassPin) ──
+  const pinG = mkPart("bypassPin");
+  // Follows pinD (anchored near steering valve at 0, 1.38, +0.28 on gearYawD)
+  // Yellow steering bypass valve block on strut side (fixed on gearG)
+  B(gearG, 0.20, 0.18, 0.16, M.yellow, 0.02, 1.38, 0.18);
+  // Stainless steel bypass lock pin + pull ring + fluttering red "REMOVE BEFORE FLIGHT" ribbon
+  CZ(pinG, 0.032, 0.032, 0.28, M.chrome, 0, 0, 0, 10);
+  const pullRing = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.018, 8, 16), M.chrome);
+  pullRing.position.set(0, 0, 0.17); pinG.add(pullRing);
+  // Long vivid red streamer ribbon with white stripe
+  const streamer = new THREE.Group(); streamer.position.set(0, -0.02, 0.22); pinG.add(streamer);
+  B(streamer, 0.14, 0.54, 0.025, M.red, 0, -0.28, 0.04);
+  B(streamer, 0.10, 0.36, 0.030, M.white, 0, -0.28, 0.04);
+  B(pinG, 0.62, 0.88, 0.72, M.pick, 0, -0.18, 0.16);
+
+  // Register meshes to parts
+  RG.traverse((o) => {
+    if (!o.isMesh) return;
+    let q = o.parent, id = null;
+    while (q) { if (partGroups.has(q)) { id = partGroups.get(q); break; } q = q.parent; }
+    if (!id) return;
+    o.userData.part = id; o.userData.partId = id;
+    K.parts[id].meshes.push(o);
+  });
+
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · REVERSE APPROACH TO NOSE GEAR", "#0284c7", 0, 0.86, 0, 0.25),
+    mkLabel40(lbL, "2 · INSERT STEERING BYPASS PIN", "#dc2626", 0, 0.86, 0, 0.25),
+    mkLabel40(lbL, "3 · CLOSE GATE & CLAMP NOSE WHEELS", "#f97316", 0, 0.86, 0, 0.25),
+    mkLabel40(lbL, "4 · HYDRAULIC CRADLE LIFT (26 CM)", "#d97706", 0, 0.86, 0, 0.25),
+    mkLabel40(lbL, "5 · 4WS PUSHBACK TO TAXIWAY", "#7c3aed", 0, 0.86, 0, 0.25),
+    mkLabel40(lbL, "6 · LOWER, RELEASE & SHOW CLEAR", "#16a34a", 0, 0.86, 0, 0.25),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+  const hud = makeAircraftTugHud();
+
+  const CAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.22, 0], 0.64, [0.54, 0.34, 1.0]]);
+  const MCAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.22, 0], 0.76, [0.54, 0.34, 1.0]]);
+
+  return {
+    K, deskLift: 0.16, deskZoom: 1.44, mobZoom: 1.12, stepBox: 1.94, closeup: "liftCradle", closeDir: [0.55, 0.30, 0.92], steps: ATUG_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      ballastChassis: [-0.45, -0.58, 0], elevatingCab: [-1.45, 0.85, 0], fourWheelSteer: [-0.45, -1.18, 0],
+      dieselPowerpack: [-0.55, 0.82, -1.25], hydraulicManifold: [-0.35, 0.82, 1.25], captureGate: [1.45, -0.20, 0.85],
+      clampingArms: [0.85, 0.15, -1.15], liftCradle: [0.85, -0.82, 0], intercomBeacon: [-0.65, 1.38, 0.55],
+      noseFuselage: [0.95, 1.25, 0], noseGearStrut: [0.85, 0.35, 0], bypassPin: [0.45, 0.55, 1.35],
+    },
+    animate(t) {
+      const p = ((t % ATUG_T) + ATUG_T) % ATUG_T;
+      const S = atugState(p);
+
+      // Tug & airliner kinematic poses
+      tugD.position.set(S.tugX, 0, 0);
+      tugD.rotation.set(0, S.planeYaw * 0.55, 0);
+
+      // Elevating cab lifts smoothly on scissor legs
+      cabD.position.set(-2.35, 0.92 + S.cabLift * 0.28, 0);
+      cabLegL.scale.y = 1 + S.cabLift * 0.65;
+      cabLegR.scale.y = 1 + S.cabLift * 0.65;
+      cabLegL.position.y = 0.92 + S.cabLift * 0.14;
+      cabLegR.position.y = 0.92 + S.cabLift * 0.14;
+
+      // Rear capture gate swings open around Y hinge
+      gateD.rotation.set(0, S.gateOpen * 1.38, 0);
+
+      // Lift cradle & clamping arms
+      const liftY = S.lift * 0.26;
+      cradleD.position.set(0.85, 0.24 + liftY, 0);
+      clampArmL.position.z = -0.68 + S.clamp * 0.18;
+      clampArmR.position.z = 0.68 - S.clamp * 0.18;
+
+      // Airliner nose & nose gear lift together when cradled
+      planeD.position.set(S.planeX, liftY, 0);
+      planeD.rotation.set(0, S.planeYaw, 0);
+      gearYawD.rotation.set(0, (S.steerDeg * 0.55 * Math.PI) / 180, 0);
+
+      // Bypass pin insertion / removal & "show clear" wave
+      if (S.pinShow > 0.01) {
+        pinD.position.set(-0.28 * S.pinShow, 1.38 + 0.42 * S.pinShow, 0.58 + 0.28 * S.pinShow);
+        pinD.rotation.set(0, 0, 0.25 * Math.sin(S.tc * 6) * S.pinShow);
+      } else {
+        pinD.position.set(0, 1.38, 0.28 + (1 - S.pinIn) * 0.42);
+        pinD.rotation.set(0, 0, 0);
+      }
+      streamer.rotation.z = 0.14 * Math.sin(S.tc * 5.2);
+
+      // 4-wheel steering & tire spin
+      const stRad = (S.steerDeg * Math.PI) / 180;
+      wheelPivots.forEach(({ piv, front }) => { piv.rotation.y = front ? stRad : -stRad * 0.72; });
+      const wAng = -S.tc * 4.2 * S.wheelSpd;
+      wheelSpins.forEach((sp) => { sp.rotation.z = wAng; });
+      if (S.lift < 0.08) noseTires.forEach((nt) => { nt.rotation.z = wAng * 0.85; });
+
+      // Flashing amber beacons
+      M.amber.emissiveIntensity = 0.25 + 0.85 * S.beaconPulse;
+      beaconLamps.forEach((d) => { d.scale.setScalar(1 + 0.06 * S.beaconPulse); });
+
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 32);
+
+      // Sync detached part inner groups to kinematic dummies
+      RG.updateMatrixWorld(true);
+      const follow = (inner, dummy) => {
+        inner.matrix.copy(RG.matrixWorld).invert().multiply(dummy.matrixWorld);
+        inner.matrix.decompose(inner.position, inner.quaternion, inner.scale);
+      };
+      for (const g of [chasG, steerG, engG, hydG, bcnG]) follow(g, tugD);
+      follow(cabG, cabD);
+      follow(gateG, gateD);
+      follow(cradleG, cradleD);
+      follow(clampG, cradleD);
+      follow(fuseG, planeD);
+      follow(gearG, gearYawD);
+      follow(pinG, pinD);
 
       hud.draw(p);
     },
