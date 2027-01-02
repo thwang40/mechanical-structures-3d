@@ -14775,7 +14775,7 @@ export function buildTourCoach() {
     bl.rotation.z = a + 0.35;
     fanG.add(bl);
   }
-  B(engG, 1.26, 0.94, 1.16, M.pick,  3.16, 1.04, 0.46);
+  B(engG, 1.26, 0.94, 1.28, M.pick,  3.22, 1.02, 0.72);
 
   // ── 3. gearboxPropshaft (Automated Gearbox, Propshaft & Drive Axle) ──
   const gbxG = mkPart("gearboxPropshaft", bodyRoot);

@@ -13690,7 +13690,7 @@ function paintTourCoach(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 
   // Col 0: Coach side profile + kneeling/grade indicator
   {
-    const [a, w] = cols[0], sx = a + 8, sw = w - 16, cx = a + w * 0.5;
+    const [a, b] = cols[0], w = b - a, sx = a + 8, sw = w - 16, cx = a + w * 0.5;
     const status = s.grade > 0.2 ? "GRADE -6%" : (s.kneel > 0.4 ? "KNEELING" : (s.speed > 0.3 ? "CRUISE 95 km/h" : "LEVEL RIDE"));
     fit(status, sx, 28, sw, fs2, "left", accent);
     const cy = H - (small ? 20 : 24);
@@ -13711,7 +13711,7 @@ function paintTourCoach(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 
   // Col 1: 5 telemetry bars
   {
-    const [a, w] = cols[1], sx = a + 8, sw = w - 16;
+    const [a, b] = cols[1], w = b - a, sx = a + 8, sw = w - 16;
     const rows = [
       [T.lbl[0], 1 - s.kneel * 0.65, s.kneel > 0.4 ? "KNEEL" : "RIDE"],
       [T.lbl[1], Math.max(s.plugDoor, s.lugDoor), s.lugDoor > 0.3 ? "BAYS" : (s.plugDoor > 0.3 ? "PLUG" : "SHUT")],
@@ -13723,11 +13723,11 @@ function paintTourCoach(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
     rows.forEach(([nm, v, tag], i) => {
       const y = y0 + i * dy;
       fit(nm, sx, y, small ? 48 : 56, fs2 - 0.4, "left", C.sub);
-      const bx = sx + (small ? 50 : 58), bw = Math.max(22, sw - (small ? 88 : 100));
+      const bx = sx + (small ? 46 : 54), bw = Math.max(20, sw - (small ? 86 : 96));
       g.fillStyle = "rgba(100,116,139,0.20)"; g.fillRect(bx, y - 6, bw, 5.5);
       g.fillStyle = i === 4 && v > 0.3 ? "#f59e0b" : accent;
       g.fillRect(bx, y - 6, bw * _cc(v), 5.5);
-      fit(tag, sx + sw, y, 38, fs2 - 0.6, "right", v > 0.35 ? accent : C.sub);
+      fit(tag, b - 8, y, 36, fs2 - 0.8, "right", v > 0.35 ? accent : C.sub);
     });
     fit(s.retarder > 0.3 ? "RETARDER ACTIVE" : "AIR TANK: 8.5 BAR", sx, H - 6, sw * 0.62, fs2 - 0.8, "left", s.retarder > 0.3 ? "#f59e0b" : C.sub);
     fit("REAR DIESEL", sx + sw, H - 6, sw * 0.38, fs2 - 0.8, "right", C.sub);
@@ -13735,10 +13735,10 @@ function paintTourCoach(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 
   // Col 2: Active stage badge & 6 dots
   {
-    const [a, w] = cols[2], cx = a + w * 0.5, pw = w - 12, by = small ? 48 : 54;
+    const [a, b] = cols[2], w = b - a, cx = a + w * 0.5, pw = w - 12, by = small ? 48 : 54;
     g.strokeStyle = accent; g.lineWidth = 1.4;
     g.beginPath(); g.roundRect(a + 6, by - 14, pw, 22, 6); g.stroke();
-    fit(T.st[s.st], cx, by, pw - 8, fs2, "center", accent);
+    fit(T.st[s.st], cx, by, pw - 10, fs2 - 0.5, "center", accent);
     const span = Math.min(pw - 8, 76), dx = span / 5;
     for (let i = 0; i < 6; i++) {
       g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
