@@ -15358,5 +15358,80 @@
   "file": "lockbox-ex2.mp3",
   "text": "A green LED confirms the lockbox deadbolt is engaged before the postal truck reverses onto the street.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "retarder-word.mp3",
+  "text": "retarder",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "retarder-ex1.mp3",
+  "text": "The driver engaged the driveline retarder on the steep mountain descent so the service brakes stayed cool.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "retarder-ex2.mp3",
+  "text": "Multi-stage retarder control handles most highway deceleration and extends brake pad life on long-distance coaches.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "motorcoach-word.mp3",
+  "text": "motorcoach",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "motorcoach-ex1.mp3",
+  "text": "Forty tourists boarded the pearl-white highway motorcoach for a three-day excursion around Taiwan.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "motorcoach-ex2.mp3",
+  "text": "Unlike a low-floor city bus, a highway motorcoach places its passenger cabin above deep pass-through luggage bays.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "kneeling-word.mp3",
+  "text": "kneeling",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kneeling-ex1.mp3",
+  "text": "The coach's kneeling suspension dropped the front step several inches so elderly passengers could board comfortably.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "kneeling-ex2.mp3",
+  "text": "After the plug door closes, leveling valves refill the bellows and cancel the kneeling tilt before departure.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "reclining-word.mp3",
+  "text": "reclining",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reclining-ex1.mp3",
+  "text": "Each row of the raised cabin features padded reclining seats with individual seat belts and overhead reading lamps.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reclining-ex2.mp3",
+  "text": "Passengers tilted their reclining backrests once the motorcoach merged smoothly onto the expressway.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "disembark-word.mp3",
+  "text": "disembark",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "disembark-ex1.mp3",
+  "text": "Once the motorcoach knelt at the scenic overlook, passengers began to disembark through the front plug door.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "disembark-ex2.mp3",
+  "text": "Please remain seated with your belt fastened until the coach stops completely and it is safe to disembark.",
+  "voice": "en-US-GuyNeural"
  }
 ]

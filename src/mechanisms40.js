@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState, makeLedSignPoliceCarHud, LEDPOL_STEPS, ledpolState, makePostalTruckHud, POSTAL_STEPS, postalState } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState, makeLedSignPoliceCarHud, LEDPOL_STEPS, ledpolState, makePostalTruckHud, POSTAL_STEPS, postalState, COACH_T, COACH_STEPS, coachState, makeTourCoachHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -14632,6 +14632,458 @@ export function buildPostalTruck() {
           ring.position.x = 2.95 + ph * 1.25;
           ring.scale.setScalar(0.55 + ph * 1.1);
           ring.material.opacity = (1 - ph) * 0.72;
+        }
+      });
+
+      fadeLb40(LABELS, s.st);
+      fitLabels40(LABELS, s.st, 32);
+      hud.draw(t);
+    },
+  };
+}
+
+// ── v116: Tour Coach / Highway Motorcoach (遊覽車 — tourCoach) ──
+export function buildTourCoach() {
+  const K = new Kit();
+  const RG = K.root;
+  const mkPart = (id, par = RG) => {
+    const gr = new THREE.Group();
+    par.add(gr);
+    K.parts[id] = { obj: gr, meshes: [] };
+    return gr;
+  };
+  const B = (g, w, h, d, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o;
+  };
+  const C = (g, rt, rb, h, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, seg = 16) => {
+    const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
+    o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o;
+  };
+
+  // Materials — pearl-white & royal-blue/crimson Taiwanese highway tour coach
+  const M = {
+    pearl:   new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.14 }),
+    blue:    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.30, metalness: 0.22 }),
+    crimson: new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.32, metalness: 0.18 }),
+    gold:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.30, metalness: 0.38 }),
+    tube:    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.44, metalness: 0.62 }),
+    steel:   new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.65 }),
+    alum:    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.32, metalness: 0.66 }),
+    glass:   new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.48 }),
+    tire:    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.06 }),
+    rim:     new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.26, metalness: 0.78 }),
+    eng:     new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.46, metalness: 0.56 }),
+    rad:     new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.40, metalness: 0.72 }),
+    bellow:  new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.78, metalness: 0.12 }),
+    airTank: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.34, metalness: 0.45 }),
+    ret:     new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.36, metalness: 0.60, emissive: 0xf59e0b, emissiveIntensity: 0.1 }),
+    seat:    new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.72, metalness: 0.06 }),
+    belt:    new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.60, metalness: 0.10 }),
+    floor:   new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.68, metalness: 0.12 }),
+    acPod:   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.28, metalness: 0.20 }),
+    coolAir: new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.0, emissive: 0x0ea5e9, emissiveIntensity: 0.9 }),
+    hammer:  new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.32, metalness: 0.25, emissive: 0xdc2626, emissiveIntensity: 0.25 }),
+    bag1:    new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.42, metalness: 0.15 }),
+    bag2:    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.42, metalness: 0.15 }),
+    bag3:    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.42, metalness: 0.15 }),
+    pax:     new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.58, metalness: 0.08 }),
+    head:    new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.62, metalness: 0.04 }),
+    road:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.90, metalness: 0.04 }),
+    stripe:  new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.60 }),
+    headLt:  new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 1.4 }),
+    tailLt:  new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 1.0 }),
+    pick:    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  // Highway asphalt slab (sized to match 0.095 scaled coach)
+  const roadG = new THREE.Group(); RG.add(roadG);
+  B(roadG, 1.08, 0.014, 0.44, M.road, 0, -0.048, 0);
+  const roadDashes = [];
+  for (let i = -4; i <= 4; i++) {
+    roadDashes.push(B(roadG, 0.075, 0.004, 0.014, M.stripe, i * 0.115, -0.040, -0.175));
+  }
+
+  // Root scaled rig (coach faces -X; curbside +Z; rear engine at +X)
+  const rig = new THREE.Group();
+  rig.scale.setScalar(0.095);
+  rig.position.set(0.0, -0.04, 0);
+  RG.add(rig);
+
+  // Dynamic body group (handles kneeling & downhill pitch)
+  const bodyRoot = new THREE.Group();
+  rig.add(bodyRoot);
+
+  // ── 1. monocoqueSpaceFrame (Integral Steel-Tube Space-Frame Body & Livery) ──
+  const frameG = mkPart("monocoqueSpaceFrame", bodyRoot);
+  // Lower chassis rails & crossmembers
+  B(frameG, 7.60, 0.14, 0.12, M.steel, 0.0, 0.56,  0.88);
+  B(frameG, 7.60, 0.14, 0.12, M.steel, 0.0, 0.56, -0.88);
+  for (let x = -3.4; x <= 3.4; x += 0.85) {
+    B(frameG, 0.10, 0.12, 1.80, M.steel, x, 0.56, 0);
+  }
+  // Integral tubular space-frame pillars (back side -Z & structural hoops)
+  for (const x of [-3.65, -2.55, -1.25, 0.05, 1.35, 2.55, 3.65]) {
+    B(frameG, 0.07, 2.38, 0.07, M.tube, x, 1.78, -1.04); // driver-side vertical tube
+    B(frameG, 0.07, 0.07, 2.12, M.tube, x, 2.96, 0);     // roof bow
+  }
+  // Curbside (+Z) window pillars (leaving open cutaway bay between x=-1.8..+1.8)
+  for (const x of [-3.65, -2.45, 2.45, 3.65]) {
+    B(frameG, 0.07, 2.38, 0.07, M.tube, x, 1.78, 1.04);
+  }
+  // Roof cantrails & pearl-white roof skin
+  B(frameG, 7.50, 0.10, 2.16, M.pearl, 0.0, 3.00, 0);
+  // Far-side (-Z) full exterior skin with royal-blue & crimson-gold tour coach livery
+  B(frameG, 7.50, 1.12, 0.07, M.pearl,   0.0, 1.14, -1.08);
+  B(frameG, 7.50, 0.34, 0.09, M.blue,    0.0, 1.02, -1.09);
+  B(frameG, 7.50, 0.12, 0.10, M.crimson, 0.0, 1.24, -1.09);
+  B(frameG, 7.50, 0.06, 0.10, M.gold,    0.0, 1.33, -1.09);
+  B(frameG, 7.40, 1.18, 0.05, M.glass,   0.0, 2.32, -1.08);
+  // Aerodynamic front nose (-X) with panoramic windshield & headlights
+  B(frameG, 0.22, 1.05, 2.14, M.pearl,  -3.72, 1.12, 0);
+  B(frameG, 0.24, 0.36, 2.16, M.blue,   -3.73, 0.92, 0);
+  B(frameG, 0.10, 1.26, 2.08, M.glass,  -3.68, 2.28, 0, 0, 0, -0.10);
+  B(frameG, 0.08, 0.18, 0.36, M.headLt, -3.82, 0.92,  0.74);
+  B(frameG, 0.08, 0.18, 0.36, M.headLt, -3.82, 0.92, -0.74);
+  // Rear bulkhead (+X) with upper glass & tail lights (lower rear bay open for engine cutaway)
+  B(frameG, 0.16, 1.26, 2.12, M.pearl,   3.74, 2.34, 0);
+  B(frameG, 0.18, 0.34, 2.14, M.blue,    3.75, 1.66, 0);
+  B(frameG, 0.08, 0.24, 0.22, M.tailLt,  3.82, 1.20,  0.86);
+  B(frameG, 0.08, 0.24, 0.22, M.tailLt,  3.82, 1.20, -0.86);
+  // Curbside (+Z) lower waist skirts around front & rear wheel arches
+  B(frameG, 0.85, 0.92, 0.08, M.pearl,  -3.28, 1.06, 1.08);
+  B(frameG, 0.85, 0.28, 0.10, M.blue,   -3.28, 0.94, 1.09);
+  B(frameG, 1.25, 0.92, 0.08, M.pearl,   2.85, 1.06, 1.08);
+  B(frameG, 1.25, 0.28, 0.10, M.blue,    2.85, 0.94, 1.09);
+  B(frameG, 1.25, 0.10, 0.10, M.crimson, 2.85, 1.16, 1.09);
+  // Pick box on front-upper nose & rear-upper roof pillar (well clear of interior parts)
+  B(frameG, 1.15, 1.15, 1.90, M.pick,   -3.55, 2.42, 0.10);
+
+  // ── 2. rearDieselRadiator (Rear-Mounted Inline-6 Diesel Engine, Radiator & Fan) ──
+  const engG = mkPart("rearDieselRadiator", bodyRoot);
+  B(engG, 1.12, 0.68, 0.72, M.eng,   3.06, 0.96, -0.05); // engine block
+  B(engG, 1.06, 0.18, 0.52, M.alum,  3.06, 1.38, -0.05); // valve cover
+  C(engG, 0.14, 0.14, 0.42, M.steel, 2.96, 1.22,  0.42, Math.PI / 2, 0, 0); // turbocharger
+  // Side-mounted radiator core & spinning cooling fan
+  B(engG, 0.76, 0.66, 0.14, M.rad,   3.18, 0.98,  0.74);
+  const fanG = new THREE.Group(); fanG.position.set(3.18, 0.98, 0.86); engG.add(fanG);
+  C(fanG, 0.07, 0.07, 0.08, M.steel, 0, 0, 0, Math.PI / 2, 0, 0);
+  for (let i = 0; i < 6; i++) {
+    const bl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.02), M.gold);
+    const a = (i / 6) * Math.PI * 2;
+    bl.position.set(Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0);
+    bl.rotation.z = a + 0.35;
+    fanG.add(bl);
+  }
+  B(engG, 1.26, 0.94, 1.16, M.pick,  3.16, 1.04, 0.46);
+
+  // ── 3. gearboxPropshaft (Automated Gearbox, Propshaft & Drive Axle) ──
+  const gbxG = mkPart("gearboxPropshaft", bodyRoot);
+  B(gbxG, 0.62, 0.44, 0.48, M.alum,  2.24, 0.86, 0.0); // AMT housing
+  const propSpin = new THREE.Group(); propSpin.position.set(1.72, 0.76, 0); gbxG.add(propSpin);
+  C(propSpin, 0.08, 0.08, 0.72, M.steel, 0, 0, 0, 0, 0, Math.PI / 2); // propshaft
+  B(propSpin, 0.14, 0.20, 0.20, M.gold, -0.32, 0, 0); // U-joint
+  // Rear drive axle differential & axle tubes
+  const axleG = new THREE.Group(); rig.add(axleG);
+  C(axleG, 0.24, 0.24, 0.32, M.steel, 1.46, 0.54, 0, 0, 0, Math.PI / 2); // diff pumpkin
+  C(axleG, 0.09, 0.09, 2.04, M.steel, 1.46, 0.54, 0, Math.PI / 2, 0, 0); // rear axle housing
+  C(axleG, 0.08, 0.08, 2.04, M.steel, -2.28, 0.54, 0, Math.PI / 2, 0, 0); // front axle beam
+  // Wheels (4 corners, dual-tire rear feel)
+  const wheels = [];
+  for (const [wx, wz, w] of [[-2.28, 1.04, 0.34], [-2.28, -1.04, 0.34], [1.46, 1.02, 0.46], [1.46, -1.02, 0.46]]) {
+    const wg = new THREE.Group(); wg.position.set(wx, 0.54, wz); axleG.add(wg);
+    C(wg, 0.54, 0.54, w, M.tire, 0, 0, 0, Math.PI / 2, 0, 0, 22);
+    C(wg, 0.30, 0.30, w + 0.02, M.rim, 0, 0, 0, Math.PI / 2, 0, 0, 14);
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      B(wg, 0.07, 0.07, w + 0.04, M.steel, Math.cos(a) * 0.16, Math.sin(a) * 0.16, 0);
+    }
+    wheels.push(wg);
+  }
+  B(gbxG, 1.18, 0.68, 0.92, M.pick,  1.96, 0.80, 0.52);
+
+  // ── 4. airSuspensionKneeling (Front & Rear Air Bellows, Leveling Valves & Air Tank) ──
+  const suspG = mkPart("airSuspensionKneeling", rig);
+  const bellows = [];
+  for (const [bx, bz] of [[-2.28, 0.78], [-2.28, -0.78], [1.46, 0.78], [1.46, -0.78]]) {
+    const bg = new THREE.Group(); bg.position.set(bx, 0.66, bz); suspG.add(bg);
+    C(bg, 0.17, 0.19, 0.34, M.bellow, 0, 0, 0, 0, 0, 0, 14);
+    C(bg, 0.20, 0.20, 0.06, M.alum,   0, 0.17, 0);
+    C(bg, 0.20, 0.20, 0.06, M.alum,   0, -0.17, 0);
+    // Leveling valve beside bellows
+    B(bg, 0.10, 0.12, 0.10, M.gold, 0.24, 0.08, 0);
+    bellows.push(bg);
+  }
+  // Blue compressed-air reservoir tank mounted inboard of front axle
+  C(suspG, 0.18, 0.18, 0.92, M.airTank, -1.62, 0.68, 0.62, 0, 0, Math.PI / 2, 16);
+  B(suspG, 1.08, 0.64, 0.84, M.pick,    -1.92, 0.68, 0.96);
+
+  // ── 5. retarderExhaustBrake (Hydraulic Driveline Retarder & Exhaust Brake) ──
+  const retG = mkPart("retarderExhaustBrake", bodyRoot);
+  C(retG, 0.25, 0.25, 0.34, M.ret,   2.02, 0.82, 0.42, 0, 0, Math.PI / 2, 18); // retarder stator/rotor drum
+  C(retG, 0.11, 0.11, 0.56, M.steel, 2.52, 0.72, 0.56, 0, 0, Math.PI / 2);     // exhaust brake pipe
+  const retRings = [];
+  for (let i = 0; i < 2; i++) {
+    const rm = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 20), rm);
+    ring.position.set(2.02, 0.82, 0.66 + i * 0.10);
+    retG.add(ring);
+    retRings.push(ring);
+  }
+  B(retG, 0.86, 0.62, 0.78, M.pick,  2.14, 0.82, 0.98);
+
+  // ── 6. underfloorLuggageBays (Pass-Through Bays, Parallelogram-Hinged Doors, Gas Struts & Suitcases) ──
+  const lugG = mkPart("underfloorLuggageBays", bodyRoot);
+  // Under-floor luggage deck & dividers
+  B(lugG, 2.68, 0.08, 1.92, M.floor, -0.35, 0.60, 0);
+  B(lugG, 0.08, 0.78, 1.90, M.steel, -1.68, 1.00, 0);
+  B(lugG, 0.08, 0.78, 1.90, M.steel,  0.98, 1.00, 0);
+  B(lugG, 0.06, 0.74, 1.88, M.steel, -0.35, 1.00, 0); // center bay partition
+  // Two parallelogram-hinged luggage bay doors (swing outward & upward parallel to body)
+  const lugDoors = [];
+  const struts = [];
+  for (const dx of [-1.02, 0.32]) {
+    const dg = new THREE.Group(); dg.position.set(dx, 1.00, 1.08); lugG.add(dg);
+    B(dg, 1.24, 0.76, 0.07, M.pearl,   0, 0, 0);
+    B(dg, 1.24, 0.24, 0.09, M.blue,    0, -0.14, 0.01);
+    B(dg, 1.24, 0.09, 0.09, M.crimson, 0,  0.04, 0.01);
+    B(dg, 0.16, 0.06, 0.08, M.steel,   0, -0.26, 0.04); // recessed latch handle
+    // Twin parallelogram linkage arms + gas strut
+    const stL = B(lugG, 0.04, 0.42, 0.04, M.gold, dx - 0.48, 1.18, 0.98, 0.35, 0, 0);
+    const stR = B(lugG, 0.04, 0.42, 0.04, M.gold, dx + 0.48, 1.18, 0.98, 0.35, 0, 0);
+    lugDoors.push(dg);
+    struts.push(stL, stR);
+  }
+  // Rolling suitcases that glide into the bays
+  const suitcases = [];
+  const bagSpecs = [
+    [-1.18, 0.86, M.bag1], [-0.78, 0.84, M.bag2],
+    [ 0.12, 0.86, M.bag3], [ 0.54, 0.84, M.bag1],
+  ];
+  for (const [bx, by, bm] of bagSpecs) {
+    const bg = new THREE.Group(); bg.position.set(bx, by, 0.22); lugG.add(bg);
+    B(bg, 0.30, 0.44, 0.22, bm, 0, 0, 0);
+    B(bg, 0.14, 0.10, 0.04, M.steel, 0, 0.25, 0);
+    suitcases.push({ g: bg, x0: bx });
+  }
+  B(lugG, 2.55, 0.82, 0.72, M.pick, -0.35, 0.98, 1.12);
+
+  // ── 7. pneumaticPlugDoor (Curbside Outward-Swinging Pneumatic Plug Door & Actuator) ──
+  const doorG = mkPart("pneumaticPlugDoor", bodyRoot);
+  // Lit boarding steps inside stairwell
+  B(doorG, 0.84, 0.08, 0.46, M.alum, -2.92, 0.62, 0.84);
+  B(doorG, 0.84, 0.08, 0.44, M.alum, -2.92, 0.94, 0.64);
+  B(doorG, 0.84, 0.08, 0.44, M.alum, -2.92, 1.26, 0.44);
+  // Overhead pneumatic rotary/linear actuator
+  C(doorG, 0.08, 0.08, 0.56, M.gold, -2.92, 2.66, 0.96, 0, 0, Math.PI / 2);
+  // Outward-swinging plug door leaf
+  const plugLeaf = new THREE.Group(); plugLeaf.position.set(-2.92, 1.62, 1.09); doorG.add(plugLeaf);
+  B(plugLeaf, 0.82, 2.02, 0.07, M.pearl, 0, 0, 0);
+  B(plugLeaf, 0.70, 1.02, 0.09, M.glass, 0, 0.34, 0);
+  B(plugLeaf, 0.82, 0.32, 0.09, M.blue,  0, -0.52, 0.01);
+  B(doorG, 0.96, 1.76, 0.58, M.pick, -2.92, 1.62, 1.18);
+
+  // ── 8. highDeckCabinSeats (Raised High-Deck Floor, Reclining Seats, Belts & Passengers) ──
+  const cabG = mkPart("highDeckCabinSeats", bodyRoot);
+  B(cabG, 5.70, 0.09, 1.98, M.floor, 0.52, 1.44, 0); // raised high-deck cabin floor
+  // 5 rows of two-by-two reclining seats (visible right through the cutaway!)
+  for (let r = 0; r < 5; r++) {
+    const sx = -1.75 + r * 1.06;
+    for (const sz of [-0.66, -0.24, 0.52]) {
+      B(cabG, 0.40, 0.12, 0.34, M.seat, sx, 1.68, sz); // cushion
+      B(cabG, 0.10, 0.64, 0.34, M.seat, sx + 0.18, 1.98, sz, 0, 0, -0.20); // reclining backrest
+      B(cabG, 0.06, 0.44, 0.04, M.belt, sx + 0.12, 1.96, sz + 0.10, 0, 0, -0.20); // seat belt
+    }
+  }
+  // Boarding / disembarking passengers
+  const paxList = [];
+  for (let i = 0; i < 2; i++) {
+    const pg = new THREE.Group(); pg.position.set(-2.92, 0.65, 1.75 + i * 0.48); cabG.add(pg);
+    B(pg, 0.24, 0.52, 0.22, M.pax,  0, 0.26, 0);
+    C(pg, 0.12, 0.12, 0.20, M.head, 0, 0.64, 0, 0, 0, 0, 12);
+    paxList.push(pg);
+  }
+  B(cabG, 3.60, 0.96, 1.10, M.pick, -0.05, 1.96, 0.62);
+
+  // ── 9. roofAcEvaporatorDucts (Roof-Mounted A/C Pod, Condenser Fans, Evaporator & Ceiling Ducts) ──
+  const acG = mkPart("roofAcEvaporatorDucts", bodyRoot);
+  B(acG, 2.84, 0.32, 1.44, M.acPod, 0.10, 3.20, 0); // aerodynamic roof HVAC housing
+  B(acG, 2.66, 0.10, 1.16, M.rad,   0.10, 3.36, 0); // condenser coil grille
+  const acFans = [];
+  for (const fx of [-0.72, 0.10, 0.92]) {
+    const fg = new THREE.Group(); fg.position.set(fx, 3.42, 0); acG.add(fg);
+    C(fg, 0.28, 0.28, 0.04, M.steel, 0, 0, 0, 0, 0, 0, 16);
+    B(fg, 0.46, 0.05, 0.08, M.alum, 0, 0.02, 0);
+    B(fg, 0.08, 0.05, 0.46, M.alum, 0, 0.02, 0);
+    acFans.push(fg);
+  }
+  // Twin interior ceiling A/C ducts + animated cool-air ribbons
+  B(acG, 5.20, 0.14, 0.26, M.alum, 0.35, 2.86,  0.76);
+  B(acG, 5.20, 0.14, 0.26, M.alum, 0.35, 2.86, -0.76);
+  const airRibbons = [];
+  for (let i = 0; i < 4; i++) {
+    airRibbons.push(B(acG, 0.48, 0.06, 0.16, M.coolAir, -1.2 + i * 1.15, 2.66, 0.66));
+  }
+  B(acG, 3.10, 0.62, 1.66, M.pick, 0.10, 3.26, 0.18);
+
+  // ── 10. emergencyHatchHammer (Emergency Roof Escape Hatch & Red Window Hammers) ──
+  const emG = mkPart("emergencyHatchHammer", bodyRoot);
+  // Roof escape hatch (rear roof, pops slightly open for visibility)
+  B(emG, 0.78, 0.10, 0.76, M.pearl,  2.36, 3.14, 0, 0, 0, 0.10);
+  B(emG, 0.66, 0.06, 0.64, M.hammer, 2.36, 3.19, 0, 0, 0, 0.10);
+  // Bright-red emergency window-breaking hammers on cabin pillars
+  for (const hx of [-1.25, 1.35]) {
+    B(emG, 0.07, 0.26, 0.06, M.hammer, hx, 2.28,  0.96);
+    B(emG, 0.18, 0.07, 0.07, M.hammer, hx, 2.40,  0.96);
+  }
+  B(emG, 1.24, 0.56, 1.12, M.pick, 2.36, 3.18, 0.18);
+
+  // ── 11. driverCockpit (Lower-Deck Driver Seat, Steering Wheel, Dash & Retarder Stalk) ──
+  const drvG = mkPart("driverCockpit", bodyRoot);
+  B(drvG, 0.54, 0.14, 0.52, M.seat,  -2.98, 1.18, -0.52); // air-ride seat
+  B(drvG, 0.12, 0.68, 0.48, M.seat,  -2.74, 1.54, -0.52);
+  B(drvG, 0.44, 0.44, 1.12, M.steel, -3.44, 1.24, -0.34); // wraparound dashboard
+  C(drvG, 0.20, 0.20, 0.05, M.bellow,-3.30, 1.54, -0.52, 0, 0, 0.55, 16); // steering wheel
+  C(drvG, 0.04, 0.04, 0.42, M.steel, -3.38, 1.36, -0.52, 0, 0, 0.55);
+  B(drvG, 0.24, 0.05, 0.05, M.gold,  -3.32, 1.48, -0.26); // retarder stalk
+  B(drvG, 1.12, 0.96, 1.24, M.pick,  -3.16, 1.46, -0.28);
+
+  // ── 12. sideMirrorsArms (Swept-Forward Coach Side Mirrors on Tubular Arms) ──
+  const mirG = mkPart("sideMirrorsArms", bodyRoot);
+  for (const sz of [1, -1]) {
+    B(mirG, 0.66, 0.06, 0.06, M.steel, -3.96, 2.38, sz * 1.14, 0, sz * 0.20, 0); // upper swept arm
+    B(mirG, 0.48, 0.05, 0.05, M.steel, -3.92, 2.12, sz * 1.14, 0, sz * 0.20, 0.22);
+    B(mirG, 0.14, 0.48, 0.18, M.blue,  -4.26, 2.24, sz * 1.22); // mirror housing
+    B(mirG, 0.03, 0.42, 0.14, M.alum,  -4.18, 2.24, sz * 1.22); // reflective face
+  }
+  B(mirG, 0.92, 0.78, 0.66, M.pick,  -4.12, 2.24, 1.22);
+
+  // Dark high-contrast 3D step labels (light text on dark pill)
+  const LABELS = [
+    mkLabel40(RG, "1 · KNEEL & PLUG DOOR BOARDING",       "#38bdf8", 0.0, 0.74, 0, 0.24),
+    mkLabel40(RG, "2 · PARALLELOGRAM LUGGAGE BAYS",       "#60a5fa", 0.0, 0.74, 0, 0.24),
+    mkLabel40(RG, "3 · LEVEL UP & ROOF A/C COOLING",      "#22d3ee", 0.0, 0.74, 0, 0.24),
+    mkLabel40(RG, "4 · HIGHWAY CRUISE — REAR DRIVELINE",  "#4ade80", 0.0, 0.74, 0, 0.24),
+    mkLabel40(RG, "5 · DOWNHILL RETARDER & EXHAUST BRAKE","#fbbf24", 0.0, 0.74, 0, 0.24),
+    mkLabel40(RG, "6 · ARRIVE, KNEEL & UNLOAD",           "#a78bfa", 0.0, 0.74, 0, 0.24),
+  ];
+
+  // Generous close framing so this long tour coach stays large & crisp on desktop & mobile (37/37)
+  const CAMS = [
+    { t: [-0.10, 0.08, 0.02], r: 0.56, d: [ 0.68, 0.24, 0.88] },
+    { t: [-0.02, 0.08, 0.04], r: 0.54, d: [ 0.54, 0.22, 0.94] },
+    { t: [ 0.00, 0.10, 0.00], r: 0.58, d: [ 0.60, 0.30, 0.88] },
+    { t: [ 0.10, 0.08, 0.02], r: 0.56, d: [ 0.76, 0.24, 0.84] },
+    { t: [ 0.08, 0.08, 0.02], r: 0.55, d: [ 0.72, 0.22, 0.88] },
+    { t: [-0.04, 0.08, 0.02], r: 0.56, d: [ 0.64, 0.24, 0.88] },
+  ];
+  const MCAMS = [
+    { t: [-0.08, 0.06, 0.02], r: 0.56, d: [ 0.64, 0.26, 0.90] },
+    { t: [-0.02, 0.06, 0.04], r: 0.54, d: [ 0.52, 0.24, 0.94] },
+    { t: [ 0.00, 0.08, 0.00], r: 0.58, d: [ 0.58, 0.32, 0.88] },
+    { t: [ 0.08, 0.06, 0.02], r: 0.56, d: [ 0.74, 0.26, 0.84] },
+    { t: [ 0.06, 0.06, 0.02], r: 0.55, d: [ 0.70, 0.24, 0.88] },
+    { t: [-0.04, 0.06, 0.02], r: 0.56, d: [ 0.62, 0.26, 0.90] },
+  ];
+
+  const hud = makeTourCoachHud();
+
+  for (const [pid, rec] of Object.entries(K.parts)) {
+    rec.obj.traverse((o) => { if (o.isMesh) { o.userData.part = pid; rec.meshes.push(o); } });
+  }
+
+  return {
+    K, deskLift: 0.16, deskZoom: 1.52, mobZoom: 1.24,
+    stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 0.96 : 1.48),
+    closeup: "rearDieselRadiator", closeDir: [0.62, 0.24, 0.86],
+    steps: COACH_STEPS, hud: hud.el,
+    stepCam: (i) => {
+      const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[Math.max(0, Math.min(5, i | 0))];
+      return c && { target: c.t, r: c.r, dir: c.d };
+    },
+    explode: {
+      monocoqueSpaceFrame:   [ 0.00,  0.42, -0.58],
+      rearDieselRadiator:    [ 1.15, -0.10,  0.22],
+      gearboxPropshaft:      [ 0.75, -0.52,  0.15],
+      airSuspensionKneeling: [-0.65, -0.55,  0.25],
+      retarderExhaustBrake:  [ 0.88, -0.32,  0.75],
+      underfloorLuggageBays: [-0.15, -0.22,  0.98],
+      pneumaticPlugDoor:     [-0.95,  0.10,  0.92],
+      highDeckCabinSeats:    [ 0.05,  0.28,  0.65],
+      roofAcEvaporatorDucts: [ 0.05,  0.96,  0.00],
+      emergencyHatchHammer:  [ 0.78,  0.92,  0.15],
+      driverCockpit:         [-1.15,  0.15, -0.18],
+      sideMirrorsArms:       [-1.35,  0.55,  0.52],
+    },
+    animate(t) {
+      const s = coachState(t);
+
+      // 1. Kneeling & downhill grade pitch
+      bodyRoot.position.y = -s.kneel * 0.22;
+      bodyRoot.rotation.x = s.kneel * 0.045; // slight tilt toward curb when kneeling
+      bodyRoot.rotation.z = s.grade * 0.065; // nose-down downhill grade
+      bellows.forEach((b, i) => {
+        const drop = s.kneel * (i % 2 === 0 ? 0.46 : 0.18);
+        b.scale.y = 1 - drop;
+        b.position.y = 0.66 - drop * 0.14;
+      });
+
+      // 2. Pneumatic outward-swinging plug entrance door
+      plugLeaf.position.set(-2.92 - s.plugDoor * 0.74, 1.62, 1.09 + s.plugDoor * 0.28);
+
+      // 3. Parallelogram-hinged luggage bay doors & gas struts
+      lugDoors.forEach((d) => {
+        d.position.y = 1.00 + s.lugDoor * 0.66;
+        d.position.z = 1.08 + s.lugDoor * 0.36;
+      });
+      struts.forEach((st) => {
+        st.rotation.x = 0.35 + s.lugDoor * 0.62;
+      });
+
+      // 4. Suitcases glide in/out of under-floor bays
+      suitcases.forEach((sc, i) => {
+        const prog = Math.max(0, Math.min(1, s.bags * 1.25 - i * 0.08));
+        sc.g.position.z = 1.85 - prog * 1.62;
+        sc.g.visible = s.st === 1 || s.st === 5 || prog > 0.1;
+      });
+
+      // 5. Passengers board & disembark
+      paxList.forEach((pg, i) => {
+        const prog = Math.max(0, Math.min(1, s.pax * 1.2 - i * 0.12));
+        pg.position.z = 2.05 - prog * 1.65;
+        pg.position.y = 0.42 + prog * 1.08;
+        pg.visible = (s.st === 0 || s.st === 5) && prog < 0.96;
+      });
+
+      // 6. Roof A/C condenser fans & ceiling cool-air ribbons
+      acFans.forEach((f) => { f.rotation.y += (0.04 + s.ac * 0.22); });
+      M.coolAir.opacity = s.ac > 0.5 ? (s.ac - 0.5) * 1.3 : 0;
+      airRibbons.forEach((rb, i) => {
+        rb.visible = s.ac > 0.55;
+        if (rb.visible) {
+          const ph = (t * 1.6 + i * 0.25) % 1;
+          rb.position.y = 2.74 - ph * 0.68;
+          rb.position.z = 0.68 - ph * 0.24;
+        }
+      });
+
+      // 7. Rear diesel fan, propshaft, wheels & highway dashes
+      fanG.rotation.z += 0.08 + s.speed * 0.36;
+      propSpin.rotation.x += s.speed * 0.42;
+      wheels.forEach((w) => { w.rotation.z += s.speed * 0.22; });
+      if (s.speed > 0.02) {
+        const shift = (t * 0.36 * s.speed) % 0.115;
+        roadDashes.forEach((d, i) => { d.position.x = (i - 4) * 0.115 + shift; });
+      }
+
+      // 8. Downhill retarder glow & torque rings
+      M.ret.emissiveIntensity = 0.10 + s.retarder * 2.2;
+      retRings.forEach((ring, i) => {
+        ring.visible = s.retarder > 0.25;
+        if (ring.visible) {
+          const ph = (t * 2.4 + i * 0.5) % 1;
+          ring.scale.setScalar(0.85 + ph * 0.85);
+          ring.material.opacity = (1 - ph) * 0.82 * s.retarder;
         }
       });
 

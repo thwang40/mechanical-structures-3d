@@ -7816,6 +7816,7 @@ export const HUD_REGISTRY = {
   mobilePoliceStation: makeMobilePoliceStationHud,
   ledSignPoliceCar: makeLedSignPoliceCarHud,
   postalTruck: makePostalTruckHud,
+  tourCoach: makeTourCoachHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -13622,3 +13623,129 @@ function paintPostalTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintPostalTruck.cols = [0.36, 0.38, 0.26];
 export const makePostalTruckHud = () => makeHud("postalTruck", "postal-hud", "📮", "Hide / show diagram", paintPostalTruck);
+
+// ── v116: Tour Coach / Highway Motorcoach (遊覽車 — tourCoach) ──
+export const COACH_T = 24;
+export const COACH_STEPS = [[0, 4], [4, 8], [8, 12], [12, 16], [16, 20], [20, 24]];
+const COACH_COLS = ["#0284c7", "#2563eb", "#0891b2", "#16a34a", "#d97706", "#7c3aed"];
+const _cc = (v) => Math.max(0, Math.min(1, v));
+const _cs = (x) => { const c = _cc(x); return c * c * (3 - 2 * c); };
+export function coachState(t) {
+  const p = ((t % COACH_T) + COACH_T) % COACH_T;
+  const st = Math.min(5, Math.floor(p / 4));
+  const u = (p - st * 4) / 4;
+  let kneel = 0, plugDoor = 0, pax = 0, lugDoor = 0, bags = 0, ac = 0.25, speed = 0, retarder = 0, grade = 0, unload = 0;
+  if (st === 0) {
+    kneel = _cs(u / 0.35); plugDoor = _cs((u - 0.15) / 0.30); pax = _cs((u - 0.35) / 0.60); ac = 0.35;
+  } else if (st === 1) {
+    kneel = 1; plugDoor = 1; pax = 1; lugDoor = _cs(u / 0.32); bags = _cs((u - 0.25) / 0.65); ac = 0.4;
+  } else if (st === 2) {
+    lugDoor = 1 - _cs(u / 0.32); plugDoor = 1 - _cs(u / 0.32); kneel = 1 - _cs((u - 0.25) / 0.38);
+    pax = 1; bags = 1; ac = 0.4 + 0.6 * _cs((u - 0.35) / 0.55);
+  } else if (st === 3) {
+    pax = 1; bags = 1; ac = 0.9; speed = _cs(u / 0.25);
+  } else if (st === 4) {
+    pax = 1; bags = 1; ac = 0.85;
+    grade = _cs(u / 0.22) * (1 - 0.2 * _cs((u - 0.82) / 0.18));
+    retarder = _cs((u - 0.12) / 0.25); speed = 0.95 - 0.38 * retarder;
+  } else {
+    speed = (1 - _cs(u / 0.22)) * 0.4; kneel = _cs((u - 0.16) / 0.26);
+    plugDoor = _cs((u - 0.28) / 0.24); lugDoor = _cs((u - 0.32) / 0.24);
+    unload = _cs((u - 0.48) / 0.48); pax = 1 - unload; bags = 1 - unload; ac = 0.5 - 0.25 * unload;
+  }
+  return { p, st, u, kneel, plugDoor, pax, lugDoor, bags, ac, speed, retarder, grade, unload };
+}
+
+function paintTourCoach(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const s = coachState(tc);
+  const accent = COACH_COLS[s.st];
+  const fs = small ? 9.2 : 10.2, fs2 = small ? 8.0 : 9.0;
+  const T = {
+    en: { h: ["Coach Profile & Air Susp", "Coach Systems", "Active Stage"],
+      lbl: ["Air Susp", "Doors/Bay", "Roof A/C", "Driveline", "Retarder"],
+      st: ["KNEEL & BOARD", "LUGGAGE BAYS", "A/C COOLING", "HWY CRUISE", "RETARDER BRAKE", "ARRIVE UNLOAD"] },
+    "zh-TW": { h: ["遊覽車姿態與氣壓懸吊", "車體與動力系統", "目前步驟"],
+      lbl: ["氣壓懸吊", "塞門/行李", "車頂空調", "後置傳動", "減速器"],
+      st: ["降高上車", "行李艙裝載", "車高與空調", "高速巡航", "下坡減速器", "抵達卸客"] },
+    id: { h: ["Profil Coach & Susp Udara", "Sistem Bus", "Tahap Aktif"],
+      lbl: ["Susp Udara", "Pintu/Bagasi", "AC Atap", "Penggerak", "Retarder"],
+      st: ["KNEEL & NAIK", "MUAT BAGASI", "AC DINGIN", "CRUISE TOL", "REM RETARDER", "TIBA TURUN"] },
+    ja: { h: ["車体姿勢とエアサス", "主要システム", "現在の工程"],
+      lbl: ["エアサス", "扉/トランク", "屋根AC", "リア駆動", "リターダー"],
+      st: ["降下・乗車", "荷物積載", "復帰・冷房", "高速巡航", "下坂減速", "到着・降車"] },
+    fr: { h: ["Profil & Susp. Air", "Systèmes Autocar", "Étape Active"],
+      lbl: ["Susp. Air", "Portes/Soute", "Clim Toit", "Transmission", "Ralentisseur"],
+      st: ["AGENOUILLER", "SOUTES BAG.", "CLIMATISATION", "CROISIÈRE", "RALENTISSEUR", "ARRIVÉE"] },
+  }[lg] || {
+    h: ["Coach Profile & Air Susp", "Coach Systems", "Active Stage"],
+    lbl: ["Air Susp", "Doors/Bay", "Roof A/C", "Driveline", "Retarder"],
+    st: ["KNEEL & BOARD", "LUGGAGE BAYS", "A/C COOLING", "HWY CRUISE", "RETARDER BRAKE", "ARRIVE UNLOAD"]
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  frame(0, s.st === 0 || s.st === 1 || s.st === 5, T.h[0], fs);
+  frame(1, s.st === 2 || s.st === 3 || s.st === 4, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Coach side profile + kneeling/grade indicator
+  {
+    const [a, w] = cols[0], sx = a + 8, sw = w - 16, cx = a + w * 0.5;
+    const status = s.grade > 0.2 ? "GRADE -6%" : (s.kneel > 0.4 ? "KNEELING" : (s.speed > 0.3 ? "CRUISE 95 km/h" : "LEVEL RIDE"));
+    fit(status, sx, 28, sw, fs2, "left", accent);
+    const cy = H - (small ? 20 : 24);
+    g.save();
+    g.translate(cx, cy + s.kneel * 3.2);
+    g.rotate(s.grade * 0.085);
+    g.fillStyle = "#1e3a8a";
+    g.beginPath(); g.roundRect(-44, -22, 88, 18, 4); g.fill();
+    g.fillStyle = "#38bdf8"; g.fillRect(-40, -19, 78, 6.5);
+    g.fillStyle = "#dc2626"; g.fillRect(-43, -10, 86, 2.5);
+    g.fillStyle = s.ac > 0.6 ? "#22d3ee" : "#94a3b8"; g.fillRect(-15, -26, 30, 3.8);
+    if (s.lugDoor > 0.2) { g.fillStyle = "#fbbf24"; g.fillRect(-20, -8.5, 34, 4.5); }
+    g.fillStyle = "#0f172a";
+    g.beginPath(); g.arc(-28, -2, 5, 0, Math.PI * 2); g.arc(26, -2, 5, 0, Math.PI * 2); g.fill();
+    g.restore();
+    fit("HIGH-DECK MOTORCOACH", cx, H - 6, sw, fs2 - 0.8, "center", C.sub);
+  }
+
+  // Col 1: 5 telemetry bars
+  {
+    const [a, w] = cols[1], sx = a + 8, sw = w - 16;
+    const rows = [
+      [T.lbl[0], 1 - s.kneel * 0.65, s.kneel > 0.4 ? "KNEEL" : "RIDE"],
+      [T.lbl[1], Math.max(s.plugDoor, s.lugDoor), s.lugDoor > 0.3 ? "BAYS" : (s.plugDoor > 0.3 ? "PLUG" : "SHUT")],
+      [T.lbl[2], s.ac, s.ac > 0.7 ? "COOL" : "ECO"],
+      [T.lbl[3], s.speed, s.speed > 0.2 ? "AMT D" : "IDLE"],
+      [T.lbl[4], s.retarder, s.retarder > 0.3 ? "STAGE 3" : "OFF"],
+    ];
+    const y0 = 30, dy = (H - 46) / rows.length;
+    rows.forEach(([nm, v, tag], i) => {
+      const y = y0 + i * dy;
+      fit(nm, sx, y, small ? 48 : 56, fs2 - 0.4, "left", C.sub);
+      const bx = sx + (small ? 50 : 58), bw = Math.max(22, sw - (small ? 88 : 100));
+      g.fillStyle = "rgba(100,116,139,0.20)"; g.fillRect(bx, y - 6, bw, 5.5);
+      g.fillStyle = i === 4 && v > 0.3 ? "#f59e0b" : accent;
+      g.fillRect(bx, y - 6, bw * _cc(v), 5.5);
+      fit(tag, sx + sw, y, 38, fs2 - 0.6, "right", v > 0.35 ? accent : C.sub);
+    });
+    fit(s.retarder > 0.3 ? "RETARDER ACTIVE" : "AIR TANK: 8.5 BAR", sx, H - 6, sw * 0.62, fs2 - 0.8, "left", s.retarder > 0.3 ? "#f59e0b" : C.sub);
+    fit("REAR DIESEL", sx + sw, H - 6, sw * 0.38, fs2 - 0.8, "right", C.sub);
+  }
+
+  // Col 2: Active stage badge & 6 dots
+  {
+    const [a, w] = cols[2], cx = a + w * 0.5, pw = w - 12, by = small ? 48 : 54;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(a + 6, by - 14, pw, 22, 6); g.stroke();
+    fit(T.st[s.st], cx, by, pw - 8, fs2, "center", accent);
+    const span = Math.min(pw - 8, 76), dx = span / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - span / 2 + i * dx, small ? 76 : 84, i === s.st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintTourCoach.cols = [0.36, 0.38, 0.26];
+export const makeTourCoachHud = () => makeHud("tourCoach", "coach-hud", "🚌", "Hide / show diagram", paintTourCoach);
