@@ -14533,5 +14533,80 @@
   "file": "implement-ex2.mp3",
   "text": "Standardized three-point linkages let one tractor swap from a plough to a seed drill implement in minutes.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "perishable-word.mp3",
+  "text": "perishable",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "perishable-ex1.mp3",
+  "text": "A refrigerated truck keeps perishable food and seafood at -18°C throughout transit.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "perishable-ex2.mp3",
+  "text": "Store perishable groceries in the fridge as soon as you get home.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "spoilage-word.mp3",
+  "text": "spoilage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spoilage-ex1.mp3",
+  "text": "Continuous cold airflow around the pallets prevents warm spots and cargo spoilage.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "spoilage-ex2.mp3",
+  "text": "Proper vacuum sealing dramatically reduces food spoilage during long trips.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "infiltration-word.mp3",
+  "text": "infiltration",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "infiltration-ex1.mp3",
+  "text": "Overlapping PVC strip curtains block warm air infiltration whenever the rear doors open.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "infiltration-ex2.mp3",
+  "text": "Tight weatherstripping around windows cuts cold draft infiltration in winter.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "defrost-word.mp3",
+  "text": "defrost",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "defrost-ex1.mp3",
+  "text": "The digital thermostat schedules periodic defrost cycles to keep evaporator fins clear.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "defrost-ex2.mp3",
+  "text": "Remember to defrost the chicken in the fridge overnight before cooking.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bulkhead-word.mp3",
+  "text": "bulkhead",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bulkhead-ex1.mp3",
+  "text": "Return air flows forward through the T-rail floor and rises behind the front bulkhead.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bulkhead-ex2.mp3",
+  "text": "A reinforced steel bulkhead separates the driver's cab from the cargo bay.",
+  "voice": "en-US-GuyNeural"
  }
 ]

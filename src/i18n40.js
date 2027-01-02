@@ -4156,3 +4156,337 @@ MECHS.farmTractor = {
         "Abaisser le tablier retient les mottes plus longtemps sous le capot pour un émiettement plus fin adapté aux semis."]]),
   },
 };
+
+
+// ── v105: Refrigerated Truck (冷凍冷藏車 — reeferTruck) ──
+{
+  const cat = CATEGORIES.find((c) => c.id === "transport");
+  if (cat && !cat.mechanisms.includes("reeferTruck")) cat.mechanisms.push("reeferTruck");
+}
+MECHS.reeferTruck = {
+  icon: "❄️",
+  color: "#0284c7",
+  name: L("Refrigerated Truck", "冷凍冷藏車", "Truk Pendingin (Reefer)", "冷凍冷蔵車", "Camion frigorifique"),
+  summary: L(
+    "A refrigerated truck keeps perishable food, seafood, and medicines at precise chilled or frozen temperatures throughout transit to prevent spoilage. Built on a heavy steel ladder-frame cab-chassis, its insulated cargo box uses thick polyurethane-foam sandwich panels framed by aluminum corner posts. A front-mounted refrigeration unit runs a closed vapor-compression loop: a belt-driven compressor pressurizes refrigerant gas, the nose condenser and axial fans reject heat outdoors, and a thermostatic expansion valve meters cold refrigerant into the ceiling evaporator coil. Inside, twin blowers push cold air down ceiling air chutes, around cargo pallets, forward through extruded aluminum T-rail floor channels, and up behind the front return bulkhead. At delivery stops, insulated rear swing doors with rubber gaskets open while a PVC strip curtain blocks warm air infiltration, and a digital thermostat tracks box temperature and periodic defrost cycles.",
+    "冷凍冷藏車能在長途運送途中，把生鮮、海鮮與醫藥等易腐貨物精準維持在冷藏或冷凍溫度，避免變質腐敗。它以鋼製梯形大樑車架與前傾式駕駛室為底盤，上方裝載以聚氨酯發泡三明治保溫板與鋁角柱打造的密閉車廂。車頭上方的前置冷凍機組運作封閉式蒸氣壓縮循環：皮帶驅動的壓縮機將冷媒壓成高壓熱氣，前置冷凝器與風扇向外散熱使其液化，再經儲液乾燥瓶與膨脹閥降壓節流，送入廂內車頂蒸發器吸熱降溫。雙鼓風機把冷氣沿車頂導風槽送到車尾，繞過棧板貨物後沿 T 型鋁地板溝槽回流至前壁回風隔板，形成均勻循環。卸貨開啟帶有膠條與鎖桿的後對開門時，PVC 條狀門簾會擋住外界熱氣滲入，數位溫控器則全程監控廂溫與定時除霜。",
+    "Truk pendingin menjaga makanan mudah rusak, hasil laut, dan obat-obatan tetap dingin atau beku selama perjalanan agar tidak membusuk. Dibangun di atas sasis tangga baja, boks kargonya memakai panel insulasi busa poliuretan tebal dengan tiang sudut aluminium. Unit pendingin depan menjalankan siklus kompresi uap: kompresor sabuk menekan gas refrigeran, kondensor dan kipas membuang panas keluar, lalu katup ekspansi menyemprotkan cairan dingin ke evaporator. Kipas meniup udara dingin lewat saluran atap, mengelilingi palet, kembali lewat lantai rel-T ke sekat depan. Saat pintu belakang dibuka, tirai PVC menahan udara panas luar sementara termostat memantau suhu dan pencairan es.",
+    "冷凍冷蔵車は、生鮮食品や魚介類、医薬品などの傷みやすい荷物を一定の低温に保ちながら輸送し、腐敗を防ぐ専用トラックです。強固な鋼製ラダーフレームとキャブの上に、ポリウレタン断熱サンドイッチパネルとアルミ角柱で構成された保冷庫を載せています。前部冷凍機では、ベルト駆動コンプレッサーが冷媒を圧縮し、コンデンサーとファンが外気へ放熱、膨張弁で減圧した低温冷媒が庫内エバポレーターで熱を奪います。冷気は天井ダクトから後方へ送られ、T字アルミ床の溝を通って前壁バルクヘッドへ循環します。荷役時に観音開き扉を開けてもPVCカーテンが暖気侵入を抑え、デジタルサーモスタットが庫内温度と除霜を管理します。",
+    "Un camion frigorifique maintient les denrées périssables et médicaments à une température précise durant le transport pour éviter toute détérioration. Monté sur un châssis-échelle en acier, son caisson isotherme utilise des panneaux sandwich en mousse polyuréthane encadrés de poteaux d'angle en aluminium. Le groupe frigorifique frontal assure le cycle à compression : le compresseur à courroie comprime le fluide frigorigène, le condenseur et ses ventilateurs évacuent la chaleur, puis le détendeur alimente l'évaporateur au plafond. L'air froid circule par les gaines supérieures, descend autour des palettes et revient par le plancher en rails en T derrière la cloison avant. À l'ouverture des portes arrière, le rideau à lanières PVC freine l'infiltration d'air chaud tandis que le thermostat contrôle la température et le dégivrage."
+  ),
+  facts: [
+    L("A typical frozen reefer box holds -18°C to -25°C using 80–100 mm polyurethane foam sandwich panels whose thermal conductivity is roughly 0.022 W/m·K.",
+      "典型冷凍車廂採用厚約 80～100 mm 的聚氨酯發泡三明治板，導熱係數低至約 0.022 W/m·K，能穩定維持 -18°C 至 -25°C。",
+      "Boks truk beku memakai panel busa poliuretan 80–100 mm berdaya hantar panas sangat rendah untuk menjaga suhu -18°C hingga -25°C.",
+      "一般的な冷凍車の庫体には厚さ80〜100mmの硬質ポリウレタン断熱パネルが使われ、-18℃〜-25℃を安定維持します。",
+      "Un caisson grand froid maintient -18 °C à -25 °C grâce à des panneaux en mousse polyuréthane de 80 à 100 mm très isolants."),
+    L("Extruded aluminum T-rail floors leave continuous 40–60 mm airflow channels beneath loaded pallets so cold air circulates under the cargo rather than stalling.",
+      "擠型鋁 T 型地板在棧板下方留出 40～60 mm 連續氣道，讓冷空氣能順利從貨底回流，不會在車尾積熱死角。",
+      "Lantai rel-T aluminium menyisakan saluran udara 40–60 mm di bawah palet agar udara dingin terus mengalir merata.",
+      "アルミ製T字レール床はパレット下に40〜60mmの通気路を確保し、荷物の下からも冷気を循環させます。",
+      "Le plancher en rails en T en aluminium ménage un passage d'air de 40 à 60 mm sous les palettes pour éviter les zones chaudes."),
+    L("Opening rear doors without a PVC strip curtain can dump over half the box's cold air in under two minutes, forcing heavy compressor and defrost loads.",
+      "卸貨開門若沒有 PVC 條狀門簾，不到兩分鐘就會流失超過一半的廂內冷氣，還會帶入濕氣讓蒸發器快速結霜。",
+      "Membuka pintu tanpa tirai PVC dapat membuang lebih dari separuh udara dingin dalam dua menit dan mempercepat pembentukan bunga es.",
+      "PVCカーテンなしで後扉を開けると2分以内に庫内冷気の半分以上が流出し、蒸発器の着霜も急増します。",
+      "Ouvrir les portes sans rideau PVC fait perdre plus de la moitié de l'air froid en deux minutes et accélère le givrage."),
+  ],
+  bi: {
+    analogy: [
+      "可以把冷凍冷藏車想像成一台會跑的巨型移動大冰箱：頭頂背著一台會把熱氣往外排的冷氣主機，肚子裡用三明治厚牆鎖住冷氣，地板還做成一條條風道讓冷風繞著貨物轉圈，開門時還有透明門簾當隱形冷氣盾牌。",
+      "Think of a refrigerated truck as a giant rolling freezer wearing an air-conditioner backpack on its forehead: thick foam walls trap the cold, grooved floor channels let icy air loop completely around the cargo, and a clear strip curtain shields the cold whenever the back doors open.",
+    ],
+    glossary: [
+      ["三明治保溫板", "Sandwich Panel", "外鋁皮、中層厚聚氨酯發泡、內玻璃纖維層壓成的低導熱車廂牆板", "Insulated wall made of outer aluminum, thick PU foam core, and inner liner"],
+      ["冷媒壓縮機", "Refrigeration Compressor", "將低壓冷媒氣體壓縮成高壓高溫氣體、推動整個冷凍循環的心臟", "Belt-driven pump pressurizing refrigerant vapor to drive the cooling loop"],
+      ["前置冷凝器", "Nose Condenser", "車頭上方的鰭片散熱盤管與風扇，把高壓冷媒的熱量排到車外空氣中", "Front finned coil and fans rejecting heat from hot refrigerant to outside air"],
+      ["熱力膨脹閥", "Expansion Valve (TXV)", "精準節流降壓的閥門，讓高壓液態冷媒瞬間膨脹成極低溫的霧狀冷媒", "Metering valve dropping liquid pressure so refrigerant turns freezing cold"],
+      ["蒸發器盤管", "Evaporator Coil", "裝在車廂內上方的吸熱盤管，冷媒在管內沸騰吸走貨物與車廂的熱量", "Interior finned coil where cold refrigerant boils and absorbs cargo heat"],
+      ["車頂導風槽", "Ceiling Air Chute", "沿車頂延伸的送風道，把冷氣均勻吹送到車廂最尾端避免前冷後熱", "Overhead duct delivering chilled supply air all the way to the rear cargo"],
+      ["T型導風地板", "T-Rail Floor", "擠型鋁製成的 T 字形溝槽地板，讓冷氣從棧板底下流回車頭蒸發器", "Extruded aluminum T-channel floor letting return air flow beneath pallets"],
+      ["回風隔板", "Return Bulkhead", "裝在車廂最前壁的立式導流隔板，引導底部回風向上吸回蒸發器", "Front upright partition channeling low return air back up to the evaporator"],
+      ["PVC保冷門簾", "PVC Strip Curtain", "掛在後門內的重疊透明軟簾，卸貨開門時大幅阻擋車外熱空氣滲入", "Overlapping clear vinyl strips blocking warm air infiltration at open doors"],
+      ["自動除霜", "Automatic Defrost", "定時短暫加熱蒸發器融化霜層並排出融水，維持出風量與製冷效率", "Periodic heating cycle melting frost off evaporator fins to restore airflow"],
+    ],
+  },
+  steps: [
+    {
+      title: L("Compress Refrigerant Gas", "壓縮冷媒成高壓熱氣", "Kompresi Gas Refrigeran", "冷媒ガスを圧縮昇圧", "Compression du fluide"),
+      text: L(
+        "The auxiliary drive spins the V-belt and reciprocating compressor, squeezing cool low-pressure refrigerant vapor into hot, high-pressure gas to kick off the cooling loop.",
+        "輔助引擎透過皮帶帶動冷媒壓縮機高速運轉，將低壓冷媒氣體壓縮成高溫高壓氣體，為整個冷凍循環提供循環動力。",
+        "Mesin bantu memutar sabuk-V dan kompresor untuk menekan uap refrigeran bertekanan rendah menjadi gas panas bertekanan tinggi.",
+        "補助エンジンがVベルトでコンプレッサーを回し、低圧冷媒ガスを高温・高圧ガスへ圧縮して冷凍サイクルを駆動します。",
+        "Le moteur auxiliaire entraîne le compresseur par courroie pour comprimer la vapeur basse pression en gaz chaud haute pression."
+      ),
+    },
+    {
+      title: L("Condenser Rejects Heat", "前置冷凝器散熱液化", "Kondensor Membuang Panas", "コンデンサーで放熱液化", "Rejet de chaleur au condenseur"),
+      text: L(
+        "Hot compressed gas enters the nose-mounted condenser coil while twin axial fans blast outside air across the fins, rejecting heat outdoors so the gas condenses into high-pressure liquid.",
+        "高壓熱氣流進車頭上方的冷凝器盤管，雙軸流風扇強力抽風把熱量排到車外空氣中，冷媒降溫並凝結成高壓液體。",
+        "Gas panas mengalir ke koil kondensor depan sementara kipas ganda meniup udara luar agar panas terbuang dan gas mengembun menjadi cair.",
+        "高温ガスが前部コンデンサーへ入り、2基のファンが外気で冷却することで熱を外へ逃がし、高圧の液体冷媒へ凝縮させます。",
+        "Le gaz chaud traverse le condenseur frontal ventilé par deux hélices, rejetant sa chaleur dehors pour se condenser en liquide haute pression."
+      ),
+    },
+    {
+      title: L("TXV Meters & Expands Liquid", "膨脹閥降壓節流霧化", "Katup Ekspansi Menurunkan Tekanan", "膨張弁で急減圧・低温化", "Détente par le détendeur TXV"),
+      text: L(
+        "High-pressure liquid passes through the receiver-drier into the thermostatic expansion valve, where a sharp pressure drop flashes it into a freezing low-pressure liquid-vapor mist.",
+        "高壓液態冷媒先經過儲液乾燥瓶濾除水分，再通過熱力膨脹閥的狹窄節流口瞬間降壓，化為極低溫的低壓霧狀冷媒。",
+        "Cairan bertekanan tinggi melewati pengering menuju katup ekspansi termostatik, lalu tekanannya turun drastis menjadi kabut dingin.",
+        "高圧液冷媒はレシーバードライヤーを経て温度式膨張弁を通り、急激な減圧で極低温の気液混合ミストへ変化します。",
+        "Le liquide haute pression passe par le déshydrateur puis le détendeur thermostatique, chutant brusquement en brouillard glacé basse pression."
+      ),
+    },
+    {
+      title: L("Evaporator Absorbs Box Heat", "廂內蒸發器吸熱降溫", "Evaporator Menyerap Panas Boks", "エバポレーターで庫内吸熱", "Évaporation et absorption thermique"),
+      text: L(
+        "The freezing mist boils inside the ceiling evaporator coil, pulling heat out of the cargo air to protect perishable goods while the thermostat monitors coil temperature and defrost timing.",
+        "低溫冷媒在車廂頂部蒸發器盤管內吸熱沸騰，不斷把貨物與廂內的熱氣抽走以保護易腐生鮮，溫控器同時監測盤管溫度與除霜時機。",
+        "Kabut dingin mendidih di dalam koil evaporator langit-langit, menyerap panas ruang kargo untuk melindungi barang mudah rusak sambil memantau defrost.",
+        "低温冷媒が庫内天井のエバポレーター内で蒸発して熱を奪い、生鮮品を守りつつサーモスタットが庫温と除霜を管理します。",
+        "Le mélange glacé bout dans l'évaporateur au plafond, absorbant la chaleur de la cargaison périssable tandis que le thermostat gère le dégivrage."
+      ),
+    },
+    {
+      title: L("Chute & T-Rail Airflow Loop", "導風槽與T型地板循環送風", "Sirkulasi Saluran Atap & Lantai Rel-T", "天井ダクトとT字床の冷気循環", "Circulation par gaines et rails en T"),
+      text: L(
+        "Twin evaporator blowers drive -18°C air down ceiling air chutes to the rear, down around the pallets, forward through the T-rail floor channels, and up behind the front bulkhead to stop spoilage.",
+        "雙鼓風機把 -18°C 冷風沿車頂導風槽吹到車尾，繞過棧板貨物下沉，再沿 T 型鋁地板溝槽流回前壁回風隔板向上循環，杜絕死角腐敗。",
+        "Kipas evaporator mendorong udara -18°C lewat saluran atap ke belakang, turun mengelilingi palet, kembali lewat lantai rel-T ke sekat depan.",
+        "2基のブロワーが-18℃の冷気を天井ダクトから後方へ送り、パレット周囲からT字床溝を通って前壁バルクヘッドへ循環させます。",
+        "Les soufflantes pulsent l'air à -18 °C par les gaines de plafond, autour des palettes, puis sous le plancher en rails en T vers la cloison avant."
+      ),
+    },
+    {
+      title: L("Rear Door Open & Strip Curtain", "開啟後門與門簾阻熱保冷", "Pintu Belakang & Tirai PVC Penahan Dingin", "後扉開放とPVCカーテン保冷", "Ouverture des portes et rideau PVC"),
+      text: L(
+        "At the loading dock, cam-lock bars unlatch the insulated rear swing doors while overlapping PVC strip curtains sway gently to block warm outside air infiltration and keep the cold chain stable.",
+        "到達卸貨碼頭旋開凸輪鎖桿打開保溫後對開門時，內側重疊的 PVC 透明門簾會像屏障一樣擋住車外熱氣滲入，穩穩守住冷鏈低溫。",
+        "Saat pintu belakang berinsulasi dibuka di dermaga, tirai PVC berlapis menahan masuknya udara panas luar agar suhu dingin tetap terjaga.",
+        "荷役時に後部の保冷観音開き扉を開けても、重なり合うPVCストリップカーテンが外気の暖気侵入を抑えて低温を守ります。",
+        "À quai, les portes isothermes s'ouvrent tandis que le rideau à lanières PVC freine l'infiltration d'air chaud pour préserver la chaîne du froid."
+      ),
+    },
+  ],
+  parts: {
+    truckCab: {
+      color: "#0284c7",
+      name: L("Forward-Control Truck Cab", "前傾式駕駛室", "Kabin Truk Kontrol Depan", "キャブオーバー運転室", "Cabine avancée"),
+      fn: L(
+        "Cab-over-engine steel operator cabin with panoramic windshield, mirrors, and dashboard positioned forward so more chassis length goes to the insulated cargo box.",
+        "配置在車頭最前方的鋼製前傾式駕駛室，設有全景前擋風玻璃與後視鏡，能把最多車長留給後方冷凍車廂，並方便從後視鏡監看溫控顯示器。",
+        "Kabin baja di atas mesin dengan kaca panorama dan spion, memaksimalkan panjang boks pendingin di belakang.",
+        "エンジン上に配置された鋼製キャブ。広い視界を確保しつつ荷室長を最大化し、ミラーから温度表示も確認できます。",
+        "Cabine avancée en acier offrant une excellente visibilité et maximisant la longueur utile du caisson frigorifique."
+      ),
+      facts: [
+        L("Forward-control cabs tilt forward hydraulically for full engine access without disturbing the nose-mounted refrigeration unit.",
+          "前傾式駕駛室可向前液壓掀起檢修引擎，且車頂上方預留間隙，不會撞到前置冷凍機組。",
+          "Kabin dapat dimiringkan ke depan untuk servis mesin tanpa mengganggu unit pendingin di atasnya.",
+          "キャブは前方へチルトでき、冷凍機ユニットに干渉せずエンジン整備が可能です。",
+          "La cabine bascule vers l'avant pour l'entretien moteur sans gêner le groupe frigorifique frontal."),
+      ],
+    },
+    ladderChassis: {
+      color: "#475569",
+      name: L("Ladder Frame, Axles & Dual Wheels", "梯形大樑車架與車軸輪組", "Sasis Tangga, Poros & Roda Ganda", "ラダーフレーム・車軸・ダブルタイヤ", "Châssis-échelle, essieux et roues jumelées"),
+      fn: L(
+        "Twin C-channel steel frame rails braced by crossmembers, leaf-spring front steer and dual-wheel rear drive axles, fuel tank, and subframe sills supporting the heavy cargo body.",
+        "由兩根 C 型鋼縱樑與多道橫樑鉚接而成的梯形大樑，搭配前轉向軸、後雙輪驅動軸、葉片彈簧與副車架，穩穩承載冷凍車廂與滿載冷鏈貨物。",
+        "Rel baja profil-C ganda dengan balok melintang, pegas daun, poros belakang roda ganda, dan tangki bahan bakar penopang boks.",
+        "2本のC形鋼メインフレームとクロスメンバー、前後リーフサス、後輪ダブルタイヤとサブフレームで重い保冷庫を支えます。",
+        "Deux longerons en U reliés par des traverses, essieux à lames, roues arrière jumelées et faux-châssis portant le caisson."
+      ),
+      facts: [
+        L("Dual rear tires spread heavy palletized cargo weight safely across four contact patches on the rear drive axle.",
+          "後驅動軸採用左右雙輪設計，將數噸重的冷凍貨物重量均勻分散到四條輪胎上，行駛更穩。",
+          "Ban belakang ganda membagi beban kargo berat ke empat bidang kontak agar truk tetap stabil.",
+          "後輪ダブルタイヤにより重量のある冷凍荷物を4本の接地面へ分散し、安定走行を支えます。",
+          "Les pneus arrière jumelés répartissent le poids des palettes sur quatre surfaces de contact."),
+      ],
+    },
+    insulatedBox: {
+      color: "#0ea5e9",
+      name: L("Sandwich-Panel Insulated Box", "三明治保溫冷凍車廂", "Boks Kargo Panel Insulasi", "断熱サンドイッチパネル保冷庫", "Caisson isotherme en panneaux sandwich"),
+      fn: L(
+        "Airtight cargo body built from outer aluminum skin, thick polyurethane-foam insulation core, and inner fiberglass liner joined by extruded aluminum corner posts.",
+        "以外層鋁板、中層高密度聚氨酯發泡保溫芯材、內層食品級玻璃纖維板壓合而成的三明治保溫車廂，四角以鋁擠型角柱強化氣密與結構強度。",
+        "Boks kedap udara dari kulit aluminium, inti busa poliuretan tebal, dan lapisan dalam serat kaca dengan tiang sudut aluminium.",
+        "アルミ外板・硬質ポリウレタン断熱芯・内装FRPを一体化したサンドイッチパネル構造の気密保冷庫です。",
+        "Caisson étanche en panneaux sandwich (aluminium, mousse polyuréthane épaisse, revêtement interne) assemblés sur poteaux d'angle."
+      ),
+      facts: [
+        L("Thermal breaks between outer and inner skins stop metal fasteners from conducting outside heat straight into the frozen box.",
+          "面板接縫採用斷熱橋設計，避免金屬螺絲把車外高溫直接導進低溫車廂內。",
+          "Pemutus termal mencegah baut logam menghantarkan panas luar masuk ke dalam boks.",
+          "断熱構造により外板から庫内へ金属を伝わる熱橋（ヒートブリッジ）を防ぎます。",
+          "Des rupteurs de pont thermique empêchent la chaleur extérieure de traverser les fixations métalliques."),
+      ],
+    },
+    compressorDrive: {
+      color: "#dc2626",
+      name: L("Belt-Driven Refrigeration Compressor", "皮帶驅動冷媒壓縮機", "Kompresor Pendingin Penggerak Sabuk", "ベルト駆動冷媒コンプレッサー", "Compresseur frigorifique à courroie"),
+      fn: L(
+        "Reciprocating V-twin compressor driven by an auxiliary diesel motor via a V-belt and pulleys, pumping low-pressure refrigerant vapor up to high condensing pressure.",
+        "由前置輔助柴油引擎透過皮帶與皮帶輪驅動的往復式 V 型冷媒壓縮機，把低壓冷媒氣體壓縮升壓成高溫高壓氣體送往冷凝器。",
+        "Kompresor piston V-twin yang digerakkan mesin bantu lewat sabuk-V untuk menaikkan tekanan gas refrigeran.",
+        "補助エンジンからVベルトで駆動される往復式コンプレッサー。低圧冷媒ガスを高圧高温ガスへ圧縮します。",
+        "Compresseur à pistons entraîné par courroie qui comprime la vapeur basse pression vers la haute pression de condensation."
+      ),
+      facts: [
+        L("Independent auxiliary engines let the reefer compressor keep cooling cargo even when the truck's main engine is shut off.",
+          "獨立的輔助引擎讓冷凍壓縮機在主車熄火停車待命時，依然能持續製冷保溫。",
+          "Mesin bantu terpisah memungkinkan pendingin tetap menyala saat mesin utama truk dimatikan.",
+          "独立サブエンジン式なら、トラック本体のエンジンを止めても冷凍運転を続けられます。",
+          "Un moteur auxiliaire indépendant maintient le froid même lorsque le moteur principal du camion est coupé."),
+      ],
+    },
+    condenserUnit: {
+      color: "#ea580c",
+      name: L("Front Condenser Coil & Fans", "前置冷凝器盤管與散熱風扇", "Koil Kondensor Depan & Kipas", "前部コンデンサー・冷却ファン", "Condenseur frontal et ventilateurs"),
+      fn: L(
+        "Nose-mounted copper-tube aluminum-fin heat exchanger with twin axial fans that reject heat from compressed hot refrigerant gas into ambient outside air.",
+        "裝在車廂正前方上端的銅管鋁鰭片散熱盤管與雙軸流風扇，利用車外氣流把高壓熱冷媒的熱量迅速排散，使其冷卻凝結為液體。",
+        "Penukar panas pipa tembaga bersirip aluminium di bagian depan dengan kipas ganda untuk membuang panas ke udara luar.",
+        "前部ユニットの銅管アルミフィン熱交換器と2基のファン。高温冷媒の熱を外気へ放出して液化させます。",
+        "Échangeur à tubes cuivre et ailettes aluminium avec double ventilateur évacuant la chaleur du fluide vers l'air extérieur."
+      ),
+      facts: [
+        L("Mounting the condenser high above the cab roof keeps it in clean, unobstructed airflow away from road dust and exhaust heat.",
+          "將冷凝器高掛在駕駛室車頂上方，可獲得最乾淨無阻的迎面氣流，遠離路面粉塵與排氣餘熱。",
+          "Posisi tinggi di atas kabin membuat kondensor mendapat aliran udara bersih jauh dari debu jalan.",
+          "キャブ上の高い位置に置くことで、路面ほこりや排熱を避け清浄な外気で効率よく放熱できます。",
+          "Placé au-dessus de la cabine, le condenseur profite d'un air propre loin de la poussière et de l'échappement."),
+      ],
+    },
+    expansionLines: {
+      color: "#d97706",
+      name: L("Receiver-Drier, TXV & Refrigerant Lines", "儲液瓶、膨脹閥與冷媒管路", "Pengering, Katup TXV & Pipa Refrigeran", "レシーバー・膨張弁・冷媒配管", "Déshydrateur, détendeur TXV et conduites"),
+      fn: L(
+        "Closed high- and low-pressure plumbing with a receiver-drier filter and thermostatic expansion valve (TXV) that meters and drops liquid pressure into the evaporator.",
+        "串聯壓縮機、冷凝器與蒸發器的高壓與低壓冷媒管路，包含過濾水分的儲液乾燥瓶與精準節流降壓的熱力膨脹閥（TXV）。",
+        "Pipa bertekanan tinggi-rendah dengan tangki pengering dan katup ekspansi termostatik (TXV) yang menurunkan tekanan cairan.",
+        "水分を除くレシーバードライヤーと温度式膨張弁（TXV）、高圧・低圧冷媒配管で冷媒流量と圧力を精密制御します。",
+        "Tuyauteries haute/basse pression, bouteille déshydratante et détendeur thermostatique dosant la détente vers l'évaporateur."
+      ),
+      facts: [
+        L("A TXV sensing bulb clamped to the evaporator outlet automatically throttles refrigerant flow to keep superheat safe for the compressor.",
+          "膨脹閥的感溫包緊貼蒸發器出口，會自動微調開度，防止未蒸發的液態冷媒流回壓縮機造成液擊損壞。",
+          "Sensor TXV di keluaran evaporator mengatur aliran refrigeran otomatis agar cairan tidak merusak kompresor.",
+          "膨張弁の感温筒が蒸発器出口温度を検知し、液バックによるコンプレッサー損傷を防ぎます。",
+          "Le bulbe du détendeur mesure la sortie de l'évaporateur pour éviter tout retour de liquide au compresseur."),
+      ],
+    },
+    evaporatorBlower: {
+      color: "#06b6d4",
+      name: L("Evaporator Coil & Twin Blowers", "廂內蒸發器盤管與鼓風機", "Koil Evaporator & Kipas Ganda", "庫内エバポレーター・送風機", "Évaporateur et doubles soufflantes"),
+      fn: L(
+        "Ceiling-mounted interior cooling coil with condensate drain pan, defrost heaters, and twin blowers that absorb cargo heat and propel chilled air rearward.",
+        "懸掛在車廂前段頂部的鰭片蒸發器盤管、接水盤、除霜電熱管與雙鼓風機，讓低溫冷媒吸收廂內熱量並將冷風強力吹向車尾。",
+        "Koil pendingin langit-langit dengan penampung air, pemanas defrost, dan dua kipas yang meniup udara dingin ke belakang.",
+        "庫内前部天井に設置された冷却コイル・ドレンパン・除霜ヒーター・2基のブロワーで庫内熱を吸収し冷気を送ります。",
+        "Batterie froide au plafond avec bac à condensats, résistances de dégivrage et deux soufflantes pulsant l'air froid."
+      ),
+      facts: [
+        L("During periodic defrost cycles, electric or hot-gas heat melts ice off the fins while the drain pan routes meltwater safely outside.",
+          "定時除霜時會短暫加熱融化鰭片上的結霜，融水由下方接水盤與排水管直接排到車外。",
+          "Saat siklus defrost, es pada sirip dicairkan lalu airnya dialirkan keluar lewat selang pembuangan.",
+          "定期的なデフロスト（除霜）運転でフィンの霜を溶かし、ドレン管から車外へ排水します。",
+          "Lors du dégivrage périodique, le givre fond et l'eau s'évacue hors du caisson par le bac à condensats."),
+      ],
+    },
+    airChutes: {
+      color: "#38bdf8",
+      name: L("Ceiling Air Chutes & Return Bulkhead", "車頂導風槽與回風隔板", "Saluran Udara Atap & Sekat Depan", "天井冷気ダクト・前壁バルクヘッド", "Gaines de plafond et cloison de reprise"),
+      fn: L(
+        "Overhead air delivery ducts carrying cold air to the rear of the box, paired with a ribbed front return bulkhead that pulls floor-level air back up to the evaporator.",
+        "沿車頂延伸的送風導風槽負責把冷氣均勻送到車廂後端，搭配前壁有導流肋的回風隔板，將底層空氣順暢吸回蒸發器再冷卻。",
+        "Saluran atap mengalirkan udara dingin sampai belakang, berpasangan dengan sekat depan beralur untuk menarik udara balik.",
+        "天井ダクトが冷気を庫内奥まで届け、前壁の凹凸バルクヘッドが床からの戻り空気をエバポレーターへ導きます。",
+        "Gaines supérieures distribuant l'air jusqu'à l'arrière, couplées à une cloison avant cannelée qui aspire l'air de retour."
+      ),
+      facts: [
+        L("Without a front return bulkhead, tightly stacked pallets would choke return airflow and leave rear cargo several degrees too warm.",
+          "若缺少前壁回風隔板，緊貼前牆堆放的貨物會堵住回風口，導致車廂後半段溫度偏高。",
+          "Tanpa sekat depan, palet yang menempel dinding dapat menyumbat aliran balik sehingga muatan belakang menghangat.",
+          "前壁バルクヘッドがないと荷物が吸気口を塞ぎ、庫内後方の温度が上がってしまいます。",
+          "Sans cloison de reprise, des palettes collées au mur avant bloqueraient le retour d'air et réchaufferaient l'arrière."),
+      ],
+    },
+    tRailFloor: {
+      color: "#64748b",
+      name: L("Extruded Aluminum T-Rail Floor", "鋁擠型 T 型導風地板", "Lantai Rel-T Aluminium Ekstrusi", "アルミ押出T字レール床", "Plancher en rails en T aluminium"),
+      fn: L(
+        "Heavy-duty extruded aluminum T-channel decking that supports forklifts and pallets while providing continuous underneath channels for cold return airflow.",
+        "高強度鋁擠型 T 字斷面地板，既能承受堆高機與重型棧板輾壓，又在貨底形成一條條直通車頭的冷氣回風通道與排水溝。",
+        "Dek aluminium profil-T kuat yang menahan forklift dan palet sekaligus menjadi saluran aliran balik udara dingin di bawah muatan.",
+        "フォークリフト荷重に耐える押出アルミのT字断面床。パレット下に連続した冷気還流路と排水溝を作ります。",
+        "Plancher robuste en profilés aluminium en T supportant les chariots tout en ménageant des canaux de retour d'air sous les palettes."
+      ),
+      facts: [
+        L("Aluminum T-rails also make washdowns quick and sanitary because meltwater and wash water drain cleanly along the grooves.",
+          "鋁製 T 型溝槽不易生鏽，清洗車廂或除霜排水時水分也能順著溝槽快速排乾，符合食品衛生標準。",
+          "Rel-T aluminium tahan karat dan memudahkan pencucian karena air cepat mengalir keluar lewat alurnya.",
+          "アルミT字床は錆びにくく、洗浄水も溝に沿って素早く排水できるため食品衛生に優れます。",
+          "Les rails en T en aluminium résistent à la corrosion et facilitent le lavage sanitaire grâce à leur drainage intégré."),
+      ],
+    },
+    rearDoors: {
+      color: "#94a3b8",
+      name: L("Rear Swing Doors, Hinges & Lock Bars", "後對開保溫門、絞鏈與鎖桿", "Pintu Belakang, Engsel & Batang Kunci", "後部保冷観音扉・ヒンジ・ロックバー", "Portes battantes, charnières et crémones"),
+      fn: L(
+        "Twin thick insulated swing doors mounted on heavy strap hinges, pulled tight against perimeter EPDM rubber gaskets by stainless steel cam-lock bars.",
+        "兩扇厚實的保溫後對開門，以多組重型絞鏈固定在後角柱上，關門時由不鏽鋼凸輪鎖桿強力壓緊周邊橡膠氣密膠條，徹底鎖住冷氣。",
+        "Dua pintu berinsulasi tebal berengsel berat yang ditekan rapat ke karet gasket oleh batang kunci cam baja tahan karat.",
+        "重厚なヒンジで支えられた断熱観音扉。ステンレス製カムロックバーで周囲のゴムガスケットへ強固に圧着密閉します。",
+        "Doubles portes battantes isothermes sur charnières renforcées, plaquées contre leurs joints EPDM par des crémones en inox."
+      ),
+      facts: [
+        L("Multi-lip rubber gaskets compress around all four edges of each door so highway wind pressure cannot force warm air inside.",
+          "多道唇緣橡膠氣密條緊密包覆門框四邊，即使高速行駛迎風也不會讓外界熱氣滲進車廂。",
+          "Gasket karet berlapis menutup rapat keempat sisi pintu agar angin berkecepatan tinggi tidak menembus masuk.",
+          "多段リップ構造のゴムパッキンが全周を密閉し、高速走行時の風圧による暖気侵入を防ぎます。",
+          "Des joints multi-lèvres compriment tout le pourtour des portes pour empêcher toute entrée d'air sur autoroute."),
+      ],
+    },
+    stripCurtain: {
+      color: "#7dd3fc",
+      name: L("PVC Thermal Strip Curtain", "PVC 條狀保冷門簾", "Tirai Strip PVC Termal", "PVC防冷ストリップカーテン", "Rideau thermique à lanières PVC"),
+      fn: L(
+        "Overlapping clear low-temperature PVC vinyl strips hung across the rear doorway to form a flexible thermal barrier that cuts warm-air infiltration during loading.",
+        "懸掛在後門框內側的重疊透明耐低溫 PVC 軟簾，搬運人員進出時會自動撥開並立即閉合，大幅減少開門卸貨時的冷氣流失與熱空氣滲入。",
+        "Strip vinil PVC bening tahan dingin yang saling tumpang tindih di pintu belakang untuk menahan udara panas saat bongkar muat.",
+        "後扉内側に吊るされた耐寒透明PVCの重なりカーテン。荷役で扉を開けた際の冷気流出と暖気侵入を大幅に減らします。",
+        "Lanières souples en PVC grand froid qui se chevauchent à l'entrée arrière pour freiner l'infiltration d'air chaud lors du déchargement."
+      ),
+      facts: [
+        L("Polar-grade PVC stays supple even at -25°C instead of turning stiff and brittle like ordinary plastic sheets.",
+          "冷凍專用耐寒級 PVC 在 -25°C 低溫下依然柔軟好撥開，不會像一般塑膠布一樣變硬脆裂。",
+          "PVC khusus kelas polar tetap lentur hingga -25°C sehingga tidak kaku atau retak di ruang beku.",
+          "耐寒グレードのPVCは-25℃でも硬化しにくく、しなやかさを保って隙間を塞ぎます。",
+          "Le PVC qualité grand froid reste souple jusqu'à -25 °C sans devenir cassant."),
+      ],
+    },
+    thermostatUnit: {
+      color: "#7c3aed",
+      name: L("Digital Thermostat & Temp Display", "數位溫控器與溫度顯示幕", "Termostat Digital & Layar Suhu", "デジタルサーモスタット・温度表示器", "Thermostat numérique et afficheur"),
+      fn: L(
+        "Roadside weatherproof microprocessor controller with a bright LED temperature display visible in the driver's mirror, regulating setpoint, compressor speed, and defrost.",
+        "安裝在車廂左前外側的防水數位溫控主機，設有駕駛從後視鏡即可直視的高亮度 LED 廂溫顯示幕，自動調控目標溫度、壓縮機轉速與定時除霜。",
+        "Kontroler mikroprosesor tahan cuaca dengan layar LED suhu yang terlihat dari spion pengemudi untuk mengatur suhu dan defrost.",
+        "運転席ミラーから視認できる防水デジタル制御盤。設定温度・コンプレッサー運転・除霜サイクルを自動管理します。",
+        "Régulateur étanche avec afficheur LED visible dans le rétroviseur, pilotant la consigne, le compresseur et le dégivrage."
+      ),
+      facts: [
+        L("Modern cold-chain controllers continuously log box temperature so shippers can prove perishable goods never broke cold-chain limits.",
+          "現代冷鏈溫控器會全程記錄溫度曲線，交貨時可提供完整紀錄證明生鮮或藥品未曾失溫。",
+          "Kontroler modern merekam suhu secara berkala sebagai bukti rantai dingin tidak pernah terputus.",
+          "最新の温調コントローラーは温度履歴を連続記録し、コールドチェーン品質を証明できます。",
+          "Les régulateurs modernes enregistrent en continu la température pour certifier le respect de la chaîne du froid."),
+      ],
+    },
+  },
+};

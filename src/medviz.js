@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -11815,3 +11815,227 @@ function paintFarmTractor(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintFarmTractor.cols = [0.34, 0.37, 0.29];
 export const makeFarmTractorHud = () => makeHud("farmTractor", "ftrac-hud", "🚜", "Hide / show diagram", paintFarmTractor);
+
+
+// ── v105: Refrigerated Truck (冷凍冷藏車 — reeferTruck) ──
+export const REEFER_T = 36;
+export const REEFER_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const REEFER_TXT = {
+  "zh-TW": { t0: "冷凍循環與廂內氣流", t1: "廂溫·高壓·低壓·風量" },
+  en: { t0: "Cycle & Box Airflow", t1: "Box Temp, Pressure & Flow" },
+  id: { t0: "Siklus & Aliran Udara", t1: "Suhu, Tekanan & Aliran" },
+  ja: { t0: "冷凍サイクル・庫内気流", t1: "庫内温度・圧力・風量" },
+  fr: { t0: "Cycle & Flux d'air", t1: "Temp., Pression & Débit" },
+};
+const REEFER_STAGE = {
+  "zh-TW": ["壓縮冷媒升壓", "冷凝器散熱液化", "膨脹閥降壓節流", "蒸發器吸熱降溫", "導風槽與地板循環", "開門門簾保冷"],
+  en: ["COMPRESS GAS", "CONDENSE HEAT", "TXV EXPAND", "EVAPORATE", "AIRFLOW LOOP", "DOOR CURTAIN"],
+  id: ["KOMPRESI GAS", "KONDENSASI", "EKSPANSI TXV", "EVAPORASI", "SIRKULASI", "TIRAI PINTU"],
+  ja: ["冷媒圧縮", "凝縮放熱", "膨張弁減圧", "蒸発吸熱", "庫内循環", "カーテン保冷"],
+  fr: ["COMPRESSION", "CONDENSATION", "DÉTENTE TXV", "ÉVAPORATION", "CIRCULATION", "RIDEAU FROID"],
+};
+
+export function reeferState(t) {
+  const tc = ((t % REEFER_T) + REEFER_T) % REEFER_T;
+  const sm = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  let compRpm = 1450, condFan = 0.65, evapFan = 0.70;
+  let highBar = 14.5, lowBar = 1.6, boxTemp = -18.0, txvOpen = 0.55;
+  let doorOpen = 0, curtainSway = 0, airflow = 0.72, heatReject = 0.55;
+
+  if (ph === 0) {
+    const r = sm(u / 0.7);
+    compRpm = 900 + 1300 * r;
+    highBar = 10.5 + 6.5 * r;
+    lowBar = 2.1 - 0.5 * r;
+    boxTemp = -15.2 - 0.6 * r;
+    condFan = 0.45 + 0.35 * r;
+    evapFan = 0.55;
+    txvOpen = 0.45;
+    airflow = 0.50;
+    heatReject = 0.40 + 0.25 * r;
+  } else if (ph === 1) {
+    const r = sm(u / 0.6);
+    compRpm = 2200;
+    highBar = 17.0 - 0.8 * r;
+    lowBar = 1.6;
+    boxTemp = -15.8 - 0.6 * r;
+    condFan = 0.80 + 0.20 * r;
+    evapFan = 0.65;
+    txvOpen = 0.55;
+    airflow = 0.60;
+    heatReject = 0.75 + 0.25 * Math.sin(u * Math.PI);
+  } else if (ph === 2) {
+    const r = sm(u / 0.65);
+    compRpm = 2100;
+    highBar = 16.2;
+    lowBar = 1.6 - 0.45 * r;
+    boxTemp = -16.4 - 0.7 * r;
+    condFan = 0.88;
+    evapFan = 0.78;
+    txvOpen = 0.50 + 0.38 * r;
+    airflow = 0.72;
+    heatReject = 0.78;
+  } else if (ph === 3) {
+    const r = sm(u / 0.75);
+    compRpm = 2050;
+    highBar = 15.8;
+    lowBar = 1.15;
+    boxTemp = -17.1 - 0.9 * r;
+    condFan = 0.85;
+    evapFan = 0.92;
+    txvOpen = 0.82;
+    airflow = 0.88;
+    heatReject = 0.72;
+  } else if (ph === 4) {
+    compRpm = 1850;
+    highBar = 14.8;
+    lowBar = 1.25;
+    boxTemp = -18.0 - 0.2 * Math.sin(u * Math.PI);
+    condFan = 0.75;
+    evapFan = 1.0;
+    txvOpen = 0.68;
+    airflow = 1.0;
+    heatReject = 0.62;
+  } else {
+    const op = sm(u / 0.35) * (1 - sm((u - 0.74) / 0.24));
+    doorOpen = op;
+    curtainSway = op * Math.sin(tc * 5.2);
+    compRpm = 2250;
+    highBar = 16.4;
+    lowBar = 1.45 + 0.25 * op;
+    boxTemp = -18.0 + 2.1 * op;
+    condFan = 0.95;
+    evapFan = 0.95;
+    txvOpen = 0.88;
+    airflow = 0.92;
+    heatReject = 0.85;
+  }
+  return {
+    tc, ph, u, compRpm, condFan, evapFan, highBar, lowBar, boxTemp,
+    txvOpen, doorOpen, curtainSway, airflow, heatReject,
+  };
+}
+
+function paintReeferTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = REEFER_TXT[lg] || REEFER_TXT.en, S = reeferState(tc), st = S.ph;
+  g.save();
+  g.textBaseline = "alphabetic";
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st >= 1, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+
+  // Col 0: Side cutaway schematic of reefer truck, refrigeration loop & cold airflow
+  {
+    const [a0, b0] = cols[0], x0 = a0 + 6, w = b0 - a0 - 12, yTop = small ? 20 : 24, yBot = H - 8;
+    const gY = yBot - 8;
+    const sc = Math.min(small ? 0.84 : 1.32, (w - 6) / 106, (gY - yTop - 22) / 48);
+    const bx = x0 + (w - 104 * sc) / 2, by = gY - 2;
+
+    // Road line
+    g.strokeStyle = C.mute; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(x0 + 2, gY); g.lineTo(x0 + w - 2, gY); g.stroke();
+
+    // Cab & chassis
+    g.fillStyle = "#e2e8f0"; g.strokeStyle = "#475569"; g.lineWidth = 1.1;
+    g.fillRect(bx + 2 * sc, by - 25 * sc, 21 * sc, 18 * sc);
+    g.strokeRect(bx + 2 * sc, by - 25 * sc, 21 * sc, 18 * sc);
+    g.fillStyle = "#38bdf8"; g.fillRect(bx + 3.5 * sc, by - 23 * sc, 9 * sc, 8 * sc);
+    g.fillStyle = "#334155"; g.fillRect(bx + 4 * sc, by - 8 * sc, 94 * sc, 3.5 * sc);
+
+    // Nose-mount reefer unit
+    g.fillStyle = st <= 1 ? "#fef2f2" : "#f1f5f9";
+    g.strokeStyle = st <= 1 ? "#dc2626" : "#64748b"; g.lineWidth = 1.2;
+    g.fillRect(bx + 15 * sc, by - 42 * sc, 11 * sc, 16 * sc);
+    g.strokeRect(bx + 15 * sc, by - 42 * sc, 11 * sc, 16 * sc);
+    // Condenser heat arrows in steps 1-2
+    if (st === 1 || st === 0) {
+      g.strokeStyle = "#ef4444"; g.lineWidth = 1.3;
+      const off = ((tc * 10) % 6) * sc * 0.4;
+      for (let k = 0; k < 2; k++) {
+        const ax = bx + 11 * sc - off, ay = by - (38 - k * 5) * sc;
+        g.beginPath(); g.moveTo(ax + 4 * sc, ay); g.lineTo(ax, ay); g.stroke();
+      }
+    }
+
+    // Insulated box body (cutaway)
+    g.fillStyle = "rgba(186,230,253,0.22)";
+    g.strokeStyle = "#0284c7"; g.lineWidth = 1.6;
+    g.fillRect(bx + 26 * sc, by - 43 * sc, 72 * sc, 35 * sc);
+    g.strokeRect(bx + 26 * sc, by - 43 * sc, 72 * sc, 35 * sc);
+
+    // Evaporator inside front-top
+    g.fillStyle = st === 3 ? "#06b6d4" : "#0284c7";
+    g.fillRect(bx + 28 * sc, by - 40.5 * sc, 13 * sc, 7 * sc);
+
+    // Ceiling air chute & T-rail floor
+    g.fillStyle = "#38bdf8"; g.fillRect(bx + 41 * sc, by - 40.5 * sc, 52 * sc, 2.5 * sc);
+    g.fillStyle = "#64748b"; g.fillRect(bx + 28 * sc, by - 10.5 * sc, 68 * sc, 2.2 * sc);
+
+    // Cargo pallets
+    g.fillStyle = "#d97706";
+    for (let i = 0; i < 3; i++) g.fillRect(bx + (36 + i * 19) * sc, by - 27 * sc, 14 * sc, 15.5 * sc);
+
+    // Animated cold airflow loop arrows
+    g.strokeStyle = "#0ea5e9"; g.lineWidth = 1.4;
+    const phase = (tc * 18) % 18;
+    for (let i = 0; i < 3; i++) {
+      const lx = bx + 42 * sc + ((i * 18 + phase) % 50) * sc;
+      g.beginPath(); g.moveTo(lx, by - 36 * sc); g.lineTo(lx + 5 * sc, by - 36 * sc); g.stroke();
+      const rx = bx + 92 * sc - ((i * 18 + phase) % 58) * sc;
+      g.beginPath(); g.moveTo(rx, by - 12 * sc); g.lineTo(rx - 5 * sc, by - 12 * sc); g.stroke();
+    }
+
+    // Rear door & PVC strip curtain
+    if (S.doorOpen > 0.05) {
+      g.strokeStyle = "#06b6d4"; g.lineWidth = 1.6;
+      const sw = S.curtainSway * 3 * sc;
+      g.beginPath(); g.moveTo(bx + 97 * sc, by - 40 * sc); g.lineTo(bx + 97 * sc + sw, by - 11 * sc); g.stroke();
+      g.strokeStyle = "#f97316"; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(bx + 98 * sc, by - 42 * sc); g.lineTo(bx + 98 * sc + 6 * sc * S.doorOpen, by - 10 * sc); g.stroke();
+    }
+
+    // Wheels
+    for (const wx of [14, 78, 88]) {
+      g.fillStyle = "#18181b"; g.beginPath(); g.arc(bx + wx * sc, by - 4.5 * sc, 4.8 * sc, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#cbd5e1"; g.beginPath(); g.arc(bx + wx * sc, by - 4.5 * sc, 2.1 * sc, 0, Math.PI * 2); g.fill();
+    }
+
+    fit("Box " + S.boxTemp.toFixed(1) + "°C", x0 + 2, yTop + 10, (w - 8) * 0.50, fs2, true, "left", C.dark ? "#7dd3fc" : "#0284c7");
+    fit(S.doorOpen > 0.1 ? "CURTAIN" : "SEALED", x0 + w - 2, yTop + 10, (w - 8) * 0.46, fs2, true, "right", S.doorOpen > 0.1 ? "#ea580c" : (C.dark ? "#86efac" : "#15803d"));
+  }
+
+  // Col 1: Box temp, High/Low refrigerant pressure, TXV & Airflow bars
+  {
+    const [a1, b1] = cols[1], x0 = a1 + 5, w = b1 - a1 - 10, yTop = small ? 20 : 24;
+    const rowH = Math.max(12, Math.min(24, (H - yTop - 25) / 5));
+    g.font = "600 " + fs2 + "px system-ui,sans-serif";
+    const labelW = Math.max(...["Temp", "Hi-P", "Lo-P", "TXV", "Flow"].map((t) => g.measureText(t).width));
+    const valueW = Math.max(...["-18.0°C", "17.0b", "100%"].map((t) => g.measureText(t).width));
+    const bar = (row, lbl, frac, col, valTxt) => {
+      const y = yTop + 4 + row * rowH;
+      g.font = "600 " + fs2 + "px system-ui,sans-serif";
+      g.fillStyle = C.ink; g.textAlign = "left";
+      g.fillText(lbl, x0, y + 7);
+      const bx = x0 + labelW + 3, right = x0 + w - valueW - 3, bw = Math.max(2, right - bx);
+      const bh = small ? 6.5 : 8;
+      g.fillStyle = C.dark ? "rgba(148,163,184,0.3)" : "#e2e8f0"; g.fillRect(bx, y, bw, bh);
+      g.fillStyle = col; g.fillRect(bx, y, Math.max(0, Math.min(1, frac)) * bw, bh);
+      g.fillStyle = C.dark ? C.ink : col; g.textAlign = "right"; g.fillText(valTxt, x0 + w, y + 7);
+    };
+    const coldFrac = Math.max(0, Math.min(1, (-S.boxTemp) / 22));
+    bar(0, "Temp", coldFrac, "#0284c7", S.boxTemp.toFixed(1) + "°C");
+    bar(1, "Hi-P", S.highBar / 20, "#dc2626", S.highBar.toFixed(1) + "b");
+    bar(2, "Lo-P", S.lowBar / 4, "#06b6d4", S.lowBar.toFixed(1) + "b");
+    bar(3, "TXV", S.txvOpen, "#d97706", Math.round(S.txvOpen * 100) + "%");
+    bar(4, "Flow", S.airflow, "#16a34a", Math.round(S.airflow * 100) + "%");
+    fit("RPM " + Math.round(S.compRpm), x0, H - 8, w * 0.50, fs2, true, "left", C.mute);
+    fit(S.doorOpen > 0.1 ? "DOOR OPEN" : "DOOR SHUT", x0 + w, H - 8, w * 0.48, fs2, true, "right", S.doorOpen > 0.1 ? "#ea580c" : "#0284c7");
+  }
+  stagePanel26(g, cols, H, small, st, ["#dc2626", "#ea580c", "#d97706", "#06b6d4", "#0284c7", "#7c3aed"][st], (REEFER_STAGE[lg] || REEFER_STAGE.en)[st], fs2, fit);
+  g.restore();
+}
+paintReeferTruck.cols = [0.35, 0.36, 0.29];
+export const makeReeferTruckHud = () => makeHud("reeferTruck", "reefer-hud", "❄️", "Hide / show diagram", paintReeferTruck);

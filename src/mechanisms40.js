@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -9762,6 +9762,628 @@ export function buildFarmTractor() {
       follow(tillG, tillerD);
       follow(tinesG, tillerD);
       follow(shieldG, tillerD);
+
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ── v105: Refrigerated Truck (冷凍冷藏車 — reeferTruck) ──
+export function buildReeferTruck() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.122;
+  const RG = new THREE.Group();
+  RG.scale.setScalar(SC);
+  root.add(RG);
+
+  const M = {
+    white:    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.12 }),
+    silver:   new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.30, metalness: 0.65 }),
+    alu:      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.34, metalness: 0.72 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.68 }),
+    dark:     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.56, metalness: 0.42 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.14, metalness: 0.92 }),
+    rubber:   new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.88, metalness: 0.05 }),
+    blueCab:  new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.28, metalness: 0.22 }),
+    iceBlue:  new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.24, metalness: 0.18 }),
+    cyanGlow: new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.22, metalness: 0.20, emissive: 0x0891b2, emissiveIntensity: 0.35 }),
+    hotRed:   new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.30, metalness: 0.30, emissive: 0x991b1b, emissiveIntensity: 0.25 }),
+    amber:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.28, metalness: 0.35, emissive: 0xb45309, emissiveIntensity: 0.15 }),
+    copper:   new THREE.MeshStandardMaterial({ color: 0xc26d38, roughness: 0.28, metalness: 0.82 }),
+    foam:     new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.84, metalness: 0.02 }),
+    wood:     new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.82, metalness: 0.04 }),
+    crate:    new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.45, metalness: 0.08 }),
+    crate2:   new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.48, metalness: 0.08 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.42 }),
+    pvc:      new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.16, metalness: 0.06, transparent: true, opacity: 0.48, side: THREE.DoubleSide }),
+    boxShell: new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.18, metalness: 0.08, transparent: true, opacity: 0.16, depthWrite: false }),
+    podShell: new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.22, metalness: 0.15, transparent: true, opacity: 0.22, depthWrite: false }),
+    headlamp: new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 0.9, roughness: 0.15 }),
+    taillamp: new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.65, roughness: 0.2 }),
+    pick:     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+  M.boxShell.userData.housing = true; M.boxShell.userData.hk = 0.5; K.housing.push(M.boxShell);
+  M.podShell.userData.housing = true; M.podShell.userData.hk = 0.6; K.housing.push(M.podShell);
+
+  const B = (g, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  const C = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, s), m); o.position.set(x, y, z); g.add(o); return o; };
+  const CX = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = C(g, rt, rb, h, m, x, y, z, s); o.rotation.z = Math.PI / 2; return o; };
+  const CZ = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = C(g, rt, rb, h, m, x, y, z, s); o.rotation.x = Math.PI / 2; return o; };
+
+  const mkPart = (id) => {
+    const outer = new THREE.Group();
+    RG.add(outer);
+    const inner = new THREE.Group();
+    outer.add(inner);
+    K.parts[id] = { obj: outer, meshes: [] };
+    return inner;
+  };
+
+  // Fixed asphalt road pad under tires
+  const envG = new THREE.Group(); RG.add(envG);
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.90, metalness: 0.04 });
+  const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.70, metalness: 0.02 });
+  B(envG, 9.2, 0.14, 3.6, roadMat, -0.1, -0.07, 0);
+  for (let i = -3; i <= 3; i += 2) B(envG, 0.85, 0.015, 0.10, stripeMat, i * 1.1, 0.008, 1.38);
+
+  // Helper for realistic truck wheel
+  const mkWheel = (g, x, y, z, dual = false) => {
+    const wg = new THREE.Group(); wg.position.set(x, y, z); g.add(wg);
+    const offsets = dual ? [-0.15, 0.15] : [0];
+    for (const dz of offsets) {
+      CZ(wg, 0.44, 0.44, 0.24, M.rubber, 0, 0, dz, 22);
+      CZ(wg, 0.25, 0.25, 0.255, M.silver, 0, 0, dz, 16);
+      CZ(wg, 0.12, 0.12, 0.27, M.dark, 0, 0, dz, 12);
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI) / 3;
+        CZ(wg, 0.022, 0.022, 0.265, M.chrome, Math.cos(a) * 0.17, Math.sin(a) * 0.17, dz, 6);
+      }
+    }
+    return wg;
+  };
+
+  // ── 1. LADDER CHASSIS, AXLES & DUAL WHEELS (ladderChassis) ──
+  const chasG = mkPart("ladderChassis");
+  // Twin C-channel steel ladder frame rails
+  for (const rz of [-0.46, 0.46]) {
+    B(chasG, 6.75, 0.18, 0.08, M.dark, -0.12, 0.72, rz);
+    B(chasG, 6.75, 0.03, 0.12, M.steel, -0.12, 0.80, rz);
+    B(chasG, 6.75, 0.03, 0.12, M.steel, -0.12, 0.64, rz);
+  }
+  // Welded steel crossmembers
+  for (const cx of [-3.42, -2.15, -0.85, 0.55, 1.75, 3.12]) {
+    B(chasG, 0.12, 0.14, 0.92, M.steel, cx, 0.72, 0);
+  }
+  // Subframe longitudinal mounting sills + outrigger brackets supporting cargo box
+  for (const rz of [-0.48, 0.48]) B(chasG, 4.66, 0.09, 0.09, M.steel, 0.88, 0.86, rz);
+  for (const ox of [-1.25, -0.10, 1.05, 2.20, 3.05]) {
+    B(chasG, 0.10, 0.07, 2.12, M.steel, ox, 0.86, 0);
+  }
+  // Front steer axle & leaf springs
+  CZ(chasG, 0.07, 0.07, 1.82, M.dark, -2.35, 0.44, 0, 12);
+  for (const sz of [-0.46, 0.46]) {
+    B(chasG, 0.86, 0.07, 0.09, M.steel, -2.35, 0.56, sz);
+    B(chasG, 0.12, 0.18, 0.10, M.dark, -2.35, 0.58, sz);
+  }
+  mkWheel(chasG, -2.35, 0.44, 0.92, false);
+  mkWheel(chasG, -2.35, 0.44, -0.92, false);
+  // Rear drive axle, differential pumpkin, leaf springs & dual wheels
+  CZ(chasG, 0.085, 0.085, 1.76, M.dark, 1.75, 0.44, 0, 12);
+  const diffSphere = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12), M.dark);
+  diffSphere.position.set(1.75, 0.44, 0); chasG.add(diffSphere);
+  CX(chasG, 0.055, 0.055, 3.25, M.steel, 0.05, 0.54, 0, 10); // driveshaft
+  for (const sz of [-0.46, 0.46]) {
+    B(chasG, 1.05, 0.09, 0.10, M.steel, 1.75, 0.58, sz);
+    B(chasG, 0.14, 0.20, 0.12, M.dark, 1.75, 0.60, sz);
+  }
+  mkWheel(chasG, 1.75, 0.44, 0.88, true);
+  mkWheel(chasG, 1.75, 0.44, -0.88, true);
+  // Diesel fuel tank (+z side), battery box (-z side) & rear underride guard
+  CX(chasG, 0.20, 0.20, 1.05, M.alu, -0.35, 0.58, 0.78, 16);
+  for (const sx of [-0.65, -0.05]) B(chasG, 0.06, 0.42, 0.44, M.dark, sx, 0.58, 0.78);
+  B(chasG, 0.68, 0.30, 0.36, M.dark, -0.45, 0.56, -0.76);
+  // Rear DOT underride bumper & taillights
+  B(chasG, 0.12, 0.14, 2.16, M.steel, 3.22, 0.42, 0);
+  for (const sz of [-0.82, 0.82]) {
+    B(chasG, 0.08, 0.34, 0.08, M.dark, 3.16, 0.58, sz);
+    B(chasG, 0.06, 0.10, 0.26, M.taillamp, 3.22, 0.76, sz);
+  }
+  B(chasG, 3.20, 0.36, 0.28, M.pick, 0.15, 0.66, 0.84);
+
+  // ── 2. FORWARD-CONTROL TRUCK CAB (truckCab) ──
+  const cabG = mkPart("truckCab");
+  // Main cab body
+  B(cabG, 1.88, 1.48, 2.02, M.white, -2.58, 1.56, 0);
+  B(cabG, 1.90, 0.36, 2.04, M.blueCab, -2.58, 1.02, 0); // lower accent band
+  // Sloped front nose & bumper
+  B(cabG, 0.22, 0.88, 2.02, M.white, -3.52, 1.26, 0);
+  B(cabG, 0.16, 0.24, 2.08, M.dark, -3.60, 0.76, 0);
+  // Front radiator grille slats & headlights
+  B(cabG, 0.06, 0.38, 1.38, M.dark, -3.62, 1.18, 0);
+  for (let i = 0; i < 4; i++) B(cabG, 0.08, 0.03, 1.32, M.chrome, -3.63, 1.06 + i * 0.08, 0);
+  for (const hz of [-0.78, 0.78]) B(cabG, 0.08, 0.14, 0.24, M.headlamp, -3.62, 1.02, hz);
+  // Windshield & side windows
+  const ws = B(cabG, 0.06, 0.64, 1.82, M.glass, -3.50, 1.88, 0);
+  ws.rotation.z = -0.14;
+  for (const sz of [-1.015, 1.015]) {
+    B(cabG, 0.88, 0.56, 0.04, M.glass, -2.72, 1.88, sz);
+    B(cabG, 0.08, 0.64, 0.06, M.dark, -3.18, 1.88, sz); // A-pillar
+    // Entry step & door handle
+    B(cabG, 0.42, 0.05, 0.12, M.alu, -2.35, 0.74, sz * 0.98);
+    B(cabG, 0.14, 0.04, 0.04, M.dark, -2.28, 1.46, sz * 1.01);
+    // Side mirror on tubular bracket
+    B(cabG, 0.08, 0.36, 0.14, M.dark, -3.38, 1.86, sz * 1.18);
+    B(cabG, 0.04, 0.04, 0.24, M.dark, -3.36, 2.02, sz * 1.08);
+    B(cabG, 0.04, 0.04, 0.24, M.dark, -3.36, 1.70, sz * 1.08);
+  }
+  // Cab roof fairing trim & marker lights
+  B(cabG, 1.78, 0.08, 1.96, M.white, -2.55, 2.33, 0);
+  for (const mz of [-0.65, 0, 0.65]) B(cabG, 0.08, 0.05, 0.10, M.amber, -3.42, 2.38, mz);
+  // Wheel arch fenders
+  for (const sz of [-1.02, 1.02]) B(cabG, 0.96, 0.12, 0.10, M.dark, -2.35, 0.94, sz);
+
+  // ── 3. INSULATED SANDWICH-PANEL CARGO BOX (insulatedBox) ──
+  const boxG = mkPart("insulatedBox");
+  // Box spans x = -1.45 .. +3.20 (L=4.65), y = 0.90 .. 3.16 (H=2.26), z = -1.12 .. +1.12 (W=2.24)
+  // Solid floor structural base beneath T-rail floor
+  B(boxG, 4.65, 0.08, 2.24, M.silver, 0.875, 0.90, 0);
+  B(boxG, 4.58, 0.06, 2.16, M.foam, 0.875, 0.91, 0);
+  // Solid roof sandwich panel (outer aluminum + PU foam core + inner FRP)
+  B(boxG, 4.65, 0.05, 2.24, M.white, 0.875, 3.14, 0);
+  B(boxG, 4.56, 0.07, 2.14, M.foam, 0.875, 3.09, 0);
+  B(boxG, 4.54, 0.03, 2.12, M.silver, 0.875, 3.04, 0);
+  // Solid front insulated wall (x = -1.41)
+  B(boxG, 0.09, 2.22, 2.20, M.white, -1.41, 2.03, 0);
+  B(boxG, 0.06, 2.12, 2.10, M.foam, -1.39, 2.03, 0);
+  // Solid far (-z) side wall (z = -1.08)
+  B(boxG, 4.62, 2.22, 0.08, M.white, 0.875, 2.03, -1.08);
+  B(boxG, 4.54, 2.12, 0.06, M.foam, 0.875, 2.03, -1.06);
+  // Blue cold-chain livery stripe on far wall & front top header
+  B(boxG, 4.56, 0.24, 0.02, M.blueCab, 0.875, 1.38, -1.13);
+  // Camera-facing (+z) side wall: cutaway frame showing thick sandwich panel cross-section!
+  // Bottom skirt, top header, front & rear vertical jambs
+  B(boxG, 4.62, 0.22, 0.08, M.white, 0.875, 1.03, 1.08);
+  B(boxG, 4.50, 0.06, 0.07, M.foam, 0.875, 1.15, 1.08); // exposed PU foam core edge!
+  B(boxG, 4.62, 0.16, 0.08, M.white, 0.875, 3.06, 1.08);
+  B(boxG, 4.50, 0.05, 0.07, M.foam, 0.875, 2.97, 1.08);
+  B(boxG, 0.34, 2.18, 0.08, M.white, -1.26, 2.03, 1.08);
+  B(boxG, 0.06, 1.82, 0.07, M.foam, -1.08, 2.06, 1.08);
+  B(boxG, 0.26, 2.18, 0.08, M.white, 3.06, 2.03, 1.08);
+  B(boxG, 0.06, 1.82, 0.07, M.foam, 2.92, 2.06, 1.08);
+  // Translucent cutaway glass pane (housing=true so interior parts are clickable right through it!)
+  B(boxG, 3.96, 1.78, 0.02, M.boxShell, 0.92, 2.06, 1.10);
+  // Extruded aluminum corner posts & perimeter rails
+  for (const cx of [-1.45, 3.19]) for (const cz of [-1.12, 1.12]) {
+    B(boxG, 0.10, 2.28, 0.10, M.alu, cx, 2.03, cz);
+  }
+  for (const cz of [-1.12, 1.12]) {
+    B(boxG, 4.70, 0.08, 0.09, M.alu, 0.875, 3.15, cz);
+    B(boxG, 4.70, 0.08, 0.09, M.alu, 0.875, 0.92, cz);
+  }
+  // Rear stainless steel doorframe header & sill
+  B(boxG, 0.10, 0.12, 2.24, M.chrome, 3.19, 3.10, 0);
+  B(boxG, 0.10, 0.10, 2.24, M.chrome, 3.19, 0.94, 0);
+  // Palletized perishable cargo stacks inside box (resting squarely on T-rail floor at y=1.02)
+  for (let i = 0; i < 3; i++) {
+    const px = -0.35 + i * 1.24;
+    B(boxG, 0.96, 0.10, 1.56, M.wood, px, 1.07, -0.04); // wooden pallet
+    B(boxG, 0.88, 0.56, 0.68, i % 2 === 0 ? M.crate : M.crate2, px, 1.40, -0.40);
+    B(boxG, 0.88, 0.56, 0.68, i % 2 === 0 ? M.crate2 : M.crate, px, 1.40, 0.34);
+    B(boxG, 0.84, 0.48, 1.32, M.white, px, 1.92, -0.04); // chilled cartons
+  }
+
+  // ── 4. BELT-DRIVEN REFRIGERATION COMPRESSOR (compressorDrive) ──
+  const compG = mkPart("compressorDrive");
+  // Heavy mounting shelf bolted to upper front wall of cargo box (x = -2.22..-1.45, y = 2.42)
+  B(compG, 0.78, 0.07, 1.66, M.steel, -1.84, 2.42, 0);
+  for (const bz of [-0.66, 0.66]) B(compG, 0.10, 0.36, 0.08, M.steel, -1.48, 2.30, bz);
+  // Auxiliary diesel drive engine on -z side
+  B(compG, 0.44, 0.34, 0.48, M.dark, -1.84, 2.63, -0.42);
+  B(compG, 0.40, 0.08, 0.44, M.alu, -1.84, 2.83, -0.42);
+  const drivePulley = new THREE.Group(); drivePulley.position.set(-1.84, 2.62, -0.14); compG.add(drivePulley);
+  CZ(drivePulley, 0.11, 0.11, 0.06, M.chrome, 0, 0, 0, 16);
+  B(drivePulley, 0.16, 0.025, 0.07, M.amber, 0, 0, 0);
+  // Multi-cylinder V-twin reciprocating refrigeration compressor on +z side
+  B(compG, 0.40, 0.28, 0.36, M.steel, -1.84, 2.60, 0.38);
+  for (const ang of [-0.42, 0.42]) {
+    const cylH = new THREE.Group(); cylH.position.set(-1.84, 2.74, 0.38); cylH.rotation.x = ang; compG.add(cylH);
+    C(cylH, 0.095, 0.095, 0.20, M.dark, 0, 0.10, 0, 12);
+    B(cylH, 0.20, 0.05, 0.20, M.hotRed, 0, 0.21, 0);
+  }
+  const compPulley = new THREE.Group(); compPulley.position.set(-1.84, 2.62, 0.16); compG.add(compPulley);
+  CZ(compPulley, 0.14, 0.14, 0.06, M.chrome, 0, 0, 0, 16);
+  B(compPulley, 0.22, 0.028, 0.07, M.hotRed, 0, 0, 0);
+  // V-belt loop connecting drive pulley & compressor pulley
+  B(compG, 0.04, 0.03, 0.34, M.rubber, -1.84, 2.73, 0.01);
+  B(compG, 0.04, 0.03, 0.34, M.rubber, -1.84, 2.50, 0.01);
+  // Generous pick proxy for compressor bay
+  B(compG, 0.82, 0.56, 1.40, M.pick, -1.84, 2.68, 0.10);
+
+  // ── 5. FRONT CONDENSER COIL & AXIAL FANS (condenserUnit) ──
+  const condG = mkPart("condenserUnit");
+  // Nose-mount aerodynamic reefer pod frame & translucent cutaway side cover
+  B(condG, 0.78, 0.06, 1.68, M.white, -1.84, 3.26, 0); // pod roof
+  B(condG, 0.78, 0.82, 0.05, M.white, -1.84, 2.86, -0.82); // -z side cover
+  B(condG, 0.78, 0.82, 0.04, M.podShell, -1.84, 2.86, 0.82); // +z cutaway cover (housing=true)
+  // Finned copper-aluminum condenser coil bank at front of pod (x = -2.18)
+  B(condG, 0.10, 0.54, 1.46, M.silver, -2.16, 2.95, 0);
+  for (let i = 0; i < 6; i++) {
+    CZ(condG, 0.018, 0.018, 1.48, M.copper, -2.16, 2.74 + i * 0.085, 0, 8);
+  }
+  // Protective front louver frame
+  B(condG, 0.05, 0.62, 0.06, M.blueCab, -2.23, 2.95, -0.78);
+  B(condG, 0.05, 0.62, 0.06, M.blueCab, -2.23, 2.95, 0.78);
+  B(condG, 0.05, 0.06, 1.62, M.blueCab, -2.23, 3.24, 0);
+  B(condG, 0.05, 0.06, 1.62, M.blueCab, -2.23, 2.66, 0);
+  // Twin 5-blade axial condenser fans
+  const condFans = [];
+  for (const fz of [-0.38, 0.38]) {
+    const fg = new THREE.Group(); fg.position.set(-2.06, 2.96, fz); condG.add(fg);
+    CX(fg, 0.06, 0.06, 0.08, M.dark, 0, 0, 0, 12);
+    for (let k = 0; k < 5; k++) {
+      const bl = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.21, 0.065), M.amber);
+      const a = (k * Math.PI * 2) / 5;
+      bl.position.set(0, Math.cos(a) * 0.13, Math.sin(a) * 0.13);
+      bl.rotation.x = a; bl.rotation.y = 0.28;
+      fg.add(bl);
+    }
+    condFans.push(fg);
+  }
+  // Animated warm heat-rejection arrows outside condenser
+  const heatArrows = [];
+  for (let i = 0; i < 4; i++) {
+    const ag = new THREE.Group();
+    CX(ag, 0.018, 0.018, 0.22, M.hotRed, 0, 0, 0, 8);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 10), M.hotRed);
+    cone.rotation.z = Math.PI / 2; cone.position.x = -0.14; ag.add(cone);
+    ag.position.set(-2.40, 2.80 + (i % 2) * 0.26, i < 2 ? -0.38 : 0.38);
+    condG.add(ag);
+    heatArrows.push(ag);
+  }
+
+  // ── 6. RECEIVER-DRIER, TXV & REFRIGERANT LINES (expansionLines) ──
+  const expG = mkPart("expansionLines");
+  // Vertical receiver-drier tank on +z side of reefer pod
+  C(expG, 0.10, 0.10, 0.42, M.steel, -1.62, 2.70, 0.68, 16);
+  C(expG, 0.105, 0.105, 0.06, M.amber, -1.62, 2.88, 0.68, 16);
+  // Hot-gas discharge pipe (compressor -> condenser, red)
+  C(expG, 0.032, 0.032, 0.34, M.hotRed, -1.84, 2.94, 0.44, 10);
+  CX(expG, 0.032, 0.032, 0.34, M.hotRed, -1.99, 3.09, 0.44, 10);
+  // High-pressure liquid line (condenser -> receiver-drier -> TXV, amber)
+  CX(expG, 0.028, 0.028, 0.56, M.amber, -1.90, 2.74, 0.68, 10);
+  CX(expG, 0.028, 0.028, 0.26, M.amber, -1.52, 2.76, 0.64, 10);
+  // Brass Thermostatic Expansion Valve (TXV) at front bulkhead penetration
+  const txvBody = B(expG, 0.14, 0.16, 0.14, M.copper, -1.42, 2.76, 0.62);
+  C(expG, 0.08, 0.08, 0.05, M.chrome, -1.42, 2.87, 0.62, 12); // diaphragm dome
+  // Cold low-pressure two-phase line into evaporator (bright cyan)
+  CX(expG, 0.030, 0.030, 0.40, M.cyanGlow, -1.24, 2.76, 0.62, 10);
+  // Cool suction return line (evaporator -> compressor, ice blue)
+  CX(expG, 0.034, 0.034, 0.72, M.iceBlue, -1.46, 2.60, 0.54, 10);
+  // Animated refrigerant pulse beads
+  const refBeads = [];
+  for (let i = 0; i < 4; i++) {
+    const mat = i < 2 ? M.hotRed : (i === 2 ? M.amber : M.cyanGlow);
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat);
+    expG.add(sp); refBeads.push(sp);
+  }
+  B(expG, 0.96, 0.54, 0.36, M.pick, -1.62, 2.78, 0.64);
+
+  // ── 7. INTERIOR EVAPORATOR COIL & BLOWERS (evaporatorBlower) ──
+  const evapG = mkPart("evaporatorBlower");
+  // Ceiling-hung aluminum evaporator housing inside upper-front cargo box
+  B(evapG, 0.66, 0.38, 1.56, M.silver, -1.04, 2.82, 0);
+  B(evapG, 0.68, 0.05, 1.58, M.alu, -1.04, 2.61, 0); // condensate drain pan
+  // Finned evaporator coil visible on side/bottom
+  const evapCoil = B(evapG, 0.44, 0.24, 1.44, M.cyanGlow, -1.08, 2.82, 0);
+  for (let i = 0; i < 5; i++) B(evapG, 0.46, 0.015, 1.46, M.chrome, -1.08, 2.72 + i * 0.048, 0);
+  // Twin rear-facing evaporator blowers
+  const evapFans = [];
+  for (const fz of [-0.42, 0.42]) {
+    const fg = new THREE.Group(); fg.position.set(-0.69, 2.84, fz); evapG.add(fg);
+    CX(fg, 0.14, 0.14, 0.05, M.dark, 0, 0, 0, 14);
+    for (let k = 0; k < 4; k++) {
+      const bl = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.22, 0.055), M.iceBlue);
+      bl.rotation.x = (k * Math.PI) / 2; fg.add(bl);
+    }
+    evapFans.push(fg);
+  }
+  // Condensate drain tube running down front wall
+  C(evapG, 0.022, 0.022, 1.58, M.alu, -1.32, 1.82, 0.72, 8);
+  B(evapG, 0.78, 0.42, 0.56, M.pick, -0.82, 2.74, 0.78);
+
+  // ── 8. CEILING AIR CHUTES & FRONT RETURN BULKHEAD (airChutes) ──
+  const chuteG = mkPart("airChutes");
+  // Twin ceiling air delivery chutes from evaporator outlets to rear of cargo box
+  for (const cz of [-0.42, 0.42]) {
+    B(chuteG, 3.45, 0.14, 0.34, M.iceBlue, 1.04, 2.94, cz);
+    for (let k = 0; k < 5; k++) {
+      B(chuteG, 0.28, 0.03, 0.24, M.cyanGlow, -0.20 + k * 0.65, 2.86, cz); // cold diffuser vents
+    }
+  }
+  // Ribbed front return-air bulkhead spaced off the front insulated wall
+  B(chuteG, 0.06, 1.58, 1.88, M.alu, -1.24, 1.86, 0);
+  for (let r = -3; r <= 3; r++) B(chuteG, 0.05, 1.54, 0.05, M.steel, -1.20, 1.86, r * 0.26);
+  // Lower intake louver slot at bottom of bulkhead
+  B(chuteG, 0.08, 0.14, 1.76, M.dark, -1.24, 1.12, 0);
+  // Animated icy-blue cold airflow arrows looping inside box
+  const coldArrows = [];
+  for (let i = 0; i < 6; i++) {
+    const ag = new THREE.Group();
+    CX(ag, 0.022, 0.022, 0.26, M.cyanGlow, 0, 0, 0, 8);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.13, 10), M.cyanGlow);
+    cone.rotation.z = -Math.PI / 2; cone.position.x = 0.16; ag.add(cone);
+    chuteG.add(ag); coldArrows.push(ag);
+  }
+  B(chuteG, 2.80, 0.28, 0.42, M.pick, 0.95, 2.82, 0.76);
+  B(chuteG, 0.28, 1.40, 0.55, M.pick, -1.04, 1.95, 0.76);
+
+  // ── 9. EXTRUDED ALUMINUM T-RAIL FLOOR (tRailFloor) ──
+  const floorG2 = mkPart("tRailFloor");
+  B(floorG2, 4.46, 0.04, 2.02, M.silver, 0.88, 0.95, 0);
+  // 9 longitudinal extruded T-profile aluminum rails creating under-pallet air channels
+  for (let r = -4; r <= 4; r++) {
+    const rz = r * 0.22;
+    B(floorG2, 4.42, 0.065, 0.032, M.alu, 0.88, 0.985, rz); // vertical T stem
+    B(floorG2, 4.42, 0.022, 0.11, M.chrome, 0.88, 1.015, rz); // flat T top flange
+  }
+  B(floorG2, 3.40, 0.22, 0.42, M.pick, 0.88, 1.24, 0.88);
+
+  // ── 10. INSULATED REAR SWING DOORS, HINGES & LOCK BARS (rearDoors) ──
+  const doorG = mkPart("rearDoors");
+  const mkDoor = (side) => {
+    const piv = new THREE.Group();
+    piv.position.set(3.20, 2.02, side * 1.04);
+    doorG.add(piv);
+    const zc = -side * 0.51;
+    // Insulated door leaf + perimeter black rubber gasket
+    B(piv, 0.09, 2.04, 1.01, M.white, 0, 0, zc);
+    B(piv, 0.05, 2.08, 1.04, M.rubber, -0.035, 0, zc);
+    // 3 heavy strap hinges bolted to corner post
+    for (const hy of [-0.74, 0, 0.74]) {
+      B(piv, 0.06, 0.08, 0.24, M.chrome, 0.04, hy, -side * 0.10);
+      C(piv, 0.03, 0.03, 0.12, M.steel, 0.04, hy, 0, 10);
+    }
+    // Vertical stainless cam-lock rod + top/bottom keepers + lock handle
+    C(piv, 0.024, 0.024, 2.02, M.chrome, 0.075, 0, -side * 0.76, 10);
+    for (const ky of [-0.96, 0.96]) B(piv, 0.07, 0.08, 0.10, M.steel, 0.075, ky, -side * 0.76);
+    const handle = B(piv, 0.04, 0.06, 0.28, M.dark, 0.10, -0.24, -side * 0.64);
+    return { piv, handle };
+  };
+  const doorL = mkDoor(-1);
+  const doorR = mkDoor(1);
+  B(doorG, 0.24, 1.92, 0.22, M.pick, 3.24, 2.02, 1.08);
+
+  // ── 11. PVC THERMAL STRIP CURTAIN (stripCurtain) ──
+  const curtG = mkPart("stripCurtain");
+  B(curtG, 0.08, 0.08, 1.98, M.alu, 2.84, 2.98, 0); // aluminum header rail
+  const strips = [];
+  for (let i = 0; i < 9; i++) {
+    const sg = new THREE.Group();
+    sg.position.set(2.84, 2.94, -0.84 + i * 0.21);
+    B(sg, 0.018, 1.84, 0.22, M.pvc, 0, -0.92, 0);
+    curtG.add(sg);
+    strips.push(sg);
+  }
+  B(curtG, 0.36, 1.82, 0.56, M.pick, 2.74, 2.04, 0.82);
+
+  // ── 12. DIGITAL THERMOSTAT & TEMPERATURE DISPLAY (thermostatUnit) ──
+  const thermG = mkPart("thermostatUnit");
+  // Roadside front-left exterior corner box so driver sees it in mirror
+  B(thermG, 0.36, 0.44, 0.14, M.dark, -1.30, 2.12, 1.18);
+  B(thermG, 0.30, 0.08, 0.06, M.steel, -1.30, 2.38, 1.14); // mounting bracket
+  // Live LED readout screen canvas
+  const tCv = document.createElement("canvas"); tCv.width = 256; tCv.height = 128;
+  const tCtx = tCv.getContext("2d");
+  const tTex = new THREE.CanvasTexture(tCv); tTex.colorSpace = THREE.SRGBColorSpace;
+  const drawTherm = (temp, doorOpen) => {
+    tCtx.fillStyle = "#06111f"; tCtx.fillRect(0, 0, 256, 128);
+    tCtx.strokeStyle = doorOpen ? "#f97316" : "#38bdf8"; tCtx.lineWidth = 6; tCtx.strokeRect(4, 4, 248, 120);
+    tCtx.fillStyle = doorOpen ? "#fb923c" : "#38bdf8";
+    tCtx.font = "bold 56px monospace"; tCtx.textAlign = "center"; tCtx.textBaseline = "middle";
+    tCtx.fillText(temp.toFixed(1) + "°C", 128, 54);
+    tCtx.fillStyle = "#94a3b8"; tCtx.font = "bold 22px system-ui,sans-serif";
+    tCtx.fillText(doorOpen ? "DOOR OPEN" : "SET -18.0°C", 128, 102);
+    tTex.needsUpdate = true;
+  };
+  drawTherm(-18.0, false);
+  const disp = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.16), new THREE.MeshBasicMaterial({ map: tTex }));
+  disp.position.set(-1.30, 2.18, 1.255); thermG.add(disp);
+  // Setpoint buttons & status LEDs
+  for (let i = 0; i < 3; i++) B(thermG, 0.055, 0.045, 0.03, i === 0 ? M.iceBlue : M.silver, -1.39 + i * 0.09, 2.00, 1.255);
+  // Sensor conduit into insulated box
+  C(thermG, 0.022, 0.022, 0.42, M.chrome, -1.30, 2.54, 1.14, 8);
+  B(thermG, 0.48, 0.60, 0.28, M.pick, -1.30, 2.14, 1.18);
+
+  // Register meshes for picking
+  for (const [id, entry] of Object.entries(K.parts)) {
+    entry.obj.traverse((o) => {
+      if (o.isMesh) { o.userData.part = id; o.userData.partId = id; entry.meshes.push(o); }
+    });
+  }
+
+  // Auto-sized non-clipping 3D step labels
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · COMPRESS REFRIGERANT GAS", "#dc2626", 0.0, 0.72, 0, 0.25),
+    mkLabel40(lbL, "2 · CONDENSER REJECTS HEAT", "#ea580c", 0.0, 0.72, 0, 0.25),
+    mkLabel40(lbL, "3 · TXV METERS & EXPANDS LIQUID", "#d97706", 0.0, 0.72, 0, 0.25),
+    mkLabel40(lbL, "4 · EVAPORATOR ABSORBS BOX HEAT", "#06b6d4", 0.0, 0.72, 0, 0.25),
+    mkLabel40(lbL, "5 · CHUTE & T-RAIL CIRCULATION", "#0284c7", 0.0, 0.72, 0, 0.25),
+    mkLabel40(lbL, "6 · REAR DOOR OPEN · STRIP CURTAIN", "#7c3aed", 0.0, 0.72, 0, 0.25),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makeReeferTruckHud();
+
+  const CAMS = [
+    [[-0.08, 0.08, 0], 0.58, [-0.52, 0.30, 1.0]],
+    [[-0.10, 0.08, 0], 0.58, [-0.56, 0.30, 1.0]],
+    [[-0.04, 0.08, 0], 0.58, [-0.32, 0.30, 1.0]],
+    [[0.02, 0.09, 0], 0.59, [0.16, 0.30, 1.0]],
+    [[0.04, 0.09, 0], 0.59, [0.28, 0.30, 1.0]],
+    [[0.08, 0.08, 0], 0.59, [0.58, 0.30, 1.0]],
+  ];
+  const MCAMS = [
+    [[-0.04, 0.20, 0], 0.44, [-0.50, 0.32, 1.0]],
+    [[-0.06, 0.20, 0], 0.44, [-0.54, 0.32, 1.0]],
+    [[-0.02, 0.20, 0], 0.44, [-0.30, 0.32, 1.0]],
+    [[0.02, 0.20, 0], 0.44, [0.16, 0.32, 1.0]],
+    [[0.04, 0.20, 0], 0.44, [0.28, 0.32, 1.0]],
+    [[0.08, 0.20, 0], 0.45, [0.56, 0.32, 1.0]],
+  ];
+
+  let lastThermKey = "";
+
+  return {
+    K, deskLift: 0.16, deskZoom: 1.40, mobZoom: 1.08, stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.05 : 1.94),
+    closeup: "condenserUnit", closeDir: [-0.55, 0.30, 0.92], steps: REEFER_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      truckCab:         [-1.10, 0.18, 0],
+      ladderChassis:    [0, -0.14, 0.25],
+      insulatedBox:     [0, 0.38, -0.35],
+      compressorDrive:  [-1.05, 0.72, 0.45],
+      condenserUnit:    [-1.48, 0.95, 0],
+      expansionLines:   [-0.65, 0.65, 0.85],
+      evaporatorBlower: [-0.35, 0.78, 0.35],
+      airChutes:        [0.15, 0.86, 0.15],
+      tRailFloor:       [0.10, 0.02, 0.72],
+      rearDoors:        [1.25, 0.10, 0],
+      stripCurtain:     [0.82, 0.20, 0.42],
+      thermostatUnit:   [-0.58, 0.15, 0.98],
+    },
+    animate(t) {
+      const p = ((t % REEFER_T) + REEFER_T) % REEFER_T;
+      const S = reeferState(p);
+
+      // Compressor & drive pulleys spin proportionally to RPM
+      const spin = S.tc * (S.compRpm / 220);
+      drivePulley.rotation.z = spin;
+      compPulley.rotation.z = spin * 0.82;
+
+      // Condenser & evaporator fans spin
+      for (const f of condFans) f.rotation.x = S.tc * (6 + 14 * S.condFan);
+      for (const f of evapFans) f.rotation.x = S.tc * (6 + 14 * S.evapFan);
+
+      // Heat rejection arrows outside condenser
+      const showHeat = S.ph <= 1 || S.heatReject > 0.65;
+      heatArrows.forEach((a, i) => {
+        a.visible = showHeat;
+        const cyc = (S.tc * 1.4 + i * 0.25) % 1;
+        a.position.x = -2.30 - cyc * 0.55;
+      });
+
+      // Thermodynamic glow intensity by active stage
+      M.hotRed.emissiveIntensity = S.ph === 0 ? 0.65 : S.ph === 1 ? 0.45 : 0.18;
+      M.amber.emissiveIntensity = S.ph === 2 ? 0.68 : 0.15;
+      M.cyanGlow.emissiveIntensity = S.ph === 3 ? 0.78 : S.ph === 4 ? 0.52 : 0.24;
+      txvBody.scale.setScalar(S.ph === 2 ? 1.0 + 0.08 * Math.sin(S.tc * 8) : 1.0);
+      evapCoil.scale.setScalar(S.ph === 3 ? 1.0 + 0.02 * Math.sin(S.tc * 6) : 1.0);
+
+      // Refrigerant beads moving along the 4-line loop
+      const f0 = (S.tc * 0.9) % 1;
+      refBeads[0].position.set(-1.84 - f0 * 0.30, 2.86 + Math.min(1, f0 * 2) * 0.23, 0.44);
+      refBeads[1].position.set(-2.14 + f0 * 0.52, 2.74, 0.68);
+      refBeads[2].position.set(-1.42 + f0 * 0.36, 2.76, 0.62);
+      refBeads[3].position.set(-1.12 - f0 * 0.70, 2.60, 0.54);
+
+      // Cold airflow arrows circulating inside cargo box (ceiling chute -> rear -> T-rail floor -> front bulkhead)
+      coldArrows.forEach((a, i) => {
+        const u = (S.tc * (0.24 + 0.24 * S.airflow) + i / 6) % 1;
+        a.position.z = i % 2 === 0 ? 0.42 : -0.42;
+        if (u < 0.45) {
+          const k = u / 0.45;
+          a.position.x = -0.55 + k * 3.30;
+          a.position.y = 2.76;
+          a.rotation.set(0, 0, 0);
+        } else if (u < 0.55) {
+          const k = (u - 0.45) / 0.10;
+          a.position.x = 2.75;
+          a.position.y = 2.76 - k * 1.56;
+          a.rotation.set(0, 0, -Math.PI / 2);
+        } else if (u < 0.92) {
+          const k = (u - 0.55) / 0.37;
+          a.position.x = 2.75 - k * 3.85;
+          a.position.y = 1.14;
+          a.rotation.set(0, 0, Math.PI);
+        } else {
+          const k = (u - 0.92) / 0.08;
+          a.position.x = -1.14;
+          a.position.y = 1.14 + k * 1.56;
+          a.rotation.set(0, 0, Math.PI / 2);
+        }
+      });
+
+      // Rear swing doors & PVC strip curtain in Step 6
+      const dAng = S.doorOpen * 1.85;
+      doorL.piv.rotation.y = -dAng;
+      doorR.piv.rotation.y = dAng;
+      doorL.handle.rotation.y = S.doorOpen * 0.6;
+      doorR.handle.rotation.y = -S.doorOpen * 0.6;
+      strips.forEach((sg, i) => {
+        sg.rotation.z = S.doorOpen * (0.14 + 0.12 * Math.sin(S.tc * 4.5 + i * 0.7));
+      });
+
+      // Update thermostat canvas readout when temperature/door changes
+      const tKey = S.boxTemp.toFixed(1) + "|" + (S.doorOpen > 0.1 ? "1" : "0");
+      if (tKey !== lastThermKey) { lastThermKey = tKey; drawTherm(S.boxTemp, S.doorOpen > 0.1); }
+
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 30);
+      // Keep step label clear of model top (including exploded parts) and mobile Info button
+      {
+        const cam = LABEL_CAM.cam, l = LABELS[S.ph];
+        if (cam && l) {
+          const W = window.innerWidth, H = window.innerHeight;
+          cam.updateMatrixWorld(); root.updateMatrixWorld(true);
+          let modelTop = Infinity;
+          const v = new THREE.Vector3();
+          for (const part of Object.values(K.parts)) for (const mesh of part.meshes) {
+            let shown = true;
+            for (let o = mesh; o; o = o.parent) if (!o.visible) { shown = false; break; }
+            if (!shown || !mesh.geometry || mesh.material === M.pick) continue;
+            if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+            const b = mesh.geometry.boundingBox;
+            for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+              v.set(x, y, z).applyMatrix4(mesh.matrixWorld).project(cam);
+              modelTop = Math.min(modelTop, (1 - v.y) * 0.5 * H);
+            }
+          }
+          const wp = l.getWorldPosition(new THREE.Vector3());
+          const pr = wp.clone().project(cam), sy = (1 - pr.y) * 0.5 * H;
+          const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+          const delta = 0.01;
+          const pr2 = wp.clone().addScaledVector(up, delta).project(cam);
+          const pxPerUnit = ((pr2.y - pr.y) * 0.5 * H) / delta;
+          const lh = l.getWorldScale(new THREE.Vector3()).y * pxPerUnit;
+          const mb = document.getElementById("mechbar");
+          const top = (mb ? mb.getBoundingClientRect().bottom : 0) + 6;
+          let desired = sy;
+          if (W > 860 && document.getElementById("step-cap") && !document.getElementById("step-cap").hidden) desired = top + lh / 2;
+          if (desired + lh / 2 > modelTop - 8) desired = modelTop - 8 - lh / 2;
+          if (W <= 860) {
+            const info = document.querySelector(".info-reopen");
+            if (info && !info.hidden) {
+              const r = info.getBoundingClientRect(), cs = getComputedStyle(info);
+              const lw = l.getWorldScale(new THREE.Vector3()).x * pxPerUnit;
+              const sx = (pr.x + 1) * 0.5 * W;
+              if (r.width > 0 && r.height > 0 && cs.display !== "none" && cs.visibility !== "hidden" &&
+                  sx + lw / 2 > r.left - 4 && sx - lw / 2 < r.right + 4 &&
+                  desired + lh / 2 > r.top - 4 && desired - lh / 2 < r.bottom + 4) {
+                desired = r.bottom + 6 + lh / 2;
+              }
+            }
+          }
+          desired = Math.max(top + lh / 2, desired);
+          if (pxPerUnit > 0 && Math.abs(desired - sy) > 0.1) {
+            const target = wp.addScaledVector(up, (sy - desired) / pxPerUnit);
+            l.position.copy(l.parent.worldToLocal(target));
+            l.updateMatrixWorld(true);
+          }
+        }
+      }
 
       hud.draw(p);
     },
