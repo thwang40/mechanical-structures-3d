@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -10981,3 +10981,130 @@ function paintAirportFireTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) 
 }
 paintAirportFireTruck.cols = [0.42, 0.30, 0.28];
 export const makeAirportFireTruckHud = () => makeHud("airportFireTruck", "arff-hud", "🚒", "Hide / show diagram", paintAirportFireTruck);
+
+// ── v100: Smoke Exhaust Truck HUD (排煙車 — smokeExhaustTruck) ──
+export const SMOKE_T = 36;
+export const SMOKE_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function smokeState(t) {
+  const tc = ((t % SMOKE_T) + SMOKE_T) % SMOKE_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const drive = ph === 0 ? sm(0.05, 0.55, u) * (1 - sm(0.6, 0.95, u)) : 0;
+  const outrig = ph === 0 ? sm(0.35, 0.95, u) : ph === 5 ? 1 - sm(0.70, 1.0, u) : 1;
+  const shutter = ph === 1 ? sm(0.05, 0.45, u) : ph >= 2 && ph <= 4 ? 1 : ph === 5 ? 1 - sm(0.55, 0.9, u) : 0;
+  const lift = ph === 1 ? sm(0.15, 0.90, u) : ph >= 2 && ph <= 4 ? 1 : ph === 5 ? 1 - sm(0.35, 0.80, u) : 0;
+  const slew = ph === 2 ? sm(0.08, 0.60, u) : ph === 3 || ph === 4 ? 1 : ph === 5 ? 1 - sm(0.10, 0.45, u) : 0;
+  const tilt = ph === 2 ? sm(0.45, 0.95, u) : ph === 3 || ph === 4 ? 1 : ph === 5 ? 1 - sm(0.05, 0.35, u) : 0;
+  const fan = ph === 3 ? sm(0.08, 0.70, u) : ph === 4 ? 1 : ph === 5 ? 1 - sm(0.05, 0.45, u) : 0;
+  const mist = ph === 4 ? sm(0.08, 0.35, u) * (1 - sm(0.85, 1.0, u)) : 0;
+  const duct = ph === 5 ? sm(0.05, 0.40, u) * (1 - sm(0.62, 0.92, u)) : 0;
+  const smoke = ph === 0 ? 0 : ph === 5 ? 1 - sm(0.30, 0.75, u) : Math.min(1, 0.4 + ph * 0.15);
+  const rpm = Math.round(fan * 1450);
+  const flow = Math.round(fan * 3200 * (duct > 0.3 ? 0.82 : 1));
+  const boomDeg = Math.round(lift * 29);
+  const slewDeg = Math.round(slew * 54);
+  const waterPct = ph < 4 ? 100 : ph === 4 ? 100 - 34 * u : 66 + 0 * u;
+  return { tc, ph, u, drive, outrig, shutter, lift, slew, tilt, fan, mist, duct, smoke, rpm, flow, boomDeg, slewDeg, waterPct };
+}
+const SMOKE_TXT = {
+  "zh-TW": { t0: "側視：風機、升降臂與風管", t1: "風量、轉速與水箱", on: "開", off: "關" },
+  en: { t0: "Side View · Fan, Lift Arms & Duct", t1: "Airflow, Fan rpm & Tank", on: "ON", off: "OFF" },
+  id: { t0: "Tampak Samping · Kipas & Selang", t1: "Aliran, rpm & Tangki", on: "ON", off: "OFF" },
+  ja: { t0: "側面図・排煙機・ブーム・ダクト", t1: "風量・回転数・水槽", on: "ON", off: "OFF" },
+  fr: { t0: "Vue de côté · Ventilateur & gaine", t1: "Débit, tr/min & cuve", on: "ON", off: "OFF" },
+};
+const SMOKE_STAGE = {
+  "zh-TW": ["抵達並放下支撐腳", "升降臂升起風機", "轉盤迴轉、風機俯仰", "風機高速運轉排煙", "水霧環噴霧降溫", "展開柔性風管後收合"],
+  en: ["ARRIVE & SET OUTRIGGERS", "LIFT ARMS RAISE FAN", "SLEW & TILT TO AIM", "FAN EXHAUSTS SMOKE", "MIST RING COOLS SMOKE", "DEPLOY DUCT & STOW"],
+  id: ["PASANG KAKI PENOPANG", "LENGAN ANGKAT KIPAS", "PUTAR & MIRINGKAN", "KIPAS MEMBUANG ASAP", "CINCIN KABUT AIR", "GELAR SELANG & SIMPAN"],
+  ja: ["到着・アウトリガー設置", "リフトアームで上昇", "旋回・俯仰で照準", "排煙機で排煙", "噴霧リングで冷却", "ダクト展張と収納"],
+  fr: ["ARRIVÉE ET STABILISATEURS", "LEVAGE DU VENTILATEUR", "ORIENTATION ET INCLINAISON", "EXTRACTION DES FUMÉES", "BRUMISATION", "GAINE DÉPLOYÉE PUIS REPLI"],
+};
+function paintSmokeExhaustTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = SMOKE_TXT[lg] || SMOKE_TXT.en, S = smokeState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st >= 1, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+  {
+    const [a0, b0] = cols[0], x0 = a0 + 6, w = b0 - a0 - 12, gnd = H - 18;
+    g.strokeStyle = "#64748b"; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(x0, gnd); g.lineTo(x0 + w, gnd); g.stroke();
+    const bx = x0 + w * 0.30, bw = w * 0.62, bh = Math.min(30, H * 0.32), wy = gnd - 6;
+    // outriggers
+    if (S.outrig > 0.05) {
+      g.strokeStyle = "#f97316"; g.lineWidth = 2;
+      for (const fx of [0.12, 0.80]) { const ox = bx + bw * fx; g.beginPath(); g.moveTo(ox, gnd - 9); g.lineTo(ox - 5 * S.outrig, gnd); g.stroke(); }
+    }
+    for (const fx of [0.18, 0.78]) {
+      g.fillStyle = "#1e293b"; g.beginPath(); g.arc(bx + bw * fx, wy, 6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#cbd5e1"; g.beginPath(); g.arc(bx + bw * fx, wy, 2.5, 0, Math.PI * 2); g.fill();
+    }
+    // red body + cab at right
+    g.fillStyle = "#d21f1f"; g.strokeStyle = "#7f1d1d"; g.lineWidth = 1.1;
+    g.fillRect(bx, gnd - 9 - bh * 0.62, bw * 0.66, bh * 0.62); g.strokeRect(bx, gnd - 9 - bh * 0.62, bw * 0.66, bh * 0.62);
+    g.beginPath(); g.moveTo(bx + bw * 0.68, gnd - 9); g.lineTo(bx + bw, gnd - 9); g.lineTo(bx + bw, gnd - 9 - bh); g.lineTo(bx + bw * 0.68, gnd - 9 - bh); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#7dd3fc"; g.fillRect(bx + bw * 0.84, gnd - 7 - bh, bw * 0.14, bh * 0.34);
+    // water tank
+    const wtX = bx + bw * 0.36, wtW = bw * 0.18, wtH = bh * 0.42, wtY = gnd - 11 - wtH;
+    g.fillStyle = "#e2e8f0"; g.fillRect(wtX, wtY, wtW, wtH);
+    g.fillStyle = "#0284c7"; const wf = wtH * S.waterPct / 100; g.fillRect(wtX, wtY + wtH - wf, wtW, wf);
+    // lift arms + fan
+    const deckY = gnd - 9 - bh * 0.62;
+    const px = bx + bw * 0.30, py = deckY - 3;
+    const ang = Math.PI + 0.06 + S.lift * 0.50;
+    const ex = px + Math.cos(ang) * bw * 0.26, ey = py + Math.sin(ang) * bw * 0.26;
+    g.strokeStyle = "#f97316"; g.lineWidth = 2.6;
+    g.beginPath(); g.moveTo(px, py); g.lineTo(ex, ey); g.stroke();
+    g.fillStyle = "#334155"; g.beginPath(); g.arc(px, py, 3, 0, Math.PI * 2); g.fill();
+    const fr = Math.min(15, bh * 0.50);
+    g.save(); g.translate(ex - fr * 0.55, ey - fr * 0.75); g.rotate(-S.tilt * 0.38);
+    g.fillStyle = "#e2e8f0"; g.strokeStyle = "#dc2626"; g.lineWidth = 1.6;
+    g.fillRect(-fr * 0.55, -fr, fr * 1.1, fr * 2); g.strokeRect(-fr * 0.55, -fr, fr * 1.1, fr * 2);
+    g.strokeStyle = "#eab308"; g.lineWidth = 1.4;
+    const spin = S.tc * 6 * S.fan;
+    for (let k = 0; k < 4; k++) { const a = spin + k * Math.PI / 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * fr * 0.45, Math.sin(a) * fr * 0.85); g.stroke(); }
+    if (S.mist > 0.05) { g.fillStyle = "rgba(59,130,246,0.55)"; for (const yy of [-fr, fr]) { g.beginPath(); g.arc(-fr * 0.62, yy, 2.2, 0, Math.PI * 2); g.fill(); } }
+    g.restore();
+    if (S.fan > 0.08) {
+      g.strokeStyle = "rgba(14,165,233," + (0.35 + 0.5 * S.fan).toFixed(2) + ")"; g.lineWidth = 1.6; g.setLineDash([4, 3]);
+      const fx0 = ex - fr * 1.2;
+      for (const dy of [-6, 0, 6]) { g.beginPath(); g.moveTo(fx0, ey - fr * 0.75 + dy); g.lineTo(Math.max(x0 + 1, fx0 - w * 0.22), ey - fr * 0.75 + dy - 2); g.stroke(); }
+      g.setLineDash([]);
+    }
+    if (S.smoke > 0.05) {
+      g.fillStyle = "rgba(75,85,99," + (0.55 * S.smoke).toFixed(2) + ")";
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x0 + 6 + (k % 2) * 7, gnd - 8 - k * 6, 5.5, 0, Math.PI * 2); g.fill(); }
+    }
+    if (S.duct > 0.05) {
+      g.strokeStyle = "#f59e0b"; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(bx + 2, deckY - 4); g.lineTo(bx - w * 0.20 * S.duct, deckY + 2); g.stroke();
+    }
+    fit(S.slewDeg + "° slew", x0, H - 5, w * 0.5, fs2, true, "left", "#0284c7");
+    fit(S.flow + " m³/min", x0 + w, H - 5, w * 0.5, fs2, true, "right", "#16a34a");
+  }
+  {
+    const [a1, b1] = cols[1], x0 = a1 + 8, w = b1 - a1 - 16, top = 26, bot = H - 22, h = bot - top;
+    const bars = [
+      { lbl: lg === "zh-TW" ? "風量" : "Airflow", v: S.flow / 3200, val: S.flow + " m³/min", col: "#16a34a" },
+      { lbl: lg === "zh-TW" ? "風機轉速" : "Fan rpm", v: S.rpm / 1450, val: S.rpm + " rpm", col: "#f59e0b" },
+      { lbl: lg === "zh-TW" ? "升降臂角" : "Boom", v: S.boomDeg / 29, val: S.boomDeg + "°", col: "#f97316" },
+      { lbl: lg === "zh-TW" ? "水霧水箱" : "Water", v: S.waterPct / 100, val: Math.round(S.waterPct) + "%", col: "#0284c7" },
+    ];
+    const rowH = Math.max(12, h / bars.length);
+    bars.forEach((b, i) => {
+      const y = top + i * rowH + 2, bh = Math.max(6, rowH - 7);
+      fit(b.lbl, x0, y + bh * 0.85, w * 0.34, fs2 - 0.5, false, "left", C.muted);
+      const bx = x0 + w * 0.36, bw = w * 0.38;
+      g.fillStyle = "rgba(148,163,184,0.28)"; g.fillRect(bx, y, bw, bh);
+      g.fillStyle = b.col; g.fillRect(bx, y, bw * Math.max(0.02, Math.min(1, b.v)), bh);
+      fit(b.val, x0 + w, y + bh * 0.85, w * 0.25, fs2 - 0.5, true, "right", b.col);
+    });
+    fit((lg === "zh-TW" ? "水霧 " : "Mist ") + (S.mist > 0.05 ? T.on : T.off), x0, H - 5, w * 0.5, fs2, true, "left", S.mist > 0.05 ? "#0ea5e9" : "#64748b");
+    fit((lg === "zh-TW" ? "迴轉 " : "Slew ") + S.slewDeg + "°", x0 + w, H - 5, w * 0.5, fs2, true, "right", "#0ea5e9");
+  }
+  stagePanel26(g, cols, H, small, st, ["#dc2626", "#f97316", "#0284c7", "#16a34a", "#0ea5e9", "#a16207"][st], (SMOKE_STAGE[lg] || SMOKE_STAGE.en)[st], fs2, fit);
+}
+paintSmokeExhaustTruck.cols = [0.42, 0.30, 0.28];
+export const makeSmokeExhaustTruckHud = () => makeHud("smokeExhaustTruck", "smoke-hud", "🚒", "Hide / show diagram", paintSmokeExhaustTruck);

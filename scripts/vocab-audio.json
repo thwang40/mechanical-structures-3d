@@ -14158,5 +14158,80 @@
   "file": "suppressant-ex2.mp3",
   "text": "Data centers install clean-agent fire suppressants that extinguish sparks without ruining servers.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "inhalation-word.mp3",
+  "text": "inhalation",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inhalation-ex1.mp3",
+  "text": "Most fire deaths in buildings are caused by smoke inhalation, so crews clear the smoke quickly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "inhalation-ex2.mp3",
+  "text": "Wearing a mask reduces the inhalation of harmful dust on a construction site.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "duct-word.mp3",
+  "text": "duct",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "duct-ex1.mp3",
+  "text": "A corrugated flexible duct unreels from the deck reel and carries smoke away from the building.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "duct-ex2.mp3",
+  "text": "The ventilation ducts above the ceiling bring fresh air into every office.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "reel-word.mp3",
+  "text": "reel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reel-ex1.mp3",
+  "text": "After the job, the crew reels the flexible duct back onto the deck reel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "reel-ex2.mp3",
+  "text": "Firefighters unreel the hose from the reel before connecting it to the hydrant.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "stow-word.mp3",
+  "text": "stow",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stow-ex1.mp3",
+  "text": "When the smoke is gone, the fan slows and the arms and outriggers stow for travel.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "stow-ex2.mp3",
+  "text": "Please stow your life jacket under the seat before takeoff.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "breathable-word.mp3",
+  "text": "breathable",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "breathable-ex1.mp3",
+  "text": "Clearing smoke quickly gives trapped people breathable air again.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "breathable-ex2.mp3",
+  "text": "Runners prefer breathable shirts that let sweat evaporate.",
+  "voice": "en-US-GuyNeural"
  }
 ]
