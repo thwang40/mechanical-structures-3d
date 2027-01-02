@@ -14308,5 +14308,80 @@
   "file": "propulsion-ex2.mp3",
   "text": "Electric propulsion makes modern ferries quieter and cleaner in harbor waters.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rudder-word.mp3",
+  "text": "rudder",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rudder-ex1.mp3",
+  "text": "Twin steel rudders sit behind the propeller so the amphibious bus can carve smooth harbor turns.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rudder-ex2.mp3",
+  "text": "The sailor pushed the tiller to swing the rudder and steer away from the pier.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slipway-word.mp3",
+  "text": "slipway",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slipway-ex1.mp3",
+  "text": "The tour bus paused at the top of the concrete slipway before splashing into the harbor.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slipway-ex2.mp3",
+  "text": "Volunteers hauled the rescue boat back up the wet slipway onto its trailer.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "freeboard-word.mp3",
+  "text": "freeboard",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "freeboard-ex1.mp3",
+  "text": "A tall sealed hull gives the amphibious bus generous freeboard so harbor waves stay below the windows.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "freeboard-ex2.mp3",
+  "text": "Overloading a small boat reduces its freeboard and makes it much easier to swamp.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "snorkel-word.mp3",
+  "text": "snorkel",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "snorkel-ex1.mp3",
+  "text": "The raised engine snorkel climbs above the bus roof so splash waves never enter the air filter.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "snorkel-ex2.mp3",
+  "text": "Off-road trucks fit a side snorkel before crossing deep mountain rivers.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "deflector-word.mp3",
+  "text": "deflector",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "deflector-ex1.mp3",
+  "text": "Hydraulic cylinders lower the bow wave deflector just before splashdown to keep the windshield clear.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "deflector-ex2.mp3",
+  "text": "A plastic wind deflector above the sunroof cuts down loud air noise on the highway.",
+  "voice": "en-US-GuyNeural"
  }
 ]

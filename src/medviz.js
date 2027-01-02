@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -11249,3 +11249,168 @@ function paintAmphibiousVehicle(g, W, H, tc, { C, fit, lg, small, cols, frame })
 }
 paintAmphibiousVehicle.cols = [0.42, 0.30, 0.28];
 export const makeAmphibiousVehicleHud = () => makeHud("amphibiousVehicle", "amph-hud", "🚤", "Hide / show diagram", paintAmphibiousVehicle);
+
+// ── v102: Amphibious Bus HUD (水陸兩用巴士 — amphibiousBus) ──
+export const ABUS_T = 36;
+export const ABUS_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const ABUS_TXT = {
+  "zh-TW": { t0: "側面剖視 · 船體·擋浪板·PTO", t1: "車速·吃水·槳速·舵角" },
+  en: { t0: "Profile · Hull, Deflector & PTO", t1: "Speed, Draft, Prop & Rudder" },
+  id: { t0: "Profil · Lambung, Pelat & PTO", t1: "Kecepatan, Sarat & Kemudi" },
+  ja: { t0: "側面図 · 船体・波除板・PTO", t1: "速度・喫水・回転・舵角" },
+  fr: { t0: "Profil · Coque, Déflecteur & PTO", t1: "Vitesse, Tirant, Hélice & Safran" },
+};
+const ABUS_STAGE = {
+  "zh-TW": ["道路六輪行駛", "放下擋浪板破浪入水", "密封船體浮航", "PTO 切往船尾螺旋槳", "雙片方向舵轉向＋排水", "爬回坡道與放登車梯"],
+  en: ["ROAD DRIVE · 6 WHEELS", "DEFLECTOR & SPLASHDOWN", "HULL FLOATS · FREEBOARD", "PTO DRIVES STERN PROP", "TWIN RUDDERS & BILGE", "RAMP EXIT & STAIRS"],
+  id: ["JALAN DARAT · 6 RODA", "PELAT & MASUK AIR", "LAMBUNG MENGAPUNG", "PTO & BALING BURITAN", "KEMUDI GANDA & BILGA", "NAIK & BUKA TANGGA"],
+  ja: ["陸上 6輪走行", "波除板・スプラッシュイン", "密閉船体で浮航", "PTO・船尾プロペラ", "双舵操舵・ビルジ排水", "上陸・タラップ展開"],
+  fr: ["ROUTE · 6 ROUES", "DÉFLECTEUR & MISE À L'EAU", "FLOTTAISON COQUE", "PTO & HÉLICE ARRIÈRE", "DOUBLES SAFRANS & CALE", "REMONTÉE & ESCALIER"],
+};
+export function abusState(t) {
+  const tc = ((t % ABUS_T) + ABUS_T) % ABUS_T;
+  const sm = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  let posX = -0.48, posY = 0, pitch = 0, yaw = 0;
+  let defFold = 0, wheelSpd = 0, propRpm = 0, rudderDeg = 0, bilgeOn = 0, stairsOut = 0;
+  let ptoMode = 0, splash = 0, draft = 0.0, speed = 0;
+  if (ph === 0) {
+    posX = -0.58 + 0.16 * sm(u); posY = 0; wheelSpd = 1.0; speed = 38 + 6 * Math.sin(u * Math.PI); draft = 0.0;
+  } else if (ph === 1) {
+    defFold = sm(u / 0.35);
+    const dive = sm((u - 0.15) / 0.70);
+    posX = -0.42 + 0.66 * dive;
+    posY = -0.14 * dive - 0.08 * Math.sin(dive * Math.PI);
+    pitch = -0.17 * Math.sin(dive * Math.PI);
+    wheelSpd = 0.85 * (1 - 0.6 * dive);
+    speed = 24 - 12 * dive; draft = 0.92 * dive;
+    splash = Math.sin(Math.max(0, Math.min(1, (u - 0.30) / 0.55)) * Math.PI);
+  } else if (ph === 2) {
+    defFold = 1.0; posX = 0.24 + 0.05 * Math.sin(u * Math.PI);
+    posY = -0.10 + 0.025 * Math.sin(tc * 2.6); pitch = 0.02 * Math.sin(tc * 2.2);
+    wheelSpd = Math.max(0, 0.3 * (1 - sm(u * 2))); ptoMode = sm((u - 0.55) / 0.45);
+    propRpm = 220 * ptoMode; speed = 4 + 3 * ptoMode; draft = 0.95 + 0.03 * Math.sin(tc * 2.6);
+  } else if (ph === 3) {
+    defFold = 1.0; ptoMode = 1.0; const ramp = sm(u / 0.35);
+    posX = 0.26 + 0.10 * Math.sin(u * Math.PI); posY = -0.10 + 0.024 * Math.sin(tc * 3.0);
+    pitch = 0.035 * ramp + 0.015 * Math.sin(tc * 2.5);
+    propRpm = 450 + 1350 * ramp; speed = 7 + 9 * ramp; draft = 0.96;
+  } else if (ph === 4) {
+    defFold = 1.0; ptoMode = 1.0; posX = 0.26;
+    posY = -0.10 + 0.024 * Math.sin(tc * 2.8); pitch = 0.022 + 0.015 * Math.sin(tc * 2.3);
+    rudderDeg = 28 * Math.sin(u * Math.PI * 2); yaw = 0.13 * Math.sin(u * Math.PI * 2);
+    propRpm = 1450; speed = 13; draft = 0.94; bilgeOn = Math.sin(Math.min(1, u / 0.92) * Math.PI);
+  } else {
+    const climb = sm(u / 0.58); ptoMode = 1 - sm(u / 0.25); propRpm = 1200 * ptoMode;
+    posX = 0.26 - 0.84 * climb; posY = -0.10 * (1 - climb); pitch = 0.15 * Math.sin(climb * Math.PI);
+    wheelSpd = climb < 0.95 ? 0.78 * sm(u / 0.20) : 0; defFold = 1 - sm((u - 0.45) / 0.30);
+    stairsOut = sm((u - 0.62) / 0.30); speed = climb < 0.95 ? 12 * (1 - 0.5 * climb) : 0; draft = 0.94 * (1 - climb);
+  }
+  const freeboard = Math.max(0.55, 1.52 - draft);
+  return { tc, ph, u, posX, posY, pitch, yaw, defFold, wheelSpd, propRpm, rudderDeg, bilgeOn, stairsOut, ptoMode, splash, draft, freeboard, speed };
+}
+function paintAmphibiousBus(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = ABUS_TXT[lg] || ABUS_TXT.en, S = abusState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st >= 1, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+  // Col 0: Live side-profile schematic
+  {
+    const [a0, b0] = cols[0], x0 = a0 + 6, w = b0 - a0 - 12, top = small ? 20 : 24, bot = H - 18;
+    const waterY = top + (bot - top) * 0.60;
+    // Water basin on right
+    g.fillStyle = "rgba(14,165,233,0.22)"; g.fillRect(x0 + w * 0.26, waterY, w * 0.74, bot - waterY);
+    g.strokeStyle = "#0284c7"; g.lineWidth = 1.4;
+    g.beginPath();
+    for (let i = 0; i <= 18; i++) {
+      const wx = x0 + w * 0.26 + (w * 0.74 * i) / 18;
+      const wy = waterY + Math.sin(S.tc * 3.8 + i * 0.8) * 1.5;
+      if (i === 0) g.moveTo(wx, wy); else g.lineTo(wx, wy);
+    }
+    g.stroke();
+    // Concrete road + slipway ramp on left
+    g.fillStyle = "#cbd5e1"; g.strokeStyle = "#64748b"; g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(x0, bot); g.lineTo(x0, waterY - 8); g.lineTo(x0 + w * 0.20, waterY - 8);
+    g.lineTo(x0 + w * 0.40, bot); g.closePath(); g.fill(); g.stroke();
+    // Bus center
+    const cx = x0 + w * (0.48 + S.posX * 0.26);
+    const cy = waterY - 6 - S.posY * 32;
+    const sc = small ? 0.78 : 0.96;
+    g.save();
+    g.translate(cx, cy);
+    g.scale(sc, sc);
+    g.rotate(-S.pitch * 0.85);
+    // Boat hull lower
+    g.fillStyle = "#1e3a5f";
+    g.beginPath(); g.moveTo(-34, 0); g.lineTo(26, 0); g.lineTo(38, -10); g.lineTo(-34, -10); g.closePath(); g.fill();
+    g.fillStyle = "#ef4444"; g.fillRect(-34, -7, 68, 2.2);
+    // Tour bus upper body
+    g.fillStyle = "#0ea5e9"; g.fillRect(-33, -24, 62, 14);
+    g.fillStyle = "#f8fafc"; g.fillRect(-33, -27, 62, 3.5);
+    g.fillStyle = "#bae6fd";
+    for (let i = 0; i < 5; i++) g.fillRect(-29 + i * 11, -22, 8.5, 7);
+    // Raised snorkel
+    g.strokeStyle = "#334155"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(-32, -10); g.lineTo(-32, -31); g.stroke();
+    // Bow wave deflector
+    g.save(); g.translate(34, -10); g.rotate(S.defFold * 0.95);
+    g.strokeStyle = "#facc15"; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(2, -12); g.stroke();
+    g.restore();
+    // Truck wheels
+    for (const wx of [-22, -12, 18]) {
+      g.fillStyle = "#1e293b"; g.beginPath(); g.arc(wx, 2, 5.2, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#cbd5e1"; g.beginPath(); g.arc(wx, 2, 2.1, 0, Math.PI * 2); g.fill();
+    }
+    // PTO line indicator
+    g.strokeStyle = S.ptoMode > 0.5 ? "#0284c7" : "#ef4444"; g.lineWidth = 1.8;
+    g.beginPath(); g.moveTo(-4, -5); g.lineTo(S.ptoMode > 0.5 ? -36 : 18, S.ptoMode > 0.5 ? -2 : 2); g.stroke();
+    // Stern propeller & wake
+    g.fillStyle = "#d97706"; g.fillRect(-38, -5, 4, 7);
+    if (S.propRpm > 300) {
+      g.strokeStyle = "rgba(14,165,233,0.85)"; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(-39, -2); g.lineTo(-39 - 14 * (S.propRpm / 1800), -2); g.stroke();
+    }
+    // Bilge discharge arc
+    if (S.bilgeOn > 0.08) {
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(4, -9); g.quadraticCurveTo(10, -15, 16, 2); g.stroke();
+    }
+    if (S.stairsOut > 0.1) {
+      g.strokeStyle = "#f59e0b"; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(-32, -8); g.lineTo(-32 - 8 * S.stairsOut, 6 * S.stairsOut); g.stroke();
+    }
+    g.restore();
+    g.font = "700 " + fs2 + "px system-ui,sans-serif";
+    g.fillStyle = S.ptoMode > 0.5 ? "#0284c7" : "#dc2626"; g.textAlign = "right";
+    g.fillText(S.ptoMode > 0.5 ? "PTO → PROP" : "GEAR → WHEELS", x0 + w, H - 5);
+  }
+  // Col 1: 4 live telemetry bars
+  {
+    const [a1, b1] = cols[1], x0 = a1 + 6, w = b1 - a1 - 12, yT = small ? 22 : 26;
+    const bar = (idx, lbl, frac, col, valTxt) => {
+      const y = yT + idx * (small ? 18 : 22);
+      g.font = "600 " + fs2 + "px system-ui,sans-serif"; g.fillStyle = "#334155"; g.textAlign = "left";
+      g.fillText(lbl, x0, y + 8);
+      const bx = x0 + (small ? 36 : 44), bw = Math.max(20, w - (small ? 82 : 98));
+      g.fillStyle = "#e2e8f0"; g.fillRect(bx, y, bw, small ? 8 : 10);
+      g.fillStyle = col; g.fillRect(bx, y, Math.max(0, Math.min(1, frac)) * bw, small ? 8 : 10);
+      g.fillStyle = col; g.textAlign = "right"; g.fillText(valTxt, x0 + w, y + 8);
+    };
+    bar(0, "Speed", S.speed / 45, "#16a34a", Math.round(S.speed) + " km/h");
+    bar(1, "Draft", S.draft / 1.20, "#0284c7", S.draft.toFixed(2) + " m");
+    bar(2, "Prop", S.propRpm / 1800, "#d97706", Math.round(S.propRpm) + " rpm");
+    bar(3, "Rudder", 0.5 + S.rudderDeg / 60, "#7c3aed", (S.rudderDeg >= 0 ? "+" : "") + Math.round(S.rudderDeg) + "°");
+    g.font = "700 " + fs2 + "px system-ui,sans-serif";
+    g.fillStyle = S.bilgeOn > 0.1 ? "#0284c7" : "#64748b"; g.textAlign = "left";
+    g.fillText(S.bilgeOn > 0.1 ? "Bilge ON" : "Bilge OFF", x0, H - 5);
+    g.fillStyle = "#475569"; g.textAlign = "right";
+    g.fillText("Freeb " + S.freeboard.toFixed(2) + "m", x0 + w, H - 5);
+  }
+  stagePanel26(g, cols, H, small, st, ["#dc2626", "#f97316", "#0284c7", "#d97706", "#7c3aed", "#16a34a"][st], (ABUS_STAGE[lg] || ABUS_STAGE.en)[st], fs2, fit);
+}
+paintAmphibiousBus.cols = [0.42, 0.30, 0.28];
+export const makeAmphibiousBusHud = () => makeHud("amphibiousBus", "abus-hud", "🚌", "Hide / show diagram", paintAmphibiousBus);

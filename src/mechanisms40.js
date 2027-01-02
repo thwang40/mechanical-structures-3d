@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -8260,6 +8260,494 @@ export function buildAmphibiousVehicle() {
       };
       for (const g of [hullG, tyreG, axleG, chainG, engG, jetG, bilgeG, cabG, deckG, cageG, winchG]) follow(g, vehD);
       follow(nozG, nozzleD);
+
+      hud.draw(p);
+    },
+  };
+}
+
+// ── v102: Amphibious Tour Bus (水陸兩用巴士 — amphibiousBus) ──
+export function buildAmphibiousBus() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.118;
+  const RG = new THREE.Group();
+  RG.scale.setScalar(SC);
+  root.add(RG);
+
+  const M = {
+    aqua:     new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.28, metalness: 0.22 }),
+    aquaD:    new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.38, metalness: 0.26 }),
+    navy:     new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.44, metalness: 0.32 }),
+    navyD:    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.56, metalness: 0.30 }),
+    white:    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.30, metalness: 0.12 }),
+    yellow:   new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.36, metalness: 0.16 }),
+    orange:   new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.36, metalness: 0.14 }),
+    red:      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.34, metalness: 0.22 }),
+    green:    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.34, metalness: 0.22 }),
+    alu:      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.78 }),
+    aluD:     new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.40, metalness: 0.66 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.36, metalness: 0.80 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.14, metalness: 0.92 }),
+    bronze:   new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.26, metalness: 0.85 }),
+    rubber:   new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.88, metalness: 0.05 }),
+    dark:     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.64, metalness: 0.26 }),
+    seat:     new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.68, metalness: 0.08 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.08, metalness: 0.10, transparent: true, opacity: 0.44 }),
+    water:    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.14, metalness: 0.10, transparent: true, opacity: 0.56 }),
+    foam:     new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.25, metalness: 0.05, transparent: true, opacity: 0.82 }),
+    concrete: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.88, metalness: 0.04 }),
+    pick:     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const B = (g, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  const C = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, s), m); o.position.set(x, y, z); g.add(o); return o; };
+  const CX = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = C(g, rt, rb, h, m, x, y, z, s); o.rotation.z = Math.PI / 2; return o; };
+  const CZ = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = C(g, rt, rb, h, m, x, y, z, s); o.rotation.x = Math.PI / 2; return o; };
+
+  const partGroups = new Map();
+  const mkPart = (id) => {
+    const outer = new THREE.Group();
+    RG.add(outer);
+    const inner = new THREE.Group();
+    outer.add(inner);
+    K.parts[id] = { obj: outer, meshes: [] };
+    partGroups.set(outer, id);
+    return inner;
+  };
+
+  // Fixed scene environment: harbor concrete slipway on -X, water basin on +X
+  const envG = new THREE.Group(); RG.add(envG);
+  // Concrete road slab on -X
+  B(envG, 4.0, 0.24, 5.4, M.concrete, -3.4, -0.12, 0);
+  // Concrete slipway ramp sloping into water
+  const rampShape = new THREE.Shape();
+  rampShape.moveTo(-1.4, 0.0); rampShape.lineTo(1.2, -0.78); rampShape.lineTo(1.2, -1.0); rampShape.lineTo(-1.4, -0.24); rampShape.closePath();
+  const rampMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(rampShape, { depth: 5.4, bevelEnabled: false }), M.concrete);
+  rampMesh.position.set(0, 0, -2.7); envG.add(rampMesh);
+  // Concrete curbs with yellow safety stripes along slipway edges
+  for (const s of [-2.55, 2.55]) B(envG, 4.0, 0.14, 0.18, M.yellow, -3.4, 0.07, s);
+  // Translucent water basin
+  const waterMesh = B(envG, 6.6, 0.22, 5.4, M.water, 1.9, 0.72, 0);
+  waterMesh.renderOrder = 2;
+  // Animated water ripples
+  const ripples = [];
+  for (let i = 0; i < 6; i++) {
+    const rp = B(envG, 0.58, 0.025, 0.20, M.foam, -0.6 + i * 0.9, 0.84, (i % 2 === 0 ? 1 : -1) * (1.25 + (i % 3) * 0.35));
+    ripples.push(rp);
+  }
+
+  // Kinematic hierarchy dummies (parts follow these so Exploded View offsets stay clean)
+  const busD = new THREE.Group(); RG.add(busD);
+  const defD = new THREE.Group(); defD.position.set(3.45, 1.42, 0); busD.add(defD);
+  const rudD = new THREE.Group(); rudD.position.set(-3.68, 0.68, 0); busD.add(rudD);
+  const stairsD = new THREE.Group(); stairsD.position.set(-3.55, 1.46, 0.88); busD.add(stairsD);
+
+  // ── 1. SEALED BOAT HULL & KEEL (sealedHull) ──
+  const hullG = mkPart("sealedHull");
+  // Main extruded V-bow marine hull profile (X = -3.65 to +3.68, Y = 0.48 to 1.48)
+  const hullShape = new THREE.Shape();
+  hullShape.moveTo(-3.62, 0.56);
+  hullShape.lineTo(2.45, 0.52);
+  hullShape.lineTo(3.52, 0.96);
+  hullShape.lineTo(3.66, 1.48);
+  hullShape.lineTo(-3.62, 1.48);
+  hullShape.closePath();
+  const hullBody = new THREE.Mesh(new THREE.ExtrudeGeometry(hullShape, { depth: 1.96, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 2 }), M.navy);
+  hullBody.position.set(0, 0, -0.98); hullG.add(hullBody);
+  // Lower keel bar & twin longitudinal chine strakes
+  B(hullG, 5.95, 0.10, 0.18, M.navyD, -0.58, 0.47, 0);
+  for (const s of [-0.94, 0.94]) {
+    B(hullG, 6.20, 0.08, 0.10, M.navyD, -0.45, 0.66, s);
+    // Painted red waterline boot-top stripe
+    B(hullG, 6.86, 0.09, 0.04, M.red, -0.08, 1.00, s * 1.08);
+    // Heavy black rubber gunwale rub-rail
+    B(hullG, 7.22, 0.09, 0.09, M.rubber, 0.02, 1.46, s * 1.09);
+  }
+  // Welded side hull stiffening ribs & bow prow bumper
+  for (let x = -3.0; x <= 2.4; x += 0.9) {
+    for (const s of [-1.02, 1.02]) B(hullG, 0.06, 0.66, 0.05, M.aquaD, x, 1.12, s);
+  }
+  B(hullG, 0.14, 0.56, 1.98, M.rubber, 3.66, 1.24, 0);
+  // Stern transom plate & twin exhaust/drain bosses
+  B(hullG, 0.10, 0.88, 1.96, M.navyD, -3.65, 1.02, 0);
+  // Bow splash spray foam (animated during splashdown)
+  const splashG = new THREE.Group(); splashG.position.set(3.55, 0.88, 0); hullG.add(splashG);
+  const splashMeshes = [];
+  for (const s of [-0.95, -0.55, 0, 0.55, 0.95]) {
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), M.foam);
+    sp.position.set(0.15 - Math.abs(s) * 0.12, 0.10, s);
+    sp.scale.set(1.2, 0.9, 1.1);
+    splashG.add(sp); splashMeshes.push(sp);
+  }
+  B(hullG, 7.2, 0.96, 2.16, M.pick, 0, 0.98, 0);
+
+  // ── 2. TRUCK CHASSIS & 6-WHEEL AXLES (truckChassis) ──
+  const chasG = mkPart("truckChassis");
+  // Heavy C-channel ladder frame rails & crossmembers
+  for (const s of [-0.48, 0.48]) B(chasG, 6.20, 0.16, 0.12, M.dark, -0.15, 0.58, s);
+  for (const x of [-2.8, -1.6, -0.4, 0.8, 2.0]) B(chasG, 0.12, 0.12, 0.96, M.steel, x, 0.58, 0);
+  // Front steer axle (x = +2.10) + Dual-tire rear drive axles (x = -1.35, -2.35)
+  const wheels = [];
+  const axleXs = [2.10, -1.30, -2.32];
+  for (let ai = 0; ai < axleXs.length; ai++) {
+    const ax = axleXs[ai];
+    // Axle tube + differential pumpkin + waterproof hull pass-through bellows
+    CZ(chasG, 0.085, 0.085, 1.98, M.steel, ax, 0.44, 0, 12);
+    if (ai > 0) {
+      const diff = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), M.dark);
+      diff.position.set(ax, 0.44, 0); chasG.add(diff);
+    }
+    for (const s of [-0.88, 0.88]) {
+      // Leaf spring pack & shackle brackets
+      B(chasG, 0.82, 0.08, 0.10, M.steel, ax, 0.54, s * 0.58);
+      CZ(chasG, 0.13, 0.13, 0.14, M.yellow, ax, 0.44, s * 0.88, 12); // waterproof axle seal collar
+      // Tire(s): single front, dual rear
+      const zOffs = ai === 0 ? [s * 1.12] : [s * 1.04, s * 1.32];
+      for (const zPos of zOffs) {
+        const wg = new THREE.Group(); wg.position.set(ax, 0.44, zPos); chasG.add(wg);
+        const tire = CZ(wg, 0.44, 0.44, 0.24, M.rubber, 0, 0, 0, 20);
+        // Tire tread blocks
+        for (let k = 0; k < 10; k++) {
+          const ang = (k / 10) * TAU;
+          const lug = B(wg, 0.07, 0.04, 0.25, M.dark, Math.cos(ang) * 0.43, Math.sin(ang) * 0.43, 0);
+          lug.rotation.z = ang + Math.PI / 2;
+        }
+        CZ(wg, 0.25, 0.25, 0.25, M.alu, 0, 0, 0, 16);
+        CZ(wg, 0.11, 0.11, 0.27, M.steel, 0, 0, 0, 12);
+        // 6 lug nuts
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * TAU;
+          CZ(wg, 0.022, 0.022, 0.28, M.chrome, Math.cos(a) * 0.16, Math.sin(a) * 0.16, 0, 6);
+        }
+        wheels.push(wg);
+      }
+    }
+  }
+  B(chasG, 5.4, 0.86, 2.58, M.pick, -0.1, 0.46, 0);
+
+  // ── 3. PANORAMIC PASSENGER CABIN (passengerCabin) ──
+  const cabG = mkPart("passengerCabin");
+  // Lower side body skirt (bright ocean turquoise + sunny yellow accent band)
+  for (const s of [-0.95, 0.95]) {
+    B(cabG, 5.40, 0.52, 0.08, M.aqua, -0.68, 1.74, s);
+    B(cabG, 5.42, 0.11, 0.09, M.yellow, -0.68, 1.62, s * 1.01);
+  }
+  // Cabin deck floor & rear bulkhead wall
+  B(cabG, 5.38, 0.08, 1.88, M.aluD, -0.68, 1.50, 0);
+  B(cabG, 0.10, 1.24, 1.94, M.aqua, -3.38, 2.10, 0);
+  // Structural window pillars (7 pairs)
+  for (let x = -3.34; x <= 2.02; x += 0.89) {
+    for (const s of [-0.94, 0.94]) B(cabG, 0.09, 0.78, 0.09, M.white, x, 2.34, s);
+  }
+  // Panoramic tinted glass windows (both sides + rear)
+  for (const s of [-0.94, 0.94]) B(cabG, 5.32, 0.68, 0.03, M.glass, -0.68, 2.34, s);
+  B(cabG, 0.03, 0.56, 1.44, M.glass, -3.39, 2.34, 0);
+  // Curved white tour-bus roof & AC condenser pods
+  B(cabG, 6.72, 0.12, 1.96, M.white, -0.02, 2.76, 0);
+  B(cabG, 6.42, 0.08, 1.64, M.white, -0.02, 2.84, 0);
+  // Roof HVAC unit with twin grilles
+  B(cabG, 1.35, 0.18, 1.02, M.alu, -0.80, 2.94, 0);
+  B(cabG, 1.15, 0.04, 0.82, M.dark, -0.80, 3.03, 0);
+  // 5 rows of contoured passenger tour seats (left & right of center aisle)
+  for (let row = 0; row < 5; row++) {
+    const sx = -2.75 + row * 0.96;
+    for (const s of [-0.56, 0.56]) {
+      B(cabG, 0.44, 0.10, 0.58, M.seat, sx, 1.76, s);
+      B(cabG, 0.10, 0.52, 0.56, M.seat, sx - 0.18, 2.02, s);
+      B(cabG, 0.08, 0.14, 0.34, M.yellow, sx - 0.18, 2.32, s); // headrest cover
+      B(cabG, 0.06, 0.24, 0.06, M.dark, sx, 1.62, s); // seat pedestal
+    }
+  }
+  // Destination brow sign above front windshield
+  B(cabG, 0.18, 0.22, 1.56, M.navyD, 3.24, 2.66, 0);
+  B(cabG, 0.04, 0.12, 1.24, M.yellow, 3.33, 2.66, 0);
+  B(cabG, 5.5, 1.48, 2.05, M.pick, -0.68, 2.22, 0);
+
+  // ── 4. DRIVER CAB & MARINE HELM (driverHelm) ──
+  const helmG = mkPart("driverHelm");
+  // Front cab nose cowling & headlights
+  B(helmG, 1.32, 0.54, 1.92, M.aqua, 2.66, 1.75, 0);
+  B(helmG, 1.34, 0.11, 1.94, M.yellow, 2.66, 1.62, 0);
+  for (const s of [-0.66, 0.66]) {
+    CX(helmG, 0.10, 0.10, 0.08, M.white, 3.34, 1.74, s, 12); // headlight
+    B(helmG, 0.06, 0.08, 0.18, M.orange, 3.34, 1.60, s); // turn signal
+  }
+  // Sloped panoramic front windshield & A-pillars
+  const ws = B(helmG, 0.05, 0.78, 1.80, M.glass, 3.22, 2.28, 0);
+  ws.rotation.z = 0.20;
+  for (const s of [-0.92, 0.92]) {
+    const ap = B(helmG, 0.10, 0.80, 0.10, M.white, 3.20, 2.28, s);
+    ap.rotation.z = 0.20;
+    // Wing mirror on tubular arm
+    B(helmG, 0.24, 0.04, 0.04, M.dark, 3.32, 2.34, s * 1.12);
+    B(helmG, 0.08, 0.30, 0.14, M.dark, 3.40, 2.26, s * 1.24);
+  }
+  // Dashboard, bus steering wheel, marine helm throttle & captain seat
+  B(helmG, 0.42, 0.36, 1.78, M.dark, 2.94, 1.84, 0);
+  B(helmG, 0.30, 0.12, 0.62, M.steel, 2.86, 2.04, -0.36); // marine instrument cluster
+  const swCol = C(helmG, 0.035, 0.035, 0.46, M.steel, 2.74, 1.98, -0.45, 10);
+  swCol.rotation.z = 0.55;
+  const swRim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 8, 16), M.rubber);
+  swRim.position.set(2.62, 2.12, -0.45); swRim.rotation.y = Math.PI / 2; swRim.rotation.x = 0.55; helmG.add(swRim);
+  // Marine throttle & rudder helm lever (animated)
+  const helmLever = B(helmG, 0.04, 0.26, 0.04, M.chrome, 2.76, 2.10, 0.04);
+  const helmKnob = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), M.red);
+  helmKnob.position.set(0, 0.13, 0); helmLever.add(helmKnob);
+  // Captain seat
+  B(helmG, 0.44, 0.12, 0.48, M.dark, 2.32, 1.78, -0.45);
+  B(helmG, 0.10, 0.56, 0.46, M.dark, 2.14, 2.06, -0.45);
+  B(helmG, 1.50, 1.32, 2.24, M.pick, 2.72, 2.10, 0);
+
+  // ── 5. HINGED BOW WAVE DEFLECTOR (bowDeflector) ──
+  const defG = mkPart("bowDeflector");
+  // Heavy marine V-shaped splash plate hinged at bow (follows defD!)
+  B(defG, 0.08, 0.72, 1.88, M.yellow, 0.10, 0.34, 0);
+  // Side wing gussets & stiffening ribs
+  for (const s of [-0.90, -0.45, 0, 0.45, 0.90]) B(defG, 0.14, 0.68, 0.05, M.aquaD, 0.04, 0.34, s);
+  // Top lip deflector curl
+  const lip = B(defG, 0.16, 0.08, 1.88, M.orange, 0.16, 0.70, 0);
+  lip.rotation.z = -0.35;
+  // Twin hinge knuckles & hydraulic fold cylinders
+  for (const s of [-0.62, 0.62]) {
+    CZ(defG, 0.075, 0.075, 0.22, M.steel, 0, 0, s, 12);
+    C(defG, 0.045, 0.045, 0.44, M.chrome, -0.06, 0.22, s, 10);
+  }
+  B(defG, 0.62, 0.95, 2.08, M.pick, 0.10, 0.38, 0);
+
+  // ── 6. TRANSMISSION & MARINE PTO GEARBOX (ptoGearbox) ──
+  const ptoG = mkPart("ptoGearbox");
+  // Diesel engine block & truck main gearbox inside central hull bay (visible cutaway on both sides)
+  B(ptoG, 1.18, 0.56, 0.72, M.steel, 0.55, 0.94, 0);
+  B(ptoG, 0.95, 0.14, 0.62, M.red, 0.55, 1.24, 0); // red valve cover
+  // Marine PTO transfer case (orange-bronze housing)
+  B(ptoG, 0.62, 0.48, 0.64, M.orange, -0.35, 0.88, 0);
+  // Animated PTO dog-clutch coupling collar & driveshaft to stern
+  const ptoCollar = CX(ptoG, 0.13, 0.13, 0.26, M.yellow, -0.78, 0.76, 0, 14);
+  const ptoShaft = CX(ptoG, 0.055, 0.055, 2.45, M.chrome, -1.95, 0.70, 0, 12);
+  // Side inspection access panels on hull sides so user can always click PTO cleanly
+  for (const s of [-1.03, 1.03]) {
+    B(ptoG, 0.78, 0.38, 0.06, M.orange, -0.35, 1.18, s);
+    B(ptoG, 0.64, 0.26, 0.07, M.dark, -0.35, 1.18, s * 1.01);
+  }
+  B(ptoG, 2.15, 0.78, 2.24, M.pick, -0.15, 1.02, 0);
+
+  // ── 7. STERN PROPELLER & TUNNEL DRIVE (sternPropeller) ──
+  const propG = mkPart("sternPropeller");
+  // Watertight stern tube, stuffing box & P-bracket strut
+  CX(propG, 0.11, 0.11, 0.52, M.bronze, -3.52, 0.66, 0, 14);
+  B(propG, 0.12, 0.38, 0.08, M.steel, -3.56, 0.86, 0);
+  // Protective Kort-style bronze/steel half-shroud ring
+  const shroud = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 10, 24), M.aquaD);
+  shroud.position.set(-3.84, 0.66, 0); shroud.rotation.y = Math.PI / 2; propG.add(shroud);
+  // Spinning 4-blade bronze marine propeller
+  const propSpinG = new THREE.Group(); propSpinG.position.set(-3.84, 0.66, 0); propG.add(propSpinG);
+  CX(propSpinG, 0.09, 0.06, 0.22, M.bronze, 0, 0, 0, 14);
+  for (let k = 0; k < 4; k++) {
+    const bg = new THREE.Group(); bg.rotation.x = (k / 4) * TAU;
+    const bl = B(bg, 0.04, 0.28, 0.12, M.bronze, 0, 0.18, 0);
+    bl.rotation.y = 0.42; propSpinG.add(bg);
+  }
+  // Animated frothy prop-wash wake behind propeller
+  const wakeG = new THREE.Group(); wakeG.position.set(-4.02, 0.66, 0); propG.add(wakeG);
+  const wakeOuter = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.35, 14, 1, true), M.foam);
+  wakeOuter.rotation.z = -Math.PI / 2; wakeOuter.position.x = -0.68; wakeG.add(wakeOuter);
+  const wakeCore = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.05, 12, 1, true), M.water);
+  wakeCore.rotation.z = -Math.PI / 2; wakeCore.position.x = -0.52; wakeG.add(wakeCore);
+  B(propG, 0.95, 0.88, 1.05, M.pick, -3.76, 0.72, 0);
+
+  // ── 8. TWIN RUDDERS & STEERING TILLER (twinRudder) ──
+  const rudG = mkPart("twinRudder");
+  // Follows rudD (pivoted at -3.68, 0.68, 0), twin rudder blades on left/right of prop wake
+  for (const s of [-0.34, 0.34]) {
+    C(rudG, 0.04, 0.04, 0.64, M.chrome, -0.36, 0.18, s, 10); // rudder stock
+    B(rudG, 0.34, 0.46, 0.05, M.red, -0.52, -0.02, s); // hydrodynamic rudder blade
+    B(rudG, 0.18, 0.05, 0.06, M.steel, -0.30, 0.46, s); // tiller arm
+  }
+  // Connecting tie-bar & hydraulic steering ram
+  CZ(rudG, 0.032, 0.032, 0.72, M.yellow, -0.22, 0.46, 0, 10);
+  B(rudG, 0.72, 0.78, 1.08, M.pick, -0.42, 0.14, 0);
+
+  // ── 9. DUAL BILGE PUMPS & WATERLINE DRAIN (bilgeSystem) ──
+  const bilgeG = mkPart("bilgeSystem");
+  // Twin visible bilge pump housings & discharge manifold on starboard & port mid-hull
+  for (const s of [-1.01, 1.01]) {
+    C(bilgeG, 0.10, 0.11, 0.24, M.aqua, 0.78, 1.12, s * 0.96, 12);
+    C(bilgeG, 0.11, 0.11, 0.07, M.yellow, 0.78, 0.98, s * 0.96, 12); // strainer base
+    CZ(bilgeG, 0.055, 0.055, 0.12, M.bronze, 0.98, 1.24, s * 1.02, 12); // thru-hull scupper port
+    B(bilgeG, 0.22, 0.05, 0.05, M.alu, 0.88, 1.24, s * 0.98);
+  }
+  // Animated bilge discharge water arc (starboard side)
+  const bilgeArc = new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3([new THREE.Vector3(0.98, 1.24, 1.08), new THREE.Vector3(1.06, 1.22, 1.48), new THREE.Vector3(1.12, 0.86, 1.78)]),
+    14, 0.042, 8, false
+  ), M.foam);
+  bilgeG.add(bilgeArc);
+  B(bilgeG, 0.72, 0.58, 2.28, M.pick, 0.88, 1.14, 0);
+
+  // ── 10. RAISED AIR INTAKE & EXHAUST SNORKEL (raisedSnorkel) ──
+  const snkG = mkPart("raisedSnorkel");
+  // Left = tall raised engine air intake snorkel with mushroom rain cap; Right = vertical exhaust stack with perforated heat shield
+  // Air intake snorkel (z = -0.88, x = -3.48)
+  C(snkG, 0.075, 0.075, 1.78, M.dark, -3.48, 2.34, -0.82, 12);
+  C(snkG, 0.15, 0.11, 0.14, M.yellow, -3.48, 3.24, -0.82, 14); // rain cap
+  // Exhaust stack with chrome perforated heat shield (z = +0.82, x = -3.48)
+  C(snkG, 0.07, 0.07, 1.66, M.steel, -3.48, 2.28, 0.82, 12);
+  C(snkG, 0.105, 0.105, 0.92, M.chrome, -3.48, 2.20, 0.82, 14);
+  // Curved exhaust tip & mounting clamps to rear bulkhead
+  const exTip = C(snkG, 0.068, 0.068, 0.22, M.steel, -3.55, 3.12, 0.82, 10);
+  exTip.rotation.z = 0.65;
+  for (const y of [1.82, 2.58]) {
+    for (const s of [-0.82, 0.82]) B(snkG, 0.22, 0.06, 0.14, M.steel, -3.42, y, s);
+  }
+  B(snkG, 0.58, 1.92, 2.02, M.pick, -3.48, 2.38, 0);
+
+  // ── 11. RETRACTABLE BOARDING STAIRS (boardingStairs) ──
+  const stairG = mkPart("boardingStairs");
+  // Follows stairsD (hinged at -3.55, 1.46, 0.88): deploys smoothly downward onto concrete in Step 6
+  for (const s of [-0.28, 0.28]) {
+    const rail = B(stairG, 0.06, 1.38, 0.06, M.alu, -0.06, -0.68, s); // stair stringer
+    const hand = B(stairG, 0.04, 1.32, 0.04, M.yellow, -0.32, -0.58, s); // yellow handrail
+    B(stairG, 0.26, 0.04, 0.04, M.yellow, -0.19, -0.12, s);
+    B(stairG, 0.26, 0.04, 0.04, M.yellow, -0.19, -1.16, s);
+  }
+  for (let i = 0; i < 5; i++) {
+    B(stairG, 0.24, 0.045, 0.54, M.aluD, -0.06, -0.20 - i * 0.26, 0);
+  }
+  B(stairG, 0.68, 1.52, 0.78, M.pick, -0.14, -0.68, 0);
+
+  // ── 12. LIFE RINGS, CLEATS & SAFETY RAILS (lifeEquipment) ──
+  const lifeG = mkPart("lifeEquipment");
+  // 4 orange-and-white lifebuoy rings mounted on both hull sides
+  for (const s of [-1.03, 1.03]) {
+    for (const x of [-1.85, 1.35]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.062, 10, 20), M.orange);
+      ring.position.set(x, 1.72, s); lifeG.add(ring);
+      // 4 white reflective bands around each lifebuoy
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * TAU;
+        B(lifeG, 0.07, 0.13, 0.14, M.white, x + Math.cos(a) * 0.22, 1.72 + Math.sin(a) * 0.22, s);
+      }
+    }
+    // Roof-edge stainless safety grab rails
+    CX(lifeG, 0.025, 0.025, 5.4, M.chrome, -0.55, 2.92, s * 0.88, 8);
+    for (const x of [-3.1, -1.4, 0.3, 2.0]) C(lifeG, 0.022, 0.022, 0.16, M.chrome, x, 2.84, s * 0.88, 8);
+    // Bow & stern mooring cleats
+    for (const x of [-3.42, 3.22]) {
+      B(lifeG, 0.22, 0.04, 0.06, M.chrome, x, 1.54, s * 0.90);
+      C(lifeG, 0.025, 0.025, 0.07, M.chrome, x, 1.51, s * 0.90, 8);
+    }
+  }
+  // Port (red) & Starboard (green) navigation lamps + white masthead beacon
+  const navP = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), M.red);
+  navP.position.set(3.22, 2.86, -0.82); lifeG.add(navP);
+  const navS = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), M.green);
+  navS.position.set(3.22, 2.86, 0.82); lifeG.add(navS);
+  C(lifeG, 0.025, 0.025, 0.32, M.chrome, 2.85, 2.98, 0, 8);
+  const navM = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), M.white);
+  navM.position.set(2.85, 3.16, 0); lifeG.add(navM);
+  B(lifeG, 5.8, 0.56, 2.28, M.pick, -0.25, 1.74, 0);
+  B(lifeG, 6.2, 0.38, 2.08, M.pick, -0.25, 2.94, 0);
+
+  // Register meshes to parts
+  RG.traverse((o) => {
+    if (!o.isMesh) return;
+    let q = o.parent, id = null;
+    while (q) { if (partGroups.has(q)) { id = partGroups.get(q); break; } q = q.parent; }
+    if (!id) return;
+    o.userData.part = id; o.userData.partId = id;
+    K.parts[id].meshes.push(o);
+  });
+
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · ROAD DRIVE TO SLIPWAY", "#dc2626", 0, 0.86, 0, 0.25),
+    mkLabel40(lbL, "2 · BOW DEFLECTOR & SPLASHDOWN", "#f97316", 0, 0.86, 0, 0.25),
+    mkLabel40(lbL, "3 · SEALED HULL FLOATS AT WATERLINE", "#0284c7", 0, 0.86, 0, 0.25),
+    mkLabel40(lbL, "4 · PTO ENGAGES STERN PROPELLER", "#d97706", 0, 0.86, 0, 0.25),
+    mkLabel40(lbL, "5 · TWIN RUDDER STEERING & BILGE", "#7c3aed", 0, 0.86, 0, 0.25),
+    mkLabel40(lbL, "6 · RAMP EXIT & BOARDING STAIRS", "#16a34a", 0, 0.86, 0, 0.25),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+  const hud = makeAmphibiousBusHud();
+
+  const CAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.20, 0], 0.70, [0.56, 0.34, 1.0]]);
+  const MCAMS = [0, 1, 2, 3, 4, 5].map(() => [[0.0, 0.20, 0], 0.72, [0.56, 0.34, 1.0]]);
+
+  return {
+    K, deskLift: 0.16, deskZoom: 1.46, mobZoom: 1.16, stepBox: 1.92, closeup: "sternPropeller", closeDir: [-0.66, 0.28, 0.90], steps: ABUS_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      sealedHull: [0, -0.58, 0], truckChassis: [0, -1.08, 0], passengerCabin: [0, 0.95, 0],
+      driverHelm: [1.18, 0.65, 0], bowDeflector: [1.65, 0.12, 0], ptoGearbox: [0, -0.10, -1.15],
+      sternPropeller: [-1.25, -0.25, 0], twinRudder: [-1.85, -0.20, 0], bilgeSystem: [0.45, 0.15, 1.20],
+      raisedSnorkel: [-1.15, 0.95, -0.55], boardingStairs: [-1.25, 0.20, 1.05], lifeEquipment: [0, 1.38, 0.55],
+    },
+    animate(t) {
+      const p = ((t % ABUS_T) + ABUS_T) % ABUS_T;
+      const S = abusState(p);
+      // Bus kinematic pose
+      busD.position.set(S.posX, S.posY, 0);
+      busD.rotation.set(0, S.yaw, S.pitch);
+      // Hinged bow wave deflector tilts forward (-Z rotation) when deployed
+      defD.rotation.set(0, 0, -S.defFold * 1.08);
+      // Twin rudders swing ±28°
+      rudD.rotation.set(0, (S.rudderDeg * Math.PI) / 180, 0);
+      // Boarding stairs fold flat against stern when stowed, swing down when deployed
+      stairsD.rotation.set(0, 0, (1 - S.stairsOut) * 1.48);
+
+      // Spin 6 road wheels
+      const wAng = -S.tc * 4.4 * S.wheelSpd;
+      wheels.forEach((w) => { w.rotation.z = wAng; });
+
+      // PTO clutch collar slides aft when marine mode engaged; spin shaft & 4-blade bronze propeller
+      ptoCollar.position.x = -0.78 - 0.14 * S.ptoMode;
+      const propAng = S.tc * (2 + (S.propRpm / 1800) * 32);
+      ptoShaft.rotation.x = propAng;
+      propSpinG.rotation.x = propAng;
+
+      // Prop-wash wake
+      wakeG.visible = S.propRpm > 250;
+      const ws = 0.40 + (S.propRpm / 1800) * 0.95 + 0.08 * Math.sin(S.tc * 16);
+      wakeG.scale.set(ws, 0.65 + (S.propRpm / 1800) * 0.45, 0.65 + (S.propRpm / 1800) * 0.45);
+      wakeOuter.material.opacity = 0.30 + (S.propRpm / 1800) * 0.52;
+      wakeCore.material.opacity = 0.25 + (S.propRpm / 1800) * 0.45;
+
+      // Splashdown bow spray
+      splashG.visible = S.splash > 0.05;
+      splashMeshes.forEach((sp, k) => {
+        const sc = 0.35 + S.splash * (1.1 + 0.25 * Math.sin(S.tc * 14 + k));
+        sp.scale.set(sc * 1.2, sc * 0.9, sc);
+        sp.position.y = 0.08 + S.splash * 0.42 + 0.08 * Math.sin(S.tc * 12 + k);
+      });
+
+      // Bilge pump discharge arc
+      bilgeArc.visible = S.bilgeOn > 0.05;
+      bilgeArc.material.opacity = 0.78 * S.bilgeOn;
+
+      // Marine helm lever tilts with prop/rudder
+      helmLever.rotation.z = -0.25 * S.ptoMode;
+      helmLever.rotation.x = (S.rudderDeg * Math.PI) / 360;
+
+      // Water ripples
+      ripples.forEach((rp, k) => {
+        rp.position.x = -0.8 + ((k * 0.95 + S.tc * (0.28 + (S.propRpm / 1800) * 0.45)) % 5.4);
+        rp.position.y = 0.84 + 0.015 * Math.sin(S.tc * 4 + k);
+      });
+
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 32);
+
+      // Sync detached part inner groups to kinematic dummies
+      RG.updateMatrixWorld(true);
+      const follow = (inner, dummy) => {
+        inner.matrix.copy(RG.matrixWorld).invert().multiply(dummy.matrixWorld);
+        inner.matrix.decompose(inner.position, inner.quaternion, inner.scale);
+      };
+      for (const g of [hullG, chasG, cabG, helmG, ptoG, propG, bilgeG, snkG, lifeG]) follow(g, busD);
+      follow(defG, defD);
+      follow(rudG, rudD);
+      follow(stairG, stairsD);
 
       hud.draw(p);
     },
