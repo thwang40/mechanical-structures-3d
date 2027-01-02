@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState, makeLedSignPoliceCarHud, LEDPOL_STEPS, ledpolState, makePostalTruckHud, POSTAL_STEPS, postalState, COACH_T, COACH_STEPS, coachState, makeTourCoachHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState, makeLedSignPoliceCarHud, LEDPOL_STEPS, ledpolState, makePostalTruckHud, POSTAL_STEPS, postalState, COACH_T, COACH_STEPS, coachState, makeTourCoachHud, CAMPER_T, CAMPER_STEPS, camperState, makeCamperVanHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -15086,6 +15086,329 @@ export function buildTourCoach() {
           ring.material.opacity = (1 - ph) * 0.82 * s.retarder;
         }
       });
+
+      fadeLb40(LABELS, s.st);
+      fitLabels40(LABELS, s.st, 32);
+      hud.draw(t);
+    },
+  };
+}
+
+// ── v117: Class C Camper Van / Motorhome (露營車 — camperVan) ──
+export function buildCamperVan() {
+  const K = new Kit();
+  const RG = K.root;
+  const mkPart = (id, par = RG) => {
+    const gr = new THREE.Group();
+    par.add(gr);
+    K.parts[id] = { obj: gr, meshes: [] };
+    return gr;
+  };
+  const B = (g, w, h, d, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o;
+  };
+  const C = (g, rt, rb, h, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, seg = 16) => {
+    const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
+    o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o;
+  };
+
+  const M = {
+    cream:   new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.30, metalness: 0.12 }),
+    teal:    new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.34, metalness: 0.18 }),
+    sand:    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.42, metalness: 0.16 }),
+    steel:   new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.46, metalness: 0.64 }),
+    alum:    new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.32, metalness: 0.66 }),
+    wood:    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.66, metalness: 0.06 }),
+    cush:    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.72, metalness: 0.04 }),
+    matt:    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.78, metalness: 0.02 }),
+    canvas:  new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.80, metalness: 0.02 }),
+    awning:  new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.72, metalness: 0.04, side: THREE.DoubleSide }),
+    glass:   new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.46 }),
+    tire:    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.86, metalness: 0.05 }),
+    rim:     new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.26, metalness: 0.78 }),
+    solar:   new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.22, metalness: 0.55, emissive: 0x2563eb, emissiveIntensity: 0.15 }),
+    batt:    new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.38, metalness: 0.25, emissive: 0x22c55e, emissiveIntensity: 0.10 }),
+    inv:     new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.34, metalness: 0.45, emissive: 0xfacc15, emissiveIntensity: 0.10 }),
+    fresh:   new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.20 }),
+    grey:    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.48, metalness: 0.25 }),
+    heater:  new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.42, emissive: 0xef4444, emissiveIntensity: 0.10 }),
+    water:   new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0, emissive: 0x0ea5e9, emissiveIntensity: 0.9 }),
+    lpg:     new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.38, metalness: 0.36 }),
+    copper:  new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.32, metalness: 0.76 }),
+    flame:   new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0xf97316, emissiveIntensity: 1.8, transparent: true, opacity: 0.0 }),
+    bath:    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.26, metalness: 0.12 }),
+    ground:  new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.90, metalness: 0.04 }),
+    grass:   new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.92, metalness: 0.02 }),
+    headLt:  new THREE.MeshStandardMaterial({ color: 0xfef9c3, emissive: 0xfef08a, emissiveIntensity: 1.4 }),
+    pick:    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  // Campsite pad + grass verge
+  const padG = new THREE.Group(); RG.add(padG);
+  B(padG, 0.96, 0.014, 0.46, M.ground, 0, -0.048, -0.04);
+  B(padG, 0.96, 0.012, 0.18, M.grass,  0, -0.049,  0.26);
+
+  // Scaled Class C rig (faces -X, curbside +Z)
+  const rig = new THREE.Group();
+  rig.scale.setScalar(0.104);
+  rig.position.set(0.0, -0.04, 0);
+  RG.add(rig);
+
+  // ── 1. cabChassisFrame (Cab-Chassis, Ladder Frame, Wheels & Rear Axle) ──
+  const cabG = mkPart("cabChassisFrame", rig);
+  // Ladder frame rails & crossmembers
+  B(cabG, 5.80, 0.14, 0.12, M.steel,  0.15, 0.56,  0.72);
+  B(cabG, 5.80, 0.14, 0.12, M.steel,  0.15, 0.56, -0.72);
+  for (let x = -2.4; x <= 2.8; x += 0.85) B(cabG, 0.10, 0.12, 1.48, M.steel, x, 0.56, 0);
+  // Front cab (-X)
+  B(cabG, 1.42, 0.92, 1.88, M.cream, -2.28, 1.08, 0);
+  B(cabG, 0.55, 0.62, 1.84, M.cream, -2.92, 0.94, 0); // hood
+  B(cabG, 0.10, 0.82, 1.78, M.glass, -2.56, 1.62, 0, 0, 0, -0.22); // windshield
+  B(cabG, 0.08, 0.20, 0.32, M.headLt,-3.22, 0.92,  0.66);
+  B(cabG, 0.08, 0.20, 0.32, M.headLt,-3.22, 0.92, -0.66);
+  // Side mirrors
+  B(cabG, 0.10, 0.28, 0.10, M.steel, -2.48, 1.56,  1.06);
+  B(cabG, 0.10, 0.28, 0.10, M.steel, -2.48, 1.56, -1.06);
+  // Front & rear axles + 4 wheels
+  C(cabG, 0.08, 0.08, 1.92, M.steel, -2.18, 0.48, 0, Math.PI / 2, 0, 0);
+  C(cabG, 0.09, 0.09, 1.92, M.steel,  1.45, 0.48, 0, Math.PI / 2, 0, 0);
+  const wheels = [];
+  for (const [wx, wz, w] of [[-2.18, 0.96, 0.30], [-2.18, -0.96, 0.30], [1.45, 0.96, 0.38], [1.45, -0.96, 0.38]]) {
+    const wg = new THREE.Group(); wg.position.set(wx, 0.48, wz); cabG.add(wg);
+    C(wg, 0.48, 0.48, w, M.tire, 0, 0, 0, Math.PI / 2, 0, 0, 20);
+    C(wg, 0.25, 0.25, w + 0.02, M.rim, 0, 0, 0, Math.PI / 2, 0, 0, 14);
+    wheels.push(wg);
+  }
+  B(cabG, 1.68, 1.28, 2.02, M.pick, -2.52, 1.08, 0.12);
+
+  // ── 2. grpLutonLivingBox (GRP Sandwich-Panel Living Box & Over-Cab Luton Bed) ──
+  const boxG = mkPart("grpLutonLivingBox", rig);
+  B(boxG, 4.50, 0.12, 2.12, M.steel,  0.72, 0.68,  0);     // living floor sub-deck
+  // Far-side (-Z) insulated GRP wall + adventure teal/sand stripes
+  B(boxG, 4.50, 2.08, 0.09, M.cream,  0.72, 1.76, -1.04);
+  B(boxG, 4.50, 0.28, 0.11, M.teal,   0.72, 1.24, -1.05);
+  B(boxG, 4.50, 0.10, 0.11, M.sand,   0.72, 1.44, -1.05);
+  // Rear wall (+X) & roof front/rear surround (leaving center opening for pop-up roof)
+  B(boxG, 0.10, 2.08, 2.12, M.cream,  2.96, 1.76,  0);
+  B(boxG, 0.12, 0.28, 2.14, M.teal,   2.97, 1.24,  0);
+  B(boxG, 1.25, 0.10, 2.12, M.cream,  2.36, 2.80,  0);
+  // Iconic over-cab Luton bed alcove extending over the cab roof!
+  B(boxG, 1.56, 0.88, 2.12, M.cream, -2.08, 2.40,  0);
+  B(boxG, 1.58, 0.20, 2.14, M.teal,  -2.08, 2.14,  0);
+  B(boxG, 1.32, 0.16, 1.86, M.matt,  -2.02, 2.14,  0.04); // Luton mattress visible from cutaway
+  // Curbside (+Z) corner pillars (open middle cutaway for interior view)
+  B(boxG, 0.62, 2.06, 0.09, M.cream, -1.24, 1.76,  1.04);
+  B(boxG, 0.72, 2.06, 0.09, M.cream,  2.62, 1.76,  1.04);
+  B(boxG, 0.72, 0.28, 0.11, M.teal,   2.62, 1.24,  1.05);
+  B(boxG, 1.66, 0.98, 2.16, M.pick,  -2.08, 2.42,  0.12); // Luton pick target
+
+  // ── 3. popUpRoofSection (Pop-Up Roof, Canvas Bellows & Lift Struts) ──
+  const popG = mkPart("popUpRoofSection", rig);
+  const popLid = new THREE.Group(); popLid.position.set(0.18, 2.84, 0); popG.add(popLid);
+  B(popLid, 2.84, 0.10, 2.04, M.cream, 0, 0, 0);
+  B(popLid, 2.86, 0.06, 2.06, M.teal,  0, -0.04, 0);
+  const popCanvas = B(popG, 2.68, 0.56, 1.88, M.canvas, 0.18, 2.84, 0);
+  popCanvas.scale.y = 0.02;
+  B(popG, 2.74, 0.52, 2.06, M.pick, 0.18, 3.04, 0.10);
+
+  // ── 4. levelingJacksEntryStep (4 Leveling Jacks, Entry Door & Electric Folding Step) ──
+  const jackG = mkPart("levelingJacksEntryStep", rig);
+  const jackLegs = [];
+  for (const [jx, jz] of [[-1.18, 0.84], [-1.18, -0.84], [2.46, 0.84], [2.46, -0.84]]) {
+    B(jackG, 0.14, 0.18, 0.14, M.steel, jx, 0.48, jz); // jack housing
+    const leg = new THREE.Group(); leg.position.set(jx, 0.44, jz); jackG.add(leg);
+    C(leg, 0.05, 0.05, 0.44, M.alum,  0, -0.22, 0);
+    B(leg, 0.22, 0.05, 0.22, M.sand,  0, -0.44, 0); // footpad
+    jackLegs.push(leg);
+  }
+  // Retractable curbside electric entry step below doorway
+  const entryStep = new THREE.Group(); entryStep.position.set(-0.88, 0.44, 1.06); jackG.add(entryStep);
+  B(entryStep, 0.68, 0.07, 0.34, M.alum,  0, 0, 0);
+  B(entryStep, 0.68, 0.04, 0.05, M.sand,  0, 0.03, 0.16);
+  B(jackG, 1.12, 0.72, 0.82, M.pick, -0.96, 0.46, 1.24);
+
+  // ── 5. rollOutSideAwning (Cassette Roll-Out Side Awning & Support Legs) ──
+  const awnG = mkPart("rollOutSideAwning", rig);
+  B(awnG, 3.20, 0.14, 0.14, M.alum, 0.52, 2.74, 1.10); // cassette housing
+  const awnSheet = B(awnG, 3.08, 0.04, 1.48, M.awning, 0.52, 2.72, 1.12);
+  const awnLegL = C(awnG, 0.035, 0.035, 2.58, M.alum, -0.96, 1.42, 2.52);
+  const awnLegR = C(awnG, 0.035, 0.035, 2.58, M.alum,  2.00, 1.42, 2.52);
+  B(awnG, 3.24, 0.46, 0.88, M.pick, 0.52, 2.74, 1.46);
+
+  // ── 6. solarBatteryInverter (Roof Solar Panel, MPPT Controller, Leisure Battery & Inverter) ──
+  const solG = mkPart("solarBatteryInverter", rig);
+  const solPanel = new THREE.Group(); solPanel.position.set(-0.12, 2.94, 0); solG.add(solPanel);
+  B(solPanel, 1.48, 0.06, 1.18, M.solar, 0, 0, 0);
+  B(solPanel, 1.52, 0.04, 1.22, M.alum,  0, -0.02, 0);
+  // Interior LiFePO4 battery bank, MPPT controller & AC inverter under front dinette bench
+  B(solG, 0.52, 0.34, 0.42, M.batt,  -0.78, 0.92, -0.58); // leisure battery
+  B(solG, 0.26, 0.24, 0.12, M.fresh, -0.78, 1.28, -0.92); // MPPT controller
+  B(solG, 0.42, 0.24, 0.34, M.inv,   -0.22, 0.90, -0.58); // AC inverter
+  B(solG, 1.56, 0.48, 1.32, M.pick,  -0.12, 3.06,  0.14);
+
+  // ── 7. roofAcVentFan (Roof-Mounted Camper A/C & Vent Fan) ──
+  const acG = mkPart("roofAcVentFan", rig);
+  B(acG, 0.96, 0.26, 0.88, M.cream, 2.08, 2.98, 0);
+  B(acG, 0.84, 0.06, 0.72, M.steel, 2.08, 3.12, 0);
+  const acFan = new THREE.Group(); acFan.position.set(2.08, 3.16, 0); acG.add(acFan);
+  B(acFan, 0.44, 0.04, 0.09, M.alum, 0, 0, 0);
+  B(acFan, 0.09, 0.04, 0.44, M.alum, 0, 0, 0);
+  B(acG, 1.12, 0.48, 1.06, M.pick, 2.08, 3.04, 0.12);
+
+  // ── 8. waterTanksPumpHeater (Fresh Tank, 12V Pump, Water Heater & Greywater Tank) ──
+  const watG = mkPart("waterTanksPumpHeater", rig);
+  B(watG, 0.92, 0.34, 0.62, M.fresh,  0.34, 0.48,  0.36); // fresh water tank
+  C(watG, 0.10, 0.10, 0.24, M.steel,  0.92, 0.54,  0.48, 0, 0, Math.PI / 2); // 12V diaphragm pump
+  C(watG, 0.18, 0.18, 0.42, M.heater, 1.24, 0.94, -0.66, 0, 0, Math.PI / 2); // water heater
+  B(watG, 0.88, 0.26, 0.58, M.grey,   0.34, 0.42, -0.38); // greywater holding tank
+  B(watG, 1.26, 0.56, 0.84, M.pick,   0.52, 0.48,  0.86);
+
+  // ── 9. lpgLockerRegulator (LPG Cylinder Locker, Regulator & Copper Gas Line) ──
+  const lpgG = mkPart("lpgLockerRegulator", rig);
+  B(lpgG, 0.72, 0.68, 0.52, M.steel,  2.14, 1.04,  0.76); // vented exterior locker
+  C(lpgG, 0.14, 0.14, 0.46, M.lpg,    2.02, 0.98,  0.78); // propane bottle 1
+  C(lpgG, 0.14, 0.14, 0.46, M.lpg,    2.28, 0.98,  0.78); // propane bottle 2
+  B(lpgG, 0.14, 0.10, 0.10, M.copper, 2.14, 1.32,  0.78); // pressure regulator
+  C(lpgG, 0.025, 0.025, 0.88, M.copper, 1.66, 1.32, 0.72, 0, 0, Math.PI / 2); // copper line to hob
+  B(lpgG, 0.92, 0.82, 0.72, M.pick,   2.14, 1.06,  1.06);
+
+  // ── 10. kitchenGalleyUnit (Sink + Tap, 2-Burner LPG Hob + Pot & 12V Fridge) ──
+  const kitG = mkPart("kitchenGalleyUnit", rig);
+  B(kitG, 1.48, 0.82, 0.58, M.wood,   0.92, 1.16,  0.62); // galley cabinet
+  B(kitG, 1.50, 0.06, 0.62, M.alum,   0.92, 1.58,  0.62); // countertop
+  // Sink basin + gooseneck faucet + animated water stream
+  B(kitG, 0.44, 0.05, 0.36, M.steel,  0.52, 1.61,  0.62);
+  C(kitG, 0.025, 0.025, 0.24, M.alum, 0.52, 1.72,  0.76);
+  const tapStream = C(kitG, 0.03, 0.03, 0.22, M.water, 0.52, 1.70, 0.66);
+  // 2-burner LPG hob + animated cooking flame + pot
+  C(kitG, 0.11, 0.11, 0.03, M.steel,  1.16, 1.62,  0.62);
+  C(kitG, 0.11, 0.11, 0.03, M.steel,  1.44, 1.62,  0.62);
+  const flame1 = C(kitG, 0.09, 0.11, 0.09, M.flame, 1.16, 1.68, 0.62);
+  const flame2 = C(kitG, 0.09, 0.11, 0.09, M.flame, 1.44, 1.68, 0.62);
+  C(kitG, 0.12, 0.11, 0.14, M.alum,   1.16, 1.74,  0.62); // cooking pot
+  // 12V upright fridge beside galley
+  B(kitG, 0.48, 0.88, 0.54, M.alum,   1.76, 1.20, -0.58);
+  B(kitG, 1.44, 0.96, 0.82, M.pick,   0.98, 1.42,  0.96);
+
+  // ── 11. convertibleDinetteBed (Booth Benches & Drop-Down Convertible Dinette Table) ──
+  const dinG = mkPart("convertibleDinetteBed", rig);
+  // Facing benches
+  B(dinG, 0.46, 0.42, 0.86, M.cush,  -0.96, 0.96, -0.34);
+  B(dinG, 0.10, 0.58, 0.86, M.cush,  -1.16, 1.38, -0.34);
+  B(dinG, 0.46, 0.42, 0.86, M.cush,   0.26, 0.96, -0.34);
+  B(dinG, 0.10, 0.58, 0.86, M.cush,   0.46, 1.38, -0.34);
+  // Drop-down dinette table (drops flush to form a double bed in Step 6!)
+  const dinTable = new THREE.Group(); dinTable.position.set(-0.35, 1.42, -0.34); dinG.add(dinTable);
+  B(dinTable, 0.72, 0.06, 0.82, M.wood,  0, 0, 0);
+  C(dinTable, 0.04, 0.04, 0.64, M.steel, 0, -0.34, 0);
+  const bedPad = B(dinG, 1.46, 0.14, 0.86, M.matt, -0.35, 1.22, -0.34);
+  bedPad.visible = false;
+  B(dinG, 1.48, 0.92, 1.02, M.pick,  -0.35, 1.44,  0.34);
+
+  // ── 12. wetBathCassetteToilet (Enclosed Wet Bath & Exterior Cassette Toilet) ──
+  const bathG = mkPart("wetBathCassetteToilet", rig);
+  B(bathG, 0.96, 1.94, 0.96, M.bath,  2.38, 1.72, -0.46);
+  B(bathG, 0.34, 0.36, 0.38, M.cream, 2.38, 0.94, -0.26); // cassette toilet seat
+  B(bathG, 0.42, 0.28, 0.24, M.grey,  2.42, 0.88, -0.82); // removable cassette tank
+  B(bathG, 0.96, 1.32, 0.96, M.pick,  2.68, 1.98,  1.06);
+
+  // Dark high-contrast 3D step labels
+  const LABELS = [
+    mkLabel40(RG, "1 · ARRIVE & DEPLOY LEVELING JACKS",      "#2dd4bf", 0.0, 0.74, 0, 0.24),
+    mkLabel40(RG, "2 · ROOF SOLAR, MPPT & AC INVERTER",      "#facc15", 0.0, 0.74, 0, 0.24),
+    mkLabel40(RG, "3 · ROLL OUT AWNING, STEP & POP-UP ROOF", "#38bdf8", 0.0, 0.74, 0, 0.24),
+    mkLabel40(RG, "4 · WATER PUMP, HEATER & RUNNING TAP",    "#22d3ee", 0.0, 0.74, 0, 0.24),
+    mkLabel40(RG, "5 · LPG REGULATOR & 2-BURNER COOKING",    "#fb923c", 0.0, 0.74, 0, 0.24),
+    mkLabel40(RG, "6 · DINETTE BED, STOW ALL & DEPART",      "#a5b4fc", 0.0, 0.74, 0, 0.24),
+  ];
+
+  // Generous framing keeping camper large & cleanly above HUD (37/37 desktop & mobile)
+  const CAMS = [
+    { t: [-0.04, 0.10, 0.02], r: 0.52, d: [ 0.64, 0.24, 0.88] },
+    { t: [-0.02, 0.14, 0.00], r: 0.54, d: [ 0.58, 0.34, 0.86] },
+    { t: [ 0.02, 0.14, 0.06], r: 0.56, d: [ 0.62, 0.26, 0.88] },
+    { t: [ 0.06, 0.10, 0.04], r: 0.50, d: [ 0.52, 0.24, 0.92] },
+    { t: [ 0.10, 0.10, 0.04], r: 0.50, d: [ 0.58, 0.24, 0.90] },
+    { t: [ 0.00, 0.10, 0.02], r: 0.54, d: [ 0.66, 0.24, 0.86] },
+  ];
+  const MCAMS = [
+    { t: [-0.02, 0.08, 0.02], r: 0.52, d: [ 0.62, 0.26, 0.90] },
+    { t: [-0.02, 0.12, 0.00], r: 0.54, d: [ 0.56, 0.34, 0.88] },
+    { t: [ 0.02, 0.12, 0.06], r: 0.56, d: [ 0.60, 0.28, 0.88] },
+    { t: [ 0.05, 0.08, 0.04], r: 0.50, d: [ 0.50, 0.26, 0.92] },
+    { t: [ 0.08, 0.08, 0.04], r: 0.50, d: [ 0.56, 0.26, 0.90] },
+    { t: [ 0.00, 0.08, 0.02], r: 0.54, d: [ 0.64, 0.26, 0.88] },
+  ];
+
+  const hud = makeCamperVanHud();
+
+  for (const [pid, rec] of Object.entries(K.parts)) {
+    rec.obj.traverse((o) => { if (o.isMesh) { o.userData.part = pid; rec.meshes.push(o); } });
+  }
+
+  return {
+    K, deskLift: 0.15, deskZoom: 1.50, mobZoom: 1.24,
+    stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 0.98 : 1.50),
+    closeup: "kitchenGalleyUnit", closeDir: [0.54, 0.26, 0.92],
+    steps: CAMPER_STEPS, hud: hud.el,
+    stepCam: (i) => {
+      const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[Math.max(0, Math.min(5, i | 0))];
+      return c && { target: c.t, r: c.r, dir: c.d };
+    },
+    explode: {
+      cabChassisFrame:       [-1.05, -0.30,  0.00],
+      grpLutonLivingBox:     [-0.25,  0.48, -0.58],
+      popUpRoofSection:      [ 0.10,  1.05,  0.00],
+      levelingJacksEntryStep:[-0.55, -0.62,  0.65],
+      rollOutSideAwning:     [ 0.25,  0.55,  1.15],
+      solarBatteryInverter:  [-0.25,  0.92, -0.45],
+      roofAcVentFan:         [ 0.88,  0.96,  0.00],
+      waterTanksPumpHeater:  [ 0.25, -0.68,  0.32],
+      lpgLockerRegulator:    [ 0.98, -0.20,  0.88],
+      kitchenGalleyUnit:     [ 0.35,  0.12,  0.95],
+      convertibleDinetteBed: [-0.25,  0.18, -0.78],
+      wetBathCassetteToilet: [ 1.05,  0.22, -0.62],
+    },
+    animate(t) {
+      const s = camperState(t);
+
+      // Step 1: Leveling jacks deploy
+      jackLegs.forEach((leg) => { leg.scale.y = 0.25 + s.jacks * 0.78; });
+
+      // Step 2: Solar panel, leisure battery & inverter glow
+      M.solar.emissiveIntensity = 0.15 + s.solar * 1.4;
+      M.batt.emissiveIntensity  = 0.10 + s.solar * 1.2;
+      M.inv.emissiveIntensity   = 0.10 + s.inv * 1.8;
+
+      // Step 3: Roll-out awning, electric entry step & pop-up roof
+      awnSheet.scale.z = Math.max(0.05, s.awning);
+      awnSheet.position.z = 1.12 + s.awning * 0.72;
+      awnLegL.visible = s.awning > 0.35;
+      awnLegR.visible = s.awning > 0.35;
+      entryStep.position.z = 1.06 + s.step * 0.32;
+      popLid.position.y = 2.84 + s.popup * 0.54;
+      solPanel.position.y = 2.94 + s.popup * 0.54;
+      popCanvas.scale.y = Math.max(0.02, s.popup);
+      popCanvas.position.y = 2.84 + s.popup * 0.27;
+      acFan.rotation.y += 0.08 + s.inv * 0.16;
+
+      // Step 4: Water pump, heater & running sink tap
+      M.heater.emissiveIntensity = 0.10 + s.water * 1.8;
+      M.water.opacity = s.water > 0.2 ? 0.78 : 0.0;
+      tapStream.visible = s.water > 0.2;
+
+      // Step 5: LPG hob flames
+      M.flame.opacity = s.lpg > 0.2 ? (0.72 + 0.22 * Math.sin(t * 24)) : 0.0;
+      flame1.visible = s.lpg > 0.2;
+      flame2.visible = s.lpg > 0.2;
+
+      // Step 6: Dinette converts to bed, then stows & drives off
+      dinTable.position.y = 1.42 - s.bed * 0.34;
+      bedPad.visible = s.bed > 0.45;
+      if (s.drive > 0.02) {
+        wheels.forEach((w) => { w.rotation.z += s.drive * 0.24; });
+      }
 
       fadeLb40(LABELS, s.st);
       fitLabels40(LABELS, s.st, 32);

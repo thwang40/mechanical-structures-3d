@@ -7817,6 +7817,7 @@ export const HUD_REGISTRY = {
   ledSignPoliceCar: makeLedSignPoliceCarHud,
   postalTruck: makePostalTruckHud,
   tourCoach: makeTourCoachHud,
+  camperVan: makeCamperVanHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -13754,3 +13755,154 @@ function paintTourCoach(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintTourCoach.cols = [0.36, 0.38, 0.26];
 export const makeTourCoachHud = () => makeHud("tourCoach", "coach-hud", "🚌", "Hide / show diagram", paintTourCoach);
+
+// ── v117: Class C Camper Van / Motorhome (露營車 — camperVan) ──
+export const CAMPER_T = 24;
+export const CAMPER_STEPS = [[0, 4], [4, 8], [8, 12], [12, 16], [16, 20], [20, 24]];
+const CAMPER_COLS = ["#0d9488", "#eab308", "#0284c7", "#06b6d4", "#ea580c", "#6366f1"];
+const _cv = (v) => Math.max(0, Math.min(1, v));
+const _cvS = (x) => { const c = _cv(x); return c * c * (3 - 2 * c); };
+export function camperState(t) {
+  const p = ((t % CAMPER_T) + CAMPER_T) % CAMPER_T;
+  const st = Math.min(5, Math.floor(p / 4));
+  const u = (p - st * 4) / 4;
+  let jacks = 0, solar = 0.25, inv = 0, awning = 0, step = 0, popup = 0, water = 0, lpg = 0, bed = 0, drive = 0;
+  if (st === 0) {
+    drive = (1 - _cvS(u / 0.28)) * 0.45;
+    jacks = _cvS((u - 0.30) / 0.55);
+  } else if (st === 1) {
+    jacks = 1;
+    solar = 0.25 + 0.75 * _cvS(u / 0.45);
+    inv = _cvS((u - 0.35) / 0.50);
+  } else if (st === 2) {
+    jacks = 1; solar = 0.9; inv = 1;
+    awning = _cvS(u / 0.55);
+    step = _cvS((u - 0.15) / 0.38);
+    popup = _cvS((u - 0.28) / 0.52);
+  } else if (st === 3) {
+    jacks = 1; solar = 0.85; inv = 1; awning = 1; step = 1; popup = 1;
+    water = _cvS(u / 0.30) * (1 - 0.15 * _cvS((u - 0.85) / 0.15));
+  } else if (st === 4) {
+    jacks = 1; solar = 0.75; inv = 1; awning = 1; step = 1; popup = 1;
+    lpg = _cvS(u / 0.28);
+  } else {
+    solar = 0.15; inv = 1 - _cvS((u - 0.45) / 0.25);
+    bed = _cvS(u / 0.26) * (1 - _cvS((u - 0.42) / 0.22));
+    const stow = _cvS((u - 0.46) / 0.28);
+    awning = 1 - stow; step = 1 - stow; popup = 1 - stow; jacks = 1 - stow;
+    drive = _cvS((u - 0.72) / 0.26);
+  }
+  return { p, st, u, jacks, solar, inv, awning, step, popup, water, lpg, bed, drive };
+}
+
+function paintCamperVan(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const s = camperState(tc);
+  const accent = CAMPER_COLS[s.st];
+  const fs = small ? 9.5 : 10.5, fs2 = small ? 8.2 : 9.2;
+  const T = {
+    en: { h: ["Camper & Camp Ops", "Habitation Systems", "Active Stage"],
+      lbl: ["Leveling", "Solar/Inv", "Awning", "Water", "LPG Hob"],
+      st: ["LEVEL JACKS", "SOLAR & INV", "AWNING POP", "WATER TAP", "LPG COOK", "BED & DRIVE"] },
+    "zh-TW": { h: ["露營車與駐紮姿態", "起居水電系統", "目前步驟"],
+      lbl: ["駐紮千斤頂", "太陽能逆變", "車邊帳/掀頂", "水泵熱水", "瓦斯爐具"],
+      st: ["駐紮調平", "太陽能供電", "車邊帳掀頂", "供水加熱", "瓦斯烹飪", "變床收合"] },
+    id: { h: ["Camper & Kemah", "Sistem Hunian", "Tahap Aktif"],
+      lbl: ["Dongkrak", "Surya/Inv", "Awning", "Air/Panas", "Kompor LPG"],
+      st: ["RATABODI", "SURYA INV", "AWNING ATAP", "POMPA AIR", "MASAK LPG", "TIDUR JALAN"] },
+    ja: { h: ["キャンパーと設営", "居住インフラ", "現在の工程"],
+      lbl: ["ジャッキ", "ソーラー", "オーニング", "給水給湯", "LPGコンロ"],
+      st: ["水平設営", "太陽光充電", "展開・ポップ", "給水・給湯", "ガス調理", "就寝・出発"] },
+    fr: { h: ["Camping-Car", "Systèmes Vie", "Étape Active"],
+      lbl: ["Vérins", "Solaire", "Auvent", "Eau/Chaud", "Gaz GPL"],
+      st: ["NIVELER", "SOLAIRE", "AUVENT/TOIT", "EAU CHAUDE", "CUISSON", "NUIT/DÉPART"] },
+  }[lg] || {
+    h: ["Camper & Camp Ops", "Habitation Systems", "Active Stage"],
+    lbl: ["Leveling", "Solar/Inv", "Awning", "Water", "LPG Hob"],
+    st: ["LEVEL JACKS", "SOLAR & INV", "AWNING POP", "WATER TAP", "LPG COOK", "BED & DRIVE"]
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  frame(0, s.st === 0 || s.st === 2 || s.st === 5, T.h[0], fs);
+  frame(1, s.st === 1 || s.st === 3 || s.st === 4, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Side-profile Class C motorhome with Luton alcove, pop-up roof, jacks & awning
+  {
+    const [a, b] = cols[0], sx = a + 8, sw = b - a - 16, gy = H - 18;
+    const status = s.drive > 0.3 ? "DEPARTING" : (s.bed > 0.4 ? "NIGHT BED" : (s.jacks > 0.5 ? "LEVEL CAMP" : "ARRIVING"));
+    fit(status, sx, small ? 28 : 31, sw * 0.56, fs2, true, "left", accent);
+    fit(s.inv > 0.4 ? "220V AC ON" : "12V DC", sx + sw, small ? 28 : 31, sw * 0.42, fs2, true, "right", s.inv > 0.4 ? "#eab308" : C.mute);
+
+    g.strokeStyle = "rgba(100,116,139,0.32)"; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(sx, gy); g.lineTo(sx + sw, gy); g.stroke();
+
+    const bx = sx + sw * 0.28, bw = sw * 0.56, bh = small ? 22 : 25, by = gy - bh - 6;
+    const cw = sw * 0.18, cx = bx - cw;
+    // Cab + Class C Luton overhang + GRP box
+    g.fillStyle = "#f8fafc"; g.strokeStyle = "#0f766e"; g.lineWidth = 1.2;
+    g.fillRect(cx, by + 8, cw, bh - 8); g.strokeRect(cx, by + 8, cw, bh - 8);
+    g.fillRect(bx, by, bw, bh); g.strokeRect(bx, by, bw, bh);
+    // Luton over-cab bed hump
+    g.beginPath(); g.roundRect(cx + 2, by, cw + 4, 9, 3); g.fill(); g.stroke();
+    g.fillStyle = "#0d9488"; g.fillRect(bx + 1, by + bh * 0.56, bw - 2, 3.5);
+    g.fillStyle = "#38bdf8"; g.fillRect(cx + 2, by + 10, cw * 0.55, 6);
+    // Pop-up roof indicator
+    if (s.popup > 0.08) {
+      g.fillStyle = "#fde047";
+      g.fillRect(bx + bw * 0.18, by - s.popup * 7, bw * 0.52, s.popup * 7);
+    }
+    // Solar panel glow
+    g.fillStyle = s.solar > 0.5 ? "#eab308" : "#1e3a8a";
+    g.fillRect(bx + bw * 0.24, by - 3 - s.popup * 7, bw * 0.36, 2.5);
+    // Leveling jacks
+    if (s.jacks > 0.15) {
+      g.fillStyle = "#475569";
+      g.fillRect(bx + 4, gy - 5 * s.jacks, 3, 5 * s.jacks);
+      g.fillRect(bx + bw - 8, gy - 5 * s.jacks, 3, 5 * s.jacks);
+    }
+    // Wheels
+    g.fillStyle = "#0f172a";
+    g.beginPath(); g.arc(cx + cw * 0.5, gy - 4, 4.4, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(bx + bw * 0.68, gy - 4, 4.4, 0, Math.PI * 2); g.fill();
+    fit("CLASS C MOTORHOME", sx + sw * 0.5, H - 7, sw, fs2 - 0.5, true, "center", "#0f766e");
+  }
+
+  // Col 1: Habitation Systems telemetry bars (exact postalTruck spacing)
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, yStart = small ? 26 : 30, rowH = small ? 13.5 : 15;
+    const rows = [
+      [T.lbl[0], s.jacks,  s.jacks > 0.6 ? "LEVEL" : "STOW", "#0d9488"],
+      [T.lbl[1], s.solar,  s.inv > 0.5 ? "INV ON" : (s.solar > 0.5 ? "MPPT" : "STBY"), "#ca8a04"],
+      [T.lbl[2], s.awning, s.popup > 0.5 ? "POP UP" : (s.awning > 0.2 ? "OPEN" : "SHUT"), "#0284c7"],
+      [T.lbl[3], s.water,  s.water > 0.3 ? "HOT TAP" : "TANK", "#06b6d4"],
+      [T.lbl[4], s.lpg,    s.lpg > 0.3 ? "FLAME" : "OFF", "#ea580c"],
+    ];
+    rows.forEach(([lbl, frac, val, col], i) => {
+      const ry = yStart + i * rowH;
+      fit(lbl, x0, ry + 5, w * 0.34, fs2 - 0.4, false, "left", C.mute);
+      const bx = x0 + w * 0.35, bw = w * 0.38;
+      g.fillStyle = "rgba(100,116,139,0.20)"; g.fillRect(bx, ry, bw, 5);
+      g.fillStyle = col; g.fillRect(bx, ry, bw * _cv(frac), 5);
+      fit(val, x0 + w, ry + 5, 44, fs2 - 0.5, true, "right", frac > 0.2 ? col : C.mute);
+    });
+    fit(s.bed > 0.4 ? "DINETTE: BED" : "FRESH / GREY", x0, H - 7, w * 0.54, fs2 - 0.5, true, "left", s.bed > 0.4 ? "#6366f1" : C.mute);
+    fit("GRP LUTON", x0 + w, H - 7, w * 0.44, fs2 - 0.5, true, "right", C.mute);
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots (exact postalTruck geometry)
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[s.st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === s.st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintCamperVan.cols = [0.36, 0.38, 0.26];
+export const makeCamperVanHud = () => makeHud("camperVan", "camper-hud", "🚐", "Hide / show diagram", paintCamperVan);

@@ -15433,5 +15433,80 @@
   "file": "disembark-ex2.mp3",
   "text": "Please remain seated with your belt fastened until the coach stops completely and it is safe to disembark.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "motorhome-word.mp3",
+  "text": "motorhome",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "motorhome-ex1.mp3",
+  "text": "The family parked their Class C motorhome beside the mountain lake and lowered the leveling jacks.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "motorhome-ex2.mp3",
+  "text": "Modern motorhomes combine solar panels, water tanks, and a convertible dinette for multi-day off-grid travel.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dinette-word.mp3",
+  "text": "dinette",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dinette-ex1.mp3",
+  "text": "After dinner, they lowered the dinette table between the benches to assemble a flat double bed.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dinette-ex2.mp3",
+  "text": "A bright side window beside the dinette lets campers enjoy coastal views while eating breakfast.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "greywater-word.mp3",
+  "text": "greywater",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "greywater-ex1.mp3",
+  "text": "All soapy water from the camper's kitchen sink and wet bath drains into an under-floor greywater tank.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "greywater-ex2.mp3",
+  "text": "Before leaving the campsite, the driver emptied the greywater tank at the designated dump station.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "photovoltaic-word.mp3",
+  "text": "photovoltaic",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "photovoltaic-ex1.mp3",
+  "text": "A roof-mounted photovoltaic panel silently recharged the motorhome's leisure battery throughout the sunny afternoon.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "photovoltaic-ex2.mp3",
+  "text": "Pairing photovoltaic panels with an MPPT controller maximizes off-grid charging efficiency under patchy clouds.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "propane-word.mp3",
+  "text": "propane",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "propane-ex1.mp3",
+  "text": "Regulated propane flows from the vented exterior cylinder locker to the two-burner galley hob.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "propane-ex2.mp3",
+  "text": "Always turn off the main propane cylinder valve before driving the motorhome onto the highway.",
+  "voice": "en-US-GuyNeural"
  }
 ]
