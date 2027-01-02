@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -11108,3 +11108,144 @@ function paintSmokeExhaustTruck(g, W, H, tc, { C, fit, lg, small, cols, frame })
 }
 paintSmokeExhaustTruck.cols = [0.42, 0.30, 0.28];
 export const makeSmokeExhaustTruckHud = () => makeHud("smokeExhaustTruck", "smoke-hud", "🚒", "Hide / show diagram", paintSmokeExhaustTruck);
+// ── v101: Amphibious Vehicle HUD (水陸兩用車 — amphibiousVehicle) ──
+export const AMPH_T = 36;
+export const AMPH_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function amphState(t) {
+  const tc = ((t % AMPH_T) + AMPH_T) % AMPH_T;
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  const sm = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const inWater = ph === 0 ? 0 : ph === 1 ? sm(0.18, 0.88, u) : ph >= 2 && ph <= 4 ? 1 : 1 - sm(0.18, 0.86, u);
+  const posX = ph === 0 ? -0.62 + 0.14 * sm(0.05, 0.90, u)
+    : ph === 1 ? -0.48 + 0.44 * sm(0.08, 0.92, u)
+    : ph === 2 ? -0.04 + 0.04 * Math.sin(u * Math.PI * 2)
+    : ph === 3 ? -0.04 + 0.22 * sm(0.10, 0.90, u)
+    : ph === 4 ? 0.18 + 0.04 * Math.sin(u * Math.PI * 2)
+    : 0.18 + 0.48 * sm(0.12, 0.92, u);
+  const bob = inWater * (0.04 * Math.sin(tc * 3.2) + 0.015 * Math.cos(tc * 5.1));
+  const posY = (1 - inWater) * 0.34 - inWater * 0.04 + bob;
+  const pitch = ph === 0 ? 0.02 * Math.sin(u * Math.PI * 4)
+    : ph === 1 ? -0.21 * Math.sin(u * Math.PI)
+    : ph >= 2 && ph <= 4 ? 0.028 * Math.sin(tc * 2.6) + (ph === 3 ? 0.045 * sm(0.15, 0.8, u) : 0)
+    : 0.20 * Math.sin(u * Math.PI);
+  const yaw = ph === 4 ? 0.22 * Math.sin(u * Math.PI * 2) : 0;
+  const jetThrust = ph === 0 ? 0 : ph === 1 ? 0.12 * sm(0.55, 0.95, u)
+    : ph === 2 ? 0.18
+    : ph === 3 ? 0.18 + 0.82 * sm(0.10, 0.72, u)
+    : ph === 4 ? 0.78
+    : 0.35 * (1 - sm(0.15, 0.65, u));
+  const nozzleDeg = ph === 4 ? 28 * Math.sin(u * Math.PI * 2) : 0;
+  const bilgeOn = ph === 5 ? sm(0.06, 0.24, u) * (1 - sm(0.78, 0.96, u)) : ph === 2 ? 0.35 * sm(0.55, 0.75, u) * (1 - sm(0.82, 0.98, u)) : 0;
+  const landSpd = ph === 0 ? 26 * (0.65 + 0.35 * Math.sin(u * Math.PI))
+    : ph === 1 ? 12 * (1 - inWater)
+    : ph === 5 ? 16 * (1 - inWater) : 0;
+  const waterSpd = ph === 1 ? 4 * inWater
+    : ph === 2 ? 3.5
+    : ph === 3 ? 3.5 + 12.5 * sm(0.10, 0.75, u)
+    : ph === 4 ? 11.5
+    : ph === 5 ? 5 * inWater : 0;
+  const speed = landSpd + waterSpd;
+  const draft = +(inWater * 0.44).toFixed(2);
+  const freeboard = +(0.78 - draft).toFixed(2);
+  const thrustKn = +(jetThrust * 2.4).toFixed(1);
+  const wheelL = ph === 4 ? (1.0 - 0.55 * Math.sin(u * Math.PI * 2)) : ph === 0 ? 1.8 : ph === 3 ? 1.6 : ph === 5 ? 1.3 : 0.8;
+  const wheelR = ph === 4 ? (1.0 + 0.55 * Math.sin(u * Math.PI * 2)) : wheelL;
+  return { tc, ph, u, inWater, posX, posY, pitch, yaw, jetThrust, nozzleDeg, bilgeOn, landSpd, waterSpd, speed, draft, freeboard, thrustKn, wheelL, wheelR };
+}
+const AMPH_TXT = {
+  "zh-TW": { t0: "側視 · 船體、吃水與噴水", t1: "車速、吃水、推力與噴嘴" },
+  en: { t0: "Side View · Hull, Waterline & Jet", t1: "Speed, Draft, Jet & Nozzle" },
+  id: { t0: "Samping · Lambung & Jet Air", t1: "Laju, Sarat, Jet & Nosel" },
+  ja: { t0: "側面図・船体・喫水・ジェット", t1: "速度・喫水・推力・ノズル" },
+  fr: { t0: "Profil · Coque, Flottaison & Jet", t1: "Vitesse, Tirant & Tuyère" },
+};
+const AMPH_STAGE = {
+  "zh-TW": ["陸地 8×8 氣球胎行駛", "斜坡緩降入水", "密封船體浮航", "輪胎划水＋噴水推進", "噴嘴轉向與差速舵控", "自動抽水與爬坡上岸"],
+  en: ["LAND DRIVE · 8×8 TYRES", "WATER ENTRY DOWN RAMP", "HULL FLOATS · BUOYANCY", "PADDLE + WATER-JET THRUST", "JET NOZZLE STEERING", "BILGE PUMP & BANK EXIT"],
+  id: ["DARAT · BAN BALON 8×8", "TURUN RAM MASUK AIR", "LAMBUNG MENGAPUNG", "DAYUNG + JET AIR", "KEMUDI NOSEL JET", "POMPA BILGA & NAIK"],
+  ja: ["陸上 8×8 タイヤ走行", "スロープ降下・入水", "密閉船体で浮航", "水かき＋ジェット推進", "ノズル操舵・左右制御", "自動排水・対岸上陸"],
+  fr: ["SOL · PNEUS 8×8", "MISE À L'EAU RAMPE", "FLOTTAISON COQUE", "AUBES + HYDROJET", "DIRECTION PAR TUYÈRE", "POMPE CALE & SORTIE"],
+};
+function paintAmphibiousVehicle(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = AMPH_TXT[lg] || AMPH_TXT.en, S = amphState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st >= 1, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+  {
+    const [a0, b0] = cols[0], x0 = a0 + 6, w = b0 - a0 - 12, top = small ? 20 : 24, bot = H - 18;
+    const waterY = top + (bot - top) * 0.62;
+    g.fillStyle = "#cbd5e1"; g.strokeStyle = "#64748b"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x0, bot); g.lineTo(x0, waterY - 8); g.lineTo(x0 + w * 0.22, waterY - 8); g.lineTo(x0 + w * 0.34, bot); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(x0 + w * 0.68, bot); g.lineTo(x0 + w * 0.80, waterY - 8); g.lineTo(x0 + w, waterY - 8); g.lineTo(x0 + w, bot); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "rgba(14,165,233,0.28)"; g.fillRect(x0 + w * 0.23, waterY, w * 0.56, bot - waterY);
+    g.strokeStyle = "#0284c7"; g.lineWidth = 1.4;
+    g.beginPath();
+    for (let x = x0 + w * 0.23; x <= x0 + w * 0.79; x += 6) {
+      const wy = waterY + Math.sin(x * 0.14 + S.tc * 4.5) * 1.5;
+      if (x === x0 + w * 0.23) g.moveTo(x, wy); else g.lineTo(x, wy);
+    }
+    g.stroke();
+    const vx = x0 + w * (0.48 + S.posX * 0.34);
+    const vy = waterY - 6 - (1 - S.inWater) * 10 + S.inWater * 4 + Math.sin(S.tc * 3.2) * S.inWater * 1.4;
+    const bw = Math.min(w * 0.40, small ? 52 : 68), bh = small ? 16 : 21;
+    g.save(); g.translate(vx, vy); g.rotate(-S.pitch * 0.9);
+    g.fillStyle = "#334155"; g.strokeStyle = "#0f172a"; g.lineWidth = 1.1;
+    g.beginPath(); g.moveTo(-bw * 0.50, 0); g.lineTo(bw * 0.44, 0); g.lineTo(bw * 0.54, -bh * 0.50); g.lineTo(-bw * 0.50, -bh * 0.50); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#dc2626"; g.strokeStyle = "#7f1d1d";
+    g.fillRect(-bw * 0.48, -bh * 0.95, bw * 0.96, bh * 0.48); g.strokeRect(-bw * 0.48, -bh * 0.95, bw * 0.96, bh * 0.48);
+    g.strokeStyle = "#1e293b"; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(-bw * 0.24, -bh * 0.95); g.lineTo(-bw * 0.16, -bh * 1.48); g.lineTo(bw * 0.20, -bh * 1.48); g.lineTo(bw * 0.26, -bh * 0.95); g.stroke();
+    g.fillStyle = "#ef4444"; g.fillRect(-bw * 0.04, -bh * 1.62, bw * 0.16, 3);
+    const wr = small ? 4.8 : 6.0;
+    for (let i = 0; i < 4; i++) {
+      const wx = -bw * 0.36 + i * (bw * 0.24);
+      g.fillStyle = "#111827"; g.beginPath(); g.arc(wx, 1, wr, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#94a3b8"; g.beginPath(); g.arc(wx, 1, wr * 0.42, 0, Math.PI * 2); g.fill();
+      const ang = S.tc * 4.5 + i;
+      g.strokeStyle = "#facc15"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(wx, 1); g.lineTo(wx + Math.cos(ang) * wr * 0.85, 1 + Math.sin(ang) * wr * 0.85); g.stroke();
+    }
+    if (S.jetThrust > 0.08) {
+      g.strokeStyle = "rgba(14,165,233," + (0.45 + 0.5 * S.jetThrust).toFixed(2) + ")"; g.lineWidth = 2.0; g.setLineDash([4, 3]);
+      for (const dy of [-3, 0, 3]) { g.beginPath(); g.moveTo(-bw * 0.52, -bh * 0.25 + dy); g.lineTo(-bw * 0.52 - 12 - S.jetThrust * 16, -bh * 0.25 + dy + S.nozzleDeg * 0.12); g.stroke(); }
+      g.setLineDash([]);
+    }
+    if (S.bilgeOn > 0.08) {
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(bw * 0.08, -bh * 0.72); g.quadraticCurveTo(bw * 0.22, -bh * 1.15, bw * 0.34, 4); g.stroke();
+    }
+    g.restore();
+    g.font = "700 " + fs2 + "px system-ui,sans-serif";
+    g.fillStyle = "#0284c7"; g.textAlign = "left"; g.fillText("Draft " + S.draft.toFixed(2) + "m", x0, H - 5);
+    g.fillStyle = S.inWater > 0.5 ? "#0284c7" : "#16a34a"; g.textAlign = "right";
+    g.fillText(S.inWater > 0.5 ? "Afloat" : "Land 8×8", x0 + w, H - 5);
+  }
+  {
+    const [a1, b1] = cols[1], x0 = a1 + 6, w = b1 - a1 - 12;
+    const top = small ? 24 : 30, rowH = small ? 18 : 24;
+    const lblW = Math.min(44, w * 0.32), valW = Math.min(48, w * 0.34);
+    const bx = x0 + lblW, bw = Math.max(18, w - lblW - valW - 4);
+    const bar = (idx, label, frac, col, valTxt) => {
+      const y = top + idx * rowH;
+      g.font = "700 " + fs2 + "px system-ui,sans-serif"; g.fillStyle = col; g.textAlign = "left";
+      g.fillText(label, x0, y + 8);
+      g.fillStyle = "rgba(148,163,184,0.22)"; g.fillRect(bx, y, bw, small ? 8 : 10);
+      g.fillStyle = col; g.fillRect(bx, y, Math.max(0, Math.min(1, frac)) * bw, small ? 8 : 10);
+      g.fillStyle = col; g.textAlign = "right"; g.fillText(valTxt, x0 + w, y + 8);
+    };
+    bar(0, "Speed", S.speed / 30, "#16a34a", Math.round(S.speed) + " km/h");
+    bar(1, "Draft", S.draft / 0.60, "#0284c7", S.draft.toFixed(2) + " m");
+    bar(2, "Jet", S.jetThrust, "#0ea5e9", S.thrustKn.toFixed(1) + " kN");
+    bar(3, "Nozzle", 0.5 + S.nozzleDeg / 60, "#7c3aed", (S.nozzleDeg >= 0 ? "+" : "") + Math.round(S.nozzleDeg) + "°");
+    g.font = "700 " + fs2 + "px system-ui,sans-serif";
+    g.fillStyle = S.bilgeOn > 0.1 ? "#0284c7" : "#64748b"; g.textAlign = "left";
+    g.fillText(S.bilgeOn > 0.1 ? "Bilge ON" : "Bilge OFF", x0, H - 5);
+    g.fillStyle = "#475569"; g.textAlign = "right";
+    g.fillText("Freeb " + S.freeboard.toFixed(2) + "m", x0 + w, H - 5);
+  }
+  stagePanel26(g, cols, H, small, st, ["#dc2626", "#f97316", "#0284c7", "#0ea5e9", "#7c3aed", "#16a34a"][st], (AMPH_STAGE[lg] || AMPH_STAGE.en)[st], fs2, fit);
+}
+paintAmphibiousVehicle.cols = [0.42, 0.30, 0.28];
+export const makeAmphibiousVehicleHud = () => makeHud("amphibiousVehicle", "amph-hud", "🚤", "Hide / show diagram", paintAmphibiousVehicle);

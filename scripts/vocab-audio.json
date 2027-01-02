@@ -14233,5 +14233,80 @@
   "file": "breathable-ex2.mp3",
   "text": "Runners prefer breathable shirts that let sweat evaporate.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "amphibious-word.mp3",
+  "text": "amphibious",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "amphibious-ex1.mp3",
+  "text": "An amphibious rescue vehicle drives straight off a flooded road and floats across deep water.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "amphibious-ex2.mp3",
+  "text": "Frogs and salamanders are amphibious animals that live both in water and on land.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hull-word.mp3",
+  "text": "hull",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hull-ex1.mp3",
+  "text": "The sealed boat-shaped hull displaces water so the rescue buggy floats safely.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hull-ex2.mp3",
+  "text": "Inspectors checked the ship's steel hull for dents before the voyage.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "bilge-word.mp3",
+  "text": "bilge",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bilge-ex1.mp3",
+  "text": "An automatic bilge pump drains splash water from the hull sump out through the side.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "bilge-ex2.mp3",
+  "text": "Sailors always test the bilge pump before heading out into rough seas.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "waterline-word.mp3",
+  "text": "waterline",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "waterline-ex1.mp3",
+  "text": "Once afloat at its waterline, the amphibious hull keeps the rescue deck dry above the waves.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "waterline-ex2.mp3",
+  "text": "The painted red stripe marks the cargo ship's maximum safe waterline.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "propulsion-word.mp3",
+  "text": "propulsion",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "propulsion-ex1.mp3",
+  "text": "A stern water-jet pump provides strong forward propulsion without an exposed propeller.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "propulsion-ex2.mp3",
+  "text": "Electric propulsion makes modern ferries quieter and cleaner in harbor waters.",
+  "voice": "en-US-GuyNeural"
  }
 ]

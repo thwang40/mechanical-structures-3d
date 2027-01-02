@@ -435,7 +435,7 @@ html[data-theme=light] #step-text .vw,html[data-theme=light] #step-title .vw{bac
 .info-reopen:hover{border-color:var(--acc);color:var(--acc)}
 .info-reopen[hidden]{display:none}
 html[data-theme=light] .info-reopen{background:#fff;color:#1e293b;border-color:#cbd5e1;box-shadow:0 6px 22px rgba(15,23,42,.12)}
-@media (max-width:860px){.info-reopen{top:auto;bottom:118px;right:12px}}
+@media (max-width:860px){.info-reopen{top:114px;bottom:auto;right:10px;padding:6px 11px;font-size:12px}}
 .ih{position:fixed;z-index:15;touch-action:none}
 .ih[hidden]{display:none}
 .ih-l{width:10px;cursor:ew-resize}.ih-b{height:10px;cursor:ns-resize}.ih-bl{width:18px;height:18px;cursor:nesw-resize}
