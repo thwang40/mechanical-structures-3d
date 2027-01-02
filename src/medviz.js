@@ -7813,6 +7813,7 @@ export const HUD_REGISTRY = {
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
   articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud, tankerTruck: makeTankerTruckHud, pumperFireEngine: makePumperFireEngineHud, communityPatrolCar: makeCommunityPatrolCarHud, unmarkedPoliceCar: makeUnmarkedPoliceCarHud,
+  mobilePoliceStation: makeMobilePoliceStationHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -13192,3 +13193,149 @@ function paintUnmarkedPoliceCar(g, W, H, tc, { C, fit, lg, small, cols, frame })
 }
 paintUnmarkedPoliceCar.cols = [0.36, 0.38, 0.26];
 export const makeUnmarkedPoliceCarHud = () => makeHud("unmarkedPoliceCar", "unmark-hud", "🚓", "Hide / show diagram", paintUnmarkedPoliceCar);
+
+// ═══ v113: MOBILE POLICE STATION VEHICLE (機動派出所警用車) — 2D HUD ═══
+export const MOBPOL_T = 36;
+export const MOBPOL_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const MOBPOL_COLS = ["#0284c7", "#d97706", "#2563eb", "#ca8a04", "#dc2626", "#16a34a"];
+
+export function mobpolState(t) {
+  const cyc = ((t % MOBPOL_T) + MOBPOL_T) % MOBPOL_T;
+  const st = Math.min(5, Math.floor(cyc / 6));
+  const u = (cyc - st * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+
+  const jacks  = st === 0 ? sm(u * 1.4) : st < 5 ? 1 : 1 - sm(u * 1.5);
+  const genOn  = st === 1 ? sm(u * 1.5) : (st >= 2 && st <= 4) ? 1 : st === 5 ? 1 - sm(u * 1.6) : 0;
+  const invAc  = st === 1 ? sm((u - 0.3) * 1.6) : (st >= 2 && st <= 4) ? 1 : st === 5 ? 1 - sm(u * 1.6) : 0;
+  const awning = st === 2 ? sm(u * 1.4) : (st === 3 || st === 4) ? 1 : st === 5 ? 1 - sm(u * 1.5) : 0;
+  const mast   = st === 3 ? sm(u * 1.4) : st === 4 ? 1 : st === 5 ? 1 - sm(u * 1.5) : 0;
+  const flood  = st === 3 ? sm((u - 0.35) * 1.8) : st === 4 ? 1 : 0;
+  const cctvOn = st === 4 ? 1 : 0;
+  const barOn  = st === 4 ? 1 : (st === 3 ? 0.5 : 0);
+  const drive  = st === 0 ? (1 - sm(u * 1.8)) : st === 5 ? sm((u - 0.45) * 1.9) : 0;
+  const speed  = st === 0 ? Math.round(drive * 28) : st === 5 ? Math.round(drive * 42) : 0;
+  return { st, u, jacks, genOn, invAc, awning, mast, flood, cctvOn, barOn, drive, speed };
+}
+
+function paintMobilePoliceStation(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const s = mobpolState(tc);
+  const accent = MOBPOL_COLS[s.st];
+  const fs = small ? 9.5 : 10.5, fs2 = small ? 8.2 : 9.2;
+  const T = {
+    en: { h: ["Outpost Deployment", "Power & Field Systems", "Active Stage"],
+      lbl: ["Gen/Inv", "Awning", "Mast", "CCTV", "Lightbar"],
+      st: ["LEVEL JACKS", "GEN + INV", "AWNING OPEN", "MAST LIGHTS", "CCTV + BAR", "PACK & GO"] },
+    "zh-TW": { h: ["機動駐點展開圖", "電力與現場設備", "目前步驟"],
+      lbl: ["發電/逆變", "遮陽棚", "照明燈桿", "監視鏡頭", "警燈排"],
+      st: ["撐腳調平", "發電供電", "開棚開窗", "升燈照明", "監控警示", "收撤出發"] },
+    id: { h: ["Skema Pos Keliling", "Daya & Sistem Pos", "Tahap Aktif"],
+      lbl: ["Gen/Inv", "Kanopi", "Tiang", "CCTV", "Rotator"],
+      st: ["DONGKRAK", "GEN + INV", "KANOPI BUKA", "TIANG LED", "CCTV + BAR", "BERANGKAT"] },
+    ja: { h: ["移動交番展開図", "電源・現場装備", "作動段階"],
+      lbl: ["発電/変換", "オーニング", "照明マスト", "監視カメラ", "警光灯"],
+      st: ["ジャッキ固定", "発電給電", "窓口開放", "マスト点灯", "監視・警戒", "撤収出発"] },
+    fr: { h: ["Déploiement du Poste", "Énergie & Équipements", "Étape active"],
+      lbl: ["Gén/Ond", "Auvent", "Mât", "CCTV", "Rampe"],
+      st: ["VÉRINS POSÉS", "GÉN + OND", "AUVENT OUV.", "MÂT LED", "CCTV + RAMPE", "REPLIAGE"] },
+  }[lg] || {
+    h: ["Outpost Deployment", "Power & Field Systems", "Active Stage"],
+    lbl: ["Gen/Inv", "Awning", "Mast", "CCTV", "Lightbar"],
+    st: ["LEVEL JACKS", "GEN + INV", "AWNING OPEN", "MAST LIGHTS", "CCTV + BAR", "PACK & GO"]
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  frame(0, s.st >= 1, T.h[0], fs);
+  frame(1, s.st >= 1, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Side-profile mobile police outpost schematic
+  {
+    const [a, b] = cols[0], sx = a + 8, sw = b - a - 16, gy = H - 18;
+    fit(s.speed > 0 ? s.speed + " km/h" : "POST ACTIVE", sx, small ? 28 : 31, sw * 0.52, fs2, true, "left", "#0284c7");
+    fit("MAST " + (s.mast * 4.2).toFixed(1) + "m", sx + sw, small ? 28 : 31, sw * 0.46, fs2, true, "right", s.mast > 0.1 ? "#ca8a04" : C.mute);
+
+    g.strokeStyle = "rgba(100,116,139,0.32)"; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(sx, gy); g.lineTo(sx + sw, gy); g.stroke();
+
+    const bx = sx + sw * 0.30, bw = sw * 0.54, bh = small ? 24 : 28, by = gy - bh - 7;
+    const cw = sw * 0.18, cx = bx - cw - 2;
+
+    // Telescoping mast + floodlight cone
+    const mx = bx + bw * 0.62, my = by - s.mast * (small ? 18 : 22);
+    g.strokeStyle = "#64748b"; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(mx, by); g.lineTo(mx, my); g.stroke();
+    if (s.flood > 0.15) {
+      g.fillStyle = "rgba(250,204,21,0.28)";
+      g.beginPath(); g.moveTo(mx, my); g.lineTo(mx - 18, gy); g.lineTo(mx + 18, gy); g.closePath(); g.fill();
+      g.fillStyle = "#eab308"; g.fillRect(mx - 4, my - 3, 8, 4);
+    }
+
+    // Cab + Box
+    g.fillStyle = "#f1f5f9"; g.strokeStyle = "#1e3a8a"; g.lineWidth = 1.2;
+    g.fillRect(cx, by + 5, cw, bh - 5); g.strokeRect(cx, by + 5, cw, bh - 5);
+    g.fillRect(bx, by, bw, bh); g.strokeRect(bx, by, bw, bh);
+    g.fillStyle = "#1d4ed8"; g.fillRect(bx, by + bh * 0.58, bw, bh * 0.22);
+    g.fillStyle = "#38bdf8"; g.fillRect(cx + 2, by + 8, cw * 0.55, bh * 0.34);
+
+    // Lightbar
+    g.fillStyle = s.barOn > 0.2 ? ((Math.floor(tc * 9) % 2) ? "#ef4444" : "#2563eb") : "#94a3b8";
+    g.fillRect(cx + cw * 0.22, by + 1, cw * 0.56, 4);
+
+    // Awning + open window
+    if (s.awning > 0.05) {
+      g.fillStyle = "#2563eb"; g.fillRect(bx + bw * 0.14, by + 2, bw * 0.58 * s.awning, 4);
+      g.fillStyle = "#0ea5e9"; g.fillRect(bx + bw * 0.18, by + 9, bw * 0.48 * s.awning, bh * 0.34);
+    }
+
+    // Wheels + Jacks
+    g.fillStyle = "#1e293b";
+    g.beginPath(); g.arc(cx + cw * 0.5, gy - 4, 4.8, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(bx + bw * 0.78, gy - 4, 4.8, 0, Math.PI * 2); g.fill();
+    if (s.jacks > 0.05) {
+      g.strokeStyle = "#eab308"; g.lineWidth = 2.2;
+      const jy = by + bh + s.jacks * 7;
+      g.beginPath(); g.moveTo(bx + 5, by + bh); g.lineTo(bx + 5, jy); g.moveTo(bx + bw - 5, by + bh); g.lineTo(bx + bw - 5, jy); g.stroke();
+    }
+    fit("LADDER-FRAME POST", sx + sw * 0.5, H - 7, sw, fs2 - 0.6, false, "center", C.mute);
+  }
+
+  // Col 1: Power & Field Systems bars
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, yStart = small ? 26 : 30, rowH = small ? 13.5 : 15;
+    const rows = [
+      [T.lbl[0], s.invAc,  s.invAc > 0.5 ? "220V AC" : (s.genOn > 0.2 ? "START" : "OFF"), "#d97706"],
+      [T.lbl[1], s.awning, s.awning > 0.8 ? "OPEN" : (s.awning > 0.1 ? "MOVE" : "SHUT"),  "#2563eb"],
+      [T.lbl[2], s.mast,   s.flood > 0.5 ? "LED ON" : (s.mast > 0.1 ? "LIFT" : "STOW"),   "#ca8a04"],
+      [T.lbl[3], s.cctvOn, s.cctvOn ? "PAN REC" : "STBY",                                 "#059669"],
+      [T.lbl[4], s.barOn,  s.barOn > 0.5 ? "CODE 3" : (s.barOn > 0 ? "WARN" : "OFF"),     "#dc2626"],
+    ];
+    rows.forEach(([lbl, frac, val, col], i) => {
+      const ry = yStart + i * rowH;
+      fit(lbl, x0, ry + 5, w * 0.34, fs2 - 0.4, false, "left", C.mute);
+      const bx = x0 + w * 0.35, bw = w * 0.38;
+      g.fillStyle = "rgba(100,116,139,0.20)"; g.fillRect(bx, ry, bw, 5);
+      g.fillStyle = col; g.fillRect(bx, ry, bw * Math.max(0, Math.min(1, frac)), 5);
+      fit(val, x0 + w, ry + 5, 44, fs2 - 0.5, true, "right", frac > 0.1 ? col : C.mute);
+    });
+    fit("JACKS " + Math.round(s.jacks * 100) + "%", x0, H - 7, w * 0.48, fs2 - 0.5, true, "left", "#0284c7");
+    fit(s.invAc > 0.5 ? "BATT 98%" : "ENGINE ALT", x0 + w, H - 7, w * 0.48, fs2 - 0.5, true, "right", s.invAc > 0.5 ? "#059669" : C.mute);
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[s.st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === s.st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintMobilePoliceStation.cols = [0.36, 0.38, 0.26];
+export const makeMobilePoliceStationHud = () => makeHud("mobilePoliceStation", "mobpol-hud", "🚐", "Hide / show diagram", paintMobilePoliceStation);

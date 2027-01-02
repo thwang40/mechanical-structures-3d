@@ -15133,5 +15133,80 @@
   "file": "partition-ex2.mp3",
   "text": "The recessed partition still leaves enough front-seat travel for officers wearing heavy duty belts.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "awning-word.mp3",
+  "text": "awning",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "awning-ex1.mp3",
+  "text": "Officers rolled out the striped side awning so citizens could wait comfortably out of the rain.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "awning-ex2.mp3",
+  "text": "Articulated aluminum arms hold the awning taut while the roadside counter is open.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "jurisdiction-word.mp3",
+  "text": "jurisdiction",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "jurisdiction-ex1.mp3",
+  "text": "The mobile police station deploys anywhere within the municipal precinct's jurisdiction during major events.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "jurisdiction-ex2.mp3",
+  "text": "Clear jurisdiction signs on the box body tell festival visitors which district officers staff the post.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "precinct-word.mp3",
+  "text": "precinct",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "precinct-ex1.mp3",
+  "text": "During major holiday festivals, the mobile truck operates as a temporary branch of the local precinct.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "precinct-ex2.mp3",
+  "text": "Live CCTV feeds from the telescoping mast stream straight back to the main precinct command desk.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "outpost-word.mp3",
+  "text": "outpost",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "outpost-ex1.mp3",
+  "text": "During major night-market festivals, the mobile truck serves as a fully staffed police outpost.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "outpost-ex2.mp3",
+  "text": "Hydraulic jacks and an onboard generator let the vehicle operate as an independent roadside outpost.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "surveillance-word.mp3",
+  "text": "surveillance",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "surveillance-ex1.mp3",
+  "text": "The mast-mounted CCTV camera provides elevated surveillance across the crowded intersection.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "surveillance-ex2.mp3",
+  "text": "Live surveillance video streams straight to the officer's monitor inside the mobile station.",
+  "voice": "en-US-GuyNeural"
  }
 ]

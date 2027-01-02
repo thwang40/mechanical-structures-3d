@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -13221,12 +13221,12 @@ export function buildUnmarkedPoliceCar() {
   // Non-clipping 3D step labels
   const lbL = new THREE.Group(); root.add(lbL);
   const LABELS = [
-    mkLabel40(lbL, "1 · CRUISE INCOGNITO — LONGITUDINAL RWD", "#475569", 0.0, 0.66, 0, 0.24),
-    mkLabel40(lbL, "2 · CONCEALED GRILLE & VISOR LED STROBES", "#2563eb", 0.0, 0.66, 0, 0.24),
-    mkLabel40(lbL, "3 · MAGNETIC ROOF BEACON (KOJAK LIGHT)", "#dc2626", 0.0, 0.66, 0, 0.24),
-    mkLabel40(lbL, "4 · CONCEALED BUMPER SIREN ACTIVATED", "#ea580c", 0.0, 0.66, 0, 0.24),
-    mkLabel40(lbL, "5 · PURSUIT ACCEL & HOT DISC BRAKING", "#b91c1c", 0.0, 0.66, 0, 0.24),
-    mkLabel40(lbL, "6 · STOP — MDT PLATE CHECK & DASHCAM REC", "#059669", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "1 · CRUISE INCOGNITO — LONGITUDINAL RWD", "#e2e8f0", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "2 · CONCEALED GRILLE & VISOR LED STROBES", "#60a5fa", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "3 · MAGNETIC ROOF BEACON (KOJAK LIGHT)", "#f87171", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "4 · CONCEALED BUMPER SIREN ACTIVATED", "#fb923c", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "5 · PURSUIT ACCEL & HOT DISC BRAKING", "#fca5a5", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "6 · STOP — MDT PLATE CHECK & DASHCAM REC", "#34d399", 0.0, 0.66, 0, 0.24),
   ];
   LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
 
@@ -13326,5 +13326,469 @@ export function buildUnmarkedPoliceCar() {
       fitLabels40(LABELS, s.st, 32);
       hud.draw(t);
     }
+  };
+}
+
+// ═══ v113: MOBILE POLICE STATION VEHICLE — TAIWANESE ROADSIDE OUTPOST (機動派出所警用車) ═══
+export function buildMobilePoliceStation() {
+  const K = new Kit();
+  const root = K.root;
+
+  const SC = 0.098;
+  const rig = new THREE.Group();
+  rig.scale.setScalar(SC);
+  rig.position.set(0.02, -0.05, 0);
+  root.add(rig);
+const mkPart = (id, parent = rig) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[id] = { obj: g, meshes: [] };
+    return g;
+  };
+
+
+
+  // Canvas texture for authentic Taiwanese 「警察 POLICE / 機動派出所」 blue-white livery
+  const mkLiveryTex = () => {
+    const cv = document.createElement("canvas");
+    cv.width = 512; cv.height = 192;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, 512, 192);
+    ctx.fillStyle = "#1d4ed8"; ctx.fillRect(0, 114, 512, 44);
+    ctx.fillStyle = "#0ea5e9"; ctx.fillRect(0, 106, 512, 8);
+    ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 158, 512, 34);
+    // Gold badge emblem
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath(); ctx.arc(62, 62, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1e3a8a";
+    ctx.beginPath(); ctx.arc(62, 62, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fde047"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("警", 62, 68);
+    // Chinese & English text
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 46px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("警察  機動派出所", 108, 76);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 24px sans-serif";
+    ctx.fillText("POLICE · MOBILE STATION", 112, 145);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const liveryTex = mkLiveryTex();
+
+  // Canvas texture for interior dispatch PC screen
+  const mkDeskScreenTex = () => {
+    const cv = document.createElement("canvas");
+    cv.width = 160; cv.height = 96;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 160, 96);
+    ctx.fillStyle = "#1d4ed8"; ctx.fillRect(6, 6, 148, 16);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px monospace"; ctx.fillText("CAD DISPATCH · POST 01", 12, 18);
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5;
+    ctx.strokeRect(10, 28, 78, 58);
+    ctx.fillStyle = "#22c55e"; ctx.beginPath(); ctx.arc(46, 56, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#facc15"; ctx.font = "bold 10px monospace"; ctx.fillText("CCTV LIVE", 96, 44);
+    ctx.fillStyle = "#4ade80"; ctx.fillRect(96, 52, 52, 8);
+    ctx.fillStyle = "#38bdf8"; ctx.fillRect(96, 66, 44, 8);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const deskScreenTex = mkDeskScreenTex();
+
+  // Canvas texture for striped blue-white awning canopy
+  const mkAwningTex = () => {
+    const cv = document.createElement("canvas");
+    cv.width = 256; cv.height = 128;
+    const ctx = cv.getContext("2d");
+    for (let i = 0; i < 16; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#1d4ed8" : "#f8fafc";
+      ctx.fillRect(i * 16, 0, 16, 128);
+    }
+    ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 112, 256, 16);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const awningTex = mkAwningTex();
+
+  const M = {
+    road:   new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92, metalness: 0.05 }),
+    stripe: new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 }),
+    white:  new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.32, metalness: 0.12 }),
+    blue:   new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35, metalness: 0.2 }),
+    navy:   new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.42, metalness: 0.25 }),
+    steel:  new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.72 }),
+    alum:   new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.28, metalness: 0.78 }),
+    dark:   new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.45 }),
+    tire:   new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.88, metalness: 0.08 }),
+    glass:  new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.52 }),
+    yellow: new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.38, metalness: 0.3 }),
+    copper: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.35, metalness: 0.7 }),
+    wood:   new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.55, metalness: 0.08 }),
+    livery: new THREE.MeshStandardMaterial({ map: liveryTex, roughness: 0.34, metalness: 0.1 }),
+    screen: new THREE.MeshStandardMaterial({ map: deskScreenTex, emissive: 0x0ea5e9, emissiveIntensity: 0.35, roughness: 0.2 }),
+    awning: new THREE.MeshStandardMaterial({ map: awningTex, roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide }),
+    ledR:   new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.25, roughness: 0.2 }),
+    ledB:   new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.25, roughness: 0.2 }),
+    ledG:   new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.35, roughness: 0.25 }),
+    flood:  new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, emissiveIntensity: 0.2, roughness: 0.18 }),
+    beam:   new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }),
+    scan:   new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }),
+    pick:   new THREE.MeshBasicMaterial({ visible: false }),
+  };
+
+  const B = (p, w, h, d, m, x = 0, y = 0, z = 0) => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    o.position.set(x, y, z); p.add(o); return o;
+  };
+  const C = (p, rt, rb, h, seg, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
+    o.position.set(x, y, z); o.rotation.set(rx, ry, rz); p.add(o); return o;
+  };
+
+  // Roadside pad (stationary ground)
+  const roadG = new THREE.Group(); rig.add(roadG);
+  B(roadG, 10.6, 0.08, 4.6, M.road, 0, -0.04, 0.2);
+  const roadDashes = [];
+  for (let i = -4; i <= 4; i++) {
+    roadDashes.push(B(roadG, 0.65, 0.015, 0.09, M.stripe, i * 1.18, 0.01, -1.65));
+  }
+
+  // Vehicle root (lifts slightly when leveling jacks deploy)
+  const veh = new THREE.Group(); rig.add(veh);
+
+  // ── 1. cabLadderFrame (Cab-Chassis & Steel Ladder Frame) ──
+  const cabG = mkPart("cabLadderFrame", veh);
+  // Twin C-channel ladder frame rails running full length
+  B(cabG, 6.2, 0.20, 0.14, M.steel, 0.1, 0.66, -0.44);
+  B(cabG, 6.2, 0.20, 0.14, M.steel, 0.1, 0.66,  0.44);
+  for (const cx of [-2.4, -1.0, 0.4, 1.8, 2.9]) {
+    B(cabG, 0.14, 0.16, 0.88, M.steel, cx, 0.66, 0);
+  }
+  // Cab-over light-truck cab (front = -X)
+  B(cabG, 1.62, 1.38, 1.88, M.white, -2.18, 1.50, 0);
+  B(cabG, 1.64, 0.34, 1.90, M.blue,  -2.18, 0.98, 0); // lower blue police band
+  B(cabG, 0.06, 0.64, 1.66, M.glass, -3.00, 1.72, 0); // front windshield
+  B(cabG, 0.92, 0.56, 0.06, M.glass, -2.32, 1.72,  0.95); // curbside cab window
+  B(cabG, 0.92, 0.56, 0.06, M.glass, -2.32, 1.72, -0.95); // driver cab window
+  // Front bumper, grille, headlights, mirrors
+  B(cabG, 0.24, 0.26, 1.96, M.dark,  -3.06, 0.72, 0);
+  B(cabG, 0.08, 0.28, 1.24, M.dark,  -3.01, 1.14, 0);
+  B(cabG, 0.08, 0.16, 0.26, M.flood, -3.02, 1.06, -0.72);
+  B(cabG, 0.08, 0.16, 0.26, M.flood, -3.02, 1.06,  0.72);
+  B(cabG, 0.10, 0.30, 0.12, M.dark,  -2.96, 1.66,  1.06);
+  B(cabG, 0.10, 0.30, 0.12, M.dark,  -2.96, 1.66, -1.06);
+  // Front & rear axles + rotating wheels (dual rear wheels)
+  C(cabG, 0.08, 0.08, 1.94, 10, M.steel, -2.05, 0.44, 0, Math.PI / 2, 0, 0);
+  C(cabG, 0.10, 0.10, 1.98, 10, M.steel,  1.58, 0.44, 0, Math.PI / 2, 0, 0);
+  const wheels = [];
+  const mkWheel = (x, z, dual) => {
+    const wg = new THREE.Group(); wg.position.set(x, 0.44, z); cabG.add(wg);
+    C(wg, 0.44, 0.44, dual ? 0.36 : 0.24, 18, M.tire, 0, 0, 0, Math.PI / 2, 0, 0);
+    C(wg, 0.24, 0.24, dual ? 0.38 : 0.26, 12, M.alum, 0, 0, 0, Math.PI / 2, 0, 0);
+    B(wg, 0.30, 0.06, dual ? 0.40 : 0.28, M.dark, 0, 0, 0);
+    wheels.push(wg);
+  };
+  mkWheel(-2.05,  0.92, false);
+  mkWheel(-2.05, -0.92, false);
+  mkWheel( 1.58,  0.88, true);
+  mkWheel( 1.58, -0.88, true);
+  B(cabG, 1.80, 1.65, 2.05, M.pick, -2.18, 1.30, 0);
+
+  // ── 2. policeBoxBody (Insulated Police Box Body & 「警察」 Blue-White Livery) ──
+  const boxG = mkPart("policeBoxBody", veh);
+  // Floor, roof, front bulkhead, rear wall, far (-Z) wall, and partial curbside (+Z) frame
+  B(boxG, 4.46, 0.14, 2.08, M.steel,  0.96, 0.82, 0); // floor deck
+  B(boxG, 4.46, 0.14, 2.08, M.white,  0.96, 2.74, 0); // roof deck
+  B(boxG, 0.12, 1.94, 2.08, M.white, -1.24, 1.78, 0); // front bulkhead
+  B(boxG, 0.12, 1.94, 2.08, M.white,  3.16, 1.78, 0); // rear wall
+  B(boxG, 4.46, 1.94, 0.12, M.white,  0.96, 1.78, -1.00); // solid -Z wall
+  // Curbside (+Z) corner pillars & lower skirt leaving wide service window + cutaway view
+  B(boxG, 0.96, 1.94, 0.12, M.white, -0.78, 1.78,  1.00); // front curbside panel
+  B(boxG, 0.92, 1.94, 0.12, M.white,  2.72, 1.78,  1.00); // rear curbside panel (next to entry)
+  B(boxG, 2.66, 0.62, 0.12, M.white,  0.96, 1.12,  1.00); // lower counter wall
+  B(boxG, 2.66, 0.24, 0.12, M.white,  0.96, 2.62,  1.00); // upper header above window
+  // Authentic 「警察 機動派出所」 blue-white livery decals on both sides & rear
+  B(boxG, 4.20, 1.38, 0.03, M.livery,  0.96, 1.66, -1.07);
+  B(boxG, 0.94, 1.32, 0.03, M.livery, -0.78, 1.64,  1.07);
+  B(boxG, 2.64, 0.44, 0.03, M.blue,    0.96, 1.06,  1.07);
+  B(boxG, 0.03, 1.28, 1.84, M.livery,  3.23, 1.66,  0);
+  // Blue-white trim stripe along roof edge
+  B(boxG, 4.48, 0.10, 2.12, M.blue,   0.96, 2.69,  0);
+  B(boxG, 4.46, 0.30, 2.12, M.pick,   0.96, 2.68,  0);
+
+  // ── 3. serviceCounterWindow (Fold-Out Side Service Counter & Top-Hinged Window) ──
+  const winG = mkPart("serviceCounterWindow", veh);
+  // Top-hinged gullwing service hatch (pivots around y=2.48, z=1.04)
+  const hatchPiv = new THREE.Group(); hatchPiv.position.set(0.96, 2.48, 1.04); winG.add(hatchPiv);
+  B(hatchPiv, 2.48, 1.02, 0.08, M.white, 0, -0.51, 0);
+  B(hatchPiv, 2.28, 0.64, 0.10, M.glass, 0, -0.44, 0);
+  B(hatchPiv, 2.48, 0.18, 0.09, M.blue,  0, -0.92, 0);
+  // Twin gas struts connecting hatch to frame
+  const strutL = C(winG, 0.025, 0.025, 0.72, 8, M.alum, -0.22, 2.08, 1.12, 0.45, 0, 0);
+  const strutR = C(winG, 0.025, 0.025, 0.72, 8, M.alum,  2.14, 2.08, 1.12, 0.45, 0, 0);
+  // Fold-out citizen service counter shelf (pivots around y=1.42, z=1.06)
+  const shelfPiv = new THREE.Group(); shelfPiv.position.set(0.96, 1.42, 1.06); winG.add(shelfPiv);
+  B(shelfPiv, 2.46, 0.08, 0.56, M.alum, 0, 0, 0.28);
+  B(shelfPiv, 0.06, 0.36, 0.06, M.steel, -0.98, -0.18, 0.36);
+  B(shelfPiv, 0.06, 0.36, 0.06, M.steel,  0.98, -0.18, 0.36);
+  B(winG, 1.75, 1.10, 0.65, M.pick, 1.38, 1.92, 1.22);
+
+  // ── 4. retractableAwning (Side Roller Awning & Articulated Support Arms) ──
+  const awnG = mkPart("retractableAwning", veh);
+  // Aluminum roof-edge cassette housing
+  B(awnG, 3.36, 0.18, 0.22, M.alum, 0.96, 2.74, 1.12);
+  // Extending canopy fabric + front lead bar + articulated support arms
+  const awnCloth = new THREE.Mesh(new THREE.BoxGeometry(3.24, 0.04, 1.68), M.awning);
+  awnCloth.position.set(0.96, 2.66, 1.18);
+  awnG.add(awnCloth);
+  const awnLead = B(awnG, 3.30, 0.10, 0.10, M.navy, 0.96, 2.62, 1.22);
+  const armL = B(awnG, 0.07, 0.07, 1.66, M.alum, -0.58, 2.60, 1.18);
+  const armR = B(awnG, 0.07, 0.07, 1.66, M.alum,  2.50, 2.60, 1.18);
+  const legL = B(awnG, 0.07, 2.52, 0.07, M.alum, -0.58, 1.32, 2.78);
+  const legR = B(awnG, 0.07, 2.52, 0.07, M.alum,  2.50, 1.32, 2.78);
+  B(awnG, 3.44, 0.42, 0.80, M.pick, 0.96, 2.74, 1.38);
+
+  // ── 5. levelingJacks (4 Hydraulic Stabilizer Leveling Jacks) ──
+  const jackG = mkPart("levelingJacks", veh);
+  const jackPos = [[-0.95, 0.86], [-0.95, -0.86], [2.78, 0.86], [2.78, -0.86]];
+  const jackRods = [];
+  for (const [jx, jz] of jackPos) {
+    // Upper hydraulic barrel bolted to ladder frame
+    B(jackG, 0.24, 0.18, 0.28, M.steel, jx, 0.68, jz > 0 ? jz - 0.18 : jz + 0.18);
+    C(jackG, 0.09, 0.09, 0.56, 10, M.yellow, jx, 0.54, jz);
+    // Extending chrome piston rod + steel footpad
+    const rod = new THREE.Group(); rod.position.set(jx, 0.40, jz); jackG.add(rod);
+    C(rod, 0.055, 0.055, 0.50, 10, M.alum, 0, -0.14, 0);
+    B(rod, 0.34, 0.06, 0.34, M.dark, 0, -0.39, 0);
+    B(rod, 0.34, 0.03, 0.10, M.yellow, 0, -0.35, 0);
+    jackRods.push(rod);
+  }
+  B(jackG, 0.60, 0.72, 0.60, M.pick, -0.95, 0.42, 0.94);
+  B(jackG, 0.60, 0.72, 0.60, M.pick,  2.78, 0.42, 0.94);
+
+  // ── 6. generatorInverter (Onboard Generator Set + Inverter + Battery Bank) ──
+  const genG = mkPart("generatorInverter", veh);
+  // Under-floor curbside diesel generator enclosure bolted to frame
+  B(genG, 1.18, 0.52, 0.64, M.yellow, 0.12, 0.56, 0.74);
+  B(genG, 0.44, 0.32, 0.06, M.dark,  -0.12, 0.56, 1.07); // intake louver grille
+  C(genG, 0.04, 0.04, 0.34, 8, M.steel, 0.76, 0.42, 0.82, 0, 0, Math.PI / 2); // exhaust
+  // LiFePO4 battery bank + AC inverter unit beside generator
+  B(genG, 0.64, 0.44, 0.54, M.dark,   1.12, 0.54, 0.74); // battery bank
+  B(genG, 0.52, 0.38, 0.50, M.navy,   1.76, 0.56, 0.74); // pure-sine AC inverter
+  const invLed = B(genG, 0.12, 0.08, 0.06, M.ledG, 1.76, 0.64, 1.00);
+  // Copper/orange DC bus cable linking generator -> battery -> inverter
+  C(genG, 0.03, 0.03, 1.56, 8, M.copper, 0.96, 0.74, 0.88, 0, 0, Math.PI / 2);
+  B(genG, 2.25, 0.66, 0.88, M.pick, 0.94, 0.56, 0.84);
+
+  // ── 7. telescopingLightMast (Roof Telescoping Light Mast & LED Floodlights) ──
+  const mastG = mkPart("telescopingLightMast", veh);
+  // Roof reinforcement baseplate + outer mast cylinder
+  B(mastG, 0.56, 0.12, 0.56, M.steel, 1.78, 2.82, -0.18);
+  C(mastG, 0.11, 0.13, 0.72, 12, M.alum, 1.78, 3.16, -0.18);
+  // Nested telescoping stage 1 & stage 2 + twin LED floodlight head
+  const mastS1 = new THREE.Group(); mastS1.position.set(1.78, 3.16, -0.18); mastG.add(mastS1);
+  C(mastS1, 0.085, 0.095, 0.92, 12, M.alum, 0, 0.24, 0);
+  const mastS2 = new THREE.Group(); mastS2.position.set(0, 0.48, 0); mastS1.add(mastS2);
+  C(mastS2, 0.065, 0.075, 0.92, 12, M.alum, 0, 0.24, 0);
+  // Floodlight T-bar + dual LED lamp heads + volumetric light cones
+  B(mastS2, 0.16, 0.12, 0.86, M.dark, 0, 0.72, 0);
+  B(mastS2, 0.24, 0.22, 0.30, M.dark, 0.06, 0.78,  0.34);
+  B(mastS2, 0.24, 0.22, 0.30, M.dark, 0.06, 0.78, -0.34);
+  const floodL = B(mastS2, 0.06, 0.18, 0.26, M.flood, 0.18, 0.78,  0.34);
+  const floodR = B(mastS2, 0.06, 0.18, 0.26, M.flood, 0.18, 0.78, -0.34);
+  const beamGeo = new THREE.ConeGeometry(1.15, 2.8, 16, 1, true);
+  const beamL = new THREE.Mesh(beamGeo, M.beam);
+  beamL.position.set(0.65, -0.35, 0.52); beamL.rotation.set(-0.22, 0, 0.34); mastS2.add(beamL);
+  const beamR = new THREE.Mesh(beamGeo, M.beam);
+  beamR.position.set(0.65, -0.35, -0.52); beamR.rotation.set(0.22, 0, 0.34); mastS2.add(beamR);
+  B(mastG, 0.72, 1.35, 0.88, M.pick, 1.78, 3.42, -0.18);
+
+  // ── 8. roofLightbarPa (Cab Roof Police Light Bar & PA Speaker) ──
+  const barG = mkPart("roofLightbarPa", veh);
+  // Mounting feet on cab roof
+  B(barG, 0.24, 0.14, 0.16, M.dark, -2.06, 2.24, -0.62);
+  B(barG, 0.24, 0.14, 0.16, M.dark, -2.06, 2.24,  0.62);
+  // Red/Blue LED light bar + center PA siren horn
+  const barRed  = B(barG, 0.30, 0.18, 0.58, M.ledR, -2.06, 2.38, -0.48);
+  const barBlue = B(barG, 0.30, 0.18, 0.58, M.ledB, -2.06, 2.38,  0.48);
+  B(barG, 0.34, 0.22, 0.36, M.alum, -2.06, 2.40, 0); // PA speaker center housing
+  B(barG, 0.12, 0.16, 0.26, M.dark, -2.24, 2.40, 0); // PA horn mouth
+  B(barG, 0.64, 0.48, 1.72, M.pick, -2.06, 2.38, 0);
+
+  // ── 9. mastCctvCamera (Mast-Mounted PTZ CCTV Camera) ──
+  const cctvG = mkPart("mastCctvCamera", veh);
+  // Attached to upper mast collar (moves in Y with mastS1+mastS2 in animate)
+  const cctvHead = new THREE.Group(); cctvHead.position.set(1.78, 3.62, 0.24); cctvG.add(cctvHead);
+  B(cctvHead, 0.14, 0.14, 0.36, M.steel, 0, 0, -0.14); // bracket arm to mast
+  const cctvPan = new THREE.Group(); cctvHead.add(cctvPan);
+  C(cctvPan, 0.14, 0.14, 0.16, 12, M.white, 0, 0, 0.08);
+  B(cctvPan, 0.26, 0.16, 0.20, M.dark, 0.12, -0.02, 0.12); // camera barrel
+  C(cctvPan, 0.06, 0.06, 0.08, 10, M.glass, 0.26, -0.02, 0.12, 0, 0, Math.PI / 2);
+  const scanCone = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.75, 14, 1, true), M.scan);
+  scanCone.position.set(1.06, -0.32, 0.12); scanCone.rotation.set(0, 0, 1.24); cctvPan.add(scanCone);
+  B(cctvG, 0.66, 0.56, 0.72, M.pick, 1.78, 3.62, 0.36);
+
+  // ── 10. sat4gAntenna (Satellite Dish & 4G/5G Comm Antenna) ──
+  const antG = mkPart("sat4gAntenna", veh);
+  // Roof comm junction box + compact satellite dome + dual 4G/5G antennas
+  B(antG, 0.86, 0.14, 0.62, M.dark, -0.18, 2.86, -0.24);
+  const satDish = new THREE.Group(); satDish.position.set(-0.34, 3.04, -0.28); antG.add(satDish);
+  C(satDish, 0.36, 0.18, 0.20, 16, M.white, 0, 0.06, 0, 0.35, 0, -0.25);
+  C(satDish, 0.04, 0.04, 0.22, 8, M.steel, 0, -0.06, 0);
+  // Dual 4G/5G MIMO vertical antennas
+  C(antG, 0.028, 0.036, 0.78, 8, M.dark, 0.16, 3.26, -0.44);
+  C(antG, 0.028, 0.036, 0.62, 8, M.dark, 0.16, 3.18, -0.06);
+  B(antG, 1.15, 0.96, 0.96, M.pick, -0.12, 3.16, -0.24);
+
+  // ── 11. interiorWorkDesk (Interior Work Desk, Computer & Radio) ──
+  const deskG = mkPart("interiorWorkDesk", veh);
+  // Bolted work desk inside box body visible through open service window & cutaway
+  B(deskG, 2.15, 0.08, 0.72, M.wood,  0.92, 1.56, -0.48);
+  B(deskG, 0.08, 0.70, 0.66, M.steel, -0.06, 1.20, -0.48);
+  B(deskG, 0.08, 0.70, 0.66, M.steel,  1.90, 1.20, -0.48);
+  // Dual-monitor dispatch computer + keyboard
+  B(deskG, 0.74, 0.44, 0.06, M.dark,   0.64, 1.88, -0.68);
+  B(deskG, 0.68, 0.38, 0.07, M.screen, 0.64, 1.88, -0.66);
+  B(deskG, 0.10, 0.18, 0.10, M.steel,  0.64, 1.64, -0.68);
+  B(deskG, 0.46, 0.04, 0.20, M.dark,   0.64, 1.62, -0.38);
+  // Base-station VHF police radio transceiver + handset
+  B(deskG, 0.42, 0.22, 0.30, M.dark,   1.48, 1.71, -0.56);
+  B(deskG, 0.14, 0.08, 0.04, M.ledG,   1.42, 1.74, -0.40);
+  // Officer swivel chair bolted to floor track
+  B(deskG, 0.48, 0.08, 0.48, M.navy,   0.86, 1.32,  0.14);
+  B(deskG, 0.46, 0.56, 0.08, M.navy,   0.86, 1.62,  0.34);
+  C(deskG, 0.05, 0.05, 0.44, 8, M.steel, 0.86, 1.08, 0.14);
+  B(deskG, 1.25, 0.95, 0.75, M.pick,  0.02, 1.72,  1.15);
+
+  // ── 12. foldOutEntryStep (Fold-Out Entry Step & Safety Handrail) ──
+  const stepG = mkPart("foldOutEntryStep", veh);
+  // Hinged curbside rear entry stair assembly
+  const stepPiv = new THREE.Group(); stepPiv.position.set(2.58, 0.78, 1.04); stepG.add(stepPiv);
+  B(stepPiv, 0.76, 0.07, 0.32, M.alum,  0, -0.18, 0.18); // upper tread
+  B(stepPiv, 0.76, 0.07, 0.32, M.alum,  0, -0.44, 0.46); // lower tread
+  B(stepPiv, 0.06, 0.54, 0.06, M.steel, -0.34, -0.28, 0.24);
+  B(stepPiv, 0.06, 0.54, 0.06, M.steel,  0.34, -0.28, 0.24);
+  // Yellow grab handrail bolted to rear curbside frame
+  B(stepG, 0.06, 0.86, 0.06, M.yellow, 2.98, 1.38, 1.10);
+  B(stepG, 0.06, 0.06, 0.16, M.yellow, 2.98, 1.78, 1.04);
+  B(stepG, 0.06, 0.06, 0.16, M.yellow, 2.98, 0.98, 1.04);
+  B(stepG, 0.96, 1.15, 0.84, M.pick,   2.64, 0.86, 1.24);
+
+  // High-contrast 3D step labels (bright readable text on dark badge)
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · ARRIVE & DEPLOY LEVELING JACKS", "#38bdf8", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "2 · GENERATOR START & INVERTER AC POWER", "#fbbf24", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "3 · EXTEND AWNING & SERVICE COUNTER", "#60a5fa", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "4 · RAISE TELESCOPING MAST & FLOODLIGHTS", "#fde047", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "5 · MAST CCTV PAN & ROOF LIGHT BAR ON", "#f87171", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "6 · PACK UP, RETRACT & DRIVE OFF", "#4ade80", 0.0, 0.66, 0, 0.24),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makeMobilePoliceStationHud();
+
+  const CAMS = [
+    [[0.02, 0.15, 0], 0.72, [-0.28, 0.26, 1.0]],
+    [[0.02, 0.14, 0], 0.68, [-0.12, 0.22, 1.0]],
+    [[0.04, 0.16, 0], 0.72, [-0.18, 0.26, 1.0]],
+    [[0.04, 0.22, 0], 0.78, [-0.22, 0.30, 1.0]],
+    [[0.02, 0.21, 0], 0.76, [-0.30, 0.28, 1.0]],
+    [[0.02, 0.15, 0], 0.72, [-0.26, 0.26, 1.0]],
+  ];
+  const MCAMS = [
+    [[0.02, 0.22, 0], 0.62, [-0.26, 0.28, 1.0]],
+    [[0.02, 0.20, 0], 0.58, [-0.12, 0.24, 1.0]],
+    [[0.04, 0.22, 0], 0.62, [-0.18, 0.28, 1.0]],
+    [[0.04, 0.28, 0], 0.68, [-0.22, 0.32, 1.0]],
+    [[0.02, 0.27, 0], 0.66, [-0.30, 0.30, 1.0]],
+    [[0.02, 0.22, 0], 0.62, [-0.26, 0.28, 1.0]],
+  ];
+
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+
+  // Register all meshes under each part for picking, highlighting & screenBounds
+  for (const [pid, rec] of Object.entries(K.parts)) {
+    rec.obj.traverse((o) => { if (o.isMesh) { o.userData.part = pid; rec.meshes.push(o); } });
+  }
+
+  return {
+    K, deskLift: 0.14, deskZoom: 1.62, mobZoom: 1.28,
+    stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.15 : 2.05),
+    closeup: "telescopingLightMast", closeDir: [-0.28, 0.28, 0.96],
+    steps: MOBPOL_STEPS, hud: hud.el,
+    stepCam: (i) => {
+      const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i];
+      return c && { target: c[0], r: c[1], dir: c[2] };
+    },
+    explode: {
+      cabLadderFrame:       [-0.85, -0.30, 0.0],
+      policeBoxBody:        [ 0.15,  0.48, -0.42],
+      serviceCounterWindow: [ 0.10,  0.18,  0.92],
+      retractableAwning:    [ 0.10,  0.72,  1.05],
+      levelingJacks:        [ 0.00, -0.56,  0.35],
+      generatorInverter:    [ 0.05, -0.48,  0.88],
+      telescopingLightMast: [ 0.35,  1.10,  0.00],
+      roofLightbarPa:       [-0.75,  0.82,  0.00],
+      mastCctvCamera:       [ 0.72,  1.08,  0.48],
+      sat4gAntenna:         [-0.25,  0.92, -0.45],
+      interiorWorkDesk:     [ 0.10,  0.15, -0.78],
+      foldOutEntryStep:     [ 0.68, -0.42,  0.85],
+    },
+    animate(t) {
+      const s = mobpolState(t);
+      const { st: si, u: lp, jacks, genOn, invAc, awning, mast, flood, cctvOn, barOn, drive } = s;
+      wheels.forEach((w) => { w.rotation.z = drive > 0.02 ? t * 4.5 * drive : 0; });
+      roadDashes.forEach((d, idx) => {
+        if (drive > 0.05) {
+          d.position.x = (((t * 2.4 + idx * 1.18) % 10.62) - 5.31);
+        }
+      });
+
+      veh.position.y = jacks * 0.08 + (genOn > 0.2 ? Math.sin(t * 28) * 0.004 : 0);
+      jackRods.forEach((r) => { r.position.y = 0.42 - jacks * 0.38; });
+      stepPiv.rotation.x = -(1 - jacks) * 1.38;
+      invLed.material.emissiveIntensity = invAc > 0.5 ? 2.2 : (genOn > 0.2 ? 0.9 : 0.15);
+
+      hatchPiv.rotation.x = -awning * 1.48;
+      shelfPiv.rotation.x = (1 - awning) * 1.45;
+      strutL.visible = awning > 0.08;
+      strutR.visible = awning > 0.08;
+
+      awnCloth.scale.z = Math.max(0.06, awning);
+      awnCloth.position.z = 1.14 + awning * 0.84;
+      awnCloth.position.y = 2.72 - awning * 0.12;
+      awnLead.position.z = 1.18 + awning * 1.66;
+      awnLead.position.y = 2.68 - awning * 0.22;
+      armL.scale.z = Math.max(0.06, awning);
+      armR.scale.z = Math.max(0.06, awning);
+      armL.position.z = 1.16 + awning * 0.82;
+      armR.position.z = 1.16 + awning * 0.82;
+      legL.visible = awning > 0.65;
+      legR.visible = awning > 0.65;
+      legL.position.z = 1.18 + awning * 1.64;
+      legR.position.z = 1.18 + awning * 1.64;
+
+      mastS1.position.y = 3.16 + mast * 0.68;
+      mastS2.position.y = 0.48 + mast * 0.72;
+      floodL.material.emissiveIntensity = flood > 0.2 ? 2.8 : 0.15;
+      floodR.material.emissiveIntensity = flood > 0.2 ? 2.8 : 0.15;
+      M.beam.opacity = flood * 0.22;
+
+      cctvHead.position.y = 3.62 + mast * 1.40;
+      cctvPan.rotation.y = cctvOn ? Math.sin(lp * Math.PI * 3.0) * 0.85 : 0;
+      M.scan.opacity = cctvOn * 0.24;
+
+      const flash = Math.floor(t * 9) % 2;
+      barRed.material.emissiveIntensity  = barOn > 0.2 ? (flash ? 3.2 : 0.25) : 0.15;
+      barBlue.material.emissiveIntensity = barOn > 0.2 ? (flash ? 0.25 : 3.2) : 0.15;
+
+      satDish.rotation.y = invAc > 0.5 ? Math.sin(t * 1.2) * 0.22 : 0;
+
+      fadeLb40(LABELS, si);
+      fitLabels40(LABELS, si, 32);
+      hud.draw(t);
+    },
   };
 }
