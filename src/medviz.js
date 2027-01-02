@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -12372,3 +12372,163 @@ function paintContainerTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 
 paintContainerTruck.cols = [0.36, 0.38, 0.26];
 export const makeContainerTruckHud = () => makeHud("containerTruck", "cont-hud", "🚛", "Hide / show diagram", paintContainerTruck);
+
+
+// ═══ EXTENDABLE FLATBED TRAILER (TELESCOPIC HEAVY-HAUL SEMI-TRAILER) ═══
+export const EXT_T = 36;
+export const EXT_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+export function extState(t) {
+  const p = ((t % EXT_T) + EXT_T) % EXT_T;
+  const sm = (u) => { const x = Math.max(0, Math.min(1, u)); return x * x * (3 - 2 * x); };
+  let ph = 0, brakesSet = 1, pinOut = 0, extFrac = 0, loadFrac = 0, bindFrac = 0, steerDeg = 0, speedKmh = 0, flash = 0;
+  if (p < 6) {
+    ph = 0;
+    brakesSet = 1;
+    pinOut = sm((p - 0.8) / 4.2);
+  } else if (p < 12) {
+    ph = 1;
+    brakesSet = 1; pinOut = 1;
+    extFrac = sm((p - 6.3) / 5.0);
+  } else if (p < 18) {
+    ph = 2;
+    brakesSet = 1; extFrac = 1;
+    pinOut = 1 - sm((p - 12.6) / 4.2);
+  } else if (p < 24) {
+    ph = 3;
+    brakesSet = 1; extFrac = 1; pinOut = 0;
+    loadFrac = sm((p - 18.4) / 4.8);
+  } else if (p < 30) {
+    ph = 4;
+    brakesSet = 1; extFrac = 1; pinOut = 0; loadFrac = 1;
+    bindFrac = sm((p - 24.4) / 4.6);
+  } else {
+    ph = 5;
+    brakesSet = 0; extFrac = 1; pinOut = 0; loadFrac = 1; bindFrac = 1;
+    const u = (p - 30) / 6;
+    speedKmh = 48 * sm(u * 2.5);
+    steerDeg = 20 * Math.sin(u * Math.PI * 2);
+    flash = Math.sin(p * 12) > 0 ? 1 : 0;
+  }
+  const lenM = 13.6 + extFrac * 7.4; // 13.6 m retracted -> 21.0 m extended
+  const tensionKn = bindFrac * 45;
+  return { ph, brakesSet, pinOut, extFrac, loadFrac, bindFrac, steerDeg, speedKmh, flash, lenM, tensionKn, p };
+}
+
+function paintExtendableTrailer(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const S = extState(tc), st = S.ph;
+  const T = {
+    en: { h: ["Telescope & Rear Steer", "Length, Pins & Steer", "Active Stage"],
+      lbl: ["Len", "Pins", "Load", "Chain", "Steer"],
+      st: ["PULL PINS", "EXTEND BEAM", "LOCK PINS", "LOAD GIRDER", "BIND CHAINS", "REAR STEER"],
+      locked: "PIN LOCKED", unpinned: "UNPINNED", warn: "OVERSIZE ON", park: "BRAKES SET" },
+    "zh-TW": { h: ["伸縮主樑與後軸轉向", "車長、插銷與轉向", "動作階段"],
+      lbl: ["車長", "插銷", "吊載", "緊鍊", "後轉"],
+      st: ["拔出插銷", "伸展主樑", "插回鎖定", "吊裝鋼樑", "棘輪緊固", "後軸轉向"],
+      locked: "插銷鎖定", unpinned: "已拔銷", warn: "超長警示", park: "拖車駐煞" },
+    id: { h: ["Teleskop & Kemudi Belakang", "Panjang, Pin & Kemudi", "Tahap Aktif"],
+      lbl: ["Pnjg", "Pin", "Beban", "Rantai", "Belok"],
+      st: ["CABUT PIN", "PANJANGKAN", "KUNCI PIN", "MUAT BALOK", "IKAT RANTAI", "KEMUDI BLK"],
+      locked: "TERKUNCI", unpinned: "TERBUKA", warn: "OVERSIZE AKTIF", park: "REM AKTIF" },
+    ja: { h: ["伸縮フレーム・後軸操舵", "全長・ピン・操舵角", "動作段階"],
+      lbl: ["全長", "ピン", "積載", "締付", "後舵"],
+      st: ["ピン抜去", "主桁伸長", "ピン固定", "鋼桁積載", "鎖緊締", "後軸操舵"],
+      locked: "ロック済", unpinned: "抜去中", warn: "長尺警告", park: "ブレーキ保持" },
+    fr: { h: ["Télescopage & Essieu Dir.", "Long., Broches & Braq.", "Étape active"],
+      lbl: ["Long.", "Broch.", "Charge", "Chaîne", "Braq."],
+      st: ["DÉBROCHER", "ALLONGER", "VERROUILLER", "CHARGER", "ARRIMER", "BRAQUAGE"],
+      locked: "VERROUILLÉ", unpinned: "DÉBROCHÉ", warn: "CONVOI EXC.", park: "FREINS SERRÉS" },
+  }[lg] || {
+    h: ["Telescope & Rear Steer", "Length, Pins & Steer", "Active Stage"],
+    lbl: ["Len", "Pins", "Load", "Chain", "Steer"],
+    st: ["PULL PINS", "EXTEND BEAM", "LOCK PINS", "LOAD GIRDER", "BIND CHAINS", "REAR STEER"],
+    locked: "PIN LOCKED", unpinned: "UNPINNED", warn: "OVERSIZE ON", park: "BRAKES SET"
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.2 : 9.6;
+  const accent = ["#ef4444", "#f59e0b", "#16a34a", "#0284c7", "#ea580c", "#7c3aed"][st];
+  frame(0, st >= 1, T.h[0], fs);
+  frame(1, st >= 1, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Top-down schematic showing telescoping inner/outer beam + rear counter-steering axle
+  {
+    const [a, b] = cols[0], w = b - a, cy = H * 0.62;
+    const xRear = b - 16;
+    const outerW = w * 0.34;
+    const innerSpan = w * (0.14 + S.extFrac * 0.24);
+    const xFront = xRear - outerW - innerSpan;
+    // Tractor cab top-down
+    g.fillStyle = "#f59e0b";
+    g.fillRect(xFront - 18, cy - 9, 16, 18);
+    // Inner telescoping beam (yellow)
+    g.fillStyle = "#eab308";
+    g.fillRect(xFront - 2, cy - 4, innerSpan + 10, 8);
+    // Outer main frame (dark steel)
+    g.fillStyle = "#334155";
+    g.fillRect(xRear - outerW, cy - 7, outerW, 14);
+    // Locking pin indicator dot
+    g.fillStyle = S.pinOut > 0.5 ? "#ef4444" : "#16a34a";
+    g.beginPath(); g.arc(xRear - outerW + 6, cy, 3.2, 0, Math.PI * 2); g.fill();
+    // Long steel girder load (red-oxide) when lowered
+    if (S.loadFrac > 0.1) {
+      g.fillStyle = "rgba(185,28,28," + (0.35 + 0.65 * S.loadFrac) + ")";
+      g.fillRect(xFront + 2, cy - 2.5, outerW + innerSpan - 4, 5);
+    }
+    // 2 fixed rear bogie axles + 1 counter-steering rear axle
+    g.strokeStyle = "#1e293b"; g.lineWidth = 2.2;
+    for (const dx of [-18, -10]) {
+      g.beginPath(); g.moveTo(xRear + dx, cy - 11); g.lineTo(xRear + dx, cy + 11); g.stroke();
+    }
+    // Counter-steering rearmost axle wheels
+    const rad = (S.steerDeg * Math.PI) / 180;
+    for (const sy of [-10, 10]) {
+      g.save(); g.translate(xRear - 2, cy + sy); g.rotate(rad);
+      g.fillStyle = "#7c3aed"; g.fillRect(-4, -2, 8, 4); g.restore();
+    }
+    fit(S.lenM.toFixed(1) + " m", a + 6, small ? 28 : 32, w * 0.46, fs2, true, "left", "#0284c7");
+    fit((S.steerDeg >= 0 ? "+" : "") + Math.round(S.steerDeg) + "°", b - 6, small ? 28 : 32, w * 0.46, fs2, true, "right", Math.abs(S.steerDeg) > 1 ? "#7c3aed" : C.mute);
+  }
+
+  // Col 1: 5 Telemetry Bars
+  {
+    const [a, b] = cols[1], x0 = a + 7, w = b - a - 14;
+    const rows = [
+      [T.lbl[0], S.extFrac, S.lenM.toFixed(1) + "m", "#f59e0b"],
+      [T.lbl[1], 1 - S.pinOut, S.pinOut > 0.5 ? "OUT" : "IN", S.pinOut > 0.5 ? "#ef4444" : "#16a34a"],
+      [T.lbl[2], S.loadFrac, Math.round(S.loadFrac * 100) + "%", "#0284c7"],
+      [T.lbl[3], S.bindFrac, Math.round(S.tensionKn) + "kN", "#ea580c"],
+      [T.lbl[4], Math.abs(S.steerDeg) / 20, Math.round(S.steerDeg) + "°", "#7c3aed"],
+    ];
+    const topY = small ? 26 : 30, stepY = (H - topY - 18) / 5;
+    rows.forEach(([nm, frac, val, col], idx) => {
+      const ry = topY + idx * stepY;
+      fit(nm, x0, ry + 5, 34, fs2 - 0.5, false, "left", C.mute);
+      const bx = x0 + 36, bw = Math.max(24, w - 70);
+      g.fillStyle = "rgba(100,116,139,0.18)";
+      g.fillRect(bx, ry, bw, 5.5);
+      g.fillStyle = col;
+      g.fillRect(bx, ry, bw * Math.max(0, Math.min(1, frac)), 5.5);
+      fit(val, x0 + w, ry + 5, 32, fs2 - 0.5, true, "right", col);
+    });
+    fit(S.brakesSet ? T.park : T.warn, x0, H - 7, w * 0.52, fs2 - 0.5, true, "left", S.brakesSet ? "#dc2626" : "#d97706");
+    fit(S.pinOut > 0.5 ? T.unpinned : T.locked, x0 + w, H - 7, w * 0.46, fs2 - 0.5, true, "right", S.pinOut > 0.5 ? "#ef4444" : "#16a34a");
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintExtendableTrailer.cols = [0.36, 0.38, 0.26];
+export const makeExtendableTrailerHud = () => makeHud("extendableTrailer", "ext-hud", "📏", "Hide / show diagram", paintExtendableTrailer);

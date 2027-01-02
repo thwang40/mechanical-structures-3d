@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -11277,6 +11277,434 @@ export function buildContainerTruck() {
         stripes[i].position.x = sx;
       }
       rollG.position.x = S.ph === 5 ? -Math.sin(Math.min(1, (p - 31) / 5) * Math.PI) * 0.18 : 0;
+
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 32);
+      // Keep step label cleanly above highest visible mesh and clear of mobile Info button
+      {
+        const cam = LABEL_CAM.cam, l = LABELS[S.ph];
+        if (cam && l) {
+          const W = window.innerWidth, H = window.innerHeight;
+          cam.updateMatrixWorld(); root.updateMatrixWorld(true);
+          let modelTop = Infinity;
+          const v = new THREE.Vector3();
+          for (const part of Object.values(K.parts)) for (const mesh of part.meshes) {
+            let shown = true;
+            for (let o = mesh; o; o = o.parent) if (!o.visible) { shown = false; break; }
+            if (!shown || !mesh.geometry || mesh.material === M.pick) continue;
+            if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+            const b = mesh.geometry.boundingBox;
+            for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+              v.set(x, y, z).applyMatrix4(mesh.matrixWorld).project(cam);
+              modelTop = Math.min(modelTop, (1 - v.y) * 0.5 * H);
+            }
+          }
+          const wp = l.getWorldPosition(new THREE.Vector3());
+          const pr = wp.clone().project(cam), sy = (1 - pr.y) * 0.5 * H;
+          const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1).normalize();
+          const delta = 0.01;
+          const pr2 = wp.clone().addScaledVector(up, delta).project(cam);
+          const pxPerUnit = ((pr2.y - pr.y) * 0.5 * H) / delta;
+          const lh = l.getWorldScale(new THREE.Vector3()).y * pxPerUnit;
+          const mb = document.getElementById("mechbar");
+          const top = (mb ? mb.getBoundingClientRect().bottom : 0) + 6;
+          let desired = sy;
+          if (W > 860 && document.getElementById("step-cap") && !document.getElementById("step-cap").hidden) desired = top + lh / 2;
+          if (desired + lh / 2 > modelTop - 10) desired = modelTop - 10 - lh / 2;
+          if (W <= 860) {
+            const info = document.querySelector(".info-reopen");
+            if (info && !info.hidden) {
+              const r = info.getBoundingClientRect(), cs = getComputedStyle(info);
+              const lw = l.getWorldScale(new THREE.Vector3()).x * pxPerUnit;
+              const sx = (pr.x + 1) * 0.5 * W;
+              if (r.width > 0 && r.height > 0 && cs.display !== "none" && cs.visibility !== "hidden" &&
+                  sx + lw / 2 > r.left - 4 && sx - lw / 2 < r.right + 4 &&
+                  desired + lh / 2 > r.top - 4 && desired - lh / 2 < r.bottom + 4) {
+                desired = r.bottom + 6 + lh / 2;
+              }
+            }
+          }
+          desired = Math.max(top + lh / 2, desired);
+          if (pxPerUnit > 0 && Math.abs(desired - sy) > 0.1) {
+            l.position.addScaledVector(up, (sy - desired) / pxPerUnit);
+          }
+        }
+      }
+      hud.draw(p);
+    },
+  };
+}
+
+
+// ═══ EXTENDABLE FLATBED SEMI-TRAILER (TELESCOPIC HEAVY-HAUL TRAILER) ═══
+export function buildExtendableTrailer() {
+  const K = new Kit();
+  const root = K.root;
+
+  const SC = 0.080;
+  const rig = new THREE.Group();
+  rig.scale.setScalar(SC);
+  rig.position.set(0.02, -0.02, 0);
+  root.add(rig);
+
+  const M = {
+    amberCab: new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.30, metalness: 0.25 }),
+    amberGlow:new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.22, metalness: 0.15, emissive: 0xd97706, emissiveIntensity: 0.2 }),
+    white:    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.34, metalness: 0.12 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.68 }),
+    dark:     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.50, metalness: 0.62 }),
+    innerYel: new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.38, metalness: 0.38 }),
+    uhmwBlue: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.28, metalness: 0.15 }),
+    wood:     new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.76, metalness: 0.04 }),
+    girder:   new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.46, metalness: 0.45 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.90 }),
+    alu:      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.30, metalness: 0.72 }),
+    tire:     new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.86, metalness: 0.08 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.12, metalness: 0.20, transparent: true, opacity: 0.74 }),
+    orange:   new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.32, metalness: 0.30, emissive: 0x9a3412, emissiveIntensity: 0 }),
+    red:      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.34, metalness: 0.22, emissive: 0x991b1b, emissiveIntensity: 0 }),
+    green:    new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.34, metalness: 0.22 }),
+    bannerY:  new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45, metalness: 0.08 }),
+    road:     new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92, metalness: 0.04 }),
+    stripe:   new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.70, metalness: 0.05 }),
+    pick:     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const B = (p, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
+  const C = (p, rt, rb, h, m, x, y, z, seg = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); p.add(o); return o; };
+  const CZ = (p, rt, rb, h, m, x, y, z, seg = 18) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.x = Math.PI / 2; return o; };
+  const CX = (p, rt, rb, h, m, x, y, z, seg = 16) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.z = Math.PI / 2; return o; };
+
+  const mkPart = (id, parent = rig) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[id] = { obj: g, meshes: [] };
+    return g;
+  };
+
+  // Road apron with scrolling lane stripes
+  const roadG = new THREE.Group(); rig.add(roadG);
+  B(roadG, 11.8, 0.08, 3.20, M.road, 0.0, -0.04, 0);
+  const stripes = [];
+  for (let i = -5; i <= 5; i++) {
+    stripes.push(B(roadG, 0.56, 0.015, 0.07, M.stripe, i * 1.12, 0.01, 1.32));
+    stripes.push(B(roadG, 0.56, 0.015, 0.07, M.stripe, i * 1.12, 0.01, -1.32));
+  }
+
+  // Front sliding assembly (tractor + gooseneck + inner telescoping beam + front deck + landing gear)
+  // Moves forward from x = +0.75 (retracted) to x = -0.85 (extended by 1.60 local units!)
+  const frontSlide = new THREE.Group(); rig.add(frontSlide);
+  // Rear fixed assembly (outer main beams + rear deck + tri-axle bogie + rear steer axle + oversize banner)
+  const rearFixed = new THREE.Group(); rig.add(rearFixed);
+
+  const wheels = [];
+  const mkWheel = (parent, x, y, z, dual = false, r = 0.34) => {
+    const wg = new THREE.Group(); wg.position.set(x, y, z); parent.add(wg);
+    const offsets = dual ? [-0.10, 0.10] : [0];
+    for (const oz of offsets) {
+      CZ(wg, r, r, 0.17, M.tire, 0, 0, oz, 20);
+      CZ(wg, r * 0.56, r * 0.56, 0.19, M.alu, 0, 0, oz, 14);
+      CZ(wg, r * 0.22, r * 0.22, 0.21, M.dark, 0, 0, oz, 10);
+      B(wg, r * 0.82, 0.04, 0.21, M.steel, 0, 0, oz);
+    }
+    wheels.push(wg);
+    return wg;
+  };
+
+  // ── 1. HEAVY-HAUL DAY-CAB TRACTOR & FIFTH WHEEL (heavyHaulTractor) ──
+  const tracG = mkPart("heavyHaulTractor", frontSlide);
+  // Ladder frame rails & heavy bull-bar bumper
+  for (const rz of [-0.40, 0.40]) B(tracG, 3.10, 0.20, 0.10, M.dark, -3.10, 0.58, rz);
+  B(tracG, 0.22, 0.30, 1.82, M.steel, -4.68, 0.46, 0);
+  // Heavy-haul amber day-cab with headache rack & roof strobe lightbar
+  B(tracG, 1.32, 1.42, 1.66, M.amberCab, -3.86, 1.48, 0);
+  B(tracG, 1.34, 0.22, 1.68, M.dark, -3.86, 0.90, 0);
+  B(tracG, 0.08, 0.54, 1.44, M.glass, -4.53, 1.76, 0);
+  for (const sz of [-0.84, 0.84]) {
+    B(tracG, 0.66, 0.46, 0.05, M.glass, -3.96, 1.76, sz);
+    B(tracG, 0.09, 0.32, 0.09, M.dark, -4.40, 1.68, sz * 1.14);
+    CX(tracG, 0.18, 0.18, 0.78, M.alu, -3.30, 0.52, sz * 0.84, 14);
+  }
+  // Roof amber strobe beacon bar + chrome headache rack & twin stacks
+  const cabBeacon = B(tracG, 0.22, 0.14, 1.06, M.amberGlow, -3.86, 2.26, 0);
+  B(tracG, 0.10, 1.34, 1.56, M.steel, -3.12, 1.46, 0); // headache rack
+  for (const sz of [-0.74, 0.74]) C(tracG, 0.055, 0.055, 1.78, M.chrome, -3.10, 1.66, sz, 12);
+  // Front steer axle + tandem rear drive axles + fifth wheel plate
+  CZ(tracG, 0.07, 0.07, 1.62, M.steel, -4.16, 0.34, 0, 12);
+  mkWheel(tracG, -4.16, 0.34, 0.80, false);
+  mkWheel(tracG, -4.16, 0.34, -0.80, false);
+  for (const ax of [-2.60, -1.86]) {
+    CZ(tracG, 0.07, 0.07, 1.64, M.steel, ax, 0.34, 0, 12);
+    mkWheel(tracG, ax, 0.34, 0.76, true);
+    mkWheel(tracG, ax, 0.34, -0.76, true);
+  }
+  // Fifth wheel saddle bolted on tractor rails
+  C(tracG, 0.42, 0.44, 0.10, M.dark, -2.22, 0.78, 0, 20);
+  B(tracG, 2.90, 1.85, 1.78, M.pick, -3.35, 1.24, 0);
+
+  // ── 2. GOOSENECK & KINGPIN COUPLER (gooseneckCoupler) ──
+  const gnG = mkPart("gooseneckCoupler", frontSlide);
+  // Upper coupler skid plate + forged kingpin engaging tractor fifth wheel
+  B(gnG, 0.92, 0.09, 1.50, M.steel, -2.22, 0.88, 0);
+  C(gnG, 0.06, 0.06, 0.18, M.chrome, -2.22, 0.76, 0, 14);
+  // Heavy stepped gooseneck neck beams & angled drop-web down to flatbed height
+  for (const rz of [-0.52, 0.52]) {
+    B(gnG, 1.48, 0.18, 0.14, M.dark, -1.82, 1.00, rz);
+    B(gnG, 0.42, 0.34, 0.14, M.steel, -1.04, 0.92, rz);
+  }
+  // Front steel bulkhead headboard / chain rack on gooseneck nose
+  B(gnG, 0.10, 0.62, 1.72, M.steel, -2.52, 1.38, 0);
+  B(gnG, 1.62, 0.68, 1.76, M.pick, -1.78, 1.12, 0);
+
+  // ── 3. HEAVY-DUTY LANDING GEAR (landingGearLegs) ──
+  const lgG = mkPart("landingGearLegs", frontSlide);
+  for (const sz of [-0.58, 0.58]) {
+    B(lgG, 0.16, 0.50, 0.16, M.dark, -1.00, 0.54, sz);
+    B(lgG, 0.12, 0.24, 0.12, M.chrome, -1.00, 0.26, sz);
+    B(lgG, 0.28, 0.06, 0.24, M.orange, -1.00, 0.14, sz);
+  }
+  CZ(lgG, 0.03, 0.03, 1.20, M.steel, -1.00, 0.52, 0, 10);
+  B(lgG, 0.20, 0.24, 0.12, M.steel, -1.00, 0.52, 0.72);
+  B(lgG, 0.52, 0.68, 0.48, M.pick, -1.00, 0.44, 0.72);
+
+  // ── 4. INNER TELESCOPING BEAM & UHMW SLIDE PADS (innerTelescopeBeam) ──
+  const inG = mkPart("innerTelescopeBeam", frontSlide);
+  // Twin bright-yellow structural inner telescoping box-I-beams sliding inside outer beams
+  for (const rz of [-0.46, 0.46]) {
+    B(inG, 3.60, 0.20, 0.12, M.innerYel, 0.85, 0.80, rz);
+    B(inG, 3.60, 0.04, 0.16, M.amberCab, 0.85, 0.90, rz);
+    // Blue UHMW low-friction polymer slide pads / rollers along inner beam
+    for (const px of [-0.40, 0.55, 1.50, 2.35]) {
+      B(inG, 0.22, 0.05, 0.20, M.uhmwBlue, px, 0.92, rz);
+      B(inG, 0.22, 0.05, 0.20, M.uhmwBlue, px, 0.68, rz);
+    }
+    // Aligned locking pin holes along the inner beam web
+    for (let i = 0; i < 6; i++) CZ(inG, 0.035, 0.035, 0.16, M.dark, -0.30 + i * 0.48, 0.80, rz, 10);
+  }
+  for (const cx of [-0.40, 0.55, 1.50, 2.35]) B(inG, 0.10, 0.14, 0.88, M.innerYel, cx, 0.80, 0);
+  // Generous pick proxy on exposed center telescoping span
+  B(inG, 2.40, 0.40, 1.38, M.pick, 0.55, 0.80, 0.18);
+
+  // ── 5. OUTER MAIN FRAME I-BEAMS (outerMainBeams) ──
+  const outG = mkPart("outerMainBeams", rearFixed);
+  // Twin heavy dark-steel outer box-channel I-beams receiving the inner telescoping beam
+  for (const rz of [-0.52, 0.52]) {
+    B(outG, 4.10, 0.28, 0.18, M.dark, 2.65, 0.80, rz);
+    B(outG, 4.10, 0.05, 0.24, M.steel, 2.65, 0.95, rz);
+    B(outG, 4.10, 0.05, 0.24, M.steel, 2.65, 0.65, rz);
+    // Visible machined locking pin holes near front collar of outer beam
+    for (const hx of [0.85, 1.25, 1.65]) CZ(outG, 0.042, 0.042, 0.22, M.chrome, hx, 0.80, rz, 12);
+  }
+  for (const cx of [0.80, 1.75, 2.70, 3.65, 4.55]) B(outG, 0.14, 0.18, 1.12, M.steel, cx, 0.80, 0);
+  B(outG, 2.80, 0.42, 0.42, M.pick, 2.25, 0.80, 0.68);
+
+  // ── 6. FRAME LOCKING PINS & PIN-PULL HANDLE (lockingPinMech) ──
+  const pinG = mkPart("lockingPinMech", rearFixed);
+  // Front collar reinforcement bracket on outer frame
+  B(pinG, 0.34, 0.34, 1.36, M.steel, 0.92, 0.80, 0);
+  // Sliding transverse hardened-steel locking pin + bright red pull handle & lock indicator on +Z
+  const pinSlide = new THREE.Group(); pinG.add(pinSlide);
+  CZ(pinSlide, 0.045, 0.045, 1.56, M.chrome, 0.92, 0.80, 0.06, 14);
+  B(pinSlide, 0.14, 0.10, 0.24, M.red, 0.92, 0.80, 0.92); // pin-pull T-handle
+  B(pinSlide, 0.28, 0.08, 0.08, M.red, 0.92, 0.80, 1.04);
+  const pinInd = B(pinG, 0.12, 0.12, 0.12, M.green, 0.92, 0.98, 0.82);
+  B(pinG, 0.56, 0.52, 0.52, M.pick, 0.92, 0.84, 0.96);
+
+  // ── 7. FLATBED DECK PLANKS & STAKE POCKETS (flatbedDeck) ──
+  const deckG = mkPart("flatbedDeck", rearFixed);
+  // Rear hardwood deck planks + heavy steel side rub-rails with rectangular stake pockets
+  B(deckG, 3.60, 0.08, 1.76, M.wood, 2.88, 1.00, 0);
+  for (const sz of [-0.90, 0.90]) {
+    B(deckG, 3.64, 0.12, 0.07, M.steel, 2.88, 0.98, sz);
+    for (let i = 0; i < 8; i++) B(deckG, 0.12, 0.14, 0.11, M.dark, 1.24 + i * 0.46, 0.98, sz * 1.05); // stake pockets
+  }
+  // Front fixed flatbed deck apron on gooseneck transition (visual companion inside frontSlide)
+  const fDeck = new THREE.Group(); frontSlide.add(fDeck);
+  B(fDeck, 1.32, 0.08, 1.76, M.wood, -1.78, 1.12, 0);
+  for (const sz of [-0.90, 0.90]) B(fDeck, 1.34, 0.10, 0.07, M.steel, -1.78, 1.10, sz);
+  B(deckG, 1.75, 0.26, 0.38, M.pick, 3.70, 0.98, 1.06);
+
+  // ── 8. REAR MULTI-AXLE BOGIE & AIR SUSPENSION (rearTriAxleBogie) ──
+  const bogG = mkPart("rearTriAxleBogie", rearFixed);
+  const brakeChams = [];
+  for (const ax of [2.52, 3.30]) {
+    CZ(bogG, 0.075, 0.075, 1.66, M.steel, ax, 0.34, 0, 12);
+    for (const sz of [-0.52, 0.52]) {
+      C(bogG, 0.11, 0.11, 0.24, M.tire, ax, 0.52, sz, 12); // air suspension bellows
+      const bc = CX(bogG, 0.085, 0.085, 0.14, M.red, ax - 0.15, 0.42, sz * 0.78, 12);
+      brakeChams.push(bc);
+    }
+    mkWheel(bogG, ax, 0.34, 0.78, true);
+    mkWheel(bogG, ax, 0.34, -0.78, true);
+  }
+  B(bogG, 1.56, 0.72, 0.46, M.pick, 2.91, 0.42, 0.86);
+
+  // ── 9. HYDRAULIC COUNTER-STEERING REAR AXLE (rearSteerAxle) ──
+  const stAxG = mkPart("rearSteerAxle", rearFixed);
+  const stX = 4.08;
+  // Fixed axle center beam + hydraulic steering cylinder & chrome rod
+  CZ(stAxG, 0.075, 0.075, 1.24, M.steel, stX, 0.34, 0, 12);
+  CZ(stAxG, 0.05, 0.05, 0.72, M.orange, stX + 0.16, 0.36, 0, 12); // steering cylinder barrel
+  const stRod = CZ(stAxG, 0.028, 0.028, 1.18, M.chrome, stX + 0.16, 0.36, 0, 10);
+  // Left & right pivoting kingpin steering knuckles + dual wheels
+  const steerKnuckles = [];
+  for (const sz of [-0.78, 0.78]) {
+    const kn = new THREE.Group(); kn.position.set(stX, 0.34, sz); stAxG.add(kn);
+    C(kn, 0.06, 0.06, 0.24, M.amberCab, 0, 0.06, -Math.sign(sz) * 0.16, 12); // kingpin knuckle
+    mkWheel(kn, 0, 0, 0, true);
+    steerKnuckles.push(kn);
+  }
+  B(stAxG, 0.86, 0.74, 0.56, M.pick, stX, 0.42, 0.86);
+
+  // ── 10. LONG STEEL BRIDGE GIRDER LOAD (longSteelGirder) ──
+  const loadG = mkPart("longSteelGirder", rearFixed);
+  const girderMov = new THREE.Group(); loadG.add(girderMov);
+  // Timber dunnage blocks under girder
+  for (const dx of [-1.20, 0.90, 3.00]) B(girderMov, 0.24, 0.12, 1.48, M.wood, dx, 1.10, 0);
+  // Massive red-oxide steel I-beam bridge girder (length 5.60, with web stiffeners)
+  B(girderMov, 5.80, 0.10, 0.54, M.girder, 1.10, 1.21, 0); // bottom flange
+  B(girderMov, 5.80, 0.68, 0.10, M.girder, 1.10, 1.60, 0); // vertical web
+  B(girderMov, 5.80, 0.10, 0.54, M.girder, 1.10, 1.99, 0); // top flange
+  for (let i = -3; i <= 3; i++) B(girderMov, 0.06, 0.66, 0.48, M.girder, 1.10 + i * 0.86, 1.60, 0); // web stiffeners
+  // Yellow crane rigging spreader slings (visible while lowering in Steps 1-4, fade out once seated)
+  const slingsG = new THREE.Group(); girderMov.add(slingsG);
+  for (const sx of [-0.60, 2.80]) {
+    C(slingsG, 0.025, 0.025, 0.62, M.amberCab, sx, 2.34, 0, 8);
+    B(slingsG, 0.16, 0.12, 0.58, M.dark, sx, 2.04, 0);
+  }
+  B(girderMov, 5.80, 0.92, 0.68, M.pick, 1.10, 1.60, 0);
+
+  // ── 11. RATCHET BINDERS & TIE-DOWN CHAINS (ratchetBinders) ──
+  const bindG = mkPart("ratchetBinders", rearFixed);
+  const binderHandles = [];
+  const chainStraps = [];
+  for (const bx of [1.45, 2.85, 3.85]) {
+    // Steel tie-down chains rising from stake pockets over girder flange
+    const ch = new THREE.Group(); bindG.add(ch);
+    B(ch, 0.06, 0.46, 0.06, M.chrome, bx, 1.24, 0.82);
+    B(ch, 0.06, 0.46, 0.06, M.chrome, bx, 1.24, -0.82);
+    B(ch, 0.06, 0.06, 1.66, M.chrome, bx, 1.46, 0);
+    chainStraps.push(ch);
+    // Bright-orange ratchet binder body + pivoting pump handle on +Z side
+    B(bindG, 0.12, 0.22, 0.12, M.orange, bx, 1.12, 0.96);
+    const h = new THREE.Group(); h.position.set(bx, 1.12, 1.02); bindG.add(h);
+    B(h, 0.05, 0.28, 0.05, M.red, 0, 0.14, 0);
+    binderHandles.push(h);
+  }
+  B(bindG, 0.85, 0.52, 0.34, M.pick, 1.45, 1.24, 1.04);
+
+  // ── 12. REAR OVERSIZE BANNER & LED WARNING FLAGS (oversizeBanner) ──
+  const ovG = mkPart("oversizeBanner", rearFixed);
+  // High-visibility yellow/black OVERSIZE LOAD rear bumper banner
+  B(ovG, 0.10, 0.30, 1.78, M.bannerY, 4.74, 0.72, 0);
+  for (let i = -3; i <= 3; i++) B(ovG, 0.12, 0.26, 0.10, M.dark, 4.75, 0.72, i * 0.24);
+  // Twin corner warning flag poles, red LED flags & flashing amber tail beacons
+  const rearBeacons = [];
+  for (const sz of [-0.94, 0.94]) {
+    C(ovG, 0.022, 0.022, 0.72, M.chrome, 4.72, 1.22, sz, 8);
+    B(ovG, 0.04, 0.28, 0.34, M.red, 4.72, 1.44, sz + Math.sign(sz) * 0.16);
+    const rb = C(ovG, 0.075, 0.085, 0.12, M.amberGlow, 4.74, 1.04, sz * 0.80, 12);
+    rearBeacons.push(rb);
+  }
+  B(ovG, 0.42, 1.15, 2.15, M.pick, 4.74, 1.08, 0);
+
+  // Register meshes for picking
+  for (const [id, entry] of Object.entries(K.parts)) {
+    entry.obj.traverse((o) => {
+      if (o.isMesh) { o.userData.part = id; o.userData.partId = id; entry.meshes.push(o); }
+    });
+  }
+
+  // Auto-sized non-clipping 3D step labels
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · SET BRAKES & PULL LOCKING PINS", "#ef4444", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "2 · TELESCOPE INNER BEAM OUT", "#d97706", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "3 · REINSERT FRAME LOCKING PINS", "#16a34a", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "4 · LOWER LONG STEEL GIRDER", "#0284c7", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "5 · TENSION CHAINS WITH BINDERS", "#ea580c", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "6 · DRIVE & COUNTER-STEER REAR AXLE", "#7c3aed", 0.0, 0.66, 0, 0.24),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makeExtendableTrailerHud();
+
+  const CAMS = [
+    [[0.02, 0.11, 0], 0.68, [0.30, 0.28, 1.0]],
+    [[0.00, 0.11, 0], 0.72, [-0.26, 0.28, 1.0]],
+    [[0.04, 0.11, 0], 0.68, [0.24, 0.28, 1.0]],
+    [[0.02, 0.13, 0], 0.74, [-0.28, 0.30, 1.0]],
+    [[0.06, 0.12, 0], 0.70, [0.36, 0.28, 1.0]],
+    [[0.08, 0.12, 0], 0.72, [0.54, 0.28, 1.0]],
+  ];
+  const MCAMS = [
+    [[0.02, 0.20, 0], 0.58, [0.28, 0.30, 1.0]],
+    [[0.00, 0.20, 0], 0.62, [-0.24, 0.30, 1.0]],
+    [[0.04, 0.20, 0], 0.58, [0.22, 0.30, 1.0]],
+    [[0.02, 0.22, 0], 0.64, [-0.26, 0.32, 1.0]],
+    [[0.06, 0.21, 0], 0.60, [0.34, 0.30, 1.0]],
+    [[0.08, 0.21, 0], 0.62, [0.52, 0.30, 1.0]],
+  ];
+
+  return {
+    K, deskLift: 0.14, deskZoom: 1.56, mobZoom: 1.24, stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.12 : 1.98),
+    closeup: "lockingPinMech", closeDir: [0.32, 0.30, 0.94], steps: EXT_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      heavyHaulTractor:   [-1.35, 0.22, 0],
+      gooseneckCoupler:   [-0.75, 0.45, 0],
+      landingGearLegs:    [-0.55, -0.42, 0.55],
+      innerTelescopeBeam: [-0.25, 0.16, 0.48],
+      outerMainBeams:     [0.25, -0.18, 0],
+      lockingPinMech:     [0.05, 0.22, 0.88],
+      flatbedDeck:        [0.25, 0.34, 0],
+      rearTriAxleBogie:   [0.35, -0.42, 0.35],
+      rearSteerAxle:      [0.85, -0.42, 0.48],
+      longSteelGirder:    [0.05, 0.95, 0],
+      ratchetBinders:     [0.35, 0.52, 0.82],
+      oversizeBanner:     [1.25, 0.24, 0],
+    },
+    animate(t) {
+      const p = ((t % EXT_T) + EXT_T) % EXT_T;
+      const S = extState(p);
+
+      // Step 1 & 3: Locking pins pull out along +Z / snap back in
+      pinSlide.position.z = S.pinOut * 0.42;
+      pinInd.material = S.pinOut > 0.5 ? M.red : M.green;
+
+      // Step 2: Tractor + front assembly pulls forward to telescope inner beam out
+      frontSlide.position.x = 0.72 - S.extFrac * 1.50;
+
+      // Step 4: Long steel bridge girder lowers smoothly from overhead crane slings onto deck
+      girderMov.position.y = (1 - S.loadFrac) * 0.52;
+      girderMov.position.x = (1 - S.extFrac) * 0.38;
+      slingsG.visible = S.loadFrac < 0.95;
+
+      // Step 5: Ratchet binders pump & tighten tie-down chains
+      M.orange.emissiveIntensity = S.ph === 4 ? 0.35 : 0.0;
+      for (let i = 0; i < binderHandles.length; i++) {
+        binderHandles[i].rotation.x = -0.35 + S.bindFrac * 0.75 + (S.ph === 4 ? Math.sin(p * 8 + i) * 0.22 : 0);
+        chainStraps[i].position.y = (1 - S.bindFrac) * 0.14;
+      }
+
+      // Step 6: Brakes release, rear steering axle counter-steers, amber beacons flash, road scrolls
+      const bMat = S.brakesSet ? M.red : M.green;
+      for (const bc of brakeChams) bc.material = bMat;
+      const stRad = (S.steerDeg * Math.PI) / 180;
+      for (const kn of steerKnuckles) kn.rotation.y = stRad;
+      stRod.position.z = Math.sin(stRad) * 0.20;
+      M.amberGlow.emissiveIntensity = S.ph === 5 ? (0.35 + S.flash * 1.1) : 0.15;
+      M.red.emissiveIntensity = S.ph === 5 ? S.flash * 0.65 : 0.0;
+
+      const driveDist = S.ph === 5 ? (p - 30) * (S.speedKmh / 48) * 2.2 : 0;
+      const extSpin = S.ph === 1 ? S.extFrac * 3.0 : 0;
+      for (const w of wheels) w.rotation.z = driveDist * 1.5 + extSpin * 0.3;
+      for (let i = 0; i < stripes.length; i++) {
+        const base = (Math.floor(i / 2) - 5) * 1.12;
+        let sx = base + (driveDist * 1.8) % 11.2;
+        if (sx > 5.6) sx -= 11.2;
+        stripes[i].position.x = sx;
+      }
 
       fadeLb40(LABELS, S.ph);
       fitLabels40(LABELS, S.ph, 32);

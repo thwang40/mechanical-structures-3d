@@ -4963,3 +4963,141 @@ MECHS.containerTruck = {
     ),
   },
 };
+
+
+// v108: Transportation — extendable (telescopic) flatbed semi-trailer for long oversize loads
+{
+  const cat = CATEGORIES.find((c) => c.id === "transport");
+  if (!cat.mechanisms.includes("extendableTrailer")) cat.mechanisms.push("extendableTrailer");
+}
+
+MECHS.extendableTrailer = {
+  icon: "📏", color: "#d97706",
+  name: L("Extendable Flatbed Trailer", "伸縮平板拖車", "Trailer Flatbed Teleskopis", "伸縮式平ボディトレーラー", "Semi-remorque plateau extensible"),
+  summary: L(
+    "An extendable flatbed semi-trailer carries extra-long oversize cargo—such as steel bridge girders, prestressed concrete beams, and wind-turbine blades—that would overhang a standard trailer. Its spine consists of heavy outer main frame I-beams housing a telescoping inner box beam that glides on low-friction polymer slide pads. To elongate the deck, the driver locks the rear bogie air brakes, pulls the transverse frame locking pins via the side handle, and drives the tractor forward until the inner beam reaches the required length before reinserting the pins. Once a crane lowers the long steel girder onto the hardwood flatbed, heavy steel chains and ratchet binders secure the load, and a hydraulic counter-steering rear axle guides the elongated trailer cleanly around tight intersections under flashing oversize warning beacons.",
+    "伸縮平板拖車專為運送鋼構橋樑大樑、預力混凝土樑與風機葉片等超長超規格貨物而設計。其主結構由外層重型工字大樑與內層伸縮箱形樑組成，並以低摩擦耐磨滑塊導引滑動。需要拉長貨台時，駕駛員先鎖住拖車後方多軸氣壓煞車，透過側邊拉桿拔出貫穿車架孔位的定位插銷，再讓曳引車緩緩前駛將內樑拉出至所需長度並插回鎖定。待天車將長鋼樑吊放至木質平板後，再以鋼鍊與棘輪緊固器鎖緊貨物，行駛轉彎時最後一軸液壓反向轉向軸會隨之偏轉，搭配後方超長警示布條與閃爍警示燈安全通過路口。",
+    "Trailer flatbed teleskopis mengangkut muatan panjang berukuran oversize seperti balok jembatan baja dan bilah turbin angin. Rangka utamanya memiliki balok-I luar berat berisi balok dalam teleskopis yang meluncur di atas bantalan geser polimer. Untuk memanjangkan dek, pengemudi mengunci rem angin bogie belakang, mencabut pin pengunci lewat tuas samping, lalu memajukan traktor sebelum memasang kembali pin. Setelah derek menurunkan balok baja, rantai dan binder ratchet mengikat muatan, sementara gandar kemudi belakang hidrolik membantu berbelok di tikungan sempit.",
+    "伸縮式平ボディトレーラーは、鋼製橋桁や風力タービンブレードなどの長尺・規格外貨物を運ぶための特装トレーラーです。外側のI形メインフレーム内部に樹脂スライドパッドで滑る伸縮インナービームを収めており、後部エアブレーキを固定してロックピンを引き抜き、トラクターを前進させて全長を伸ばしたあとピンを再挿入します。クレーンで鋼桁を積載してチェーンとラチェットバインダーで緊締し、交差点では最後部の油圧操舵軸が逆位相に切れて内輪差を抑えます。",
+    "Une semi-remorque plateau extensible transporte des charges très longues hors gabarit telles que poutres de pont en acier ou pales d'éoliennes. Son châssis associe des longerons extérieurs en I et une poutre intérieure télescopique guidée par des patins glissants. Pour allonger le plateau, le conducteur serre les freins arrière, retire les broches de verrouillage et avance le tracteur avant de reverrouiller. Après chargement à la grue et arrimage par chaînes et tendeurs à cliquet, l'essieu arrière directeur hydraulique contre-braque en virage sous gyrophares convoi exceptionnel."
+  ),
+  facts: [
+    L("Single-extendable flatbed trailers stretch from a standard 13.6 m highway length to over 21 m, while triple-extendable wind-blade trailers can reach more than 60 m.",
+      "單段伸縮平板拖車可由標準 13.6 公尺延伸至 21 公尺以上，而風機葉片專用的三段伸縮車更可超過 60 公尺。",
+      "Trailer flatbed teleskopis tunggal dapat memanjang dari 13,6 m hingga lebih dari 21 m, sedangkan trailer bilah turbin tiga tingkat mencapai lebih dari 60 m.",
+      "単段伸縮式平トレーラーは標準13.6 mから21 m超へ伸長でき、風車ブレード用3段伸縮車は60 m以上に達します。",
+      "Un plateau à simple extension s'allonge de 13,6 m à plus de 21 m, et jusqu'à plus de 60 m pour les pales d'éoliennes."),
+    L("Counter-steering the rearmost axle cuts swept turning width dramatically so a 21-meter girder can clear city roundabouts without climbing curbs.",
+      "最後軸液壓反向轉向能大幅縮小轉彎內輪差，讓 21 公尺長的鋼樑拖車也能順利繞過市區圓環而不壓上人行道。",
+      "Gandar belakang yang berbelok berlawanan arah memangkas lebar sapuan tikungan sehingga balok 21 meter melewati bundaran kota tanpa naik trotoar.",
+      "最後軸の逆位相ステアリングにより旋回軌跡幅が大幅に縮まり、全長21 mの橋桁でも交差点を安全に通過できます。",
+      "Le contre-braquage de l'essieu arrière réduit fortement le balayage en courbe pour franchir les ronds-points sans monter sur les trottoirs."),
+  ],
+  analogy: L(
+    "Think of a dining table with a slide-out leaf on heavy steel rails, bolted to a shopping cart whose back wheels steer opposite the front so a giant ladder can turn down a narrow hallway.",
+    "就像一張裝在粗鋼軌上的伸縮餐桌，底下裝著後輪會反向轉向的推車輪組，讓扛著超長鋁梯的大車也能靈活轉進窄巷。",
+    "Bayangkan meja makan lipat di atas rel baja kuat yang dipasang di kereta dorong beroda belakang bisa berbelok berlawanan arah agar tangga panjang mudah berbelok.",
+    "頑丈な鋼鉄レールで伸びる伸縮テーブルに、後ろの車輪が逆向きに切れる台車を組み合わせて、長い梯子を狭い廊下で曲げるような仕組みです。",
+    "Imaginez une table à rallonge coulissant sur des rails d'acier, montée sur un chariot dont les roues arrière braquent à l'inverse pour faire tourner une longue échelle."
+  ),
+  glossary: [
+    ["Telescoping Beam", "伸縮內樑", "Inner box-I-beam nested inside the outer main frame rails that slides outward on polymer pads to elongate the trailer.", "套於外層主大樑內的箱形工字樑，藉耐磨滑塊滑出以拉長拖車貨台。"],
+    ["UHMW Slide Pad", "高分子耐磨滑塊", "Ultra-high-molecular-weight polyethylene wear block guiding the telescoping beam smoothly without metal-on-metal galling.", "超高分子量聚乙烯耐磨塊，引導伸縮樑平順滑動並避免金屬乾磨卡死。"],
+    ["Frame Locking Pin", "車架定位插銷", "Hardened transverse steel pin driven through aligned outer and inner beam holes to carry full highway bending loads.", "貫穿內外大樑對齊孔位的硬化鋼銷，負責承受行駛時的全部彎矩與拉壓力。"],
+    ["Stake Pocket", "側邊插柱孔", "Rectangular steel socket welded along the flatbed rub-rail for anchoring tie-down chains, straps, or removable side stakes.", "焊於平板車側邊護欄上的矩形鋼槽，供鉤掛鋼鍊、綁帶或插入側柱。"],
+    ["Ratchet Binder", "棘輪鋼鍊緊固器", "Gear-driven tensioning tool that pulls heavy steel tie-down chains taut over steel girders without dangerous lever snap-back.", "棘輪機構拉緊器，可安全且高張力地拉緊鋼鍊固定重型鋼樑。"],
+    ["Counter-Steering Axle", "反向轉向後軸", "Rearmost trailer axle steered by a hydraulic cylinder opposite the tractor turn to minimize off-tracking on tight curves.", "由液壓缸驅動、與車頭轉向呈反向偏轉的最後車軸，可大幅縮小轉彎內輪差。"],
+    ["Tri-Axle Bogie", "三軸承重轉向架", "Group of three closely spaced dual-wheel rear axles with air suspension spreading extreme heavy-haul loads safely.", "由三組雙胎後軸與氣囊懸吊組成的後承重單元，用以分散超重貨運軸重。"],
+    ["Bridge Girder", "橋樑鋼大樑", "Deep fabricated I-section steel structural beam with vertical web stiffeners spanning highway or railway bridges.", "附垂直腹板加勁肋的大型焊接工字鋼樑，用於跨越公路或鐵路橋孔。"],
+    ["Oversize Banner", "超長警示布條", "High-visibility yellow-and-black rear warning sign paired with red corner flags and amber LED strobes for abnormal loads.", "設於車尾的高辨識黃黑警示牌，搭配四角紅旗與琥珀色閃光燈警示後方來車。"],
+    ["Timber Dunnage", "墊木支撐塊", "Heavy hardwood blocks laid across the flatbed deck to cushion steel girders and distribute concentrated flange pressure.", "鋪設於平板甲板上的硬木墊塊，用以緩衝鋼樑並分散翼板集中應力。"],
+  ],
+  steps: [
+    S(
+      ["Set Trailer Brakes & Pull Locking Pins", "鎖定拖車煞車並拔出定位插銷", "Kunci Rem Trailer & Cabut Pin", "ブレーキ固定・ロックピン抜去", "Serrer les freins et retirer les broches"],
+      ["The operator locks the rear bogie air brakes to anchor the rear frame, then pulls the red side release handle to withdraw the hardened locking pins from the aligned beam holes.", "作業員先鎖定後方多軸轉向架氣壓煞車以固定後段車架，再拉開側邊紅色拉桿將硬化定位插銷由對齊孔位中拔出。", "Operator mengunci rem udara bogie belakang untuk menahan rangka belakang, lalu menarik tuas merah untuk mencabut pin pengunci baja.", "後部ボギーのエアブレーキを固定して後部フレームを動かないようにし、側方ハンドルでロックピンを引き抜きます。", "L'opérateur bloque les freins pneumatiques du bogie arrière puis tire la poignée rouge pour extraire les broches de verrouillage."]
+    ),
+    S(
+      ["Tractor Pulls Forward to Telescope Frame", "曳引車前駛拉出伸縮內樑", "Traktor Maju Memanjangkan Balok", "トラクター前進・主桁テレスコープ伸長", "Le tracteur avance pour allonger le châssis"],
+      ["With the rear bogie anchored, the heavy-haul tractor drives slowly forward, sliding the yellow telescoping inner beam smoothly out of the outer I-beams on blue polymer slide pads to elongate the flatbed.", "在後軸煞車固定狀態下，重型曳引車緩緩往前行駛，使黃色伸縮內樑沿著藍色耐磨滑塊由外層工字大樑中平順滑出、拉長貨台。", "Dengan bogie belakang terkunci, traktor maju perlahan sehingga balok dalam kuning meluncur keluar di atas bantalan polimer biru untuk memanjangkan dek.", "後輪を固定したままトラクターがゆっくり前進し、黄色い伸縮インナービームが青い樹脂スライドパッド上を滑って全長を伸ばします。", "Le bogie arrière restant immobile, le tracteur avance doucement pour faire coulisser la poutre intérieure jaune sur ses patins polymère."]
+    ),
+    S(
+      ["Reinsert Locking Pins at Extended Length", "於延伸孔位插回並鎖定插銷", "Pasang Kembali Pin Pengunci", "伸長位置でロックピン再挿入", "Réinsérer les broches en position longue"],
+      ["At the 21-meter extended stop, the pin holes align and the operator drives the hardened locking pins back through both outer and inner beams until the green lock indicator confirms engagement.", "延伸至 21 公尺定位點後，內外樑孔位精準對齊，插回硬化鋼製定位插銷並確認綠色鎖定指示燈亮起，將車架重新鎖成剛體。", "Pada posisi panjang 21 meter, lubang pin sejajar dan operator memasukkan kembali pin pengunci hingga indikator hijau menyala.", "全長21 mの位置でピン穴が揃い、硬化ロックピンを内外ビームへ再び差し込んで緑のロック表示を確認します。", "À la longueur de 21 mètres, les perçages s'alignent et les broches verrouillent solidement les poutres jusqu'au témoin vert."]
+    ),
+    S(
+      ["Lower Long Steel Girder onto Deck", "將超長鋼結構大樑吊放至貨台", "Turunkan Balok Baja Panjang ke Dek", "長尺鋼製橋桁をデッキへ積載", "Déposer la longue poutre acier sur le plateau"],
+      ["An overhead yard crane lowers the long primed steel bridge girder evenly onto timber dunnage blocks spanning the elongated hardwood flatbed deck before releasing its rigging slings.", "場內天車將上好防鏽底漆的超長鋼製橋樑大樑平穩吊放至延伸後平板甲板的硬木墊塊上，就位後鬆開黃色吊具。", "Derek lapangan menurunkan balok jembatan baja panjang ke atas balok kayu dunnage di dek flatbed yang telah dipanjangkan.", "ヤードクレーンが長尺の鋼製橋桁を伸長済みデッキ上の角材ダンネージへ静かに降ろし、吊りスリングを外します。", "Un pont roulant dépose la longue poutre de pont en acier sur les cales en bois du plateau allongé avant de libérer les élingues."]
+    ),
+    S(
+      ["Tension Chains with Ratchet Binders", "以棘輪緊固器拉緊綑綁鋼鍊", "Kencangkan Rantai dengan Binder Ratchet", "ラチェットバインダーでチェーン緊締", "Tendre les chaînes avec les tendeurs à cliquet"],
+      ["Heavy steel tie-down chains hooked into the flatbed stake pockets are looped over the girder flanges and pulled to 45 kN tension using the bright-orange side ratchet binders.", "將鉤在平板側邊插柱孔的粗鋼鍊跨過大樑下翼板，扳動亮橘色棘輪緊固器將每組鋼鍊拉緊至 45 kN 張力牢牢固定。", "Rantai baja berat yang terkait di kantong tiang dek dilingkarkan pada sayap balok dan dikencangkan hingga 45 kN dengan binder ratchet oranye.", "サイドのステークポケットに掛けた鋼製チェーンを桁フランジへ通し、オレンジ色のラチェットバインダーで45 kNまで締め上げます。", "Les chaînes d'arrimage ancrées dans les ranchers sont tendues à 45 kN à l'aide des tendeurs à cliquet orange."]
+    ),
+    S(
+      ["Drive & Counter-Steer Rear Axle", "開啟警示燈駛離並反向轉向後軸", "Melaju dengan Kemudi Gandar Belakang", "警告灯点灯・後軸逆操舵で走行", "Rouler avec contre-braquage de l'essieu arrière"],
+      ["Trailer air brakes release, roof strobes and rear oversize warning beacons flash, and the hydraulic steering cylinder counter-steers the rearmost axle smoothly through tight turns.", "拖車氣壓煞車釋放，車頂閃光燈與車尾超長警示燈同步閃爍，最後軸液壓轉向缸在過彎時反向偏轉車輪以大幅減小轉彎半徑。", "Rem udara trailer dilepas, lampu strobo atap dan tanda oversize menyala, serta silinder hidrolik membelokkan gandar belakang berlawanan arah di tikungan.", "エアブレーキが解除され、ルーフ閃光灯と後部警告灯が点滅するなか、油圧ステアリングシリンダーが最後軸を逆位相に切って曲がります。", "Les freins se desserrent, les gyrophares clignotent et le vérin hydraulique contre-braque le dernier essieu dans les virages serrés."]
+    ),
+  ],
+  parts: {
+    heavyHaulTractor: P("#f59e0b",
+      ["Heavy-Haul Day-Cab Tractor", "重型曳引車頭與第五輪", "Traktor Angkut Berat & Fifth Wheel", "重量物運搬トラクター・第五輪", "Tracteur convoi exceptionnel et sellette"],
+      ["High-torque amber heavy-haul day-cab tractor fitted with a roof strobe beacon bar, heavy steel bull-bar bumper, chrome headache rack, tandem drive axles, and fifth wheel.", "高扭力琥珀黃重型拖運日規駕駛室車頭，配備車頂警示燈條、重型鋼製前保桿、後方防撞龍門架、雙驅動軸與第五輪。", "Traktor angkut berat warna kuning-oranye dengan lampu strobo atap, bumper baja, rak pelindung belakang kabin, gandar tandem, dan fifth wheel.", "ルーフ警告灯、頑丈なフロントバンパー、ヘッドエイク・ラック、タンデム駆動軸、第五輪を備えた重量物輸送トラクターです。", "Tracteur lourd ambre doté d'une rampe de gyrophares, pare-chocs renforcé, grille de protection arrière, essieux tandem et sellette."],
+      [["Heavy-haul tractors use deep-reduction gearboxes so they can crawl smoothly at walking pace while telescoping a trailer or climbing steep grades.", "重型拖運車頭配置大減速比變速箱，在伸縮車架或滿載爬坡時能以步行般極慢車速平穩出力。", "Traktor angkut berat memakai girboks reduksi dalam agar dapat merayap sangat halus saat memanjangkan sasis.", "重量物用トラクターは超低速ギアを備え、フレーム伸縮時や急坂でも微速で滑らかに牽引できます。", "Les tracteurs de convoi exceptionnel disposent de rapports ultra-courts pour manœuvrer au pas lors du télescopage."]]
+    ),
+    gooseneckCoupler: P("#475569",
+      ["Gooseneck & Kingpin Coupler", "鵝頸段與上聯結中心銷", "Leher Angsa & Kopler Kingpin", "グースネック・キングピン連結部", "Col de cygne et pivot d'attelage"],
+      ["Stepped heavy-duty steel gooseneck transitioning from the tractor fifth wheel down to the flatbed frame height, complete with upper coupler plate, kingpin, and front headboard.", "重型階梯式鋼構鵝頸段，包含上聯結滑板、鍛鋼中心銷與前端鋼製擋板，將牽引力由第五輪平順導入低重心平板大樑。", "Leher angsa baja bertingkat yang menghubungkan fifth wheel traktor ke ketinggian rangka flatbed, lengkap dengan kingpin dan papan pelindung depan.", "第五輪から平デッキ高さへ段差移行する厚鋼グースネックで、キングピンと前部鳥居（ヘッドボード）を備えます。", "Col de cygne en acier renforcé reliant la sellette au niveau du plateau avec plaque d'appui, pivot et tablier avant."],
+      [["A steel headboard at the front of the gooseneck shields the tractor cab if a steel beam ever shifts forward under hard braking.", "鵝頸前端的鋼製擋板可在緊急煞車貨物前移時，保護前方曳引車駕駛室安全。", "Papan baja di depan leher angsa melindungi kabin traktor jika balok bergeser maju saat pengereman mendadak.", "前部鋼製ヘッドボードは急制動時に長尺貨物が前方へずれた際、トラクターキャブを守ります。", "Le tablier acier avant protège la cabine du tracteur contre tout glissement de la charge au freinage."]]
+    ),
+    landingGearLegs: P("#ea580c",
+      ["Heavy-Duty Landing Gear", "重型支撐腳架", "Kaki Penopang Tugas Berat", "ヘビーデューティ・ランディングギア", "Béquilles lourdes télescopiques"],
+      ["Twin square telescopic steel drop-legs with wide sand shoes, cross-shaft, and side reduction gearbox mounted beneath the front gooseneck transition.", "裝於鵝頸過渡段下方的雙方形伸縮鋼腳，附寬大防陷底座、橫向傳動軸與側邊減速箱，供脫鉤時支撐重載車架。", "Dua kaki baja persegi teleskopis dengan sepatu pasir lebar dan girboks samping di bawah transisi leher angsa.", "グースネック段差下に配置された幅広サンドシュー付き角形伸縮脚と減速機で、切り離し時の前部荷重を支えます。", "Deux béquilles carrées télescopiques à patins larges et réducteur latéral sous la transition du col de cygne."],
+      [["Heavy-haul landing gear is rated up to 50 metric tons static load so an uncoupled flatbed stays rock-solid during crane staging.", "重型拖運支撐腳架靜態承重可達 50 公噸，讓脫鉤待命的平板車在場內吊裝時依然穩如泰山。", "Kaki penopang tugas berat mampu menahan beban statis hingga 50 ton saat trailer terlepas di area derek.", "重量物用ランディングギアは静的耐荷重50トン級で、切り離し状態でも安全に支えます。", "Les béquilles de convoi exceptionnel supportent jusqu'à 50 tonnes en charge statique."]]
+    ),
+    innerTelescopeBeam: P("#eab308",
+      ["Inner Telescoping Beam & Slide Pads", "內層伸縮樑與耐磨滑塊", "Balok Teleskopis Dalam & Bantalan Geser", "伸縮インナービーム・樹脂スライドパッド", "Poutre télescopique intérieure et patins"],
+      ["Yellow structural inner box-I-beam nested inside the outer main rails, guided by blue UHMW polymer slide pads and drilled with evenly spaced locking pin holes.", "套於外層主樑內的黃色箱形工字伸縮內樑，上下配置藍色 UHMW 高分子耐磨滑塊並沿腹板鑽有等距定位插銷孔。", "Balok-I kotak kuning di dalam rel utama luar yang dipandu bantalan geser polimer biru UHMW dengan deretan lubang pin pengunci.", "外主桁の内部を青いUHMW樹脂スライドパッドで滑動する黄色い箱形I断面インナービームで、等間隔のピン穴を備えます。", "Poutre caisson intérieure jaune guidée par des patins polymère bleu UHMW et percée de trous de verrouillage réguliers."],
+      [["Regular pin holes every 50–100 cm let the operator stop the telescoping beam at the exact length needed for any girder or blade.", "每隔 50 至 100 公分設有一組定位孔，讓駕駛員可依不同鋼樑或葉片長度精準停在最適車長。", "Lubang pin berjarak teratur memungkinkan operator menghentikan pemanjangan tepat sesuai panjang muatan.", "一定間隔のピン穴により、橋桁やブレードの長さに合わせて最適な全長で固定できます。", "Des perçages espacés régulièrement permettent d'ajuster la longueur exacte à chaque poutre ou pale."]]
+    ),
+    outerMainBeams: P("#334155",
+      ["Outer Main Frame I-Beams", "外層主車架工字大樑", "Balok-I Rangka Utama Luar", "外層メインフレームI形大桁", "Longerons extérieurs en I"],
+      ["Twin heavy-wall dark-steel outer box-channel I-beams braced by welded crossmembers, forming the rigid sleeve that carries the inner telescoping beam and rear bogie.", "兩根厚壁深鋼色外層箱形工字大樑與焊接橫樑組成高剛性外套，包覆內層伸縮樑並承接後方多軸轉向架。", "Dua balok-I baja berdinding tebal di bagian luar dengan palang las yang menjadi selongsong kokoh bagi balok teleskopis.", "溶接クロスメンバーで結合された極厚鋼製外主桁で、伸縮インナービームと後部ボギーを強固に保持します。", "Deux longerons extérieurs en acier épais reliés par des traverses soudées formant le fourreau de la poutre télescopique."],
+      [["High-tensile quenched steel keeps the outer sleeve stiff against sagging even when a 30-ton girder spans the extended center gap.", "採用高張力調質鋼材，即使 30 公噸鋼樑跨於拉長後的中央區段也不致明顯下垂變形。", "Baja tarik tinggi mencegah rangka luar melendut meski memikul balok 30 ton di bentang tengah yang diperpanjang.", "高張力鋼の採用により、伸長部の中央に30トンの橋桁を載せてもたわみを最小限に抑えます。", "L'acier haute limite élastique limite la flèche même lorsqu'une poutre de 30 tonnes repose sur la travée allongée."]]
+    ),
+    lockingPinMech: P("#ef4444",
+      ["Frame Locking Pins & Pin-Pull Handle", "車架定位插銷與拉拔手把", "Pin Pengunci Rangka & Tuas Tarik", "フレームロックピン・解除ハンドル", "Broches de verrouillage et poignée"],
+      ["Hardened transverse steel locking pins passing through aligned outer and inner beam holes, operated by a red side pull handle with a green/red engagement indicator.", "貫穿內外主樑對齊孔位的硬化鋼製橫向定位插銷，由側邊紅色 T 形拉桿操作並附紅綠鎖定狀態指示。", "Pin pengunci baja keras melintang melalui lubang balok luar-dalam, digerakkan tuas tarik merah samping dengan indikator status.", "内外ビームの貫通穴を締結する硬化鋼ロックピンと、側方の赤い引き抜きハンドル・施錠インジケーターです。", "Broches transversales en acier trempé traversant les poutres, commandées par la poignée rouge latérale avec témoin."],
+      [["Pneumatic or spring-assisted pin pullers prevent the trailer from moving unpinned and verify full pin engagement visually.", "氣壓或彈簧輔助插銷機構搭配鮮明視覺指示，可避免未插妥就上路的風險。", "Penarik pin berbantuan pegas memastikan pin benar-benar masuk penuh sebelum truk melaju.", "ばね・空圧アシスト付きピン機構と色表示により、未締結のまま走行する危険を防ぎます。", "Le témoin visuel confirme l'engagement complet des broches avant toute reprise de la route."]]
+    ),
+    flatbedDeck: P("#b45309",
+      ["Flatbed Deck Planks & Stake Pockets", "平板木質甲板與側邊插柱孔", "Dek Papan Flatbed & Kantong Tiang", "平ボディ木製デッキ・ステークポケット", "Plancher plateau et logements de ranchers"],
+      ["Hardwood plank decking recessed between heavy steel side rub-rails lined with rectangular stake pockets for anchoring chains, straps, or side posts.", "鋪設於重型鋼製側護欄之間的硬木甲板，兩側護欄均勻焊有矩形插柱孔，方便鉤掛鋼鍊、綁帶或側欄柱。", "Dek papan kayu keras di antara rel samping baja berat yang dilengkapi deretan kantong tiang persegi untuk pengikatan rantai.", "鋼製サイドレール間に張られた硬質木製デッキと、チェーンや支柱を固定する側面の矩形ステークポケットです。", "Plancher en bois dur bordé de rives en acier munies de logements de ranchers rectangulaires pour l'arrimage."],
+      [["Hardwood planks provide far higher friction against timber dunnage and steel cargo than slippery smooth steel plate.", "硬木甲板對墊木與鋼構貨物的摩擦力遠高於光滑鋼板，能有效防止行駛中貨物滑動。", "Papan kayu keras memberi gesekan jauh lebih tinggi daripada pelat baja licin agar muatan tidak mudah bergeser.", "木製デッキは平滑な鋼板より摩擦係数が高く、積載した鋼材や角材の横滑りを防ぎます。", "Le bois dur offre une bien meilleure adhérence aux cales et charges métalliques qu'une tôle d'acier lisse."]]
+    ),
+    rearTriAxleBogie: P("#1e293b",
+      ["Rear Multi-Axle Bogie & Air Suspension", "後方多軸轉向架與氣囊懸吊", "Bogie Multi-Gandar Belakang & Suspensi Udara", "後部多軸ボギー・エアサスペンション", "Bogie arrière multi-essieux pneumatique"],
+      ["Dual-wheel rear load-bearing axles fitted with heavy air-ride suspension bellows and spring air-brake chambers that lock the rear frame during telescoping.", "配置重型氣囊懸吊與彈簧氣壓煞車分泵的雙胎後承重軸組，伸縮車架時先鎖死煞車作為後方錨點。", "Gandar belakang ban ganda dengan kantung suspensi udara dan ruang rem pegas yang mengunci rangka belakang saat pemanjangan.", "エアサスベローズとスプリングブレーキを備えた複輪後部荷重軸で、フレーム伸長時の固定アンカーとなります。", "Essieux arrière à roues jumelées équipés de coussins pneumatiques et cylindres à ressort ancrant l'arrière lors de l'extension."],
+      [["Air suspension equalizes weight evenly across all three rear axles even when crossing uneven highway expansion joints.", "氣囊懸吊會自動平衡三組後軸負載，即使通過高低不平的橋樑伸縮縫也能維持均勻軸重。", "Suspensi udara menyamakan beban di ketiga gandar belakang saat melintasi sambungan jembatan yang tidak rata.", "エアサスペンションにより路面段差でも3軸すべてへ均等に軸重が配分されます。", "La suspension pneumatique égalise la charge entre les essieux même sur des chaussées irrégulières."]]
+    ),
+    rearSteerAxle: P("#7c3aed",
+      ["Hydraulic Counter-Steering Rear Axle", "液壓反向轉向後軸", "Gandar Kemudi Belakang Hidrolik", "油圧式後部ステアリング軸", "Essieu arrière directeur hydraulique"],
+      ["Rearmost axle mounted on pivoting kingpin knuckles linked by a tie-rod and chrome hydraulic steering cylinder that counter-steers up to 20 degrees in turns.", "裝於可擺動轉向節主銷上的最後一軸，由拉桿與鍍鉻液壓轉向油壓缸驅動，轉彎時可反向偏轉達 20 度。", "Gandar paling belakang pada knuckle kingpin yang digerakkan silinder kemudi hidrolik hingga 20 derajat berlawanan arah di tikungan.", "キングピンナックルと油圧ステアリングシリンダーにより旋回時に最大20度逆位相操舵する最後部車軸です。", "Dernier essieu sur pivots de fusée commandé par vérin hydraulique contre-braquant jusqu'à 20 degrés en virage."],
+      [["At highway speed the rear steering axle automatically locks straight ahead for rock-solid tracking stability.", "進入高速公路直行後，後轉向軸會自動置中鎖定，確保高速巡航的直線穩定性。", "Pada kecepatan jalan tol, gandar kemudi belakang otomatis terkunci lurus demi kestabilan tinggi.", "高速巡航時は後部ステアリング軸が自動で直進ロックされ、優れた直進安定性を保ちます。", "À vitesse d'autoroute, l'essieu directeur se verrouille automatiquement en ligne droite pour une stabilité parfaite."]]
+    ),
+    longSteelGirder: P("#b91c1c",
+      ["Long Steel Bridge Girder Load", "超長鋼結構橋樑大樑", "Muatan Balok Jembatan Baja Panjang", "長尺鋼製橋桁（積荷）", "Longue poutre de pont en acier"],
+      ["Fabricated red-oxide primed steel I-beam bridge girder reinforced with vertical web stiffeners, resting on hardwood timber dunnage blocks across the extended flatbed.", "上過紅丹防鏽底漆的大型焊接工字鋼橋樑大樑，腹板焊有垂直加勁肋，穩妥置於延伸平板的硬木墊塊上。", "Balok jembatan baja profil-I bercat primer merah oksida dengan pengaku vertikal yang bertumpu di atas balok kayu dunnage.", "垂直補剛材を備えた赤錆止め塗装の大型I形鋼製橋桁で、伸長デッキ上の角材ダンネージに載置されます。", "Poutre de pont en acier en I apprêtée rouge oxyde avec raidisseurs verticaux, posée sur cales en bois dur."],
+      [["Long bridge girders are placed symmetrically over the gooseneck and rear bogie so axle weights stay balanced within permit limits.", "超長鋼樑會精準置中於鵝頸與後轉向架之間，使各軸載重符合超限運輸許可標準。", "Balok jembatan panjang diposisikan simetris di atas leher angsa dan bogie belakang agar distribusi beban gandar seimbang.", "長尺橋桁は前後軸重がバランスするようグースネックと後部ボギー間に均等配置されます。", "La poutre est centrée entre le col de cygne et le bogie arrière pour respecter la répartition des charges par essieu."]]
+    ),
+    ratchetBinders: P("#f97316",
+      ["Ratchet Binders & Tie-Down Chains", "棘輪緊固器與綑綁鋼鍊", "Binder Ratchet & Rantai Pengikat", "ラチェットバインダー・緊締チェーン", "Tendeurs à cliquet et chaînes d'arrimage"],
+      ["Grade-100 alloy steel tie-down chains anchored to the flatbed stake pockets and pulled taut over the girder flanges by bright-orange ratcheting binders.", "鉤掛於平板插柱孔的高強度合金鋼鍊，跨過大樑翼板並以亮橘色棘輪緊固器拉緊至規定張力。", "Rantai baja paduan Grade-100 yang terkait di kantong tiang dan ditarik kencang oleh binder ratchet oranye.", "ステークポケットに固定された高強度合金チェーンをオレンジ色のラチェットバインダーで強力に締め上げます。", "Chaînes en acier allié ancrées aux logements de ranchers et tendues par des tendeurs à cliquet orange."],
+      [["Unlike old snap-lever binders, screw-type ratchet binders tighten incrementally and never whip back dangerously when released.", "相較傳統扳桿式緊固器，螺桿棘輪緊固器可微調張力且鬆開時不會猛烈反彈傷人。", "Berbeda dari binder tuas lama, binder ratchet berulir mengencang bertahap tanpa risiko mental saat dilepas.", "ねじ式ラチェットバインダーは少しずつ締め込めるため、解除時にレバーが跳ね返る危険がありません。", "Les tendeurs à cliquet se serrent progressivement sans risque de retour brutal lors du desserrage."]]
+    ),
+    oversizeBanner: P("#facc15",
+      ["Rear OVERSIZE Banner & LED Flags", "後方超長警示布條與 LED 旗幟", "Spanduk OVERSIZE & Bendera LED Belakang", "後部OVERSIZE横断幕・LED警告旗", "Bannière CONVOI EXCEPTIONNEL et feux LED"],
+      ["High-visibility yellow-and-black OVERSIZE LOAD rear bumper banner flanked by red corner warning flags and flashing amber LED warning beacons.", "車尾高辨識黃黑相間超長警示牌，搭配左右兩側紅色角旗與閃爍琥珀色 LED 警示燈，確保後方行車安全。", "Spanduk OVERSIZE kuning-hitam di bumper belakang yang diapit bendera merah sudut dan lampu suar LED oranye berkedip.", "後部バンパーの黄黒OVERSIZE標識、両端の赤い警告旗、点滅する琥珀色LEDビーコンで後方車両へ注意喚起します。", "Panneau arrière jaune et noir haute visibilité encadré de drapeaux rouges et de gyrophares LED ambre clignotants."],
+      [["Regulations require rear warning banners, corner flags, and flashing amber beacons whenever an extended load projects past standard trailer length.", "法規規定凡超長延伸運輸皆須於車尾設置警示牌、角旗與琥珀色閃光燈，必要時並搭配前後引導車。", "Aturan lalu lintas mewajibkan spanduk peringatan, bendera sudut, dan suar kuning setiap kali muatan melebihi panjang standar.", "長尺貨物の特車通行では後部警告幕・赤旗・回転灯の装備が法令で義務付けられています。", "La réglementation impose panneau, fanions d'angle et gyrophares ambre pour tout convoi exceptionnel."]]
+    ),
+  },
+};

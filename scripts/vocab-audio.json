@@ -14758,5 +14758,80 @@
   "file": "underride-ex2.mp3",
   "text": "Modern highway regulations require strong rear underride bars on all semi-trailers.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dunnage-word.mp3",
+  "text": "dunnage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dunnage-ex1.mp3",
+  "text": "The crane lowers the steel bridge girder onto hardwood dunnage blocks spanning the extended flatbed deck.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dunnage-ex2.mp3",
+  "text": "Always check that timber dunnage sits squarely over trailer crossmembers.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "flatbed-word.mp3",
+  "text": "flatbed",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flatbed-ex1.mp3",
+  "text": "Heavy steel bridge girders are lowered directly onto the extendable flatbed by an overhead yard crane.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "flatbed-ex2.mp3",
+  "text": "Flatbeds make side loading of long timber and pipes effortless.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "oversize-word.mp3",
+  "text": "oversize",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "oversize-ex1.mp3",
+  "text": "Yellow oversize banners and flashing amber LED beacons warn motorists behind the extended girder haul.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "oversize-ex2.mp3",
+  "text": "Transporting oversize wind-turbine blades requires special nighttime road permits.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "elongate-word.mp3",
+  "text": "elongate",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "elongate-ex1.mp3",
+  "text": "With the rear trailer brakes locked and pins pulled, the tractor pulls forward to elongate the chassis.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "elongate-ex2.mp3",
+  "text": "Engineers elongate modular bridges by adding extra center truss bays.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "binder-word.mp3",
+  "text": "binder",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "binder-ex1.mp3",
+  "text": "Operators pump the orange ratchet binders until every steel chain grips the bridge girder tightly.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "binder-ex2.mp3",
+  "text": "Inspect every chain binder after the first ten kilometers of heavy haulage.",
+  "voice": "en-US-GuyNeural"
  }
 ]
