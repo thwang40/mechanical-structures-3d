@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -12963,6 +12963,364 @@ export function buildCommunityPatrolCar() {
           rw.material.opacity = (1 - ph) * 0.78 * s.radioTx;
         }
       });
+
+      fadeLb40(LABELS, s.st);
+      fitLabels40(LABELS, s.st, 32);
+      hud.draw(t);
+    }
+  };
+}
+
+
+// ═══ v112: UNMARKED POLICE INTERCEPTOR SEDAN (便衣巡邏車) ═══
+export function buildUnmarkedPoliceCar() {
+  const K = new Kit();
+  const root = K.root;
+
+  const SC = 0.118;
+  const rig = new THREE.Group();
+  rig.scale.setScalar(SC);
+  rig.position.set(0.02, -0.02, 0);
+  root.add(rig);
+
+  // Canvas texture for MDT plate-check laptop display
+  const mkMdtTex = () => {
+    const cv = document.createElement("canvas");
+    cv.width = 128; cv.height = 96;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, 128, 96);
+    ctx.fillStyle = "#10b981"; ctx.fillRect(8, 8, 112, 16);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 11px monospace"; ctx.fillText("MDT PLATE CHK", 14, 20);
+    ctx.fillStyle = "#38bdf8"; ctx.font = "bold 15px monospace"; ctx.fillText("ABC-8921", 16, 46);
+    ctx.fillStyle = "#facc15"; ctx.font = "bold 10px monospace"; ctx.fillText("STATUS: VALID", 16, 68);
+    ctx.fillStyle = "#22c55e"; ctx.fillRect(16, 76, 86, 8);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const mdtScreenMat = new THREE.MeshStandardMaterial({ map: mkMdtTex(), roughness: 0.25, metalness: 0.1, emissive: 0x0ea5e9, emissiveIntensity: 0.25 });
+
+  const M = {
+    body:    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.24, metalness: 0.52 }),
+    bodyCut: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.20, metalness: 0.45, transparent: true, opacity: 0.28, side: THREE.DoubleSide }),
+    trim:    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.40 }),
+    steel:   new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.40, metalness: 0.72 }),
+    alu:     new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.84 }),
+    chrome:  new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.15, metalness: 0.92 }),
+    tire:    new THREE.MeshStandardMaterial({ color: 0x0b0f17, roughness: 0.88, metalness: 0.08 }),
+    rotor:   new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.30, metalness: 0.85, emissive: 0xea580c, emissiveIntensity: 0.0 }),
+    caliper: new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.32, metalness: 0.45 }),
+    spring:  new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.30, metalness: 0.35 }),
+    glass:   new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.10, metalness: 0.25, transparent: true, opacity: 0.46 }),
+    poly:    new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.15, metalness: 0.10, transparent: true, opacity: 0.38, side: THREE.DoubleSide }),
+    ledR:    new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.2, metalness: 0.2, emissive: 0xdc2626, emissiveIntensity: 0.0 }),
+    ledB:    new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.2, metalness: 0.2, emissive: 0x2563eb, emissiveIntensity: 0.0 }),
+    wave:    new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.65, side: THREE.DoubleSide }),
+    camCone: new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.1, metalness: 0.0, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),
+    road:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92, metalness: 0.04 }),
+    stripe:  new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.70, metalness: 0.05 }),
+    pick:    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const B = (p, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
+  const C = (p, rt, rb, h, m, x, y, z, seg = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); p.add(o); return o; };
+  const CZ = (p, rt, rb, h, m, x, y, z, seg = 18) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.x = Math.PI / 2; return o; };
+  const CX = (p, rt, rb, h, m, x, y, z, seg = 18) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.z = Math.PI / 2; return o; };
+
+  const mkPart = (id, parent = rig) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[id] = { obj: g, meshes: [] };
+    return g;
+  };
+
+  // Road apron with scrolling highway stripes
+  const roadG = new THREE.Group(); rig.add(roadG);
+  B(roadG, 8.6, 0.08, 3.60, M.road, 0, -0.04, 0);
+  const stripes = [];
+  for (let i = -3; i <= 3; i++) {
+    stripes.push(B(roadG, 0.62, 0.015, 0.07, M.stripe, i * 1.22, 0.01, 1.48));
+    stripes.push(B(roadG, 0.62, 0.015, 0.07, M.stripe, i * 1.22, 0.01, -1.48));
+  }
+
+  // Pitch/squat sprung body group for realistic pursuit acceleration & braking dive
+  const sprungG = new THREE.Group(); rig.add(sprungG);
+
+  // ── 1. DARK MONOCOQUE SEDAN BODY SHELL (sedanBody) ──
+  const bodyG = mkPart("sedanBody", sprungG);
+  // Floor pan + rocker sills + 3-box sleek dark sedan profile (long hood, lower roofline, distinct trunk)
+  B(bodyG, 4.10, 0.09, 1.56, M.steel, 0.05, 0.36, 0);
+  for (const s of [-1, 1]) B(bodyG, 4.30, 0.14, 0.10, M.body, 0.05, 0.38, s * 0.80);
+  B(bodyG, 4.46, 0.56, 0.06, M.body, 0.02, 0.74, -0.82); // opaque streetside (-Z)
+  B(bodyG, 1.38, 0.52, 0.04, M.bodyCut, -1.52, 0.74, 0.82); // cutaway front fender (+Z)
+  B(bodyG, 1.42, 0.06, 1.62, M.bodyCut, -1.50, 1.02, 0); // cutaway long hood
+  B(bodyG, 1.05, 0.56, 1.64, M.body, 1.76, 0.76, 0); // distinct 3-box rear trunk deck
+  B(bodyG, 0.16, 0.24, 1.68, M.trim, -2.30, 0.44, 0); // front bumper fascia
+  B(bodyG, 0.16, 0.24, 1.68, M.trim, 2.34, 0.44, 0); // rear bumper
+  B(bodyG, 1.66, 0.07, 1.46, M.body, 0.18, 1.54, 0); // sleek lower sedan roof
+  // Sloped A, B, C pillars
+  for (const s of [-1, 1]) {
+    const aP = B(bodyG, 0.08, 0.72, 0.08, M.body, -0.78, 1.28, s * 0.74); aP.rotation.z = -0.56;
+    B(bodyG, 0.09, 0.56, 0.08, M.body, 0.18, 1.28, s * 0.74); // B-pillar
+    const cP = B(bodyG, 0.11, 0.68, 0.08, M.body, 1.14, 1.28, s * 0.74); cP.rotation.z = 0.58;
+  }
+  const ws = B(bodyG, 0.05, 0.72, 1.38, M.glass, -0.78, 1.28, 0); ws.rotation.z = -0.56;
+  const rw = B(bodyG, 0.05, 0.68, 1.38, M.glass, 1.14, 1.28, 0); rw.rotation.z = 0.58;
+  B(bodyG, 1.74, 0.36, 1.56, M.pick, 0.18, 1.48, 0);
+  B(bodyG, 1.12, 0.62, 1.68, M.pick, 1.76, 0.76, 0);
+
+  // ── 2. LONGITUDINAL ENGINE, GEARBOX & HIGH-OUTPUT ALTERNATOR (longitudinalEngine) ──
+  const engG = mkPart("longitudinalEngine", sprungG);
+  // Lengthwise V6/V8 block along centerline (contrasts directly with v111 transverse FWD!)
+  B(engG, 0.92, 0.48, 0.56, M.alu, -1.52, 0.72, 0);
+  for (const s of [-1, 1]) {
+    const bank = B(engG, 0.86, 0.18, 0.22, M.trim, -1.52, 0.96, s * 0.22);
+    bank.rotation.x = s * 0.35;
+  }
+  const altPulley = CX(engG, 0.11, 0.11, 0.14, M.chrome, -2.02, 0.84, 0.26, 14); // high-output police alternator
+  B(engG, 0.08, 0.44, 0.98, M.trim, -2.14, 0.72, 0); // heavy-duty cooling radiator
+  CX(engG, 0.20, 0.14, 0.68, M.steel, -0.74, 0.56, 0, 14); // bolted longitudinal automatic transmission
+  B(engG, 1.46, 0.64, 0.76, M.pick, -1.36, 0.76, 0);
+
+  // ── 3. CENTRAL PROPSHAFT, REAR DIFFERENTIAL & HALF-SHAFTS (rwdPropshaftDiff) ──
+  const rwdG = mkPart("rwdPropshaftDiff");
+  const propShaft = CX(rwdG, 0.055, 0.055, 1.88, M.chrome, 0.48, 0.44, 0, 14); // central longitudinal propshaft
+  B(rwdG, 0.28, 0.28, 0.32, M.steel, 1.46, 0.42, 0); // cast-iron rear differential
+  const rearHalf = CZ(rwdG, 0.042, 0.042, 1.48, M.alu, 1.46, 0.40, 0, 12); // left & right rear half-shafts
+  for (const sz of [-0.46, 0.46]) CZ(rwdG, 0.075, 0.06, 0.14, M.trim, 1.46, 0.40, sz, 12);
+  B(rwdG, 1.98, 0.38, 0.46, M.pick, 0.65, 0.44, 0);
+
+  // ── 4. INDEPENDENT FRONT & REAR SUSPENSION (indepSuspension) ──
+  const suspG = mkPart("indepSuspension");
+  const coilList = [];
+  for (const wx of [-1.48, 1.46]) {
+    for (const s of [-1, 1]) {
+      const sg = new THREE.Group(); sg.position.set(wx, 0.42, s * 0.64); suspG.add(sg);
+      C(sg, 0.036, 0.036, 0.54, M.chrome, 0, 0.28, 0, 10);
+      for (let k = 0; k < 5; k++) C(sg, 0.09, 0.09, 0.04, M.spring, 0, 0.12 + k * 0.08, 0, 12);
+      B(sg, 0.28, 0.05, 0.44, M.steel, 0, -0.05, -s * 0.22); // forged control arm
+      B(sg, 0.22, 0.05, 0.36, M.steel, 0, 0.32, -s * 0.18); // upper wishbone / link
+      coilList.push(sg);
+    }
+  }
+  B(suspG, 0.52, 0.68, 0.42, M.pick, -1.48, 0.68, 0.66);
+  B(suspG, 0.52, 0.68, 0.42, M.pick, 1.46, 0.68, 0.66);
+
+  // ── 5. HEAVY-DUTY BRAKES & PURSUIT WHEELS (heavyDutyBrakes) ──
+  const brkG = mkPart("heavyDutyBrakes");
+  const wheels = [];
+  const mkWheel = (wx, wz) => {
+    const hub = new THREE.Group(); hub.position.set(wx, 0.40, wz); brkG.add(hub);
+    const wg = new THREE.Group(); hub.add(wg);
+    CZ(wg, 0.40, 0.40, 0.25, M.tire, 0, 0, 0, 20);
+    CZ(wg, 0.24, 0.24, 0.26, M.trim, 0, 0, 0, 16); // black steel pursuit rim
+    CZ(wg, 0.11, 0.11, 0.28, M.chrome, 0, 0, 0, 14); // chrome interceptor center cap
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      CZ(wg, 0.032, 0.032, 0.27, M.alu, Math.cos(a) * 0.17, Math.sin(a) * 0.17, 0, 8);
+    }
+    // Oversized vented brake rotor (glows hot orange under pursuit braking) + 4-piston caliper
+    CZ(hub, 0.22, 0.22, 0.07, M.rotor, 0, 0, wz > 0 ? -0.05 : 0.05, 18);
+    B(hub, 0.14, 0.20, 0.12, M.caliper, -0.15, 0.08, wz > 0 ? -0.04 : 0.04);
+    wheels.push(wg);
+  };
+  for (const s of [-1, 1]) {
+    mkWheel(-1.48, s * 0.84);
+    mkWheel(1.46, s * 0.84);
+  }
+  B(brkG, 0.88, 0.84, 0.36, M.pick, -1.48, 0.40, 0.88);
+  B(brkG, 0.88, 0.84, 0.36, M.pick, 1.46, 0.40, 0.88);
+
+  // ── 6. CONCEALED GRILLE, VISOR, MIRROR & REAR-DECK LED STROBES (hiddenGrilleLeds) ──
+  const ledG = mkPart("hiddenGrilleLeds", sprungG);
+  // Behind-grille LED heads
+  B(ledG, 0.08, 0.10, 0.26, M.ledR, -2.26, 0.72, -0.34);
+  B(ledG, 0.08, 0.10, 0.26, M.ledB, -2.26, 0.72, 0.34);
+  // Interior upper windshield visor LED bar
+  B(ledG, 0.10, 0.08, 0.56, M.ledR, -0.52, 1.46, -0.32);
+  B(ledG, 0.10, 0.08, 0.56, M.ledB, -0.52, 1.46, 0.32);
+  // Side mirror LED modules
+  for (const [s, mat] of [[-1, M.ledR], [1, M.ledB]]) {
+    B(ledG, 0.14, 0.10, 0.18, M.body, -0.78, 1.08, s * 0.92);
+    B(ledG, 0.16, 0.06, 0.12, mat, -0.80, 1.08, s * 0.95);
+  }
+  // Rear parcel-shelf deck LEDs
+  B(ledG, 0.10, 0.09, 0.42, M.ledR, 1.24, 1.12, -0.34);
+  B(ledG, 0.10, 0.09, 0.42, M.ledB, 1.24, 1.12, 0.34);
+  B(ledG, 0.36, 0.32, 1.32, M.pick, -2.24, 0.72, 0);
+  B(ledG, 0.32, 0.26, 1.28, M.pick, -0.52, 1.46, 0);
+
+  // ── 7. REMOVABLE MAGNETIC ROOF BEACON (KOJAK LIGHT) & COILED CORD (magneticKojakBeacon) ──
+  const kojG = mkPart("magneticKojakBeacon", sprungG);
+  const kojakUnit = new THREE.Group(); kojakUnit.position.set(-0.08, 1.66, 0.18); kojG.add(kojakUnit);
+  C(kojakUnit, 0.16, 0.18, 0.07, M.trim, 0, 0, 0, 16); // magnetic rubber base
+  C(kojakUnit, 0.13, 0.15, 0.18, M.ledB, 0, 0.12, 0, 16); // blue translucent dome
+  const kojRot = B(kojakUnit, 0.16, 0.10, 0.06, M.ledR, 0, 0.12, 0); // internal rotating reflector
+  // Coiled power cord leading from roof beacon down to passenger window frame
+  const kojCord = C(kojG, 0.022, 0.022, 0.62, M.trim, -0.06, 1.56, 0.48, 10);
+  kojCord.rotation.x = 1.22;
+  B(kojG, 0.48, 0.48, 0.56, M.pick, -0.08, 1.72, 0.26);
+
+  // ── 8. SIREN AMPLIFIER & HIDDEN BUMPER SPEAKER (concealedSiren) ──
+  const sirG = mkPart("concealedSiren", sprungG);
+  B(sirG, 0.26, 0.14, 0.28, M.trim, -0.26, 0.72, 0.0); // console siren controller
+  CX(sirG, 0.15, 0.07, 0.26, M.steel, -2.18, 0.46, 0.0, 14); // concealed 100W speaker behind bumper
+  const sirWaves = [];
+  for (let i = 0; i < 3; i++) {
+    const sw = new THREE.Mesh(new THREE.TorusGeometry(0.18 + i * 0.15, 0.022, 8, 24), M.wave);
+    sw.position.set(-2.46 - i * 0.24, 0.46, 0);
+    sw.rotation.y = Math.PI / 2;
+    sirG.add(sw);
+    sirWaves.push(sw);
+  }
+  B(sirG, 0.56, 0.40, 0.72, M.pick, -2.22, 0.46, 0.28);
+  B(sirG, 0.42, 0.30, 0.52, M.pick, -0.26, 0.72, 0.38);
+
+  // ── 9. MOBILE DATA TERMINAL (MDT) LAPTOP ON CONSOLE MOUNT (mdtConsole) ──
+  const mdtG = mkPart("mdtConsole", sprungG);
+  C(mdtG, 0.035, 0.045, 0.52, M.steel, -0.18, 0.64, 0.12, 10); // heavy console pedestal
+  B(mdtG, 0.32, 0.04, 0.36, M.trim, -0.16, 0.90, 0.16); // ruggedized keyboard base
+  const mdtLid = B(mdtG, 0.04, 0.28, 0.36, mdtScreenMat, -0.30, 1.04, 0.16); // glowing MDT screen
+  mdtLid.rotation.z = 0.24;
+  B(mdtG, 0.46, 0.54, 0.48, M.pick, -0.22, 0.98, 0.16);
+
+  // ── 10. IN-CAR EVIDENCE DASHCAM (inCarDashcam) ──
+  const camG = mkPart("inCarDashcam", sprungG);
+  B(camG, 0.14, 0.10, 0.22, M.trim, -0.64, 1.38, 0.02); // dual-lens DVR housing
+  CX(camG, 0.04, 0.04, 0.08, M.chrome, -0.73, 1.38, 0.02, 12); // lens
+  const recLED = B(camG, 0.05, 0.05, 0.05, M.ledR, -0.60, 1.38, 0.14);
+  const camCone = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.95, 18, 1, true), M.camCone);
+  camCone.position.set(-1.74, 1.24, 0.02);
+  camCone.rotation.z = -Math.PI / 2 + 0.14;
+  camG.add(camCone);
+  B(camG, 0.42, 0.34, 0.62, M.pick, -0.66, 1.38, 0.42);
+
+  // ── 11. PRISONER PARTITION CAGE (prisonerPartition) ──
+  const parG = mkPart("prisonerPartition", sprungG);
+  B(parG, 0.06, 0.52, 1.38, M.steel, 0.32, 0.72, 0); // lower steel bulkhead
+  B(parG, 0.04, 0.56, 1.34, M.poly, 0.32, 1.22, 0); // clear polycarbonate upper shield
+  for (let z = -0.56; z <= 0.56; z += 0.22) B(parG, 0.06, 0.56, 0.03, M.trim, 0.32, 1.22, z); // steel vertical bars
+  B(parG, 0.32, 1.06, 1.44, M.pick, 0.32, 1.00, 0);
+
+  // ── 12. LOW-PROFILE STEALTH ANTENNA & TRUNKED RADIO (lowProfileRadio) ──
+  const antG = mkPart("lowProfileRadio", sprungG);
+  // Stealth shark-fin antenna on roof + low-profile stubby antenna on trunk lid
+  const fin = B(antG, 0.26, 0.14, 0.08, M.trim, 0.88, 1.63, 0); fin.rotation.z = 0.22;
+  C(antG, 0.04, 0.05, 0.12, M.trim, 1.92, 1.09, 0.34, 12); // trunk low-profile puck/stub antenna
+  B(antG, 0.28, 0.14, 0.34, M.steel, 1.68, 0.72, -0.28); // trunk-mounted radio transceiver
+  B(antG, 0.52, 0.42, 0.52, M.pick, 0.88, 1.64, 0);
+  B(antG, 0.42, 0.36, 0.42, M.pick, 1.92, 1.12, 0.34);
+
+  // Register meshes for picking
+  for (const [id, entry] of Object.entries(K.parts)) {
+    entry.obj.traverse((o) => {
+      if (o.isMesh) { o.userData.part = id; o.userData.partId = id; entry.meshes.push(o); }
+    });
+  }
+
+  // Non-clipping 3D step labels
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · CRUISE INCOGNITO — LONGITUDINAL RWD", "#475569", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "2 · CONCEALED GRILLE & VISOR LED STROBES", "#2563eb", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "3 · MAGNETIC ROOF BEACON (KOJAK LIGHT)", "#dc2626", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "4 · CONCEALED BUMPER SIREN ACTIVATED", "#ea580c", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "5 · PURSUIT ACCEL & HOT DISC BRAKING", "#b91c1c", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "6 · STOP — MDT PLATE CHECK & DASHCAM REC", "#059669", 0.0, 0.66, 0, 0.24),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makeUnmarkedPoliceCarHud();
+
+  const CAMS = [
+    [[0.00, 0.13, 0], 0.64, [-0.28, 0.26, 1.0]],
+    [[-0.06, 0.13, 0], 0.62, [-0.46, 0.24, 1.0]],
+    [[0.00, 0.15, 0], 0.64, [-0.18, 0.30, 1.0]],
+    [[-0.08, 0.13, 0], 0.64, [-0.52, 0.24, 1.0]],
+    [[0.02, 0.13, 0], 0.66, [0.18, 0.24, 1.0]],
+    [[-0.02, 0.14, 0], 0.62, [-0.22, 0.28, 1.0]],
+  ];
+  const MCAMS = [
+    [[0.00, 0.20, 0], 0.56, [-0.26, 0.28, 1.0]],
+    [[-0.06, 0.20, 0], 0.54, [-0.44, 0.26, 1.0]],
+    [[0.00, 0.22, 0], 0.56, [-0.16, 0.32, 1.0]],
+    [[-0.08, 0.20, 0], 0.56, [-0.48, 0.26, 1.0]],
+    [[0.02, 0.20, 0], 0.58, [0.18, 0.26, 1.0]],
+    [[-0.02, 0.21, 0], 0.54, [-0.20, 0.30, 1.0]],
+  ];
+
+  return {
+    K, deskLift: 0.14, deskZoom: 1.56, mobZoom: 1.24, stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.10 : 1.96),
+    closeup: "longitudinalEngine", closeDir: [-0.36, 0.26, 0.96], steps: UNMARK_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      sedanBody:           [0, 0.44, -0.45],
+      longitudinalEngine:  [-1.12, 0.16, 0.25],
+      rwdPropshaftDiff:    [0.25, -0.28, 0.15],
+      indepSuspension:     [-0.55, -0.24, 0.88],
+      heavyDutyBrakes:     [0.55, -0.30, 1.05],
+      hiddenGrilleLeds:    [-1.25, 0.22, 0.65],
+      magneticKojakBeacon: [-0.10, 1.12, 0.45],
+      concealedSiren:      [-1.35, -0.24, 0.35],
+      mdtConsole:          [-0.22, 0.68, 0.92],
+      inCarDashcam:        [-0.65, 0.88, 0.55],
+      prisonerPartition:   [0.36, 0.72, -0.55],
+      lowProfileRadio:     [1.15, 0.75, 0.35],
+    },
+    animate(t) {
+      const s = unmarkState(t);
+
+      // Step 1-5: Road motion, wheels, propshaft, half-shafts & high-output alternator spin
+      altPulley.rotation.x = t * (8 + s.speed * 0.18);
+      if (s.speed > 0.5) {
+        const shift = ((t * (s.speed * 0.085)) % 1.22);
+        stripes.forEach((stMesh, idx) => {
+          const base = (Math.floor(idx / 2) - 3) * 1.22;
+          stMesh.position.x = base + shift;
+        });
+        for (const w of wheels) w.rotation.z = t * (s.speed * 0.16);
+        propShaft.rotation.x = t * (s.speed * 0.32);
+        rearHalf.rotation.z = t * (s.speed * 0.16);
+      }
+
+      // Pursuit acceleration squat & braking nose dive + subtle brake rotor glow
+      sprungG.rotation.z = s.pitch;
+      M.rotor.emissiveIntensity = s.brakeGlow * 1.15;
+
+      // Step 2+: Concealed red/blue alternating LED strobes
+      if (s.hiddenLed > 0.1) {
+        const alt = Math.sin(t * 24) > 0;
+        M.ledR.emissiveIntensity = (alt ? 1.4 : 0.15) * s.hiddenLed;
+        M.ledB.emissiveIntensity = (alt ? 0.15 : 1.4) * s.hiddenLed;
+      } else {
+        M.ledR.emissiveIntensity = 0;
+        M.ledB.emissiveIntensity = 0;
+      }
+
+      // Step 3+: Magnetic Kojak roof beacon deploys from cabin onto roof
+      kojakUnit.position.set(
+        -0.08,
+        1.12 + 0.50 * s.kojakOut,
+        0.38 - 0.20 * s.kojakOut
+      );
+      kojCord.visible = s.kojakOut > 0.1;
+      if (s.kojakOut > 0.3) kojRot.rotation.y = t * 18;
+
+      // Step 4+: Concealed behind-bumper siren acoustic waves
+      sirWaves.forEach((sw, i) => {
+        sw.visible = s.sirenOn > 0.05;
+        if (sw.visible) {
+          const ph = ((t * 2.6 + i * 0.33) % 1);
+          sw.position.x = -2.36 - ph * 1.15;
+          sw.scale.setScalar(0.5 + ph * 1.4);
+          sw.material.opacity = (1 - ph) * 0.78 * s.sirenOn;
+        }
+      });
+
+      // Step 6: MDT plate check glow & in-car dashcam recording cone
+      mdtScreenMat.emissiveIntensity = s.mdtRec > 0.1 ? (0.55 + 0.25 * Math.sin(t * 8)) : 0.12;
+      camCone.visible = s.mdtRec > 0.1;
+      recLED.visible = s.mdtRec > 0.1 && Math.sin(t * 10) > 0;
 
       fadeLb40(LABELS, s.st);
       fitLabels40(LABELS, s.st, 32);

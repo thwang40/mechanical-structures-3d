@@ -15058,5 +15058,80 @@
   "file": "transceiver-ex2.mp3",
   "text": "A roof whip antenna extends the handheld transceiver's range across dense apartment blocks.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "incognito-word.mp3",
+  "text": "incognito",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "incognito-ex1.mp3",
+  "text": "The plain dark sedan cruised incognito in highway traffic before spotting the reckless driver.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "incognito-ex2.mp3",
+  "text": "Operating incognito lets detectives observe illegal street racing without triggering early flight.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "longitudinal-word.mp3",
+  "text": "longitudinal",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "longitudinal-ex1.mp3",
+  "text": "A longitudinal engine feeds power straight back through a central propshaft to the rear axle.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "longitudinal-ex2.mp3",
+  "text": "Longitudinal rear-wheel-drive sedans balance front-to-rear weight during high-speed pursuit cornering.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "propshaft-word.mp3",
+  "text": "propshaft",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "propshaft-ex1.mp3",
+  "text": "During hard pursuit acceleration, the balanced aluminum propshaft spins at several thousand RPM.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "propshaft-ex2.mp3",
+  "text": "Universal joints at both ends of the propshaft accommodate suspension travel without vibration.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "concealed-word.mp3",
+  "text": "concealed",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "concealed-ex1.mp3",
+  "text": "Concealed red and blue LEDs behind the dark front grille remain virtually invisible when switched off.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "concealed-ex2.mp3",
+  "text": "A concealed bumper siren speaker delivers 118 decibels without altering the sedan's sleeper profile.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "partition-word.mp3",
+  "text": "partition",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "partition-ex1.mp3",
+  "text": "A steel-and-polycarbonate prisoner partition separates the rear detainee seat from the front officers.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "partition-ex2.mp3",
+  "text": "The recessed partition still leaves enough front-seat travel for officers wearing heavy duty belts.",
+  "voice": "en-US-GuyNeural"
  }
 ]

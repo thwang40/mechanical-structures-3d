@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud, tankerTruck: makeTankerTruckHud, pumperFireEngine: makePumperFireEngineHud, communityPatrolCar: makeCommunityPatrolCarHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud, tankerTruck: makeTankerTruckHud, pumperFireEngine: makePumperFireEngineHud, communityPatrolCar: makeCommunityPatrolCarHud, unmarkedPoliceCar: makeUnmarkedPoliceCarHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -13040,3 +13040,155 @@ function paintCommunityPatrolCar(g, W, H, tc, { C, fit, lg, small, cols, frame }
 }
 paintCommunityPatrolCar.cols = [0.36, 0.38, 0.26];
 export const makeCommunityPatrolCarHud = () => makeHud("communityPatrolCar", "patrol-hud", "🚨", "Hide / show diagram", paintCommunityPatrolCar);
+
+
+// ═══ v112: UNMARKED POLICE CAR (便衣巡邏車) ═══
+export const UNMARK_T = 36;
+export const UNMARK_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const UNMARK_COLS = ["#475569", "#2563eb", "#dc2626", "#ea580c", "#b91c1c", "#059669"];
+
+export function unmarkState(t) {
+  const cyc = ((t % UNMARK_T) + UNMARK_T) % UNMARK_T;
+  const st = Math.min(5, Math.floor(cyc / 6));
+  const u = (cyc - st * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+
+  let speed = 60, hiddenLed = 0, kojakOut = 0, sirenOn = 0, brakeGlow = 0, pitch = 0, mdtRec = 0;
+
+  if (st === 0) {
+    speed = 62;
+  } else if (st === 1) {
+    speed = 74;
+    hiddenLed = sm(u / 0.22);
+  } else if (st === 2) {
+    speed = 82;
+    hiddenLed = 1;
+    kojakOut = sm(u / 0.45);
+  } else if (st === 3) {
+    speed = 98;
+    hiddenLed = 1; kojakOut = 1;
+    sirenOn = sm(u / 0.20);
+  } else if (st === 4) {
+    hiddenLed = 1; kojakOut = 1; sirenOn = 1;
+    if (u < 0.55) {
+      const a = sm(u / 0.55);
+      speed = 98 + 52 * a;
+      pitch = -0.028 * Math.sin(a * Math.PI);
+    } else {
+      const b = sm((u - 0.55) / 0.45);
+      speed = 150 * (1 - 0.88 * b);
+      brakeGlow = Math.sin(b * Math.PI) * 0.95 + b * 0.35;
+      pitch = 0.042 * Math.sin(b * Math.PI);
+    }
+  } else {
+    speed = 0;
+    hiddenLed = 1; kojakOut = 1; sirenOn = 0;
+    brakeGlow = Math.max(0, 0.35 * (1 - u * 1.6));
+    mdtRec = sm(u / 0.25);
+  }
+
+  return { cyc, st, u, speed, hiddenLed, kojakOut, sirenOn, brakeGlow, pitch, mdtRec };
+}
+
+function paintUnmarkedPoliceCar(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const s = unmarkState(tc);
+  const accent = UNMARK_COLS[s.st];
+  const fs = small ? 9.5 : 10.5, fs2 = small ? 8.2 : 9.2;
+  const T = {
+    en: { h: ["RWD Drivetrain & Brakes", "Stealth Pursuit Systems", "Active Stage"],
+      lbl: ["Speed", "LEDs", "Siren", "Rotor°C", "MDT/Cam"],
+      st: ["INCOGNITO", "STEALTH LED", "KOJAK ROOF", "SIREN ON", "PURSUIT", "MDT & REC"] },
+    "zh-TW": { h: ["後驅傳動與煞車溫度", "隱蔽警用裝備", "目前步驟"],
+      lbl: ["車速", "隱藏燈", "警笛", "碟盤溫", "終端/錄影"],
+      st: ["便衣巡航", "隱藏爆閃", "磁吸警燈", "鳴笛警示", "追緝加減速", "停車查詢"] },
+    id: { h: ["RWD & Suhu Rem", "Sistem Kejar Senyap", "Tahap Aktif"],
+      lbl: ["Laju", "LED", "Sirene", "Rem°C", "MDT/Kam"],
+      st: ["MENYAMAR", "LED SEMBUNYI", "SUAR MAGNET", "SIRENE ON", "KEJAR & REM", "CEK MDT"] },
+    ja: { h: ["後輪駆動・ブレーキ温度", "秘匿緊急装備", "作動段階"],
+      lbl: ["車速", "秘匿灯", "サイレン", "盤温", "端末/録画"],
+      st: ["秘匿巡回", "秘匿LED", "脱着赤灯", "サイレン", "追跡制動", "照会録画"] },
+    fr: { h: ["Propulsion & Freins", "Systèmes discrets", "Étape active"],
+      lbl: ["Vit.", "LED", "Sirène", "Disq°C", "MDT/Cam"],
+      st: ["INCOGNITO", "LED CACHÉS", "GYRO MAGN.", "SIRÈNE ON", "POURSUITE", "MDT & REC"] },
+  }[lg] || {
+    h: ["RWD Drivetrain & Brakes", "Stealth Pursuit Systems", "Active Stage"],
+    lbl: ["Speed", "LEDs", "Siren", "Rotor°C", "MDT/Cam"],
+    st: ["INCOGNITO", "STEALTH LED", "KOJAK ROOF", "SIREN ON", "PURSUIT", "MDT & REC"]
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  frame(0, s.st >= 1, T.h[0], fs);
+  frame(1, s.st >= 1, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Top-down longitudinal RWD schematic (Engine -> Gearbox -> Propshaft -> Rear Diff + Glowing Brake Discs)
+  {
+    const [a, b] = cols[0], x0 = a + 8, w0 = b - a - 16;
+    fit(Math.round(s.speed) + " km/h", x0, small ? 28 : 31, w0 * 0.52, fs2, true, "left", s.speed > 100 ? "#dc2626" : "#2563eb");
+    fit(s.hiddenLed > 0.5 ? "CODE 3" : "STEALTH", x0 + w0, small ? 28 : 31, w0 * 0.46, fs2, true, "right", s.hiddenLed > 0.5 ? "#dc2626" : C.mute);
+
+    const cy = small ? 58 : 66, fx = x0 + w0 * 0.20, rx = x0 + w0 * 0.80, wy = small ? 16 : 20;
+    // Longitudinal engine + gearbox
+    g.fillStyle = "#475569"; g.fillRect(fx - 10, cy - 8, 22, 16);
+    g.fillStyle = "#64748b"; g.fillRect(fx + 12, cy - 5, 12, 10);
+    // Spinning propshaft + rear differential
+    g.strokeStyle = s.speed > 5 ? "#0284c7" : "#94a3b8"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(fx + 24, cy); g.lineTo(rx - 6, cy); g.stroke();
+    g.fillStyle = "#334155"; g.beginPath(); g.arc(rx, cy, 7, 0, Math.PI * 2); g.fill();
+    // Rear half-shafts
+    g.strokeStyle = "#475569"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(rx, cy - wy); g.lineTo(rx, cy + wy); g.stroke();
+    // 4 wheels with brake heat glow
+    const rotCol = s.brakeGlow > 0.15 ? "#ef4444" : "#1e293b";
+    for (const wx of [fx, rx]) {
+      for (const sgn of [-1, 1]) {
+        g.fillStyle = rotCol;
+        g.fillRect(wx - 7, cy + sgn * wy - 3.5, 14, 7);
+      }
+    }
+    fit("RWD", (fx + rx) / 2, H - 6, 36, fs2 - 0.5, true, "center", C.mute);
+  }
+
+  // Col 1: 5 Stealth Pursuit Systems bars
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16;
+    const rotorC = Math.round(75 + s.brakeGlow * 365);
+    const rows = [
+      [T.lbl[0], s.speed / 160, Math.round(s.speed) + "km/h", "#2563eb"],
+      [T.lbl[1], s.hiddenLed, s.kojakOut > 0.5 ? "ALL+ROOF" : (s.hiddenLed > 0.5 ? "HIDDEN" : "OFF"), "#dc2626"],
+      [T.lbl[2], s.sirenOn, s.sirenOn > 0.5 ? "118dB" : "MUTE", "#ea580c"],
+      [T.lbl[3], Math.min(1, (rotorC - 60) / 400), rotorC + "°C", rotorC > 220 ? "#dc2626" : "#64748b"],
+      [T.lbl[4], s.mdtRec, s.mdtRec > 0.5 ? "REC+CHK" : "STBY", "#059669"],
+    ];
+    const topY = small ? 26 : 30, stepY = (H - topY - 18) / 5;
+    rows.forEach(([nm, frac, val, col], idx) => {
+      const ry = topY + idx * stepY;
+      fit(nm, x0, ry + 5, 40, fs2 - 0.5, false, "left", C.mute);
+      const bx = x0 + 42, bw = Math.max(20, w - 86);
+      g.fillStyle = "rgba(100,116,139,0.18)";
+      g.fillRect(bx, ry, bw, 5.5);
+      g.fillStyle = col;
+      g.fillRect(bx, ry, bw * Math.max(0, Math.min(1, frac)), 5.5);
+      fit(val, x0 + w, ry + 5, 42, fs2 - 0.5, true, "right", col);
+    });
+    fit(s.kojakOut > 0.5 ? "KOJAK ON" : "NO ROOF BAR", x0, H - 7, w * 0.50, fs2 - 0.5, true, "left", s.kojakOut > 0.5 ? "#dc2626" : C.mute);
+    fit(s.mdtRec > 0.5 ? "CAM REC ●" : "ALT 14.4V", x0 + w, H - 7, w * 0.48, fs2 - 0.5, true, "right", s.mdtRec > 0.5 ? "#dc2626" : "#059669");
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[s.st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === s.st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintUnmarkedPoliceCar.cols = [0.36, 0.38, 0.26];
+export const makeUnmarkedPoliceCarHud = () => makeHud("unmarkedPoliceCar", "unmark-hud", "🚓", "Hide / show diagram", paintUnmarkedPoliceCar);
