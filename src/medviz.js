@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -11607,3 +11607,209 @@ function paintAircraftTug(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintAircraftTug.cols = [0.42, 0.30, 0.28];
 export const makeAircraftTugHud = () => makeHud("aircraftTug", "atug-hud", "✈️", "Hide / show diagram", paintAircraftTug);
+
+// ── v104: Agricultural Farm Tractor (曳引機 — farmTractor) ──
+export const FTRAC_T = 36;
+export const FTRAC_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const FTRAC_TXT = {
+  "zh-TW": { t0: "側面剖視 · 三點懸掛·PTO·耕耘機", t1: "轉速·PTO·懸掛·耕阻·打滑" },
+  en: { t0: "Profile · 3-Pt Hitch, PTO & Tiller", t1: "RPM, PTO, Hitch, Draft & Slip" },
+  id: { t0: "Profil · Hitch 3-Titik, PTO & Tiller", t1: "RPM, PTO, Hitch, Tarik & Selip" },
+  ja: { t0: "側面図 · 3点リンク・PTO・ロータリー", t1: "回転数・PTO・昇降・牽引・スリップ" },
+  fr: { t0: "Profil · Attelage 3 pts, PDF & Fraise", t1: "Régime, PDF, Relevage, Effort" },
+};
+const FTRAC_STAGE = {
+  "zh-TW": ["啟動柴油引擎與選檔", "田間行駛·前軸擺動貼地", "三點懸掛降下耕耘機具", "PTO 540 rpm 驅動翻土", "泥地打滑·鎖定後差速鎖", "田頭舉升機具並轉向掉頭"],
+  en: ["ENGINE START & GEAR SELECT", "FIELD TRAVEL · AXLE PIVOT", "HITCH LOWERS ROTARY TILLER", "PTO 540 RPM · ACTIVE TILLAGE", "DIFF LOCK ON SLIPPERY SOIL", "HEADLAND RAISE & TURN"],
+  id: ["NYALAKAN MESIN & PILIH GIGI", "JALAN LADANG · POROS AYUN", "HITCH TURUNKAN MESIN TILLER", "PTO 540 RPM · OLAH TANAH", "KUNCI DIFERENSIAL DI LUMPUR", "ANGKAT DI UJUNG & BERBELOK"],
+  ja: ["ディーゼル始動・ギア選択", "圃場走行・前車軸揺動", "3点リンク降下・接地", "PTO 540回転・ロータリー耕うん", "軟弱地デフロック作動", "枕地で上昇・旋回折返し"],
+  fr: ["DÉMARRAGE & SÉLECTION RAPPORT", "ROULAGE · ESSIEU OSCILLANT", "DESCENTE DE LA FRAISE", "PDF 540 TR/MIN · LABOUR", "BLOCAGE DIFFÉRENTIEL BOUE", "RELEVAGE & DEMI-TOUR FOURRIÈRE"],
+};
+
+export function ftracState(t) {
+  const tc = ((t % FTRAC_T) + FTRAC_T) % FTRAC_T;
+  const sm = (u) => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
+  const ph = Math.min(5, Math.floor(tc / 6));
+  const u = (tc - ph * 6) / 6;
+  let rpm = 850, ptoRpm = 0, hitch = 0.88, draftKN = 0, slipPct = 0;
+  let diffLock = 0, axleRoll = 0, steerDeg = 0, tracX = 0, wheelSpd = 0, tillDepth = 0, exhaustFlap = 0.2;
+  if (ph === 0) {
+    // Engine start & gear selection
+    const rev = sm(u / 0.7);
+    rpm = 850 + 850 * rev;
+    exhaustFlap = 0.25 + 0.55 * rev;
+    hitch = 0.88;
+    tracX = -0.38;
+  } else if (ph === 1) {
+    // Drive over uneven ground with front-axle oscillation
+    rpm = 1750;
+    exhaustFlap = 0.8;
+    hitch = 0.86;
+    const travel = sm(u);
+    tracX = -0.38 + 0.42 * travel;
+    wheelSpd = 0.95 * Math.sin(u * Math.PI);
+    axleRoll = 0.19 * Math.sin(u * Math.PI * 2);
+    draftKN = 4;
+    slipPct = 3;
+  } else if (ph === 2) {
+    // Three-point hitch lowers rotary tiller to soil surface
+    rpm = 1650;
+    exhaustFlap = 0.75;
+    const dn = sm(u / 0.82);
+    hitch = 0.86 - 0.76 * dn;
+    tillDepth = 0.35 * sm((u - 0.45) / 0.5);
+    tracX = 0.04;
+    draftKN = 5 + 9 * tillDepth;
+    slipPct = 4;
+  } else if (ph === 3) {
+    // 540 rpm PTO engages rotary tiller & cuts dark tilled furrow
+    const ramp = sm(u / 0.32);
+    rpm = 1700 + 480 * ramp;
+    ptoRpm = 540 * ramp;
+    exhaustFlap = 0.95;
+    hitch = 0.10;
+    tillDepth = 0.65 + 0.35 * ramp;
+    tracX = 0.04 + 0.34 * sm(u);
+    wheelSpd = 0.78 * ramp;
+    draftKN = 14 + 14 * ramp;
+    slipPct = 6 + 3 * Math.sin(u * Math.PI);
+  } else if (ph === 4) {
+    // Slippery mud patch: wheel slip spikes, diff lock engages, traction recovers
+    rpm = 2150;
+    ptoRpm = 540;
+    exhaustFlap = 0.98;
+    hitch = 0.10;
+    tillDepth = 1.0;
+    const lockIn = sm((u - 0.36) / 0.22);
+    diffLock = lockIn;
+    const slipSpike = Math.sin(Math.min(1, u / 0.5) * Math.PI);
+    slipPct = 7 + 23 * slipSpike * (1 - lockIn * 0.85);
+    draftKN = 28 + 8 * Math.sin(u * Math.PI);
+    tracX = 0.38 + 0.22 * sm((u - 0.15) / 0.85);
+    wheelSpd = 0.55 + 0.35 * lockIn;
+  } else {
+    // Headland raise & sharp turnaround steer
+    const liftUp = sm(u / 0.48);
+    rpm = 2050 - 550 * liftUp;
+    ptoRpm = 540 * (1 - sm(u / 0.35));
+    exhaustFlap = 0.85 - 0.3 * liftUp;
+    hitch = 0.10 + 0.78 * liftUp;
+    tillDepth = 1.0 * (1 - liftUp);
+    steerDeg = 28 * sm((u - 0.32) / 0.52);
+    tracX = 0.60 - 0.22 * sm((u - 0.35) / 0.65);
+    wheelSpd = 0.68 * Math.sin(Math.min(1, Math.max(0, (u - 0.25) / 0.75)) * Math.PI);
+    draftKN = 18 * (1 - liftUp);
+    slipPct = 4;
+  }
+  return {
+    tc, ph, u, rpm, ptoRpm, hitch, draftKN, slipPct,
+    diffLock, axleRoll, steerDeg, tracX, wheelSpd, tillDepth, exhaustFlap,
+    beaconPulse: 0.5 + 0.5 * Math.sin(tc * 7.2),
+  };
+}
+
+function paintFarmTractor(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const T = FTRAC_TXT[lg] || FTRAC_TXT.en, S = ftracState(tc), st = S.ph;
+  const fs = small ? 9.5 : 11, fs2 = small ? 8.5 : 10;
+  frame(0, st >= 1, T.t0, fs);
+  frame(1, st >= 1, T.t1, fs);
+  frame(2, false, lg === "zh-TW" ? "運作階段" : lg === "id" ? "Tahap Aktif" : lg === "ja" ? "動作段階" : lg === "fr" ? "Étape active" : "Active Stage", fs);
+
+  // Col 0: Side profile schematic of tractor, 3-point hitch, PTO & rotary tiller
+  {
+    const [a0, b0] = cols[0], x0 = a0 + 6, w = b0 - a0 - 12, yTop = small ? 20 : 24, yBot = H - 8;
+    const gY = yBot - 10;
+    // Soil layer + tilled furrow strip
+    g.fillStyle = "rgba(180,83,9,0.22)";
+    g.fillRect(x0 + 2, gY, w - 4, 8);
+    g.strokeStyle = "#92400e"; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(x0 + 2, gY); g.lineTo(x0 + w - 2, gY); g.stroke();
+    // Mud patch indicator in step 4
+    if (st === 4) {
+      g.fillStyle = "rgba(37,99,235,0.28)";
+      g.fillRect(x0 + w * 0.28, gY, w * 0.34, 6);
+    }
+    const tx = x0 + w * 0.36, ty = gY - 2;
+    const sc = small ? 0.78 : 0.96;
+    // Engine hood & stressed chassis
+    g.fillStyle = "#16a34a"; g.fillRect(tx - 38 * sc, ty - 26 * sc, 36 * sc, 15 * sc);
+    g.fillStyle = "#334155"; g.fillRect(tx - 36 * sc, ty - 13 * sc, 52 * sc, 7.5 * sc);
+    // Exhaust stack
+    g.fillStyle = "#1e293b"; g.fillRect(tx - 15 * sc, ty - 39 * sc, 3.2 * sc, 14 * sc);
+    // ROPS Cab
+    g.strokeStyle = "#15803d"; g.lineWidth = 1.8;
+    g.strokeRect(tx - 2 * sc, ty - 41 * sc, 23 * sc, 22 * sc);
+    g.fillStyle = "rgba(125,211,252,0.35)"; g.fillRect(tx, ty - 39 * sc, 19 * sc, 13 * sc);
+    // Front wheel (smaller, oscillates slightly vertically)
+    const fy = ty - 8.5 * sc - Math.sin(S.axleRoll * 3) * 2.5;
+    g.fillStyle = "#18181b"; g.beginPath(); g.arc(tx - 30 * sc, fy, 8.5 * sc, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#eab308"; g.beginPath(); g.arc(tx - 30 * sc, fy, 4.2 * sc, 0, Math.PI * 2); g.fill();
+    // Rear big lugged wheel
+    g.fillStyle = "#18181b"; g.beginPath(); g.arc(tx + 12 * sc, ty - 14 * sc, 14 * sc, 0, Math.PI * 2); g.fill();
+    g.fillStyle = S.diffLock > 0.5 ? "#dc2626" : "#eab308";
+    g.beginPath(); g.arc(tx + 12 * sc, ty - 14 * sc, 7 * sc, 0, Math.PI * 2); g.fill();
+
+    // 3-Point Hitch & Rotary Tiller (lifts with S.hitch)
+    const liftPx = S.hitch * 13 * sc;
+    const impX = tx + 42 * sc, impY = gY - 8 * sc - liftPx;
+    g.strokeStyle = "#475569"; g.lineWidth = 1.8;
+    g.beginPath();
+    g.moveTo(tx + 19 * sc, ty - 22 * sc); g.lineTo(impX - 4 * sc, impY - 11 * sc);
+    g.moveTo(tx + 19 * sc, ty - 10 * sc); g.lineTo(impX - 4 * sc, impY - 1 * sc);
+    g.stroke();
+    // PTO shaft (orange when spinning)
+    g.strokeStyle = S.ptoRpm > 50 ? "#f97316" : "#64748b"; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(tx + 20 * sc, ty - 14 * sc); g.lineTo(impX, impY - 4 * sc); g.stroke();
+    // Tiller hood & spinning L-tines
+    g.fillStyle = "#dc2626";
+    g.beginPath(); g.arc(impX + 6 * sc, impY, 9.5 * sc, Math.PI, 0);
+    g.lineTo(impX + 15.5 * sc, impY + 2); g.lineTo(impX - 3.5 * sc, impY + 2); g.closePath(); g.fill();
+    const rAng = S.tc * (S.ptoRpm > 20 ? 12 : 0.2);
+    g.strokeStyle = "#1e293b"; g.lineWidth = 1.6;
+    for (let k = 0; k < 4; k++) {
+      const a = rAng + k * Math.PI * 0.5;
+      g.beginPath();
+      g.moveTo(impX + 6 * sc, impY + 1);
+      g.lineTo(impX + 6 * sc + Math.cos(a) * 7.5 * sc, impY + 1 + Math.sin(a) * 7.5 * sc);
+      g.stroke();
+    }
+    if (S.tillDepth > 0.2) {
+      g.fillStyle = "#78350f";
+      g.fillRect(impX + 2, gY - 1, Math.max(8, x0 + w - impX - 6), 5);
+    }
+    g.font = "600 " + fs2 + "px system-ui,sans-serif";
+    g.fillStyle = "#15803d"; g.textAlign = "left";
+    g.fillText(fit("Hitch " + Math.round(S.hitch * 100) + "%", w * 0.48), x0 + 2, yTop + 10);
+    g.fillStyle = S.ptoRpm > 50 ? "#ea580c" : "#64748b"; g.textAlign = "right";
+    g.fillText(fit("PTO " + Math.round(S.ptoRpm) + " rpm", w * 0.52), x0 + w - 2, yTop + 10);
+  }
+
+  // Col 1: Engine RPM, PTO, Hitch, Draft Force, Wheel Slip bars
+  {
+    const [a1, b1] = cols[1], x0 = a1 + 6, w = b1 - a1 - 12, yTop = small ? 20 : 24;
+    const rowH = Math.max(12, Math.min(16, (H - yTop - 22) / 5));
+    const bar = (row, lbl, frac, col, valTxt) => {
+      const y = yTop + 4 + row * rowH;
+      g.font = "600 " + fs2 + "px system-ui,sans-serif";
+      g.fillStyle = "#334155"; g.textAlign = "left";
+      g.fillText(lbl, x0, y + 7);
+      const bx = x0 + (small ? 32 : 38), bw = Math.max(16, w - (small ? 72 : 84));
+      g.fillStyle = "#e2e8f0"; g.fillRect(bx, y, bw, small ? 6.5 : 8);
+      g.fillStyle = col; g.fillRect(bx, y, Math.max(0, Math.min(1, frac)) * bw, small ? 6.5 : 8);
+      g.fillStyle = col; g.textAlign = "right"; g.fillText(valTxt, x0 + w, y + 7);
+    };
+    bar(0, "RPM", S.rpm / 2400, "#16a34a", Math.round(S.rpm) + "");
+    bar(1, "PTO", S.ptoRpm / 540, "#ea580c", Math.round(S.ptoRpm) + "");
+    bar(2, "Hitch", S.hitch, "#0284c7", Math.round(S.hitch * 100) + "%");
+    bar(3, "Draft", S.draftKN / 40, "#7c3aed", Math.round(S.draftKN) + " kN");
+    bar(4, "Slip", S.slipPct / 35, S.slipPct > 15 ? "#dc2626" : "#d97706", Math.round(S.slipPct) + "%");
+    g.font = "700 " + fs2 + "px system-ui,sans-serif";
+    g.fillStyle = S.diffLock > 0.5 ? "#dc2626" : "#64748b"; g.textAlign = "left";
+    g.fillText(S.diffLock > 0.5 ? "Diff LOCK" : "Diff OPEN", x0, H - 5);
+    g.fillStyle = S.ptoRpm > 50 ? "#ea580c" : "#64748b"; g.textAlign = "right";
+    g.fillText(S.ptoRpm > 50 ? "PTO ON" : "PTO OFF", x0 + w, H - 5);
+  }
+  stagePanel26(g, cols, H, small, st, ["#16a34a", "#0284c7", "#d97706", "#ea580c", "#dc2626", "#7c3aed"][st], (FTRAC_STAGE[lg] || FTRAC_STAGE.en)[st], fs2, fit);
+}
+paintFarmTractor.cols = [0.42, 0.30, 0.28];
+export const makeFarmTractorHud = () => makeHud("farmTractor", "ftrac-hud", "🚜", "Hide / show diagram", paintFarmTractor);

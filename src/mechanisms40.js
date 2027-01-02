@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -9233,6 +9233,483 @@ export function buildAircraftTug() {
       follow(fuseG, planeD);
       follow(gearG, gearYawD);
       follow(pinG, pinD);
+
+      hud.draw(p);
+    },
+  };
+}
+
+// ── v104: Agricultural Farm Tractor (曳引機 — farmTractor) ──
+export function buildFarmTractor() {
+  const K = new Kit();
+  const root = K.root;
+  const SC = 0.130;
+  const RG = new THREE.Group();
+  RG.scale.setScalar(SC);
+  root.add(RG);
+
+  const M = {
+    green:    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.30, metalness: 0.18 }),
+    greenD:   new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.38, metalness: 0.20 }),
+    yellow:   new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.32, metalness: 0.22 }),
+    cast:     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.62, metalness: 0.42 }),
+    castL:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.52, metalness: 0.45 }),
+    steel:    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.36, metalness: 0.78 }),
+    chrome:   new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.14, metalness: 0.92 }),
+    red:      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.34, metalness: 0.22 }),
+    redD:     new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.42, metalness: 0.24 }),
+    orange:   new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.32, metalness: 0.20 }),
+    amber:    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.20, metalness: 0.10, emissive: 0xf59e0b, emissiveIntensity: 0.6 }),
+    blue:     new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.34, metalness: 0.26 }),
+    rubber:   new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.88, metalness: 0.05 }),
+    glass:    new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.08, metalness: 0.12, transparent: true, opacity: 0.42 }),
+    soil:     new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.94, metalness: 0.02 }),
+    soilDark: new THREE.MeshStandardMaterial({ color: 0x57260a, roughness: 0.96, metalness: 0.02 }),
+    mud:      new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.28, metalness: 0.08 }),
+    pick:     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const B = (g, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  const C = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, s), m); o.position.set(x, y, z); g.add(o); return o; };
+  const CX = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = C(g, rt, rb, h, m, x, y, z, s); o.rotation.z = Math.PI / 2; return o; };
+  const CZ = (g, rt, rb, h, m, x, y, z, s = 16) => { const o = C(g, rt, rb, h, m, x, y, z, s); o.rotation.x = Math.PI / 2; return o; };
+
+  const mkPart = (id) => {
+    const outer = new THREE.Group();
+    RG.add(outer);
+    const inner = new THREE.Group();
+    outer.add(inner);
+    K.parts[id] = { obj: outer, meshes: [] };
+    return inner;
+  };
+
+  // Fixed soil field slab with dirt bump (for Step 2 front-axle oscillation) & wet mud patch (for Step 5 diff lock)
+  const envG = new THREE.Group(); RG.add(envG);
+  B(envG, 9.6, 0.16, 4.4, M.soil, 0.4, -0.08, 0);
+  // Gentle soil ridges
+  for (const rz of [-1.75, 1.75]) B(envG, 9.2, 0.04, 0.16, M.soilDark, 0.4, 0.02, rz);
+  // Raised dirt bump on front-left path
+  const bump = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 0.16, 12), M.soilDark);
+  bump.scale.set(1.4, 1, 0.85); bump.position.set(-1.35, 0.05, 0.88); envG.add(bump);
+  // Glossy wet mud patch on rear-left path
+  const mudPatch = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.92, 0.03, 18), M.mud);
+  mudPatch.scale.set(1.3, 1, 0.72); mudPatch.position.set(1.18, 0.012, 1.04); envG.add(mudPatch);
+
+  // Kinematic dummy hierarchy
+  const tractorD = new THREE.Group(); RG.add(tractorD);
+  const frontAxleD = new THREE.Group(); frontAxleD.position.set(-1.60, 0.56, 0); tractorD.add(frontAxleD);
+  const tillerD = new THREE.Group(); tillerD.position.set(2.55, 0.48, 0); tractorD.add(tillerD);
+
+  // ── 1. STRESSED-MEMBER CHASSIS & DIESEL ENGINE (chassisEngine) ──
+  const chasG = mkPart("chassisEngine");
+  // Heavy cast-iron front bolster & weight carrier
+  B(chasG, 0.36, 0.44, 0.88, M.cast, -2.26, 0.84, 0);
+  // 6 front cast suitcase ballast weights
+  for (let i = 0; i < 6; i++) {
+    B(chasG, 0.24, 0.38, 0.10, M.castL, -2.52, 0.86, -0.35 + i * 0.14);
+  }
+  // Structural cast-iron engine oil pan & lower block backbone
+  B(chasG, 1.62, 0.46, 0.66, M.cast, -1.32, 0.88, 0);
+  // 4-cylinder diesel block + cylinder head + valve cover (visible under side cut)
+  B(chasG, 1.12, 0.42, 0.56, M.castL, -1.24, 1.24, 0);
+  for (let i = 0; i < 4; i++) {
+    C(chasG, 0.09, 0.09, 0.16, M.steel, -1.60 + i * 0.24, 1.48, 0.14, 10);
+  }
+  // Sloped green tractor hood, radiator nose & side louver panels
+  B(chasG, 1.68, 0.56, 0.74, M.green, -1.35, 1.48, 0);
+  B(chasG, 0.12, 0.66, 0.70, M.cast, -2.18, 1.40, 0); // radiator grille
+  for (let i = 0; i < 5; i++) B(chasG, 0.04, 0.05, 0.60, M.yellow, -2.24, 1.18 + i * 0.11, 0);
+  // Dual headlights
+  for (const s of [-0.24, 0.24]) CX(chasG, 0.08, 0.08, 0.08, M.amber, -2.24, 1.54, s, 12);
+  // Side yellow racing stripe on hood
+  for (const s of [-0.38, 0.38]) B(chasG, 1.55, 0.09, 0.02, M.yellow, -1.35, 1.48, s);
+  // Vertical exhaust stack with muffler & hinged rain flap
+  C(chasG, 0.075, 0.075, 0.58, M.cast, -1.05, 1.98, 0.42, 12);
+  C(chasG, 0.048, 0.048, 0.66, M.castL, -1.05, 2.52, 0.42, 12);
+  const exhaustFlapG = new THREE.Group(); exhaustFlapG.position.set(-1.05, 2.86, 0.42); chasG.add(exhaustFlapG);
+  B(exhaustFlapG, 0.14, 0.03, 0.12, M.steel, 0.04, 0.01, 0);
+  // Air pre-cleaner intake stack on opposite side
+  C(chasG, 0.05, 0.05, 0.68, M.cast, -1.55, 1.96, -0.40, 12);
+  C(chasG, 0.11, 0.11, 0.14, M.castL, -1.55, 2.34, -0.40, 12);
+
+  // ── 2. CLUTCH HOUSING & MULTI-RANGE GEARBOX (clutchGearbox) ──
+  const gboxG = mkPart("clutchGearbox");
+  // Flanged bell housing bolted to engine rear
+  CX(gboxG, 0.32, 0.36, 0.44, M.cast, -0.32, 0.90, 0, 16);
+  // Multi-range main transmission case with cooling ribs
+  B(gboxG, 0.84, 0.54, 0.58, M.castL, 0.28, 0.88, 0);
+  for (let i = 0; i < 4; i++) B(gboxG, 0.05, 0.58, 0.62, M.cast, -0.02 + i * 0.20, 0.88, 0);
+  // Side-mounted hydraulic gear pump & steel pressure pipes
+  B(gboxG, 0.26, 0.22, 0.18, M.steel, -0.15, 0.92, 0.36);
+  CX(gboxG, 0.03, 0.03, 1.15, M.chrome, 0.52, 1.04, 0.36, 8);
+  // Fuel tank slung cleanly on left step side
+  B(gboxG, 0.68, 0.34, 0.34, M.cast, -0.02, 0.72, -0.52);
+  // Invisible click proxy around transmission & side pump zone
+  B(gboxG, 1.10, 0.74, 1.32, M.pick, 0.12, 0.86, 0.08);
+
+  // ── 3. REAR DIFFERENTIAL & DIFF-LOCK COLLAR (differentialLock) ──
+  const diffG = mkPart("differentialLock");
+  // Center differential cast pumpkin housing bolted to gearbox
+  B(diffG, 0.66, 0.68, 0.76, M.cast, 0.94, 0.92, 0);
+  CZ(diffG, 0.22, 0.22, 1.48, M.castL, 0.94, 0.92, 0, 16); // axle trumpets
+  // Wet disc brake housings on each side
+  for (const s of [-0.52, 0.52]) CZ(diffG, 0.28, 0.28, 0.14, M.cast, 0.94, 0.92, s, 16);
+  // External visible diff-lock actuator rod & sliding red dog-clutch collar
+  const diffCollarG = new THREE.Group(); diffCollarG.position.set(0.94, 0.92, 0.44); diffG.add(diffCollarG);
+  CZ(diffCollarG, 0.18, 0.18, 0.16, M.red, 0, 0, 0, 14);
+  B(diffCollarG, 0.08, 0.36, 0.08, M.red, 0, 0.24, 0); // actuator fork lever
+  // Exposed lower diff pumpkin & visible red diff-lock lever + pick proxy clear of rear wheels
+  B(diffG, 0.48, 0.36, 0.66, M.cast, 0.96, 0.52, 0);
+  B(diffG, 0.14, 0.24, 0.32, M.red, 0.56, 0.44, 0.52);
+  B(diffG, 0.78, 0.54, 1.44, M.pick, 0.86, 0.38, 0.18);
+  B(diffG, 0.62, 0.52, 0.92, M.pick, 1.22, 0.42, 0);
+
+  // ── 4. PLANETARY FINAL DRIVES & REAR LUGGED TIRES (finalDrives) ──
+  const rearG = mkPart("finalDrives");
+  const rearWheelL = new THREE.Group(); rearWheelL.position.set(0.94, 0.92, 1.06); rearG.add(rearWheelL);
+  const rearWheelR = new THREE.Group(); rearWheelR.position.set(0.94, 0.92, -1.06); rearG.add(rearWheelR);
+  // Planetary hub housings bolted to axle trumpets
+  for (const s of [-0.74, 0.74]) {
+    CZ(rearG, 0.30, 0.30, 0.24, M.cast, 0.94, 0.92, s, 16);
+    CZ(rearG, 0.22, 0.22, 0.06, M.steel, 0.94, 0.92, s + Math.sign(s) * 0.13, 12);
+  }
+  const buildRearTire = (wg) => {
+    // Tire carcass
+    CZ(wg, 0.86, 0.86, 0.54, M.rubber, 0, 0, 0, 24);
+    // Yellow dished steel rim + planetary center hub + 8 lug bolts
+    CZ(wg, 0.48, 0.48, 0.58, M.yellow, 0, 0, 0, 20);
+    CZ(wg, 0.18, 0.18, 0.64, M.cast, 0, 0, 0, 14);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * TAU;
+      CZ(wg, 0.032, 0.032, 0.66, M.chrome, Math.cos(a) * 0.28, Math.sin(a) * 0.28, 0, 8);
+    }
+    // 16 deep agricultural chevron rubber lugs
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * TAU;
+      const lug = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.10, 0.26), M.rubber);
+      const side = (k % 2 === 0 ? 1 : -1) * 0.12;
+      lug.position.set(Math.cos(a) * 0.88, Math.sin(a) * 0.88, side);
+      lug.rotation.z = a;
+      lug.rotation.y = (k % 2 === 0 ? 0.35 : -0.35);
+      wg.add(lug);
+    }
+  };
+  buildRearTire(rearWheelL);
+  buildRearTire(rearWheelR);
+
+  // ── 5. OSCILLATING FRONT AXLE & STEERING (frontAxle) ──
+  const frontG = mkPart("frontAxle");
+  // Central trunnion pivot pin & cast axle beam
+  CX(frontG, 0.11, 0.11, 0.44, M.steel, 0, 0.12, 0, 12);
+  B(frontG, 0.24, 0.22, 1.56, M.cast, 0, 0, 0);
+  // Hydraulic steering cylinder + tie rod behind axle
+  CZ(frontG, 0.055, 0.055, 0.72, M.blue, 0.18, -0.02, -0.10, 10);
+  CZ(frontG, 0.032, 0.032, 1.48, M.chrome, 0.18, -0.02, 0, 10);
+  const frontSteerL = new THREE.Group(); frontSteerL.position.set(0, 0, 0.88); frontG.add(frontSteerL);
+  const frontSteerR = new THREE.Group(); frontSteerR.position.set(0, 0, -0.88); frontG.add(frontSteerR);
+  const frontSpinL = new THREE.Group(); frontSteerL.add(frontSpinL);
+  const frontSpinR = new THREE.Group(); frontSteerR.add(frontSpinR);
+  const buildFrontTire = (steerG, spinG) => {
+    // Kingpin knuckle
+    C(steerG, 0.075, 0.075, 0.34, M.castL, 0, 0.04, 0, 10);
+    // Tire + yellow rim + hub + 12 tread lugs
+    CZ(spinG, 0.52, 0.52, 0.34, M.rubber, 0, 0, 0, 20);
+    CZ(spinG, 0.30, 0.30, 0.37, M.yellow, 0, 0, 0, 16);
+    CZ(spinG, 0.12, 0.12, 0.40, M.cast, 0, 0, 0, 12);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * TAU;
+      const lug = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.32), M.rubber);
+      lug.position.set(Math.cos(a) * 0.535, Math.sin(a) * 0.535, 0);
+      lug.rotation.z = a;
+      spinG.add(lug);
+    }
+  };
+  buildFrontTire(frontSteerL, frontSpinL);
+  buildFrontTire(frontSteerR, frontSpinR);
+
+  // ── 6. ROPS SAFETY CAB & OPERATOR STATION (ropsCab) ──
+  const cabG = mkPart("ropsCab");
+  // Floor deck + rear wheel fenders
+  B(cabG, 1.38, 0.12, 1.48, M.cast, 0.48, 1.36, 0);
+  for (const s of [-0.96, 0.96]) {
+    B(cabG, 1.24, 0.10, 0.52, M.green, 0.88, 1.94, s);
+    B(cabG, 0.10, 0.54, 0.52, M.greenD, 0.28, 1.66, s);
+  }
+  // Entry ladder steps on left side
+  for (let i = 0; i < 3; i++) B(cabG, 0.34, 0.04, 0.14, M.steel, -0.02, 0.62 + i * 0.28, 0.78);
+  // 4-post structural ROPS steel frame
+  const posts = [[-0.14, 0.64], [-0.14, -0.64], [1.14, 0.64], [1.14, -0.64]];
+  for (const [px, pz] of posts) B(cabG, 0.10, 1.42, 0.10, M.cast, px, 2.08, pz);
+  // Cab roof cap (green) + front/rear work lamps + amber rotating beacon
+  B(cabG, 1.50, 0.18, 1.52, M.green, 0.50, 2.84, 0);
+  B(cabG, 1.44, 0.08, 1.44, M.greenD, 0.50, 2.96, 0);
+  for (const s of [-0.46, 0.46]) {
+    B(cabG, 0.08, 0.09, 0.14, M.amber, -0.26, 2.84, s);
+    B(cabG, 0.08, 0.09, 0.14, M.amber, 1.26, 2.84, s);
+  }
+  const beaconLamp = C(cabG, 0.09, 0.10, 0.16, M.amber, 0.50, 3.08, 0, 12);
+  // Tinted glass panes
+  B(cabG, 0.04, 1.24, 1.22, M.glass, -0.14, 2.08, 0);
+  B(cabG, 0.04, 1.24, 1.22, M.glass, 1.14, 2.08, 0);
+  for (const s of [-0.64, 0.64]) B(cabG, 1.20, 1.24, 0.04, M.glass, 0.50, 2.08, s);
+  // Operator suspension seat + steering column + wheel + side control console
+  B(cabG, 0.46, 0.14, 0.48, M.castL, 0.66, 1.66, 0);
+  B(cabG, 0.12, 0.54, 0.46, M.castL, 0.86, 1.94, 0);
+  C(cabG, 0.045, 0.045, 0.62, M.cast, 0.08, 1.72, 0, 10).rotation.z = -0.35;
+  const sw = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.028, 8, 18), M.rubber);
+  sw.position.set(0.18, 2.02, 0); sw.rotation.y = Math.PI / 2; sw.rotation.x = 0.35; cabG.add(sw);
+  B(cabG, 0.52, 0.24, 0.20, M.cast, 0.62, 1.62, -0.44); // hitch/PTO lever console
+
+  // ── 7. REAR PTO SHAFT & TELESCOPING DRIVELINE (ptoShaft) ──
+  const ptoG = mkPart("ptoShaft");
+  // Master safety shield at tractor rear
+  B(ptoG, 0.22, 0.16, 0.34, M.yellow, 1.38, 0.90, 0);
+  // Telescoping PTO driveline assembly (pivots to connect tractor stub -> tiller gearbox)
+  const ptoShaftPivot = new THREE.Group(); ptoShaftPivot.position.set(1.32, 0.78, 0); ptoG.add(ptoShaftPivot);
+  const ptoSpin = new THREE.Group(); ptoShaftPivot.add(ptoSpin);
+  // Splined stub + front universal joint yoke + telescoping yellow/orange safety sleeve + rear yoke
+  CX(ptoSpin, 0.055, 0.055, 0.18, M.chrome, 0.08, 0, 0, 10);
+  B(ptoSpin, 0.12, 0.14, 0.14, M.steel, 0.20, 0, 0);
+  CX(ptoSpin, 0.072, 0.072, 0.68, M.orange, 0.58, 0, 0, 12);
+  // Spiral stripes on PTO guard so rotation is clearly visible
+  for (let i = 0; i < 4; i++) {
+    B(ptoSpin, 0.10, 0.16, 0.04, M.yellow, 0.34 + i * 0.16, 0, 0).rotation.x = i * 0.8;
+  }
+  B(ptoSpin, 0.12, 0.14, 0.14, M.steel, 0.98, 0, 0);
+  // Click proxy around PTO driveline
+  B(ptoShaftPivot, 1.14, 0.56, 0.96, M.pick, 0.56, -0.06, 0.14);
+
+  // ── 8. HYDRAULIC ROCKSHAFT & DRAFT CONTROL (hydraulicLift) ──
+  const hydG = mkPart("hydraulicLift");
+  // Rockshaft housing bolted over rear differential
+  B(hydG, 0.52, 0.32, 0.74, M.blue, 1.24, 1.38, 0);
+  CZ(hydG, 0.10, 0.10, 0.96, M.steel, 1.34, 1.40, 0, 14);
+  // Draft-sensing top-link bracket & spring
+  B(hydG, 0.18, 0.26, 0.20, M.steel, 1.54, 1.32, 0);
+  // Twin hydraulic upper lift arms (rotate with S.hitch)
+  const liftArmsPivot = new THREE.Group(); liftArmsPivot.position.set(1.34, 1.40, 0); hydG.add(liftArmsPivot);
+  for (const s of [-0.46, 0.46]) {
+    B(liftArmsPivot, 0.54, 0.11, 0.10, M.blue, 0.24, 0, s);
+    CZ(liftArmsPivot, 0.06, 0.06, 0.13, M.chrome, 0.48, 0, s, 10);
+  }
+  // Click proxy for rockshaft & lift arms
+  B(hydG, 0.88, 0.52, 1.06, M.pick, 1.48, 1.42, 0);
+
+  // ── 9. THREE-POINT HITCH LINKAGE (threePointHitch) ──
+  const hitchG = mkPart("threePointHitch");
+  // Twin lower draft links (pivot at rear axle lower clevis x=1.34, y=0.58)
+  const lowerLinkPiv = new THREE.Group(); lowerLinkPiv.position.set(1.34, 0.58, 0); hitchG.add(lowerLinkPiv);
+  for (const s of [-0.50, 0.50]) {
+    B(lowerLinkPiv, 1.02, 0.08, 0.07, M.steel, 0.48, 0, s);
+    // Stabilizer bar
+    B(lowerLinkPiv, 0.72, 0.04, 0.04, M.castL, 0.34, -0.02, s * 0.82);
+  }
+  // Adjustable top link (pivots at draft bracket x=1.54, y=1.32)
+  const topLinkPiv = new THREE.Group(); topLinkPiv.position.set(1.54, 1.32, 0); hitchG.add(topLinkPiv);
+  CX(topLinkPiv, 0.042, 0.042, 0.88, M.steel, 0.42, 0, 0, 10);
+  CX(topLinkPiv, 0.065, 0.065, 0.26, M.cast, 0.42, 0, 0, 10); // turnbuckle barrel
+  // Twin vertical lift rods connecting upper lift arms to lower draft links
+  const liftRodL = new THREE.Group(); hitchG.add(liftRodL);
+  const liftRodR = new THREE.Group(); hitchG.add(liftRodR);
+  for (const [lr, s] of [[liftRodL, 0.48], [liftRodR, -0.48]]) {
+    C(lr, 0.032, 0.032, 0.80, M.chrome, 0, 0, 0, 8);
+    C(lr, 0.055, 0.055, 0.22, M.cast, 0, 0.04, 0, 8); // leveling crank turnbuckle
+    lr.position.set(1.82, 0.98, s);
+  }
+  // Click proxy spanning three-point upper/lower links (leaving PTO center open)
+  B(hitchG, 0.96, 0.36, 1.14, M.pick, 1.84, 1.26, 0);
+
+  // ── 10. ROTARY TILLER FRAME & BEVEL GEARBOX (tillerGearbox) ──
+  const tillG = mkPart("tillerGearbox");
+  // Heavy welded A-frame mast pinned to three-point hitch
+  for (const s of [-0.46, 0.46]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.82, 0.08), M.redD);
+    leg.position.set(-0.18, 0.44, s * 0.56); leg.rotation.x = s > 0 ? 0.42 : -0.42; tillG.add(leg);
+    // Lower hitch pin lug
+    B(tillG, 0.16, 0.14, 0.14, M.cast, -0.22, 0.10, s);
+  }
+  B(tillG, 0.16, 0.14, 0.18, M.cast, -0.18, 0.80, 0); // top-link mast clevis
+  // Central bevel gearbox + input shaft stub
+  B(tillG, 0.42, 0.36, 0.40, M.cast, 0.06, 0.44, 0);
+  CX(tillG, 0.06, 0.06, 0.20, M.steel, -0.20, 0.34, 0, 10);
+  // Horizontal drive tube to left side chain case
+  CZ(tillG, 0.08, 0.08, 1.02, M.castL, 0.06, 0.44, 0.52, 12);
+  // Heavy side chain-drive housing (left) & end bearing plate (right)
+  B(tillG, 0.46, 0.56, 0.18, M.redD, 0.16, 0.20, 1.04);
+  B(tillG, 0.42, 0.50, 0.08, M.redD, 0.16, 0.18, -1.02);
+  // Curved red steel rotor hood spanning full 2.04 m width
+  B(tillG, 0.68, 0.12, 2.08, M.red, 0.20, 0.40, 0);
+  const frontLip = B(tillG, 0.10, 0.44, 2.08, M.red, -0.14, 0.20, 0); frontLip.rotation.z = 0.24;
+  // Side depth skid shoes
+  for (const s of [-1.04, 1.04]) B(tillG, 0.66, 0.06, 0.12, M.steel, 0.16, -0.14, s);
+
+  // ── 11. ROTOR SHAFT & CURVED L-TINES (rotaryTines) ──
+  const tinesG = mkPart("rotaryTines");
+  const rotorSpin = new THREE.Group(); rotorSpin.position.set(0.18, 0.10, 0); tinesG.add(rotorSpin);
+  // Heavy horizontal tubular rotor shaft
+  CZ(rotorSpin, 0.075, 0.075, 1.98, M.cast, 0, 0, 0, 14);
+  // 6 flanged hubs with 4 staggered curved L-tines each (24 blades)
+  for (let i = 0; i < 6; i++) {
+    const zPos = -0.82 + i * 0.328;
+    CZ(rotorSpin, 0.13, 0.13, 0.04, M.castL, 0, 0, zPos, 12);
+    for (let k = 0; k < 4; k++) {
+      const ang = (k / 4) * TAU + i * 0.52;
+      const bladeG = new THREE.Group(); bladeG.position.set(0, 0, zPos); bladeG.rotation.z = ang;
+      B(bladeG, 0.045, 0.24, 0.032, M.steel, 0, 0.18, 0);
+      // Curved L-tip bent sideways
+      B(bladeG, 0.08, 0.04, 0.085, M.chrome, 0.04, 0.29, (k % 2 === 0 ? 0.035 : -0.035));
+      rotorSpin.add(bladeG);
+    }
+  }
+  // Exposed lower tine sweep & generous click proxy clear of top hood
+  B(tinesG, 0.72, 0.42, 2.26, M.pick, 0.18, -0.08, 0.08);
+
+  // ── 12. TRAILING LEVELING BOARD & FURROW SOIL (rearShield) ──
+  const shieldG = mkPart("rearShield");
+  // Hinged trailing steel flap + spring compression rod + limit chains
+  const flapPiv = new THREE.Group(); flapPiv.position.set(0.54, 0.38, 0); shieldG.add(flapPiv);
+  const flapPlate = B(flapPiv, 0.10, 0.58, 2.04, M.orange, 0.14, -0.26, 0); flapPlate.rotation.z = 0.42;
+  for (const s of [-0.62, 0.62]) {
+    C(flapPiv, 0.032, 0.032, 0.34, M.chrome, 0.02, -0.04, s, 8).rotation.z = 0.65;
+  }
+  // Dynamic dark freshly tilled furrow soil bed behind the tiller
+  const furrowBed = new THREE.Group(); RG.add(furrowBed);
+  const furrowMesh = B(furrowBed, 1.35, 0.08, 2.02, M.soilDark, 3.65, 0.03, 0);
+  for (let r = -3; r <= 3; r++) {
+    B(furrowBed, 1.32, 0.045, 0.14, M.soilDark, 3.65, 0.075, r * 0.28);
+  }
+  // Generous pick proxy on trailing board
+  B(shieldG, 0.56, 0.62, 2.04, M.pick, 0.68, 0.12, 0);
+
+  // Register meshes for picking
+  for (const [id, entry] of Object.entries(K.parts)) {
+    entry.obj.traverse((o) => {
+      if (o.isMesh) { o.userData.part = id; o.userData.partId = id; entry.meshes.push(o); }
+    });
+  }
+
+  // Auto-sized non-clipping 3D step labels in root world coords (above cab roof so never covering model)
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · ENGINE START & GEAR SELECT", "#16a34a", 0.05, 0.78, 0, 0.25),
+    mkLabel40(lbL, "2 · FIELD TRAVEL & AXLE PIVOT", "#0284c7", 0.05, 0.78, 0, 0.25),
+    mkLabel40(lbL, "3 · 3-POINT HITCH LOWERS TILLER", "#d97706", 0.05, 0.78, 0, 0.25),
+    mkLabel40(lbL, "4 · PTO 540 RPM ROTARY TILLAGE", "#ea580c", 0.05, 0.78, 0, 0.25),
+    mkLabel40(lbL, "5 · DIFF LOCK ON SLIPPERY MUD", "#dc2626", 0.05, 0.78, 0, 0.25),
+    mkLabel40(lbL, "6 · HEADLAND RAISE & TURN", "#7c3aed", 0.05, 0.78, 0, 0.25),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makeFarmTractorHud();
+
+  const CAMS = [
+    [[0.06, 0.08, 0], 0.48, [-0.52, 0.32, 1.0]],
+    [[0.06, 0.08, 0], 0.48, [-0.46, 0.30, 1.0]],
+    [[0.12, 0.06, 0], 0.48, [0.52, 0.32, 1.0]],
+    [[0.14, 0.05, 0], 0.50, [0.56, 0.30, 1.0]],
+    [[0.10, 0.05, 0], 0.50, [0.48, 0.32, 1.0]],
+    [[0.06, 0.06, 0], 0.48, [-0.44, 0.36, 1.0]],
+  ];
+  const MCAMS = [
+    [[0.06, 0.20, 0], 0.74, [-0.52, 0.34, 1.0]],
+    [[0.06, 0.20, 0], 0.76, [-0.46, 0.32, 1.0]],
+    [[0.12, 0.19, 0], 0.74, [0.52, 0.34, 1.0]],
+    [[0.14, 0.19, 0], 0.74, [0.56, 0.32, 1.0]],
+    [[0.10, 0.20, 0], 0.76, [0.48, 0.34, 1.0]],
+    [[0.06, 0.20, 0], 0.78, [-0.44, 0.38, 1.0]],
+  ];
+
+  return {
+    K, deskLift: 0.16, deskZoom: 1.48, mobZoom: 1.10, stepBox: 1.94, closeup: "threePointHitch", closeDir: [0.55, 0.30, 0.92], steps: FTRAC_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      chassisEngine:   [-1.10, 0.28, 0],
+      clutchGearbox:   [-0.22, -0.35, 0],
+      differentialLock:[0.18, -0.35, 0],
+      finalDrives:     [0.20, -0.10, 0.95],
+      frontAxle:       [-1.05, -0.58, 0],
+      ropsCab:         [0.10, 1.15, 0],
+      ptoShaft:        [0.65, -0.45, 0.55],
+      hydraulicLift:   [0.35, 0.80, 0],
+      threePointHitch: [0.72, 0.10, -0.62],
+      tillerGearbox:   [1.22, 0.38, 0],
+      rotaryTines:     [1.28, -0.58, 0],
+      rearShield:      [1.75, 0.12, 0],
+    },
+    animate(t) {
+      const p = ((t % FTRAC_T) + FTRAC_T) % FTRAC_T;
+      const S = ftracState(p);
+
+      // Whole tractor travel
+      tractorD.position.set(S.tracX, 0, 0);
+      tractorD.rotation.set(0, (S.steerDeg * 0.22 * Math.PI) / 180, 0);
+
+      // Front axle oscillation & steering
+      frontAxleD.rotation.set(S.axleRoll, 0, 0);
+      const stRad = (S.steerDeg * Math.PI) / 180;
+      frontSteerL.rotation.y = stRad;
+      frontSteerR.rotation.y = stRad * 0.92;
+
+      // Wheel rotation (in Step 4 mud before diff lock, left rear wheel spins faster)
+      const wAng = S.tc * 3.8 * S.wheelSpd;
+      frontSpinL.rotation.z = wAng * 1.45;
+      frontSpinR.rotation.z = wAng * 1.45;
+      const mudSlipSpin = S.ph === 4 ? (1 - S.diffLock) * S.tc * 4.5 : 0;
+      rearWheelL.rotation.z = wAng + mudSlipSpin;
+      rearWheelR.rotation.z = wAng;
+
+      // Diff lock red collar slides inward when engaged
+      diffCollarG.position.z = 0.44 - S.diffLock * 0.12;
+      M.red.emissive.setHex(S.diffLock > 0.5 ? 0x7f1d1d : 0x000000);
+      M.red.emissiveIntensity = S.diffLock * 0.5;
+
+      // Exhaust rain flap & cab amber beacon
+      exhaustFlapG.rotation.z = S.exhaustFlap * 0.85 + 0.06 * Math.sin(S.tc * 18);
+      M.amber.emissiveIntensity = 0.25 + 0.85 * S.beaconPulse;
+      beaconLamp.scale.setScalar(1 + 0.05 * S.beaconPulse);
+
+      // Three-point hitch & hydraulic lift arms
+      const liftY = S.hitch * 0.44;
+      liftArmsPivot.rotation.z = -0.32 + S.hitch * 0.72;
+      lowerLinkPiv.rotation.z = -0.20 + S.hitch * 0.44;
+      topLinkPiv.rotation.z = -0.18 + S.hitch * 0.40;
+      const rodY = 0.92 + liftY * 0.55;
+      liftRodL.position.y = rodY;
+      liftRodR.position.y = rodY;
+
+      // Tiller raises & lowers with three-point hitch
+      tillerD.position.set(2.55, 0.14 + liftY, 0);
+
+      // PTO driveline stays connected from tractor stub (1.32, 0.78) to tiller input (2.35, 0.48 + liftY)
+      const dyPto = (0.48 + liftY) - 0.78;
+      ptoShaftPivot.rotation.z = Math.atan2(dyPto, 1.03);
+      if (S.ptoRpm > 5) ptoSpin.rotation.x = S.tc * 14 * (S.ptoRpm / 540);
+
+      // Rotary L-tines spin rapidly when PTO is engaged
+      if (S.ptoRpm > 5) rotorSpin.rotation.z = -S.tc * 12 * (S.ptoRpm / 540);
+
+      // Trailing leveling flap rides gently on soil when lowered
+      flapPiv.rotation.z = -0.15 + (1 - S.hitch) * 0.22;
+
+      // Fresh tilled furrow soil visibility & position
+      furrowBed.visible = S.tillDepth > 0.15;
+      furrowBed.position.set(S.tracX, 0, 0);
+      furrowMesh.scale.x = 0.45 + 0.55 * S.tillDepth;
+
+      fadeLb40(LABELS, S.ph);
+      fitLabels40(LABELS, S.ph, 32);
+
+      // Sync detached part inner groups to kinematic dummies
+      RG.updateMatrixWorld(true);
+      const follow = (inner, dummy) => {
+        inner.matrix.copy(RG.matrixWorld).invert().multiply(dummy.matrixWorld);
+        inner.matrix.decompose(inner.position, inner.quaternion, inner.scale);
+      };
+      for (const g of [chasG, gboxG, diffG, rearG, cabG, ptoG, hydG, hitchG]) follow(g, tractorD);
+      follow(frontG, frontAxleD);
+      follow(tillG, tillerD);
+      follow(tinesG, tillerD);
+      follow(shieldG, tillerD);
 
       hud.draw(p);
     },

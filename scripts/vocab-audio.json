@@ -14458,5 +14458,80 @@
   "file": "towbar-ex2.mp3",
   "text": "The mechanic bolted a reinforced towbar onto the front bumper before pulling the camper.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hitch-word.mp3",
+  "text": "hitch",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hitch-ex1.mp3",
+  "text": "The hydraulic rockshaft lifts the three-point hitch so the rotary tiller clears the soil at the end of each row.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hitch-ex2.mp3",
+  "text": "Check that the safety pin is locked on the trailer hitch before driving onto the highway.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "tillage-word.mp3",
+  "text": "tillage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tillage-ex1.mp3",
+  "text": "Spinning L-shaped tines perform deep tillage at 540 rpm, breaking hard clods into a fine seedbed.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "tillage-ex2.mp3",
+  "text": "Conservation tillage leaves crop residue on the surface to reduce wind and water erosion.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "furrow-word.mp3",
+  "text": "furrow",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "furrow-ex1.mp3",
+  "text": "As the tractor creeps forward, the spinning rotor leaves a dark, level furrow ready for sowing seeds.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "furrow-ex2.mp3",
+  "text": "Rainwater collected neatly along every furrow instead of washing across the sloped field.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "headland-word.mp3",
+  "text": "headland",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "headland-ex1.mp3",
+  "text": "At the headland, the operator disengages the PTO, raises the tiller, and steers sharply into the next pass.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "headland-ex2.mp3",
+  "text": "Farmers often plant wildflowers along the headland to give pollinators shelter beside the crops.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "implement-word.mp3",
+  "text": "implement",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "implement-ex1.mp3",
+  "text": "Draft control senses soil resistance and nudges the hydraulic cylinder so the implement stays at a steady depth.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "implement-ex2.mp3",
+  "text": "Standardized three-point linkages let one tractor swap from a plough to a seed drill implement in minutes.",
+  "voice": "en-US-GuyNeural"
  }
 ]
