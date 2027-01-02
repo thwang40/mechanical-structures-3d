@@ -15583,5 +15583,80 @@
   "file": "ergonomic-ex2.mp3",
   "text": "Ergonomic switch placement allows operators to lift forks and sound the horn without releasing the handle.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pintle-word.mp3",
+  "text": "pintle",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pintle-ex1.mp3",
+  "text": "The ramp agent backed the baggage tractor up and dropped the safety pin through the rear pintle hitch.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pintle-ex2.mp3",
+  "text": "A spring-loaded latch keeps the pintle jaw securely closed even over rough apron expansion joints.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "slewing-word.mp3",
+  "text": "slewing",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slewing-ex1.mp3",
+  "text": "Each baggage dolly uses a slewing fifth-wheel bearing ring so its front axle tracks smoothly around apron corners.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "slewing-ex2.mp3",
+  "text": "Regular lubrication keeps the slewing turntable turning smoothly even under a full load of heavy suitcases.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "clevis-word.mp3",
+  "text": "clevis",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clevis-ex1.mp3",
+  "text": "Both ends of the tractor feature a heavy cast-iron clevis rated for towing multi-ton luggage trains.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "clevis-ex2.mp3",
+  "text": "Always verify that the locking pin passes through both ears of the clevis before moving the train.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "dolly-word.mp3",
+  "text": "dolly",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dolly-ex1.mp3",
+  "text": "Three loaded baggage dollies rolled smoothly behind the yellow electric tractor toward the parked widebody jet.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "dolly-ex2.mp3",
+  "text": "Raising the front drawbar engages the dolly's mechanical parking brake automatically.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "rollover-word.mp3",
+  "text": "rollover",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rollover-ex1.mp3",
+  "text": "The baggage tractor is fitted with a four-post rollover canopy to protect the driver and helper on busy ramps.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "rollover-ex2.mp3",
+  "text": "Low-slung batteries and cast ballast weights lower the center of gravity to reduce rollover risk during turns.",
+  "voice": "en-US-GuyNeural"
  }
 ]

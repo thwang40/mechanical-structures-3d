@@ -67,7 +67,7 @@ import { buildMokaPot } from "./mechanisms38.js";
 import "./i18n39.js";
 import { buildCassetteStove } from "./mechanisms39.js";
 import "./i18n40.js";
-import { buildGarbageTruck, buildSkidSteer, buildTruckCrane, buildMixerTruck, buildExcavator, buildBulldozer, buildForklift, buildDumpTruck, buildLadderTruck, buildBoomPump, buildTowerCrane, buildArticulatingLadder, buildRoadRoller, buildMotorGrader, buildTowTruck, buildCarCarrier, buildRescueTruck, buildAirportFireTruck, buildSmokeExhaustTruck, buildAmphibiousVehicle, buildAmphibiousBus, buildAircraftTug, buildFarmTractor, buildReeferTruck, buildWingBodyTruck, buildContainerTruck, buildExtendableTrailer, buildTankerTruck, buildPumperFireEngine, buildCommunityPatrolCar, buildUnmarkedPoliceCar, buildMobilePoliceStation, buildLedSignPoliceCar, buildPostalTruck, buildTourCoach, buildCamperVan, buildElectricPalletTruck } from "./mechanisms40.js";
+import { buildGarbageTruck, buildSkidSteer, buildTruckCrane, buildMixerTruck, buildExcavator, buildBulldozer, buildForklift, buildDumpTruck, buildLadderTruck, buildBoomPump, buildTowerCrane, buildArticulatingLadder, buildRoadRoller, buildMotorGrader, buildTowTruck, buildCarCarrier, buildRescueTruck, buildAirportFireTruck, buildSmokeExhaustTruck, buildAmphibiousVehicle, buildAmphibiousBus, buildAircraftTug, buildFarmTractor, buildReeferTruck, buildWingBodyTruck, buildContainerTruck, buildExtendableTrailer, buildTankerTruck, buildPumperFireEngine, buildCommunityPatrolCar, buildUnmarkedPoliceCar, buildMobilePoliceStation, buildLedSignPoliceCar, buildPostalTruck, buildTourCoach, buildCamperVan, buildElectricPalletTruck, buildBaggageTractor } from "./mechanisms40.js";
 import { buildTurbofanJetEngine, buildHelicopterSwashplate, buildControllablePitchPropeller } from "./mechanisms37.js";
 import { buildXrayMachine, buildUltrasoundMachine } from "./mechanisms14.js";
 import { buildMechanicalPencil, buildPiezoLighter, buildMechKeySwitch, buildMouseEncoder, buildDrawerSlide, buildSeatbeltRetractor, buildWaterDispenser } from "./mechanisms13.js";
@@ -82,7 +82,7 @@ import { buildElevator, buildEscalator, buildInductionCooktop, buildElectricOven
 import { mechText, partText, stepText } from "./speechText.js";
 import { buildDoorCloser, buildTapeMeasure, buildFoldingUmbrella, buildZipper, buildNailClipper } from "./mechanisms4.js";
 import { buildToiletTank, buildMixerFaucet, buildCircuitBreaker, buildToaster, buildRiceCooker, buildCompressor } from "./mechanisms3.js";
-Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper, elevator: buildElevator, escalator: buildEscalator, inductionCooktop: buildInductionCooktop, electricOven: buildElectricOven, espressoMachine: buildEspressoMachine, mokaPot: buildMokaPot, powerBank: buildPowerBank, cassetteStove: buildCassetteStove, garbageTruck: buildGarbageTruck, skidSteer: buildSkidSteer, truckCrane: buildTruckCrane, mixerTruck: buildMixerTruck, excavator: buildExcavator, bulldozer: buildBulldozer, forklift: buildForklift, dumpTruck: buildDumpTruck, ladderTruck: buildLadderTruck, boomPump: buildBoomPump, towerCrane: buildTowerCrane, articulatingLadder: buildArticulatingLadder, motorGrader: buildMotorGrader, towTruck: buildTowTruck, carCarrier: buildCarCarrier, rescueTruck: buildRescueTruck, airportFireTruck: buildAirportFireTruck, smokeExhaustTruck: buildSmokeExhaustTruck, amphibiousVehicle: buildAmphibiousVehicle, amphibiousBus: buildAmphibiousBus, aircraftTug: buildAircraftTug, farmTractor: buildFarmTractor, reeferTruck: buildReeferTruck, wingBodyTruck: buildWingBodyTruck, containerTruck: buildContainerTruck, extendableTrailer: buildExtendableTrailer, tankerTruck: buildTankerTruck, pumperFireEngine: buildPumperFireEngine, communityPatrolCar: buildCommunityPatrolCar, unmarkedPoliceCar: buildUnmarkedPoliceCar, mobilePoliceStation: buildMobilePoliceStation, ledSignPoliceCar: buildLedSignPoliceCar, postalTruck: buildPostalTruck, tourCoach: buildTourCoach, camperVan: buildCamperVan, electricPalletTruck: buildElectricPalletTruck, roadRoller: buildRoadRoller, airConditioner: buildAirConditioner, refrigerator: buildRefrigerator, thermosFlask: buildThermosFlask, electricKettle: buildElectricKettle, gasStove: buildGasStove, dehumidifier: buildDehumidifier, microwaveOven: buildMicrowaveOven, washingMachine: buildWashingMachine, dishwasher: buildDishwasher, airFryer: buildAirFryer, pressureCooker: buildPressureCooker, roPurifier: buildRoPurifier, bidetSeat: buildBidetSeat, thermostaticFaucet: buildThermostaticFaucet, waterMeter: buildWaterMeter, officeChairLift: buildOfficeChairLift, softCloseHinge: buildSoftCloseHinge, lotionPump: buildLotionPump, stapler: buildStapler, combinationLock: buildCombinationLock, dynamicSpeaker: buildDynamicSpeaker, digitalScale: buildDigitalScale, rangeHood: buildRangeHood, blender: buildBlender, coffeeGrinder: buildCoffeeGrinder, wingCorkscrew: buildWingCorkscrew, gasWaterHeater: buildGasWaterHeater, pTrap: buildPTrap, robotVacuum: buildRobotVacuum, airPurifier: buildAirPurifier, steamIron: buildSteamIron, electricToothbrush: buildElectricToothbrush, electricShaver: buildElectricShaver, sprayBottle: buildSprayBottle, mechanicalPencil: buildMechanicalPencil, piezoLighter: buildPiezoLighter, mechKeySwitch: buildMechKeySwitch, mouseEncoder: buildMouseEncoder, drawerSlide: buildDrawerSlide, seatbeltRetractor: buildSeatbeltRetractor, waterDispenser: buildWaterDispenser, dlpProjector: buildDlpProjector, lcdProjector: buildLcdProjector, windowsLaptop: buildWindowsLaptop, macbookLaptop: buildMacbookLaptop, ipadAir: buildIpadAir, iphoneProMax: buildIphoneProMax, iphoneDuo: buildIphoneDuo, airpodsPro: buildAirpodsPro, grandPiano: buildGrandPiano, saxophone: buildSaxophone, trumpet: buildTrumpet, musicBox: buildMusicBox, acousticGuitar: buildAcousticGuitar, violin: buildViolin, pipeOrgan: buildPipeOrgan, accordion: buildAccordion, drumKit: buildDrumKit, concertHarp: buildConcertHarp, electricGuitar: buildElectricGuitar, harpsichord: buildHarpsichord, erhu: buildErhu, flute: buildFlute, frenchHorn: buildFrenchHorn, trombone: buildTrombone, harmonica: buildHarmonica, bagpipe: buildBagpipe, timpani: buildTimpani, marimba: buildMarimba, metronome: buildMetronome, cncSpindleAtc: buildCncSpindleAtc, cncLatheChuck: buildCncLatheChuck, surfaceGrinder: buildSurfaceGrinder, injectionMolder: buildInjectionMolder, crankPress: buildCrankPress, pressBrake: buildPressBrake, fiberLaserCutter: buildFiberLaserCutter, wireEdm: buildWireEdm, industrial3dPrinter: buildIndustrial3dPrinter, sixAxisRobot: buildSixAxisRobot, ballScrewLinear: buildBallScrewLinear, planetaryGearbox: buildPlanetaryGearbox, screwCompressor: buildScrewCompressor, axialPistonPump: buildAxialPistonPump, centrifugalPump: buildCentrifugalPump, overheadCrane: buildOverheadCrane, sortingConveyor: buildSortingConveyor, rotaryPackaging: buildRotaryPackaging, fourStrokeEngine: buildFourStrokeEngine, manualTransmission: buildManualTransmission, automotiveDifferential: buildAutomotiveDifferential, discBrakeAbs: buildDiscBrakeAbs, rackPinionEps: buildRackPinionEps, macphersonStrut: buildMacphersonStrut, evPermanentMagnetMotor: buildEvPermanentMagnetMotor, scooterCvt: buildScooterCvt, bicycleDerailleur: buildBicycleDerailleur, turbochargerWastegate: buildTurbochargerWastegate, dualClutchDct: buildDualClutchDct, cvConstantVelocityJoint: buildCvConstantVelocityJoint, highSpeedPantograph: buildHighSpeedPantograph, trainBogieAirBrake: buildTrainBogieAirBrake, railwayPointMachine: buildRailwayPointMachine, turbofanJetEngine: buildTurbofanJetEngine, helicopterSwashplate: buildHelicopterSwashplate, controllablePitchPropeller: buildControllablePitchPropeller, xrayMachine: buildXrayMachine, ultrasoundMachine: buildUltrasoundMachine, bloodPressureMonitor: buildBloodPressureMonitor, bloodGlucoseMeter: buildBloodGlucoseMeter });
+Object.assign(BUILDERS, { vacuum: buildVacuum, fan: buildFan, dryer: buildDryer, toiletTank: buildToiletTank, mixerFaucet: buildMixerFaucet, circuitBreaker: buildCircuitBreaker, toaster: buildToaster, riceCooker: buildRiceCooker, compressor: buildCompressor, doorCloser: buildDoorCloser, tapeMeasure: buildTapeMeasure, foldingUmbrella: buildFoldingUmbrella, zipper: buildZipper, nailClipper: buildNailClipper, elevator: buildElevator, escalator: buildEscalator, inductionCooktop: buildInductionCooktop, electricOven: buildElectricOven, espressoMachine: buildEspressoMachine, mokaPot: buildMokaPot, powerBank: buildPowerBank, cassetteStove: buildCassetteStove, garbageTruck: buildGarbageTruck, skidSteer: buildSkidSteer, truckCrane: buildTruckCrane, mixerTruck: buildMixerTruck, excavator: buildExcavator, bulldozer: buildBulldozer, forklift: buildForklift, dumpTruck: buildDumpTruck, ladderTruck: buildLadderTruck, boomPump: buildBoomPump, towerCrane: buildTowerCrane, articulatingLadder: buildArticulatingLadder, motorGrader: buildMotorGrader, towTruck: buildTowTruck, carCarrier: buildCarCarrier, rescueTruck: buildRescueTruck, airportFireTruck: buildAirportFireTruck, smokeExhaustTruck: buildSmokeExhaustTruck, amphibiousVehicle: buildAmphibiousVehicle, amphibiousBus: buildAmphibiousBus, aircraftTug: buildAircraftTug, farmTractor: buildFarmTractor, reeferTruck: buildReeferTruck, wingBodyTruck: buildWingBodyTruck, containerTruck: buildContainerTruck, extendableTrailer: buildExtendableTrailer, tankerTruck: buildTankerTruck, pumperFireEngine: buildPumperFireEngine, communityPatrolCar: buildCommunityPatrolCar, unmarkedPoliceCar: buildUnmarkedPoliceCar, mobilePoliceStation: buildMobilePoliceStation, ledSignPoliceCar: buildLedSignPoliceCar, postalTruck: buildPostalTruck, tourCoach: buildTourCoach, camperVan: buildCamperVan, electricPalletTruck: buildElectricPalletTruck, baggageTractor: buildBaggageTractor, roadRoller: buildRoadRoller, airConditioner: buildAirConditioner, refrigerator: buildRefrigerator, thermosFlask: buildThermosFlask, electricKettle: buildElectricKettle, gasStove: buildGasStove, dehumidifier: buildDehumidifier, microwaveOven: buildMicrowaveOven, washingMachine: buildWashingMachine, dishwasher: buildDishwasher, airFryer: buildAirFryer, pressureCooker: buildPressureCooker, roPurifier: buildRoPurifier, bidetSeat: buildBidetSeat, thermostaticFaucet: buildThermostaticFaucet, waterMeter: buildWaterMeter, officeChairLift: buildOfficeChairLift, softCloseHinge: buildSoftCloseHinge, lotionPump: buildLotionPump, stapler: buildStapler, combinationLock: buildCombinationLock, dynamicSpeaker: buildDynamicSpeaker, digitalScale: buildDigitalScale, rangeHood: buildRangeHood, blender: buildBlender, coffeeGrinder: buildCoffeeGrinder, wingCorkscrew: buildWingCorkscrew, gasWaterHeater: buildGasWaterHeater, pTrap: buildPTrap, robotVacuum: buildRobotVacuum, airPurifier: buildAirPurifier, steamIron: buildSteamIron, electricToothbrush: buildElectricToothbrush, electricShaver: buildElectricShaver, sprayBottle: buildSprayBottle, mechanicalPencil: buildMechanicalPencil, piezoLighter: buildPiezoLighter, mechKeySwitch: buildMechKeySwitch, mouseEncoder: buildMouseEncoder, drawerSlide: buildDrawerSlide, seatbeltRetractor: buildSeatbeltRetractor, waterDispenser: buildWaterDispenser, dlpProjector: buildDlpProjector, lcdProjector: buildLcdProjector, windowsLaptop: buildWindowsLaptop, macbookLaptop: buildMacbookLaptop, ipadAir: buildIpadAir, iphoneProMax: buildIphoneProMax, iphoneDuo: buildIphoneDuo, airpodsPro: buildAirpodsPro, grandPiano: buildGrandPiano, saxophone: buildSaxophone, trumpet: buildTrumpet, musicBox: buildMusicBox, acousticGuitar: buildAcousticGuitar, violin: buildViolin, pipeOrgan: buildPipeOrgan, accordion: buildAccordion, drumKit: buildDrumKit, concertHarp: buildConcertHarp, electricGuitar: buildElectricGuitar, harpsichord: buildHarpsichord, erhu: buildErhu, flute: buildFlute, frenchHorn: buildFrenchHorn, trombone: buildTrombone, harmonica: buildHarmonica, bagpipe: buildBagpipe, timpani: buildTimpani, marimba: buildMarimba, metronome: buildMetronome, cncSpindleAtc: buildCncSpindleAtc, cncLatheChuck: buildCncLatheChuck, surfaceGrinder: buildSurfaceGrinder, injectionMolder: buildInjectionMolder, crankPress: buildCrankPress, pressBrake: buildPressBrake, fiberLaserCutter: buildFiberLaserCutter, wireEdm: buildWireEdm, industrial3dPrinter: buildIndustrial3dPrinter, sixAxisRobot: buildSixAxisRobot, ballScrewLinear: buildBallScrewLinear, planetaryGearbox: buildPlanetaryGearbox, screwCompressor: buildScrewCompressor, axialPistonPump: buildAxialPistonPump, centrifugalPump: buildCentrifugalPump, overheadCrane: buildOverheadCrane, sortingConveyor: buildSortingConveyor, rotaryPackaging: buildRotaryPackaging, fourStrokeEngine: buildFourStrokeEngine, manualTransmission: buildManualTransmission, automotiveDifferential: buildAutomotiveDifferential, discBrakeAbs: buildDiscBrakeAbs, rackPinionEps: buildRackPinionEps, macphersonStrut: buildMacphersonStrut, evPermanentMagnetMotor: buildEvPermanentMagnetMotor, scooterCvt: buildScooterCvt, bicycleDerailleur: buildBicycleDerailleur, turbochargerWastegate: buildTurbochargerWastegate, dualClutchDct: buildDualClutchDct, cvConstantVelocityJoint: buildCvConstantVelocityJoint, highSpeedPantograph: buildHighSpeedPantograph, trainBogieAirBrake: buildTrainBogieAirBrake, railwayPointMachine: buildRailwayPointMachine, turbofanJetEngine: buildTurbofanJetEngine, helicopterSwashplate: buildHelicopterSwashplate, controllablePitchPropeller: buildControllablePitchPropeller, xrayMachine: buildXrayMachine, ultrasoundMachine: buildUltrasoundMachine, bloodPressureMonitor: buildBloodPressureMonitor, bloodGlucoseMeter: buildBloodGlucoseMeter });
 import { VOCAB, slug, UI4 } from "./vocab.js";
 import { vocabForCard } from "./vocabmatch.js";
 import { POOLS, vocabForCardIJ, ijRegex } from "./vocab_ij.js";
@@ -603,6 +603,52 @@ function updateMobileFrame(now) {
   camera.setViewOffset(W, H, ox, mf.oy, W * mf.k, H * mf.k); mf.on = true;
 }
 window.__mf = () => ({ ...mf, area: mobileClearArea() });
+// v118.1: universal mobile step-label sprite dodge so no 3D label overlaps .info-reopen
+const _dgUndo = [];
+const _dgUp = new THREE.Vector3(), _dgWp = new THREE.Vector3(), _dgWs = new THREE.Vector3(), _dgPr = new THREE.Vector3(), _dgPr2 = new THREE.Vector3(), _dgInv = new THREE.Matrix4(), _dgLoc = new THREE.Vector3();
+function undoInfoDodge() {
+  for (let i = _dgUndo.length - 1; i >= 0; i--) { const u = _dgUndo[i]; u.o.position.copy(u.p); }
+  _dgUndo.length = 0;
+}
+function applyInfoDodge() {
+  undoInfoDodge();
+  if (!M || !M.K || !M.K.root || window.innerWidth > 860) return;
+  const info = document.querySelector(".info-reopen");
+  if (!info || info.hidden) return;
+  const ir = info.getBoundingClientRect(), cs = getComputedStyle(info);
+  if (ir.width <= 0 || ir.height <= 0 || cs.display === "none" || cs.visibility === "hidden") return;
+  const W = window.innerWidth, H = window.innerHeight;
+  camera.updateMatrixWorld();
+  _dgUp.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+  M.K.root.traverse((o) => {
+    if (!o.isSprite || !o.visible || (o.material && o.material.opacity <= 0.05)) return;
+    let p = o.parent; while (p) { if (!p.visible) return; p = p.parent; }
+    o.updateWorldMatrix(true, false);
+    o.getWorldPosition(_dgWp); o.getWorldScale(_dgWs);
+    if (_dgWs.x < 1e-4 || _dgWs.y < 1e-4) return;
+    _dgPr.copy(_dgWp).project(camera);
+    if (_dgPr.z < -1 || _dgPr.z > 1) return;
+    const sx = (_dgPr.x * 0.5 + 0.5) * W, sy = (-_dgPr.y * 0.5 + 0.5) * H;
+    _dgPr2.copy(_dgWp).addScaledVector(_dgUp, 0.01).project(camera);
+    const pxPerUnit = Math.abs((_dgPr2.y - _dgPr.y) * 0.5 * H) / 0.01;
+    if (pxPerUnit <= 0) return;
+    const lw = _dgWs.x * pxPerUnit, lh = _dgWs.y * pxPerUnit;
+    if (lw < 40 || lh < 10) return;
+    if (sx + lw / 2 > ir.left - 4 && sx - lw / 2 < ir.right + 4 && sy + lh / 2 > ir.top - 4 && sy - lh / 2 < ir.bottom + 4) {
+      const targetSy = ir.bottom + 6 + lh / 2;
+      const shiftPx = targetSy - sy;
+      if (shiftPx > 0.2 && o.parent) {
+        _dgUndo.push({ o, p: o.position.clone() });
+        _dgWp.addScaledVector(_dgUp, -shiftPx / pxPerUnit);
+        o.parent.updateWorldMatrix(true, false);
+        _dgInv.copy(o.parent.matrixWorld).invert();
+        _dgLoc.copy(_dgWp).applyMatrix4(_dgInv);
+        o.position.copy(_dgLoc);
+        o.updateWorldMatrix(true, false);
+      }
+    }
+  });
+}
 const clock = new THREE.Clock();
 function frame() { try { narrTick(); } catch (e) {}
   const dt = Math.min(clock.getDelta(), 0.05), now = performance.now(), et = clock.elapsedTime;
@@ -613,12 +659,14 @@ function frame() { try { narrTick(); } catch (e) {}
   else { if (state.animate) state.mt += dt; mt = state.mt; }
   // v93.1: apply the orbit max-distance clamp before mechanisms fit their step labels, so labels are sized for the camera that is actually rendered
   { const off = camera.position.clone().sub(controls.target), dl = off.length(); if (dl > controls.maxDistance) camera.position.copy(controls.target).add(off.multiplyScalar(controls.maxDistance / dl)); }
+  undoInfoDodge();
   M.animate(mt, state.animate ? dt : 0);
   M.K.updateFlows(mt, state.rt, state.flows && state.explode < 0.05);
   if (state.labels) updateLabels();
   if (state.selected) { for (const m of new Set(M.K.parts[state.selected].meshes.map((x) => x.material))) if (m.emissive) m.emissiveIntensity = 0.22 + 0.18 * Math.sin(et * 4); }
   controls.update();
   updateMobileFrame(now);
+  applyInfoDodge();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -1016,4 +1064,27 @@ window.__mech = { isDone, toggleDone, doneKeys, vocabSet: () => vocabSet(), ij: 
   const res = { W, H, all: proj(all) };
   for (const pk of (ids || Object.keys(M.K.parts))) res[pk] = M.K.parts[pk] ? proj(M.K.parts[pk].meshes) : null;
   return res;
+}, spriteBounds: () => {
+  if (!M || !M.K || !M.K.root) return [];
+  camera.updateMatrixWorld();
+  const W = window.innerWidth, H = window.innerHeight;
+  const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+  const wp = new THREE.Vector3(), ws = new THREE.Vector3(), pr = new THREE.Vector3(), pr2 = new THREE.Vector3();
+  const out = [];
+  M.K.root.traverse((o) => {
+    if (!o.isSprite || !o.visible || (o.material && o.material.opacity <= 0.05)) return;
+    let p = o.parent; while (p) { if (!p.visible) return; p = p.parent; }
+    o.updateWorldMatrix(true, false);
+    o.getWorldPosition(wp); o.getWorldScale(ws);
+    if (ws.x < 1e-4 || ws.y < 1e-4) return;
+    pr.copy(wp).project(camera);
+    if (pr.z < -1 || pr.z > 1) return;
+    const sx = (pr.x * 0.5 + 0.5) * W, sy = (-pr.y * 0.5 + 0.5) * H;
+    pr2.copy(wp).addScaledVector(up, 0.01).project(camera);
+    const pxPerUnit = Math.abs((pr2.y - pr.y) * 0.5 * H) / 0.01;
+    const lw = ws.x * pxPerUnit, lh = ws.y * pxPerUnit;
+    if (lw < 40 || lh < 10) return;
+    out.push({ left: +(sx - lw / 2).toFixed(1), top: +(sy - lh / 2).toFixed(1), right: +(sx + lw / 2).toFixed(1), bottom: +(sy + lh / 2).toFixed(1), w: +lw.toFixed(1), h: +lh.toFixed(1) });
+  });
+  return out;
 } };

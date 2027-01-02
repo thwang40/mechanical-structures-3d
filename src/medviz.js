@@ -7819,6 +7819,7 @@ export const HUD_REGISTRY = {
   tourCoach: makeTourCoachHud,
   camperVan: makeCamperVanHud,
   electricPalletTruck: makeElectricPalletTruckHud,
+  baggageTractor: makeBaggageTractorHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -14051,3 +14052,199 @@ function paintElectricPalletTruck(g, W, H, tc, { C, fit, lg, small, cols, frame 
 }
 paintElectricPalletTruck.cols = [0.36, 0.38, 0.26];
 export const makeElectricPalletTruckHud = () => makeHud("electricPalletTruck", "pallet-hud", "🔋", "Hide / show diagram", paintElectricPalletTruck);
+
+
+// ═══ v119: AIRPORT BAGGAGE TRACTOR & 3-DOLLY TRAIN (行李牽引車) ═══
+export const BAGGAGE_T = 30.0;
+export const BAGGAGE_STEPS = [[0, 5], [5, 10], [10, 15], [15, 20], [20, 25], [25, 30]];
+
+export function baggageState(t) {
+  const u = ((t % BAGGAGE_T) + BAGGAGE_T) % BAGGAGE_T;
+  const st = Math.min(5, Math.floor(u / 5));
+  const f = (u - st * 5) / 5;
+  const sm = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  let beacon = 0, drive = 0, reverse = 0, hitch1 = 0, chain23 = 0, steer = 0, brake = 1, curtain = 0, unload = 0, batt = 92;
+  if (st === 0) {
+    // 1. Start tractor; beacon & tow lights illuminate
+    beacon = sm(0.08, 0.45, f);
+    brake = 1;
+    batt = 92;
+  } else if (st === 1) {
+    // 2. Reverse to dolly 1; lower drawbar onto pintle & insert pin (brake releases)
+    beacon = 1;
+    reverse = sm(0.05, 0.45, f);
+    hitch1 = sm(0.42, 0.85, f);
+    brake = 1 - sm(0.55, 0.90, f);
+    batt = 91;
+  } else if (st === 2) {
+    // 3. Chain dollies 2 & 3 together via rear coupling hooks & pins
+    beacon = 1;
+    reverse = 1;
+    hitch1 = 1;
+    chain23 = sm(0.10, 0.85, f);
+    brake = 0;
+    batt = 90;
+  } else if (st === 3) {
+    // 4. Tow 3-dolly train on apron with turntable fifth-wheel steering turn
+    beacon = 1;
+    reverse = 1;
+    hitch1 = 1;
+    chain23 = 1;
+    brake = 0;
+    drive = sm(0.05, 0.25, f) * (1 - 0.15 * sm(0.85, 1.0, f));
+    steer = Math.sin(f * Math.PI * 2) * 0.42;
+    batt = Math.round(90 - f * 4);
+  } else if (st === 4) {
+    // 5. Park at aircraft; raise drawbar to engage parking brake & roll up side curtains
+    beacon = 1;
+    reverse = 1;
+    hitch1 = 1 - sm(0.15, 0.55, f);
+    chain23 = 1;
+    brake = sm(0.25, 0.60, f);
+    curtain = sm(0.45, 0.92, f);
+    batt = 86;
+  } else {
+    // 6. Unload bags across deck rollers, close curtains & prepare to return
+    beacon = 1;
+    reverse = 1;
+    hitch1 = sm(0.75, 0.96, f);
+    chain23 = 1;
+    brake = 1 - sm(0.78, 0.96, f);
+    curtain = 1 - sm(0.68, 0.92, f);
+    unload = sm(0.08, 0.62, f);
+    drive = sm(0.82, 0.98, f) * 0.45;
+    batt = 85;
+  }
+  return { st, f, beacon, drive, reverse, hitch1, chain23, steer, brake, curtain, unload, batt };
+}
+
+const BAGGAGE_TR = {
+  en: {
+    t: ["Baggage Train", "Tractor & Dolly Systems", "Active Stage"],
+    st: ["START BEACON", "PINTLE HITCH", "CHAIN DOLLIES", "APRON TURN", "BRAKE & OPEN", "ROLLER UNLOAD"],
+    lbl: ["Drive", "Beacon", "Pintle", "Brake", "Unload"],
+  },
+  "zh-TW": {
+    t: ["行李拖車列車", "牽引車與拖車系統", "當前階段"],
+    st: ["啟動警示燈", "倒車掛鉤", "串聯三節車", "機坪轉彎", "煞車開簾", "滾輪卸貨"],
+    lbl: ["電動驅動", "警示燈", "牽引掛鉤", "拖桿煞車", "滾輪卸載"],
+  },
+  id: {
+    t: ["Rangkaian Bagasi", "Sistem Traktor & Dolly", "Tahap Aktif"],
+    st: ["NYALAKAN SUAR", "KAIT PINTLE", "SAMBUNG DOLLY", "BELOK APRON", "REM & BUKA", "BONGKAR ROL"],
+    lbl: ["Penggerak", "Suar", "Pintle", "Rem", "Bongkar"],
+  },
+  ja: {
+    t: ["手荷物列車", "トラクター＆ドリー", "稼働段階"],
+    st: ["始動・警告灯", "連結ピン装着", "3台連結", "エプロン旋回", "駐車ブレーキ", "ローラー荷降"],
+    lbl: ["電動駆動", "警告灯", "連結器", "ブレーキ", "荷降ろし"],
+  },
+  fr: {
+    t: ["Train à bagages", "Tracteur & chariots", "Phase active"],
+    st: ["GYROPHARE", "ATTELAGE", "CHAÎNAGE x3", "VIRAGE PISTE", "FREIN & BÂCHE", "DÉCHARGEMENT"],
+    lbl: ["Traction", "Gyrophare", "Attelage", "Frein", "Décharge"],
+  },
+};
+
+const _bg = (v) => Math.max(0, Math.min(1, v));
+
+function paintBaggageTractor(g, W, H, t, { C, fit, lg, small, cols, frame }) {
+  const T = BAGGAGE_TR[lg] || BAGGAGE_TR.en;
+  const s = baggageState(t);
+  const fs = small ? 8.8 : 9.8, fs2 = small ? 8.0 : 8.8;
+  g.save();
+  g.textBaseline = "alphabetic";
+  frame(0, s.st === 1 || s.st === 2 || s.st === 4, T.t[0], fs);
+  frame(1, s.st === 0 || s.st === 3 || s.st === 5, T.t[1], fs);
+  frame(2, false, T.t[2], fs);
+  g.restore();
+  const accent = ["#d97706", "#0284c7", "#0d9488", "#16a34a", "#ea580c", "#7c3aed"][s.st];
+  g.save();
+
+  // Col 0: Side-profile mini diagram of Tractor + 3 Baggage Dollies
+  {
+    const [a, b] = cols[0], x0 = a + 8, w = b - a - 16, yBase = H - 22;
+    const statusTxt = s.unload > 0.2 ? "UNLOADING" : s.curtain > 0.3 ? "CURTAINS OPEN" : s.drive > 0.2 ? "TOWING x3" : s.hitch1 > 0.5 ? "COUPLED" : "STANDBY";
+    const statusCol = s.unload > 0.2 ? "#7c3aed" : s.drive > 0.2 ? "#16a34a" : "#d97706";
+    fit(statusTxt, x0, small ? 30 : 34, w * 0.58, fs2, true, "left", statusCol);
+    fit("BATT " + s.batt + "%", x0 + w, small ? 30 : 34, w * 0.42, fs2, true, "right", C.mute);
+    // Apron line
+    g.strokeStyle = C.grid; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(x0, yBase); g.lineTo(x0 + w, yBase); g.stroke();
+    // Tractor (left)
+    const tx = x0 + 4 + (1 - s.reverse) * 8;
+    const tw = Math.min(26, w * 0.22);
+    g.fillStyle = "#f59e0b"; g.fillRect(tx, yBase - 12, tw, 9);
+    g.strokeStyle = "#334155"; g.lineWidth = 1.2;
+    g.strokeRect(tx + 5, yBase - 21, tw - 9, 9); // ROPS canopy
+    if (s.beacon > 0.2) { g.fillStyle = "#f97316"; g.beginPath(); g.arc(tx + tw * 0.5, yBase - 23, 2.5, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = "#0f172a";
+    g.beginPath(); g.arc(tx + 5, yBase - 2, 2.8, 0, Math.PI * 2); g.arc(tx + tw - 5, yBase - 2, 3.2, 0, Math.PI * 2); g.fill();
+    // 3 Dollies (right)
+    const dGap = 4;
+    const dw = Math.max(14, Math.min(22, (w - tw - 24) / 3));
+    const dStart = x0 + tw + 18;
+    for (let i = 0; i < 3; i++) {
+      const dx = dStart + i * (dw + dGap);
+      // Drawbar
+      g.strokeStyle = (i === 0 ? s.hitch1 : s.chain23) > 0.5 ? "#16a34a" : "#94a3b8";
+      g.lineWidth = 1.4;
+      g.beginPath();
+      if (i === 0 && s.brake > 0.5) { g.moveTo(dx, yBase - 6); g.lineTo(dx - 5, yBase - 16); }
+      else { g.moveTo(dx, yBase - 5); g.lineTo(dx - dGap - 1, yBase - 5); }
+      g.stroke();
+      // Dolly deck & curtains
+      g.fillStyle = "#64748b"; g.fillRect(dx, yBase - 6, dw, 3);
+      const curtH = Math.max(2, 11 * (1 - s.curtain * 0.78));
+      g.fillStyle = "rgba(14,165,233,0.45)"; g.fillRect(dx + 1, yBase - 17, dw - 2, curtH);
+      g.strokeStyle = "#334155"; g.lineWidth = 0.9; g.strokeRect(dx + 1, yBase - 17, dw - 2, 11);
+      // Bags inside / unloading
+      if (s.unload < 0.75) {
+        g.fillStyle = i === 0 ? "#ef4444" : i === 1 ? "#2563eb" : "#10b981";
+        g.fillRect(dx + 3 + s.unload * 4, yBase - 11, dw - 6, 4.5);
+      }
+      g.fillStyle = "#0f172a";
+      g.beginPath(); g.arc(dx + 4, yBase - 1.8, 2.0, 0, Math.PI * 2); g.arc(dx + dw - 4, yBase - 1.8, 2.0, 0, Math.PI * 2); g.fill();
+    }
+    fit("2-SEAT TUG + 3 DOLLIES", x0 + w / 2, H - 7, w, fs2 - 0.6, true, "center", "#d97706");
+  }
+
+  // Col 1: Tractor & Dolly Telemetry Bars
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16;
+    const rows = [
+      [T.lbl[0], s.drive > 0.05 ? s.drive : s.reverse * 0.35, s.drive > 0.15 ? "TOW" : s.reverse > 0.1 && s.st === 1 ? "REV" : "IDLE", "#16a34a"],
+      [T.lbl[1], s.beacon, s.beacon > 0.4 ? "FLASH" : "OFF", "#f59e0b"],
+      [T.lbl[2], (s.hitch1 + s.chain23) * 0.5, s.chain23 > 0.6 ? "3x PIN" : s.hitch1 > 0.6 ? "1x PIN" : "OPEN", "#0284c7"],
+      [T.lbl[3], s.brake, s.brake > 0.5 ? "LOCK" : "FREE", s.brake > 0.5 ? "#dc2626" : "#0d9488"],
+      [T.lbl[4], s.unload > 0.05 ? s.unload : s.curtain * 0.4, s.unload > 0.2 ? "ROLL" : s.curtain > 0.3 ? "OPEN" : "SHUT", "#7c3aed"],
+    ];
+    const topY = small ? 28 : 30, rowH = small ? 13.5 : 15;
+    rows.forEach(([name, frac, val, col], idx) => {
+      const ry = topY + idx * rowH;
+      fit(name, x0, ry + 5, w * 0.33, fs2 - 0.5, false, "left", C.mute);
+      const bx = x0 + w * 0.35, bw = w * 0.38;
+      g.fillStyle = "rgba(100,116,139,0.20)"; g.fillRect(bx, ry, bw, 5);
+      g.fillStyle = col; g.fillRect(bx, ry, bw * _bg(frac), 5);
+      fit(val, x0 + w, ry + 5, 44, fs2 - 0.5, true, "right", frac > 0.2 ? col : C.mute);
+    });
+    fit(Math.abs(s.steer) > 0.05 ? "5TH-WHEEL TURN" : "BALLAST TRACTION", x0, H - 7, w * 0.56, fs2 - 0.5, true, "left", Math.abs(s.steer) > 0.05 ? "#16a34a" : C.mute);
+    fit("48V GSE · APRON", x0 + w, H - 7, w * 0.42, fs2 - 0.5, true, "right", C.mute);
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[s.st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === s.st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintBaggageTractor.cols = [0.36, 0.38, 0.26];
+export const makeBaggageTractorHud = () => makeHud("baggageTractor", "baggage-hud", "🧳", "Hide / show diagram", paintBaggageTractor);
