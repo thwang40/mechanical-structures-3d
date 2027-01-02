@@ -14489,8 +14489,8 @@ export function buildPostalTruck() {
   B(stepG, 0.06, 0.78, 0.06, M.yellow, 2.66, 1.46, 1.06);
   B(stepG, 0.06, 0.06, 0.14, M.yellow, 2.66, 1.82, 1.00);
   B(stepG, 0.06, 0.06, 0.14, M.yellow, 2.66, 1.10, 1.00);
-  B(stepG, 0.94, 0.56, 0.52, M.pick,   0.78, 0.62, 1.16);
-  B(stepG, 0.42, 0.96, 0.42, M.pick,   2.66, 1.46, 1.12);
+  B(stepG, 0.96, 0.44, 0.68, M.pick, 0.42, 0.46, 1.28); // curbside step pick (clear of trolley)
+
 
   // ── 11. mirrorsReversingCam (Wide-Angle Side Mirrors, Reversing Camera & Beeper) ──
   const camG = mkPart("mirrorsReversingCam", rig);
