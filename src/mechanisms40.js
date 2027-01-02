@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud, PATROL_T, PATROL_STEPS, patrolState, makeCommunityPatrolCarHud, UNMARK_T, UNMARK_STEPS, unmarkState, makeUnmarkedPoliceCarHud, makeMobilePoliceStationHud, MOBPOL_STEPS, mobpolState, makeLedSignPoliceCarHud, LEDPOL_STEPS, ledpolState } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -13788,6 +13788,444 @@ const mkPart = (id, parent = rig) => {
 
       fadeLb40(LABELS, si);
       fitLabels40(LABELS, si, 32);
+      hud.draw(t);
+    },
+  };
+}
+
+// ═══ v114: LED SIGN POLICE CAR — TAIWANESE MARKED PATROL WITH ROOF LED MATRIX (LED標誌警車) ═══
+export function buildLedSignPoliceCar() {
+  const K = new Kit();
+  const root = K.root;
+
+  const SC = 0.114;
+  const rig = new THREE.Group();
+  rig.scale.setScalar(SC);
+  rig.position.set(0.02, -0.02, 0);
+  root.add(rig);
+
+  const mkPart = (id, parent = rig) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[id] = { obj: g, meshes: [] };
+    return g;
+  };
+
+  // Authentic Taiwanese marked police car blue-white livery CanvasTexture
+  const mkPoliceDoorTex = () => {
+    const cv = document.createElement("canvas");
+    cv.width = 512; cv.height = 160;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, 512, 160);
+    ctx.fillStyle = "#1d4ed8"; ctx.fillRect(0, 88, 512, 52);
+    ctx.fillStyle = "#38bdf8"; ctx.fillRect(0, 80, 512, 8);
+    ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 140, 512, 20);
+    // Gold police crest
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath(); ctx.arc(76, 46, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1e3a8a";
+    ctx.beginPath(); ctx.arc(76, 46, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fde047"; ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("警", 76, 52);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 46px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("警察  POLICE", 120, 62);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 24px sans-serif";
+    ctx.fillText("LED 標誌巡邏車 · 110", 122, 122);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const doorTex = mkPoliceDoorTex();
+
+  // Dynamic live-scrolling LED Matrix CanvasTexture (supports scrolling 「前方事故 請減速 · 臨檢」 & animated amber chevrons <<<)
+  const ledCv = document.createElement("canvas");
+  ledCv.width = 512; ledCv.height = 192;
+  const ledCtx = ledCv.getContext("2d");
+  const ledTex = new THREE.CanvasTexture(ledCv);
+  ledTex.colorSpace = THREE.SRGBColorSpace;
+
+  const paintLedMatrix = (mode, phase) => {
+    ledCtx.fillStyle = "#090d16";
+    ledCtx.fillRect(0, 0, 512, 192);
+    // Subtle LED dot-matrix grid
+    ledCtx.fillStyle = "#1e293b";
+    for (let x = 8; x < 512; x += 14) {
+      for (let y = 8; y < 192; y += 14) {
+        ledCtx.fillRect(x, y, 4, 4);
+      }
+    }
+    if (mode === "scroll") {
+      // Scrolling Chinese warning banner: 「前方事故 請減速  ●  臨檢」
+      ledCtx.fillStyle = "#ef4444";
+      ledCtx.fillRect(10, 10, 492, 12);
+      ledCtx.fillRect(10, 170, 492, 12);
+      ledCtx.font = "bold 68px sans-serif";
+      ledCtx.fillStyle = "#fde047";
+      const txt = "前方事故 請減速   ★   臨檢   ★   前方事故 請減速";
+      const scrollX = 40 - ((phase * 520) % 520);
+      ledCtx.fillText(txt, scrollX, 122);
+    } else if (mode === "arrow") {
+      // Animated flashing directional amber chevrons <<<
+      const activeIdx = Math.floor(phase * 6) % 4;
+      for (let i = 0; i < 4; i++) {
+        const lit = i === activeIdx || i === (activeIdx + 1) % 4;
+        ledCtx.strokeStyle = lit ? "#fb923c" : "#431407";
+        ledCtx.lineWidth = 18;
+        ledCtx.lineCap = "round";
+        ledCtx.lineJoin = "round";
+        const cx = 96 + i * 104;
+        ledCtx.beginPath();
+        ledCtx.moveTo(cx + 38, 36);
+        ledCtx.lineTo(cx - 28, 96);
+        ledCtx.lineTo(cx + 38, 156);
+        ledCtx.stroke();
+      }
+    } else {
+      // Standby subtle border
+      ledCtx.strokeStyle = "#334155";
+      ledCtx.lineWidth = 4;
+      ledCtx.strokeRect(12, 12, 488, 168);
+      ledCtx.fillStyle = "#475569";
+      ledCtx.font = "bold 36px monospace";
+      ledCtx.fillText("LED SIGN STANDBY", 86, 108);
+    }
+    ledTex.needsUpdate = true;
+  };
+  paintLedMatrix("standby", 0);
+
+  const M = {
+    road:   new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92, metalness: 0.05 }),
+    stripe: new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 }),
+    white:  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.14 }),
+    blue:   new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.34, metalness: 0.22 }),
+    navy:   new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.40, metalness: 0.28 }),
+    steel:  new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.75 }),
+    alum:   new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.26, metalness: 0.80 }),
+    dark:   new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.52, metalness: 0.45 }),
+    tire:   new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.88, metalness: 0.08 }),
+    glass:  new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.10, metalness: 0.28, transparent: true, opacity: 0.48 }),
+    livery: new THREE.MeshStandardMaterial({ map: doorTex, roughness: 0.32, metalness: 0.10 }),
+    ledMat: new THREE.MeshStandardMaterial({ map: ledTex, emissiveMap: ledTex, emissive: 0xffffff, emissiveIntensity: 0.45, roughness: 0.22 }),
+    copper: new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.35, metalness: 0.65 }),
+    orange: new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.42, metalness: 0.08 }),
+    pcb:    new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.45, metalness: 0.35 }),
+    spring: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.55 }),
+    rotor:  new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.30, metalness: 0.85 }),
+    ledR:   new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.25, roughness: 0.18 }),
+    ledB:   new THREE.MeshStandardMaterial({ color: 0x3b82f6, emissive: 0x3b82f6, emissiveIntensity: 0.25, roughness: 0.18 }),
+    ledA:   new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.25, roughness: 0.20 }),
+    ledG:   new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.35, roughness: 0.25 }),
+    pick:   new THREE.MeshBasicMaterial({ visible: false }),
+  };
+
+  const B = (p, w, h, d, m, x = 0, y = 0, z = 0) => {
+    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    o.position.set(x, y, z); p.add(o); return o;
+  };
+  const C = (p, rt, rb, h, seg, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
+    o.position.set(x, y, z); o.rotation.set(rx, ry, rz); p.add(o); return o;
+  };
+
+  // Highway road surface
+  const roadG = new THREE.Group(); rig.add(roadG);
+  B(roadG, 9.6, 0.08, 4.0, M.road, 0, -0.04, 0.1);
+  const stripes = [];
+  for (let i = -3; i <= 3; i++) {
+    stripes.push(B(roadG, 0.62, 0.015, 0.09, M.stripe, i * 1.25, 0.01, -1.45));
+  }
+
+  // ── 1. markedPoliceBody (Marked Taiwanese Blue-White Police Patrol Body) ──
+  const bodyG = mkPart("markedPoliceBody", rig);
+  // Floorpan & rocker sills
+  B(bodyG, 4.56, 0.14, 1.84, M.dark,  0.04, 0.42, 0);
+  // Front hood & fenders (white upper, royal blue lower police band)
+  B(bodyG, 1.38, 0.44, 1.84, M.white, -1.56, 0.90, 0);
+  B(bodyG, 1.42, 0.30, 1.88, M.blue,  -1.56, 0.56, 0);
+  // Rear quarter & cargo/trunk walls (cutaway +Z side so interior controller & aux battery are visible!)
+  B(bodyG, 1.32, 0.56, 1.84, M.white,  1.66, 0.92, 0);
+  B(bodyG, 1.34, 0.30, 1.88, M.blue,   1.66, 0.56, 0);
+  // Solid far (-Z) cabin wall & door with crisp 「警察 POLICE」 livery
+  B(bodyG, 2.24, 0.58, 0.10, M.white,  0.04, 0.86, -0.88);
+  B(bodyG, 2.24, 0.30, 0.12, M.blue,   0.04, 0.56, -0.88);
+  B(bodyG, 2.18, 0.72, 0.03, M.livery, 0.04, 0.78, -0.95);
+  // Curbside (+Z) lower door panel with 「警察 POLICE」 livery (cutaway upper window for interior visibility)
+  B(bodyG, 1.88, 0.42, 0.10, M.livery, 0.02, 0.64,  0.90);
+  B(bodyG, 1.34, 0.56, 0.03, M.livery, 1.66, 0.82,  0.94);
+  // Roof panel + A/B/C pillars + sloped windshield + rear glass
+  B(bodyG, 2.38, 0.10, 1.72, M.white,  0.18, 1.64, 0);
+  B(bodyG, 0.08, 0.64, 0.08, M.navy,  -0.96, 1.34,  0.84);
+  B(bodyG, 0.08, 0.64, 0.08, M.navy,  -0.96, 1.34, -0.84);
+  B(bodyG, 0.08, 0.64, 0.08, M.navy,   0.16, 1.34, -0.84);
+  B(bodyG, 0.08, 0.64, 0.08, M.navy,   1.32, 1.34,  0.84);
+  B(bodyG, 0.08, 0.64, 0.08, M.navy,   1.32, 1.34, -0.84);
+  const wsh = B(bodyG, 0.06, 0.68, 1.62, M.glass, -1.04, 1.34, 0);
+  wsh.rotation.z = -0.34;
+  const rgl = B(bodyG, 0.06, 0.56, 1.56, M.glass,  1.56, 1.34, 0);
+  rgl.rotation.z = 0.42;
+  // Headlights, grille & taillights
+  B(bodyG, 0.08, 0.18, 0.30, M.white, -2.26, 0.82,  0.66);
+  B(bodyG, 0.08, 0.18, 0.30, M.white, -2.26, 0.82, -0.66);
+  B(bodyG, 0.08, 0.22, 0.94, M.dark,  -2.25, 0.80,  0);
+  B(bodyG, 0.08, 0.18, 0.34, M.ledR,   2.33, 0.88,  0.66);
+  B(bodyG, 0.08, 0.18, 0.34, M.ledR,   2.33, 0.88, -0.66);
+  B(bodyG, 2.40, 0.45, 1.78, M.pick,  -1.25, 0.96,  0);
+
+  // ── 2. compactAwdDrivetrain (Compact Transverse FWD/AWD Engine, Transaxle & Wheels) ──
+  const drvG = mkPart("compactAwdDrivetrain", rig);
+  // Compact transverse turbo engine + transaxle under hood
+  B(drvG, 0.72, 0.42, 0.82, M.alum,  -1.54, 0.68, -0.10);
+  B(drvG, 0.44, 0.34, 0.46, M.steel, -1.54, 0.62,  0.46); // transaxle
+  // Front CV half-shafts + slim AWD rear coupling shaft & rear differential
+  C(drvG, 0.04, 0.04, 1.76, 10, M.steel, -1.46, 0.40, 0, Math.PI / 2, 0, 0);
+  const awdShaft = C(drvG, 0.042, 0.042, 2.86, 10, M.alum, 0.02, 0.36, 0, 0, 0, Math.PI / 2);
+  C(drvG, 0.14, 0.14, 0.28, 12, M.steel,  1.44, 0.40, 0, 0, 0, Math.PI / 2); // compact rear diff
+  C(drvG, 0.036, 0.036, 1.72, 10, M.steel, 1.44, 0.40, 0, Math.PI / 2, 0, 0);
+  // 4 rotating police alloy wheels
+  const wheels = [];
+  for (const [wx, wz] of [[-1.46, 0.90], [-1.46, -0.90], [1.44, 0.90], [1.44, -0.90]]) {
+    const wg = new THREE.Group(); wg.position.set(wx, 0.40, wz); drvG.add(wg);
+    C(wg, 0.40, 0.40, 0.24, 18, M.tire, 0, 0, 0, Math.PI / 2, 0, 0);
+    C(wg, 0.23, 0.23, 0.26, 12, M.alum, 0, 0, 0, Math.PI / 2, 0, 0);
+    B(wg, 0.30, 0.06, 0.28, M.dark, 0, 0, 0);
+    wheels.push(wg);
+  }
+  B(drvG, 1.20, 0.60, 1.10, M.pick, -1.52, 0.62, 0.35);
+
+  // ── 3. pushBumper (Front Heavy-Duty Steel Push Bumper) ──
+  const pushG = mkPart("pushBumper", rig);
+  // Twin vertical uprights bolted to front chassis horns + wrap-around bars + rubber pads
+  B(pushG, 0.14, 0.66, 0.10, M.dark,  -2.46, 0.72,  0.46);
+  B(pushG, 0.14, 0.66, 0.10, M.dark,  -2.46, 0.72, -0.46);
+  B(pushG, 0.08, 0.56, 0.06, M.tire,  -2.55, 0.72,  0.46); // rubber push pad
+  B(pushG, 0.08, 0.56, 0.06, M.tire,  -2.55, 0.72, -0.46);
+  B(pushG, 0.10, 0.08, 1.04, M.steel, -2.44, 0.96,  0);    // upper crossbar
+  B(pushG, 0.10, 0.08, 1.04, M.steel, -2.44, 0.52,  0);    // lower crossbar
+  B(pushG, 0.34, 0.10, 0.08, M.steel, -2.30, 0.54,  0.46); // frame horn mount
+  B(pushG, 0.34, 0.10, 0.08, M.steel, -2.30, 0.54, -0.46);
+  B(pushG, 0.52, 0.78, 1.25, M.pick,  -2.48, 0.74,  0.12);
+
+  // ── 4. roofRackActuator (Roof Rack Base & Twin Electric Lift Actuators) ──
+  const actG = mkPart("roofRackActuator", rig);
+  // Longitudinal aluminum roof rails + cross baseplate
+  B(actG, 2.08, 0.08, 0.10, M.alum,  0.22, 1.72,  0.74);
+  B(actG, 2.08, 0.08, 0.10, M.alum,  0.22, 1.72, -0.74);
+  B(actG, 1.48, 0.06, 1.46, M.steel, 0.52, 1.74,  0);
+  // Rear hinge pivot brackets for LED panel
+  B(actG, 0.14, 0.18, 0.12, M.dark,  1.16, 1.82,  0.60);
+  B(actG, 0.14, 0.18, 0.12, M.dark,  1.16, 1.82, -0.60);
+  // Twin electric linear actuators (housing + extending chrome rod)
+  const actPivL = new THREE.Group(); actPivL.position.set(0.14, 1.78,  0.54); actG.add(actPivL);
+  const actPivR = new THREE.Group(); actPivR.position.set(0.14, 1.78, -0.54); actG.add(actPivR);
+  C(actPivL, 0.055, 0.055, 0.56, 10, M.dark, 0.28, 0, 0, 0, 0, Math.PI / 2);
+  C(actPivR, 0.055, 0.055, 0.56, 10, M.dark, 0.28, 0, 0, 0, 0, Math.PI / 2);
+  const actRodL = C(actPivL, 0.032, 0.032, 0.62, 10, M.alum, 0.56, 0, 0, 0, 0, Math.PI / 2);
+  const actRodR = C(actPivR, 0.032, 0.032, 0.62, 10, M.alum, 0.56, 0, 0, 0, 0, Math.PI / 2);
+  B(actG, 1.50, 0.36, 1.58, M.pick, 0.52, 1.82, 0.10);
+
+  // ── 5. ledMatrixPanel (Raisable Roof LED Matrix Message Sign Panel) ──
+  const ledG = mkPart("ledMatrixPanel", rig);
+  // Pivots at rear roof hinge (x=1.16, y=1.88) from flat (lying forward) to 90° upright!
+  const signPiv = new THREE.Group(); signPiv.position.set(1.16, 1.88, 0); ledG.add(signPiv);
+  // Extruded aluminum outer frame (when upright: faces +X / rear oncoming traffic & visible from 3/4 view!)
+  // Built in local coordinates where Y goes upward when rotation.z = 0 (upright), and rotation.z = +Math.PI/2 lays it flat forward!
+  B(signPiv, 0.12, 0.92, 1.56, M.alum,  0, 0.48, 0);     // aluminum outer housing
+  B(signPiv, 0.04, 0.80, 1.44, M.ledMat, 0.06, 0.48, 0); // rear-facing LED matrix face (+X)
+  B(signPiv, 0.04, 0.80, 1.44, M.ledMat,-0.06, 0.48, 0); // dual-visible front LED face so 3/4 camera always reads 「前方事故 請減速」!
+  // Rear controller / driver PCB enclosure mounted on lower frame edge
+  B(signPiv, 0.16, 0.22, 0.46, M.dark, -0.04, 0.14, 0);
+  B(signPiv, 0.04, 0.16, 0.38, M.pcb,  -0.12, 0.14, 0);
+  B(signPiv, 0.38, 1.02, 1.66, M.pick,  0, 0.48, 0);
+
+  // ── 6. cabinSignController (Cabin Sign Controller & Roof Grommet Wiring Harness) ──
+  const ctrlG = mkPart("cabinSignController", rig);
+  // Dashboard/console keypad controller
+  B(ctrlG, 0.34, 0.20, 0.36, M.dark,  -0.46, 0.98, 0.18);
+  B(ctrlG, 0.05, 0.12, 0.24, M.ledG,  -0.29, 1.00, 0.18); // backlit LCD status
+  // Braided orange/black wiring harness routed up B-pillar through sealed rubber roof grommet
+  C(ctrlG, 0.028, 0.028, 0.72, 8, M.copper, -0.18, 1.32, 0.38);
+  C(ctrlG, 0.075, 0.085, 0.08, 12, M.tire,  -0.18, 1.68, 0.38); // sealed rubber roof grommet
+  C(ctrlG, 0.026, 0.026, 0.82, 8, M.copper,  0.22, 1.72, 0.38, 0, 0, Math.PI / 2);
+  B(ctrlG, 0.76, 0.76, 0.70, M.pick,  -0.30, 1.18, 0.48);
+
+  // ── 7. auxBatteryIsolator (Dedicated Auxiliary Battery, Isolator & DC-DC Charger) ──
+  const auxG = mkPart("auxBatteryIsolator", rig);
+  // Mounted in rear cargo bay (visible through +Z cutaway)
+  B(auxG, 0.52, 0.34, 0.40, M.dark,   1.12, 0.68, 0.34); // auxiliary LiFePO4/AGM battery
+  B(auxG, 0.22, 0.16, 0.24, M.steel,  0.72, 0.62, 0.44); // smart battery isolator relay
+  B(auxG, 0.34, 0.18, 0.28, M.navy,   1.12, 0.64, -0.18); // 40A DC-DC charger
+  const auxLed = B(auxG, 0.08, 0.08, 0.06, M.ledG, 1.12, 0.76, 0.55);
+  C(auxG, 0.025, 0.025, 0.56, 8, M.copper, 0.92, 0.76, 0.38, 0, 0, Math.PI / 2);
+  B(auxG, 0.96, 0.58, 0.90, M.pick,   1.02, 0.74, 0.46);
+
+  // ── 8. fullPoliceLightbar (Full Roof Red-Blue LED Police Light Bar) ──
+  const barG = mkPart("fullPoliceLightbar", rig);
+  B(barG, 0.20, 0.12, 0.12, M.dark, -0.58, 1.72,  0.64);
+  B(barG, 0.20, 0.12, 0.12, M.dark, -0.58, 1.72, -0.64);
+  const barRed  = B(barG, 0.28, 0.16, 0.56, M.ledR, -0.58, 1.84, -0.44);
+  const barBlue = B(barG, 0.28, 0.16, 0.56, M.ledB, -0.58, 1.84,  0.44);
+  B(barG, 0.30, 0.17, 0.32, M.alum, -0.58, 1.84,  0);
+  B(barG, 0.56, 0.42, 1.66, M.pick, -0.58, 1.84,  0);
+
+  // ── 9. sirenAmpSpeaker (Siren Amplifier & Front Behind-Grille Speaker) ──
+  const sirG = mkPart("sirenAmpSpeaker", rig);
+  // Front 100W waterproof siren horn behind push bumper/grille
+  C(sirG, 0.14, 0.08, 0.24, 12, M.dark,  -2.28, 0.66, 0.24, 0, 0, Math.PI / 2);
+  // Console siren amplifier unit
+  B(sirG, 0.30, 0.14, 0.28, M.steel, -0.44, 0.74, 0.22);
+  B(sirG, 0.52, 0.40, 0.64, M.pick,  -2.24, 0.66, 0.42);
+  B(sirG, 0.56, 0.38, 0.68, M.pick,  -0.78, 0.92, 0.82);
+
+  // ── 10. rearArrowBoard (Rear Directional Arrow-Board Repeater Bar) ──
+  const arrG = mkPart("rearArrowBoard", rig);
+  // Rear upper window/spoiler amber directional chevron LED bar
+  B(arrG, 0.14, 0.16, 1.38, M.dark, 1.78, 1.56, 0);
+  const arrSegs = [];
+  for (let i = 0; i < 6; i++) {
+    const segM = M.ledA.clone();
+    arrSegs.push(B(arrG, 0.06, 0.10, 0.16, segM, 1.86, 1.56, -0.50 + i * 0.20));
+  }
+  B(arrG, 0.44, 0.42, 1.50, M.pick, 1.82, 1.56, 0.10);
+
+  // ── 11. trunkTrafficCones (Reflective Traffic Cones Stored in Trunk & Deployed on Road) ──
+  const coneG = mkPart("trunkTrafficCones", rig);
+  const coneUnits = [];
+  for (let i = 0; i < 3; i++) {
+    const cg = new THREE.Group();
+    cg.position.set(1.88, 0.56, -0.34 + i * 0.34);
+    coneG.add(cg);
+    B(cg, 0.30, 0.04, 0.30, M.dark,   0, 0.02, 0);
+    C(cg, 0.04, 0.13, 0.46, 12, M.orange, 0, 0.26, 0);
+    C(cg, 0.075, 0.10, 0.11, 12, M.white, 0, 0.30, 0); // reflective collar
+    coneUnits.push(cg);
+  }
+  B(coneG, 0.78, 0.68, 1.15, M.pick, 2.02, 0.76, 0.34);
+
+  // ── 12. patrolSuspensionBrakes (Patrol Coil-Over Suspension & Vented Disc Brakes) ──
+  const susG = mkPart("patrolSuspensionBrakes", rig);
+  for (const [sx, sz] of [[-1.46, 0.72], [-1.46, -0.72], [1.44, 0.72], [1.44, -0.72]]) {
+    C(susG, 0.065, 0.065, 0.44, 10, M.spring, sx, 0.64, sz);
+    C(susG, 0.22, 0.22, 0.05, 16, M.rotor,    sx, 0.40, sz > 0 ? sz + 0.08 : sz - 0.08, Math.PI / 2, 0, 0);
+    B(susG, 0.10, 0.16, 0.10, M.ledR,         sx + 0.14, 0.42, sz > 0 ? sz + 0.09 : sz - 0.09);
+  }
+  B(susG, 0.68, 0.56, 0.62, M.pick, -1.46, 0.54, 0.86);
+  B(susG, 0.68, 0.56, 0.62, M.pick,  1.44, 0.54, 0.86);
+
+  // High-contrast 3D step labels (bright light text on dark charcoal badge)
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · RESPOND TO INCIDENT — LIGHT BAR ON", "#60a5fa", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "2 · PARK UPSTREAM — AUXILIARY BATTERY ON", "#4ade80", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "3 · ELECTRIC ACTUATOR RAISES LED SIGN", "#38bdf8", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "4 · SCROLLING LED 「前方事故 請減速」", "#fde047", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "5 · REAR ARROW CHEVRONS & DEPLOY CONES", "#fb923c", 0.0, 0.66, 0, 0.24),
+    mkLabel40(lbL, "6 · LOWER LED SIGN, STOW & DRIVE OFF", "#a7f3d0", 0.0, 0.66, 0, 0.24),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makeLedSignPoliceCarHud();
+
+  const CAMS = [
+    [[0.02, 0.14, 0], 0.66, [-0.28, 0.26, 1.0]],
+    [[0.02, 0.14, 0], 0.66, [-0.18, 0.24, 1.0]],
+    [[0.04, 0.18, 0], 0.68, [-0.20, 0.28, 1.0]],
+    [[0.06, 0.20, 0], 0.68, [ 0.34, 0.26, 1.0]],
+    [[0.10, 0.18, 0], 0.72, [ 0.42, 0.26, 1.0]],
+    [[0.02, 0.14, 0], 0.66, [-0.26, 0.26, 1.0]],
+  ];
+  const MCAMS = [
+    [[0.02, 0.20, 0], 0.58, [-0.26, 0.28, 1.0]],
+    [[0.02, 0.20, 0], 0.58, [-0.18, 0.26, 1.0]],
+    [[0.04, 0.24, 0], 0.60, [-0.20, 0.30, 1.0]],
+    [[0.06, 0.25, 0], 0.60, [ 0.34, 0.28, 1.0]],
+    [[0.10, 0.24, 0], 0.64, [ 0.42, 0.28, 1.0]],
+    [[0.02, 0.20, 0], 0.58, [-0.26, 0.28, 1.0]],
+  ];
+
+  // Register all meshes under each part for picking, highlighting & screenBounds
+  for (const [pid, rec] of Object.entries(K.parts)) {
+    rec.obj.traverse((o) => { if (o.isMesh) { o.userData.part = pid; rec.meshes.push(o); } });
+  }
+
+  let lastLedKey = "";
+
+  return {
+    K, deskLift: 0.14, deskZoom: 1.58, mobZoom: 1.26,
+    stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.12 : 1.98),
+    closeup: "ledMatrixPanel", closeDir: [0.36, 0.28, 0.94],
+    steps: LEDPOL_STEPS, hud: hud.el,
+    stepCam: (i) => {
+      const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i];
+      return c && { target: c[0], r: c[1], dir: c[2] };
+    },
+    explode: {
+      markedPoliceBody:       [ 0.00,  0.42, -0.45],
+      compactAwdDrivetrain:   [-0.95, -0.32,  0.15],
+      pushBumper:             [-1.35, -0.05,  0.20],
+      roofRackActuator:       [ 0.15,  0.72, -0.25],
+      ledMatrixPanel:         [ 0.45,  1.22,  0.35],
+      cabinSignController:    [-0.25,  0.55,  0.88],
+      auxBatteryIsolator:     [ 0.55,  0.22,  0.92],
+      fullPoliceLightbar:     [-0.55,  1.05,  0.00],
+      sirenAmpSpeaker:        [-1.10, -0.26,  0.65],
+      rearArrowBoard:         [ 1.15,  0.65, -0.20],
+      trunkTrafficCones:      [ 1.30, -0.18,  0.65],
+      patrolSuspensionBrakes: [ 0.00, -0.45,  0.88],
+    },
+    animate(t) {
+      const s = ledpolState(t);
+
+      // Driving wheel rotation & highway dashes
+      if (s.drive > 0.02) {
+        wheels.forEach((w) => { w.rotation.z = t * 5.8 * s.drive; });
+        awdShaft.rotation.x = t * 9.5 * s.drive;
+        stripes.forEach((stMesh, idx) => {
+          stMesh.position.x = (((t * 3.8 * s.drive + idx * 1.25) % 8.75) - 4.375);
+        });
+      }
+
+      // Full roof red-blue LED light bar strobe
+      const flash = Math.floor(t * 10) % 2;
+      barRed.material.emissiveIntensity  = s.lightOn > 0.2 ? (flash ? 3.2 : 0.25) : 0.12;
+      barBlue.material.emissiveIntensity = s.lightOn > 0.2 ? (flash ? 0.25 : 3.2) : 0.12;
+
+      // Auxiliary battery & DC-DC charger status LED
+      auxLed.material.emissiveIntensity = s.auxOn > 0.4 ? 2.4 : 0.2;
+
+      // Electric linear actuator & pivoting LED sign panel (flat = +PI/2, upright = 0)
+      signPiv.rotation.z = (1 - s.lift) * (Math.PI * 0.48);
+      const actAng = s.lift * 0.54;
+      actPivL.rotation.z = actAng;
+      actPivR.rotation.z = actAng;
+      actRodL.position.x = 0.36 + s.lift * 0.32;
+      actRodR.position.x = 0.36 + s.lift * 0.32;
+
+      // Live scrolling LED matrix canvas update (throttled to ~18fps key)
+      const mode = s.msgMode ? "scroll" : (s.arrMode ? "arrow" : "standby");
+      const phQ = Math.floor(t * 18);
+      const key = mode + "_" + phQ;
+      if (key !== lastLedKey) {
+        lastLedKey = key;
+        paintLedMatrix(mode, (t % 6) / 6);
+      }
+      M.ledMat.emissiveIntensity = (s.msgMode || s.arrMode) ? 1.15 : 0.22;
+
+      // Rear directional arrow-board repeater chevrons
+      const wave = Math.floor(t * 8) % 6;
+      arrSegs.forEach((seg, i) => {
+        seg.material.emissiveIntensity = s.arrMode > 0.5 ? ((i === wave || i === (wave + 1) % 6) ? 3.0 : 0.25) : 0.1;
+      });
+
+      // Traffic cones deploy from trunk to upstream highway taper in Step 5
+      coneUnits.forEach((cg, i) => {
+        const tx = 1.88 + s.cones * (0.95 + i * 0.72);
+        const ty = 0.56 - s.cones * 0.55;
+        const tz = (-0.34 + i * 0.34) * (1 - s.cones) + (0.95 - i * 0.35) * s.cones;
+        cg.position.set(tx, ty, tz);
+      });
+
+      fadeLb40(LABELS, s.st);
+      fitLabels40(LABELS, s.st, 32);
       hud.draw(t);
     },
   };

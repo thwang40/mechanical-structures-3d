@@ -7814,6 +7814,7 @@ export const HUD_REGISTRY = {
   towerCrane: makeTowerCraneHud,
   articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud, tankerTruck: makeTankerTruckHud, pumperFireEngine: makePumperFireEngineHud, communityPatrolCar: makeCommunityPatrolCarHud, unmarkedPoliceCar: makeUnmarkedPoliceCarHud,
   mobilePoliceStation: makeMobilePoliceStationHud,
+  ledSignPoliceCar: makeLedSignPoliceCarHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -13339,3 +13340,140 @@ function paintMobilePoliceStation(g, W, H, tc, { C, fit, lg, small, cols, frame 
 }
 paintMobilePoliceStation.cols = [0.36, 0.38, 0.26];
 export const makeMobilePoliceStationHud = () => makeHud("mobilePoliceStation", "mobpol-hud", "🚐", "Hide / show diagram", paintMobilePoliceStation);
+
+// ═══ v114: LED SIGN POLICE CAR (LED標誌警車) — 2D HUD ═══
+export const LEDPOL_T = 36;
+export const LEDPOL_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const LEDPOL_COLS = ["#2563eb", "#16a34a", "#0284c7", "#ca8a04", "#ea580c", "#059669"];
+
+export function ledpolState(t) {
+  const cyc = ((t % LEDPOL_T) + LEDPOL_T) % LEDPOL_T;
+  const st = Math.min(5, Math.floor(cyc / 6));
+  const u = (cyc - st * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+
+  const drive   = st === 0 ? 1 : st === 1 ? (1 - sm(u * 1.9)) : st === 5 ? sm((u - 0.45) * 1.9) : 0;
+  const speed   = st === 0 ? 84 : st === 1 ? Math.round(drive * 52) : st === 5 ? Math.round(drive * 64) : 0;
+  const lightOn = st <= 4 ? 1 : (1 - sm(u * 1.8));
+  const auxOn   = st === 1 ? sm((u - 0.2) * 1.7) : (st >= 2 && st <= 4) ? 1 : st === 5 ? (1 - sm(u * 1.8)) : 0;
+  const lift    = st === 2 ? sm(u * 1.35) : (st === 3 || st === 4) ? 1 : st === 5 ? (1 - sm(u * 1.6)) : 0;
+  const msgMode = st === 3 ? 1 : 0;
+  const arrMode = st === 4 ? 1 : 0;
+  const cones   = st === 4 ? sm(u * 1.5) : st === 5 ? (1 - sm(u * 2.1)) : 0;
+  return { st, u, drive, speed, lightOn, auxOn, lift, msgMode, arrMode, cones };
+}
+
+function paintLedSignPoliceCar(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const s = ledpolState(tc);
+  const accent = LEDPOL_COLS[s.st];
+  const fs = small ? 9.5 : 10.5, fs2 = small ? 8.2 : 9.2;
+  const T = {
+    en: { h: ["Roof Sign & Lift Angle", "Sign, Power & Cones", "Active Stage"],
+      lbl: ["Lightbar", "Aux Batt", "Actuator", "LED Text", "Chevrons"],
+      st: ["RESPONDING", "AUX POWER", "SIGN LIFT", "LED SCROLL", "ARROW+CONES", "STOW & GO"] },
+    "zh-TW": { h: ["車頂標誌板舉升圖", "標誌、供電與交通錐", "目前步驟"],
+      lbl: ["警示燈排", "輔助電池", "電動推桿", "跑馬字幕", "方向箭頭"],
+      st: ["趕赴現場", "切輔助電", "舉升標誌", "跑馬警示", "箭頭擺錐", "收折駛離"] },
+    id: { h: ["Sudut Papan LED Atap", "Papan, Daya & Kerucut", "Tahap Aktif"],
+      lbl: ["Rotator", "Aki Aux", "Aktuator", "Teks LED", "Panah"],
+      st: ["MENUJU TKP", "AKI AUX ON", "ANGKAT LED", "TEKS JALAN", "PANAH+CONE", "LIPAT PERGI"] },
+    ja: { h: ["屋根LED表示板昇降図", "表示板・電源・コーン", "作動段階"],
+      lbl: ["警光灯", "補助電池", "昇降装置", "電光文字", "矢印誘導"],
+      st: ["現場急行", "補助電源", "表示板起立", "文字スクロール", "矢印・コーン", "格納出発"] },
+    fr: { h: ["Panneau LED & Vérin", "Panneau, Énergie & Cônes", "Étape active"],
+      lbl: ["Rampe", "Batt. Aux", "Vérin", "Texte LED", "Chevrons"],
+      st: ["INTERVENT.", "BATT. AUX", "LEVÉE LED", "TEXTE LED", "FLÈCHE+CÔNE", "REPLIAGE"] },
+  }[lg] || {
+    h: ["Roof Sign & Lift Angle", "Sign, Power & Cones", "Active Stage"],
+    lbl: ["Lightbar", "Aux Batt", "Actuator", "LED Text", "Chevrons"],
+    st: ["RESPONDING", "AUX POWER", "SIGN LIFT", "LED SCROLL", "ARROW+CONES", "STOW & GO"]
+  };
+
+  g.save();
+  g.textBaseline = "alphabetic";
+  frame(0, s.st >= 1, T.h[0], fs);
+  frame(1, s.st >= 1, T.h[1], fs);
+  frame(2, false, T.h[2], fs);
+
+  // Col 0: Side-profile marked police car + pivoting roof LED sign board
+  {
+    const [a, b] = cols[0], sx = a + 8, sw = b - a - 16, gy = H - 18;
+    fit(s.speed > 0 ? s.speed + " km/h" : "UPSTREAM PARK", sx, small ? 28 : 31, sw * 0.56, fs2, true, "left", "#0284c7");
+    fit("TILT " + Math.round(s.lift * 90) + "°", sx + sw, small ? 28 : 31, sw * 0.42, fs2, true, "right", s.lift > 0.1 ? "#ca8a04" : C.mute);
+
+    g.strokeStyle = "rgba(100,116,139,0.32)"; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(sx, gy); g.lineTo(sx + sw, gy); g.stroke();
+
+    const cx = sx + sw * 0.16, cw = sw * 0.60, ch = small ? 20 : 24, cy = gy - ch - 6;
+    // Marked blue-white patrol body
+    g.fillStyle = "#f8fafc"; g.strokeStyle = "#1e3a8a"; g.lineWidth = 1.2;
+    g.fillRect(cx, cy + 7, cw, ch - 7); g.strokeRect(cx, cy + 7, cw, ch - 7);
+    g.fillRect(cx + cw * 0.22, cy, cw * 0.54, 10); g.strokeRect(cx + cw * 0.22, cy, cw * 0.54, 10);
+    g.fillStyle = "#1d4ed8"; g.fillRect(cx, cy + ch - 7, cw, 6);
+    // Push bumper
+    g.fillStyle = "#1e293b"; g.fillRect(cx - 4, cy + 10, 4, ch - 11);
+    // Light bar
+    g.fillStyle = s.lightOn > 0.2 ? ((Math.floor(tc * 10) % 2) ? "#ef4444" : "#2563eb") : "#94a3b8";
+    g.fillRect(cx + cw * 0.28, cy - 4, cw * 0.18, 4);
+    // Pivoting LED sign panel on rear roof rack
+    const px = cx + cw * 0.68, py = cy - 2;
+    const ang = -s.lift * (Math.PI * 0.48);
+    g.save();
+    g.translate(px, py);
+    g.rotate(ang);
+    g.fillStyle = s.msgMode ? "#facc15" : (s.arrMode ? "#fb923c" : "#334155");
+    g.fillRect(-20, -4, 22, 5);
+    g.restore();
+    // Wheels
+    g.fillStyle = "#0f172a";
+    g.beginPath(); g.arc(cx + cw * 0.20, gy - 4, 4.6, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(cx + cw * 0.78, gy - 4, 4.6, 0, Math.PI * 2); g.fill();
+    // Deployed traffic cones behind car
+    if (s.cones > 0.1) {
+      g.fillStyle = "#f97316";
+      for (let i = 0; i < 3; i++) {
+        const kx = cx + cw + 5 + i * 7 * s.cones;
+        g.beginPath(); g.moveTo(kx, gy); g.lineTo(kx + 2.5, gy - 7); g.lineTo(kx + 5, gy); g.closePath(); g.fill();
+      }
+    }
+    fit(s.msgMode ? "前方事故 請減速" : (s.arrMode ? "<<< CHEVRONS <<<" : "MARKED AWD PATROL"), sx + sw * 0.5, H - 7, sw, fs2 - 0.5, true, "center", s.msgMode ? "#ca8a04" : (s.arrMode ? "#ea580c" : C.mute));
+  }
+
+  // Col 1: Sign, Power & Cones bars
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16, yStart = small ? 26 : 30, rowH = small ? 13.5 : 15;
+    const rows = [
+      [T.lbl[0], s.lightOn, s.lightOn > 0.4 ? "CODE 3" : "OFF",                     "#dc2626"],
+      [T.lbl[1], s.auxOn,   s.auxOn > 0.5 ? "13.8V" : "STBY",                        "#16a34a"],
+      [T.lbl[2], s.lift,    s.lift > 0.85 ? "90° UP" : (s.lift > 0.05 ? "LIFT" : "FLAT"), "#0284c7"],
+      [T.lbl[3], s.msgMode, s.msgMode ? "SCROLL" : "OFF",                            "#ca8a04"],
+      [T.lbl[4], s.arrMode, s.arrMode ? "<<< ON" : "OFF",                            "#ea580c"],
+    ];
+    rows.forEach(([lbl, frac, val, col], i) => {
+      const ry = yStart + i * rowH;
+      fit(lbl, x0, ry + 5, w * 0.34, fs2 - 0.4, false, "left", C.mute);
+      const bx = x0 + w * 0.35, bw = w * 0.38;
+      g.fillStyle = "rgba(100,116,139,0.20)"; g.fillRect(bx, ry, bw, 5);
+      g.fillStyle = col; g.fillRect(bx, ry, bw * Math.max(0, Math.min(1, frac)), 5);
+      fit(val, x0 + w, ry + 5, 44, fs2 - 0.5, true, "right", frac > 0.1 ? col : C.mute);
+    });
+    fit(s.cones > 0.4 ? "CONES OUT" : "CONES TRUNK", x0, H - 7, w * 0.50, fs2 - 0.5, true, "left", s.cones > 0.4 ? "#ea580c" : C.mute);
+    fit(s.auxOn > 0.5 ? "ISO + DC-DC" : "ALT CHARGE", x0 + w, H - 7, w * 0.48, fs2 - 0.5, true, "right", s.auxOn > 0.5 ? "#059669" : C.mute);
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(T.st[s.st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === s.st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintLedSignPoliceCar.cols = [0.36, 0.38, 0.26];
+export const makeLedSignPoliceCarHud = () => makeHud("ledSignPoliceCar", "ledpol-hud", "🚨", "Hide / show diagram", paintLedSignPoliceCar);

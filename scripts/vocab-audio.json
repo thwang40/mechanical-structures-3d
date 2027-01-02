@@ -15208,5 +15208,80 @@
   "file": "surveillance-ex2.mp3",
   "text": "Live surveillance video streams straight to the officer's monitor inside the mobile station.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "chevron-word.mp3",
+  "text": "chevron",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chevron-ex1.mp3",
+  "text": "Flashing amber chevrons on the raised police board guided highway motorists smoothly into the left lane.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "chevron-ex2.mp3",
+  "text": "Synchronized chevrons on the roof sign and rear window remain visible even to tall truck drivers.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "grommet-word.mp3",
+  "text": "grommet",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grommet-ex1.mp3",
+  "text": "The LED sign wiring harness passes through a watertight rubber grommet in the patrol car roof.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "grommet-ex2.mp3",
+  "text": "Without a proper grommet, vibration against the sheet-metal edge would quickly wear through cable insulation.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "upstream-word.mp3",
+  "text": "upstream",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "upstream-ex1.mp3",
+  "text": "Officers parked the LED sign car fifty meters upstream of the crash to shield the rescue crew.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "upstream-ex2.mp3",
+  "text": "Setting traffic cones upstream gives fast-moving drivers extra seconds to slow down safely.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "livery-word.mp3",
+  "text": "livery",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "livery-ex1.mp3",
+  "text": "Taiwanese patrol cars wear a high-contrast blue-and-white livery with bold 「警察」 markings.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "livery-ex2.mp3",
+  "text": "Reflective stripes built into the police livery glow brightly in oncoming headlights during night stops.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "signage-word.mp3",
+  "text": "signage",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "signage-ex1.mp3",
+  "text": "Clear rooftop LED signage warns approaching drivers of a lane closure long before they see brake lights.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "signage-ex2.mp3",
+  "text": "Mobile electronic signage lets police adapt messages instantly between accident warnings and sobriety checkpoints.",
+  "voice": "en-US-GuyNeural"
  }
 ]
