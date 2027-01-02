@@ -1,7 +1,7 @@
 // v82: Transportation — rear-loader refuse compactor truck (垃圾車)
 import * as THREE from "three";
 import { Kit, cyl, box, extrude, TAU } from "./mechanisms.js";
-import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud } from "./medviz.js";
+import { ROLLER_T, ROLLER_STEPS, rollerState, makeRoadRollerHud, TRUCK_T, TRUCK_STEPS, truckState, makeTruckHud, SKID_T, SKID_STEPS, skidState, makeSkidHud, MCRANE_T, MCRANE_STEPS, mcraneState, makeMCraneHud, MIXER_T, MIXER_STEPS, mixerState, makeMixerHud, EXC_T, EXC_STEPS, excState, makeExcavatorHud, DOZER_T, DOZER_STEPS, dozerState, makeDozerHud, FORK_T, FORK_STEPS, forkState, makeForkliftHud, DUMP_T, DUMP_STEPS, dumpState, makeDumpHud, LADDER_T, LADDER_STEPS, ladderState, makeLadderHud, BOOM_T, BOOM_STEPS, boomState, makeBoomPumpHud, TOWER_T, TOWER_STEPS, towerState, makeTowerCraneHud, ARTIC_T, ARTIC_STEPS, articState, makeArticLadderHud, GRADER_T, GRADER_STEPS, graderState, makeMotorGraderHud, TOW_T, TOW_STEPS, towState, makeTowTruckHud, CARRIER_T, CARRIER_STEPS, carrierState, makeCarCarrierHud, RESCUE_T, RESCUE_STEPS, rescueState, makeRescueTruckHud, ARFF_T, ARFF_STEPS, arffState, makeAirportFireTruckHud, SMOKE_T, SMOKE_STEPS, smokeState, makeSmokeExhaustTruckHud, AMPH_T, AMPH_STEPS, amphState, makeAmphibiousVehicleHud, ABUS_T, ABUS_STEPS, abusState, makeAmphibiousBusHud, ATUG_T, ATUG_STEPS, atugState, makeAircraftTugHud, FTRAC_T, FTRAC_STEPS, ftracState, makeFarmTractorHud, REEFER_T, REEFER_STEPS, reeferState, makeReeferTruckHud, WING_T, WING_STEPS, wingState, makeWingBodyTruckHud, CONT_T, CONT_STEPS, contState, makeContainerTruckHud, EXT_T, EXT_STEPS, extState, makeExtendableTrailerHud, TANK_T, TANK_STEPS, tankState, makeTankerTruckHud, PUMP_T, PUMP_STEPS, pumpState, makePumperFireEngineHud } from "./medviz.js";
 
 // ── v82: auto-sized, non-clipping 3D step labels ──
 const LABEL_CAM = { cam: null };
@@ -12199,5 +12199,379 @@ export function buildTankerTruck() {
       }
       hud.draw(p);
     },
+  };
+}
+
+
+// ═══ v110: WATER TANK FIRE ENGINE — MUNICIPAL TYPE-1 PUMPER (水箱消防車) ═══
+export function buildPumperFireEngine() {
+  const K = new Kit();
+  const root = K.root;
+
+  const SC = 0.098;
+  const rig = new THREE.Group();
+  rig.scale.setScalar(SC);
+  rig.position.set(0.02, -0.02, 0);
+  root.add(rig);
+
+  const M = {
+    red:     new THREE.MeshStandardMaterial({ color: 0xc81e1e, roughness: 0.30, metalness: 0.24 }),
+    redDk:   new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.36, metalness: 0.26 }),
+    white:   new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.14 }),
+    chrome:  new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.90 }),
+    alu:     new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.24, metalness: 0.78 }),
+    steel:   new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.68 }),
+    dark:    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.50, metalness: 0.60 }),
+    tire:    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.86, metalness: 0.08 }),
+    brass:   new THREE.MeshStandardMaterial({ color: 0xd49b2a, roughness: 0.26, metalness: 0.82 }),
+    yellow:  new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.32, metalness: 0.22 }),
+    orange:  new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.32, metalness: 0.25 }),
+    blue:    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.28, metalness: 0.24 }),
+    green:   new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.30, metalness: 0.24 }),
+    glass:   new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.12, metalness: 0.20, transparent: true, opacity: 0.72 }),
+    water:   new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.10, transparent: true, opacity: 0.82 }),
+    polyCut: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.24, metalness: 0.30, transparent: true, opacity: 0.30, side: THREE.DoubleSide }),
+    volCut:  new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.18, metalness: 0.55, transparent: true, opacity: 0.34, side: THREE.DoubleSide }),
+    road:    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.92, metalness: 0.04 }),
+    emRed:   new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.2, metalness: 0.2, emissive: 0xdc2626, emissiveIntensity: 0.8 }),
+    emBlu:   new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.2, metalness: 0.2, emissive: 0x2563eb, emissiveIntensity: 0.8 }),
+    pick:    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  };
+
+  const B = (p, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
+  const C = (p, rt, rb, h, m, x, y, z, seg = 16) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.position.set(x, y, z); p.add(o); return o; };
+  const CZ = (p, rt, rb, h, m, x, y, z, seg = 18) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.x = Math.PI / 2; return o; };
+  const CX = (p, rt, rb, h, m, x, y, z, seg = 18) => { const o = C(p, rt, rb, h, m, x, y, z, seg); o.rotation.z = Math.PI / 2; return o; };
+
+  const mkPart = (id, parent = rig) => {
+    const g = new THREE.Group();
+    parent.add(g);
+    K.parts[id] = { obj: g, meshes: [] };
+    return g;
+  };
+
+  // Road apron with scrolling yellow stripes
+  const roadG = new THREE.Group(); rig.add(roadG);
+  B(roadG, 9.6, 0.08, 3.80, M.road, 0.10, -0.04, 0);
+  const stripes = [];
+  for (let i = -4; i <= 4; i++) {
+    stripes.push(B(roadG, 0.56, 0.015, 0.07, M.yellow, 0.10 + i * 1.10, 0.01, 1.56));
+    stripes.push(B(roadG, 0.56, 0.015, 0.07, M.yellow, 0.10 + i * 1.10, 0.01, -1.56));
+  }
+
+  // ── 1. CREW CAB & ROOF LIGHT BAR (pumperCab) ──
+  const cabG = mkPart("pumperCab");
+  B(cabG, 2.02, 1.48, 1.72, M.red, -2.55, 1.24, 0);
+  B(cabG, 2.05, 0.18, 1.74, M.white, -2.55, 1.02, 0); // reflective stripe
+  B(cabG, 0.08, 0.62, 1.54, M.glass, -3.57, 1.55, 0); // panoramic windshield
+  B(cabG, 0.54, 0.46, 1.74, M.glass, -3.12, 1.56, 0); // front doors glass
+  B(cabG, 0.52, 0.46, 1.74, M.glass, -2.10, 1.56, 0); // crew doors glass
+  B(cabG, 0.28, 0.26, 1.84, M.chrome, -3.66, 0.58, 0); // chrome front bumper
+  B(cabG, 0.08, 0.36, 1.02, M.chrome, -3.58, 0.96, 0); // grille
+  CX(cabG, 0.10, 0.10, 0.14, M.chrome, -3.60, 0.76, 0.58, 12); // siren bell
+  B(cabG, 0.28, 0.14, 1.44, M.chrome, -3.14, 2.04, 0); // light bar base
+  const lbR = B(cabG, 0.26, 0.14, 0.52, M.emRed, -3.14, 2.05, 0.38);
+  const lbB = B(cabG, 0.26, 0.14, 0.52, M.emBlu, -3.14, 2.05, -0.38);
+  for (const s of [-1, 1]) {
+    B(cabG, 0.14, 0.34, 0.08, M.chrome, -3.50, 1.52, s * 0.96);
+    B(cabG, 0.72, 0.08, 0.16, M.alu, -2.55, 0.42, s * 0.92);
+  }
+  B(cabG, 2.24, 1.66, 1.92, M.pick, -2.55, 1.32, 0);
+
+  // ── 2. LADDER FRAME CHASSIS & SPLIT-SHAFT PTO (pumperChassis) ──
+  const chG = mkPart("pumperChassis");
+  for (const s of [-1, 1]) B(chG, 6.72, 0.20, 0.14, M.steel, -0.15, 0.58, s * 0.52);
+  for (let x = -3.1; x <= 2.9; x += 1.0) B(chG, 0.12, 0.16, 1.04, M.steel, x, 0.58, 0);
+  CX(chG, 0.07, 0.07, 1.15, M.alu, -1.88, 0.56, 0, 12);
+  const ptoBox = B(chG, 0.56, 0.44, 0.54, M.brass, -1.05, 0.58, 0); // split-shaft PTO gearbox
+  CX(chG, 0.07, 0.07, 2.10, M.alu, 0.35, 0.56, 0, 12);
+  const wheels = [];
+  const mkWheel = (wx, wz, dual) => {
+    const wg = new THREE.Group(); wg.position.set(wx, 0.44, wz); chG.add(wg);
+    for (const o of (dual ? [-0.14, 0.14] : [0])) {
+      CZ(wg, 0.44, 0.44, 0.24, M.tire, 0, 0, o, 20);
+      CZ(wg, 0.24, 0.24, 0.26, M.chrome, 0, 0, o, 14);
+      B(wg, 0.34, 0.06, 0.28, M.steel, 0, 0, o);
+    }
+    wheels.push(wg);
+  };
+  for (const s of [-1, 1]) {
+    mkWheel(-2.75, s * 0.86, false);
+    mkWheel(1.55, s * 0.82, true);
+  }
+  CZ(chG, 0.09, 0.09, 1.66, M.dark, -2.75, 0.44, 0, 12);
+  CZ(chG, 0.11, 0.11, 1.64, M.dark, 1.55, 0.44, 0, 12);
+  CX(chG, 0.22, 0.22, 0.38, M.steel, 1.55, 0.44, 0, 14);
+  B(chG, 0.28, 0.22, 1.88, M.chrome, 3.24, 0.54, 0); // rear step bumper
+  B(chG, 1.10, 0.88, 1.98, M.pick, 1.55, 0.48, 0);
+
+  // ── 3. POLYPROPYLENE WATER TANK & INTERNAL BAFFLES (waterTank) ──
+  const tankG = mkPart("waterTank");
+  B(tankG, 2.74, 0.08, 1.06, M.dark, 1.05, 1.96, 0); // top
+  B(tankG, 2.74, 0.08, 1.06, M.dark, 1.05, 0.86, 0); // bottom
+  B(tankG, 2.74, 1.10, 0.06, M.dark, 1.05, 1.41, -0.50); // back wall
+  B(tankG, 0.06, 1.10, 1.06, M.dark, -0.30, 1.41, 0); // front wall
+  B(tankG, 0.06, 1.10, 1.06, M.dark, 2.40, 1.41, 0); // rear wall
+  B(tankG, 2.66, 1.04, 0.04, M.polyCut, 1.05, 1.41, 0.52); // cutaway front window
+  for (const bx of [0.58, 1.52]) {
+    B(tankG, 0.06, 1.02, 0.96, M.alu, bx, 1.41, 0);
+    for (const hy of [1.16, 1.66]) {
+      CX(tankG, 0.13, 0.13, 0.09, M.dark, bx, hy, 0.18, 12);
+      CX(tankG, 0.13, 0.13, 0.09, M.dark, bx, hy, -0.18, 12);
+    }
+  }
+  const waterMesh = B(tankG, 2.60, 0.94, 0.90, M.water, 1.05, 1.37, 0);
+  B(tankG, 2.76, 1.12, 1.10, M.pick, 1.05, 1.41, 0.04);
+
+  // ── 4. MIDSHIP TWO-STAGE CENTRIFUGAL FIRE PUMP (midshipPump) ──
+  const pumpG = mkPart("midshipPump");
+  CZ(pumpG, 0.42, 0.42, 0.46, M.volCut, -0.58, 1.16, 0.72, 22);
+  CZ(pumpG, 0.46, 0.46, 0.08, M.steel, -0.58, 1.16, 0.46, 20);
+  B(pumpG, 0.24, 0.34, 0.36, M.steel, -0.58, 0.84, 0.62);
+  const impellerGrp = new THREE.Group(); impellerGrp.position.set(-0.58, 1.16, 0.74); pumpG.add(impellerGrp);
+  CZ(impellerGrp, 0.10, 0.10, 0.42, M.chrome, 0, 0, 0, 14);
+  for (const dz of [-0.10, 0.12]) {
+    CZ(impellerGrp, 0.32, 0.32, 0.06, M.brass, 0, 0, dz, 18);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      const v = B(impellerGrp, 0.28, 0.05, 0.08, M.yellow, Math.cos(a) * 0.16, Math.sin(a) * 0.16, dz);
+      v.rotation.z = a + 0.35;
+    }
+  }
+  const voluteWater = CZ(pumpG, 0.36, 0.36, 0.32, M.water, -0.58, 1.16, 0.72, 20);
+  const drainPuff = C(pumpG, 0.03, 0.12, 0.54, M.water, -0.58, 0.32, 0.78, 12);
+  B(pumpG, 0.88, 0.92, 0.56, M.pick, -0.58, 1.16, 0.78);
+
+  // ── 5. SIDE PUMP OPERATOR PANEL & PRESSURE GOVERNOR (pumpPanel) ──
+  const panG = mkPart("pumpPanel");
+  B(panG, 0.62, 1.18, 0.12, M.alu, -1.24, 1.34, 0.88);
+  B(panG, 0.56, 0.34, 0.06, M.dark, -1.24, 1.68, 0.94);
+  CZ(panG, 0.085, 0.085, 0.05, M.white, -1.42, 1.68, 0.98, 14); // intake compound gauge
+  CZ(panG, 0.085, 0.085, 0.05, M.white, -1.24, 1.68, 0.98, 14); // discharge master gauge
+  const govLED = B(panG, 0.16, 0.14, 0.05, M.blue, -1.04, 1.68, 0.98); // electronic governor
+  const leverCols = [M.red, M.yellow, M.orange, M.blue];
+  const levers = [];
+  for (let i = 0; i < 4; i++) {
+    const lv = new THREE.Group(); lv.position.set(-1.44 + i * 0.14, 1.32, 0.95); panG.add(lv);
+    CZ(lv, 0.02, 0.02, 0.16, M.chrome, 0, 0, 0.06, 8);
+    B(lv, 0.08, 0.04, 0.04, leverCols[i], 0, 0, 0.14);
+    levers.push(lv);
+  }
+  B(panG, 0.66, 0.14, 0.26, M.alu, -1.24, 0.72, 0.96); // pump-house running board
+  B(panG, 0.68, 1.24, 0.36, M.pick, -1.24, 1.34, 0.98);
+
+  // ── 6. HARD SUCTION INTAKE & HYDRANT SUPPLY HOSE (suctionHydrant) ──
+  const suctG = mkPart("suctionHydrant");
+  CZ(suctG, 0.15, 0.15, 0.28, M.chrome, -1.05, 1.00, 1.02, 16);
+  CZ(suctG, 0.18, 0.18, 0.06, M.brass, -1.05, 1.00, 1.15, 16);
+  // Stowed rigid hard-suction sleeve on -Z side rack
+  CX(suctG, 0.10, 0.10, 2.50, M.dark, 0.95, 1.72, -0.96, 14);
+  CX(suctG, 0.12, 0.12, 0.12, M.brass, -0.30, 1.72, -0.96, 14);
+  CX(suctG, 0.12, 0.12, 0.12, M.brass, 2.20, 1.72, -0.96, 14);
+  // Curbside fire hydrant + animated yellow LDH supply hose
+  C(suctG, 0.14, 0.16, 0.74, M.red, -1.05, 0.37, 1.98, 14);
+  C(suctG, 0.18, 0.14, 0.14, M.yellow, -1.05, 0.78, 1.98, 14);
+  CZ(suctG, 0.09, 0.09, 0.18, M.brass, -1.05, 0.56, 1.84, 12);
+  const hydrantHose = CZ(suctG, 0.08, 0.08, 0.90, M.yellow, -1.05, 0.76, 1.48, 12);
+  hydrantHose.rotation.x = Math.PI / 2 - 0.36;
+  B(suctG, 0.56, 0.96, 1.24, M.pick, -1.05, 0.66, 1.56);
+
+  // ── 7. TANK-TO-PUMP & TANK-FILL LINES (tankPiping) ──
+  const pipeG = mkPart("tankPiping");
+  CX(pipeG, 0.10, 0.10, 0.95, M.blue, -0.45, 0.98, 0.56, 14); // visible lower TTP line
+  const ttpValve = B(pipeG, 0.24, 0.26, 0.26, M.brass, -0.45, 0.98, 0.56);
+  C(pipeG, 0.065, 0.065, 0.88, M.chrome, -0.58, 1.56, 0.56, 12); // vertical tank-fill riser
+  CX(pipeG, 0.065, 0.065, 0.66, M.chrome, -0.26, 1.98, 0.56, 12);
+  const fillPulse = CX(pipeG, 0.08, 0.08, 0.50, M.water, -0.26, 1.98, 0.56, 12);
+  B(pipeG, 0.78, 1.22, 0.42, M.pick, -0.42, 1.48, 0.62);
+
+  // ── 8. ROTARY-VANE PRIMING PUMP (primingPump) ──
+  const priG = mkPart("primingPump");
+  CX(priG, 0.15, 0.15, 0.30, M.orange, -1.52, 1.04, 0.88, 16);
+  CX(priG, 0.11, 0.11, 0.22, M.dark, -1.72, 1.04, 0.88, 14); // electric primer motor
+  CZ(priG, 0.04, 0.04, 0.42, M.brass, -1.42, 1.10, 0.66, 10); // vacuum line to volute
+  const primeVent = C(priG, 0.035, 0.035, 0.36, M.chrome, -1.52, 0.78, 0.88, 10);
+  B(priG, 0.62, 0.58, 0.52, M.pick, -1.58, 1.02, 0.90);
+
+  // ── 9. REAR HOSE BED & SUPPLY HOSE LOAD (hoseBed) ──
+  const bedG = mkPart("hoseBed");
+  B(bedG, 2.74, 0.08, 1.56, M.alu, 1.22, 2.04, 0);
+  for (const s of [-1, 1]) B(bedG, 2.74, 0.32, 0.08, M.red, 1.22, 2.22, s * 0.76);
+  B(bedG, 2.64, 0.28, 0.05, M.alu, 1.22, 2.20, 0);
+  for (let i = 0; i < 4; i++) {
+    B(bedG, 2.48, 0.09, 0.56, i % 2 === 0 ? M.yellow : M.orange, 1.20, 2.12 + i * 0.07, 0.38);
+    B(bedG, 2.48, 0.09, 0.56, i % 2 === 0 ? M.redDk : M.white, 1.20, 2.12 + i * 0.07, -0.38);
+  }
+  B(bedG, 2.82, 0.46, 1.66, M.pick, 1.22, 2.24, 0);
+
+  // ── 10. CROSSLAY PRECONNECT HOSES & ATTACK NOZZLE (crosslayNozzle) ──
+  const crG = mkPart("crosslayNozzle");
+  B(crG, 0.68, 0.28, 1.66, M.alu, -1.05, 1.98, 0);
+  B(crG, 0.26, 0.20, 1.58, M.red, -1.20, 2.04, 0);
+  B(crG, 0.26, 0.20, 1.58, M.orange, -0.90, 2.04, 0);
+  const crossGrp = new THREE.Group(); crossGrp.position.set(-0.92, 1.92, 0.82); crG.add(crossGrp);
+  const crossHose = C(crossGrp, 0.045, 0.045, 1.05, M.red, 0, -0.44, 0.30, 10);
+  crossHose.rotation.x = 0.58;
+  const crossNoz = CZ(crossGrp, 0.05, 0.07, 0.28, M.brass, 0, -0.90, 0.68, 12);
+  crossNoz.rotation.x = Math.PI / 2 - 0.18;
+  const crossJet = CZ(crossGrp, 0.03, 0.11, 1.38, M.water, 0, -0.80, 1.48, 12);
+  crossJet.rotation.x = Math.PI / 2 - 0.14;
+  B(crG, 0.78, 0.42, 1.76, M.pick, -1.05, 2.04, 0);
+
+  // ── 11. ROLL-UP COMPARTMENT DOORS & GROUND LADDER (compartmentDoors) ──
+  const cmpG = mkPart("compartmentDoors");
+  for (const s of [-1, 1]) {
+    B(cmpG, 3.12, 0.24, 0.14, M.red, 1.32, 0.74, s * 0.84);
+    B(cmpG, 0.56, 1.18, 0.14, M.red, 2.75, 1.42, s * 0.84);
+  }
+  const mkDoor = (dx, dz, dw, dh) => {
+    B(cmpG, dw, dh, 0.08, M.alu, dx, 1.38, dz);
+    for (let y = 0.94; y <= 1.80; y += 0.15) B(cmpG, dw - 0.04, 0.025, 0.10, M.steel, dx, y, dz);
+    B(cmpG, dw * 0.5, 0.04, 0.12, M.dark, dx, 0.92, dz);
+  };
+  mkDoor(0.45, -0.86, 0.92, 1.06);
+  mkDoor(1.55, -0.86, 0.92, 0.72);
+  mkDoor(2.58, -0.86, 0.68, 1.06);
+  mkDoor(2.58, 0.86, 0.68, 1.06);
+  // 2-section extension ground ladder on -Z side rack
+  B(cmpG, 3.06, 0.06, 0.06, M.chrome, 1.05, 1.92, -0.98);
+  B(cmpG, 3.06, 0.06, 0.06, M.chrome, 1.05, 1.56, -0.98);
+  for (let lx = -0.35; lx <= 2.45; lx += 0.35) C(cmpG, 0.02, 0.02, 0.36, M.chrome, lx, 1.74, -0.98, 8);
+  B(cmpG, 0.88, 1.28, 0.36, M.pick, 2.58, 1.38, 0.90);
+
+  // ── 12. ROOF DECK GUN / MASTER STREAM MONITOR (deckGun) ──
+  const dkG = mkPart("deckGun");
+  C(dkG, 0.09, 0.11, 0.48, M.red, -0.48, 2.26, 0, 14);
+  C(dkG, 0.15, 0.15, 0.06, M.chrome, -0.48, 2.04, 0, 14);
+  const deckTurret = new THREE.Group(); deckTurret.position.set(-0.48, 2.52, 0); dkG.add(deckTurret);
+  C(deckTurret, 0.11, 0.11, 0.18, M.brass, 0, 0, 0, 14);
+  const deckBarrel = new THREE.Group(); deckBarrel.position.set(0, 0.12, 0); deckTurret.add(deckBarrel);
+  const db1 = CX(deckBarrel, 0.08, 0.10, 0.66, M.red, 0.24, 0.08, 0, 14); db1.rotation.z = -Math.PI / 2 + 0.32;
+  const db2 = CX(deckBarrel, 0.075, 0.095, 0.24, M.brass, 0.62, 0.20, 0, 14); db2.rotation.z = -Math.PI / 2 + 0.32;
+  CZ(deckBarrel, 0.12, 0.12, 0.04, M.yellow, 0.18, 0.06, 0.14, 14);
+  const deckJet = CX(deckBarrel, 0.055, 0.18, 2.20, M.water, 1.76, 0.56, 0, 14); deckJet.rotation.z = -Math.PI / 2 + 0.30;
+  B(dkG, 0.92, 0.88, 0.56, M.pick, -0.26, 2.48, 0);
+
+  // Register meshes for picking
+  for (const [id, entry] of Object.entries(K.parts)) {
+    entry.obj.traverse((o) => {
+      if (o.isMesh) { o.userData.part = id; o.userData.partId = id; entry.meshes.push(o); }
+    });
+  }
+
+  // Non-clipping 3D step labels
+  const lbL = new THREE.Group(); root.add(lbL);
+  const LABELS = [
+    mkLabel40(lbL, "1 · ARRIVE & ENGAGE SPLIT-SHAFT PTO", "#dc2626", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "2 · TANK-TO-PUMP & PRIME VOLUTE", "#0284c7", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "3 · DEPLOY CROSSLAY ATTACK LINE", "#ea580c", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "4 · HYDRANT SUPPLY & TANK REFILL", "#059669", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "5 · DECK GUN MASTER STREAM", "#7c3aed", 0.0, 0.68, 0, 0.24),
+    mkLabel40(lbL, "6 · SHUT DOWN, DRAIN & REPACK", "#475569", 0.0, 0.68, 0, 0.24),
+  ];
+  LABELS.forEach((l) => { l.userData.base = l.position.clone(); });
+
+  const hud = makePumperFireEngineHud();
+
+  const CAMS = [
+    [[0.02, 0.13, 0], 0.66, [-0.28, 0.28, 1.0]],
+    [[0.00, 0.13, 0], 0.64, [-0.14, 0.26, 1.0]],
+    [[0.02, 0.13, 0], 0.66, [0.16, 0.26, 1.0]],
+    [[0.02, 0.13, 0], 0.66, [0.10, 0.28, 1.0]],
+    [[0.06, 0.15, 0], 0.68, [0.32, 0.30, 1.0]],
+    [[0.04, 0.13, 0], 0.66, [0.24, 0.28, 1.0]],
+  ];
+  const MCAMS = [
+    [[0.02, 0.20, 0], 0.56, [-0.26, 0.30, 1.0]],
+    [[0.00, 0.20, 0], 0.54, [-0.14, 0.28, 1.0]],
+    [[0.02, 0.21, 0], 0.56, [0.16, 0.28, 1.0]],
+    [[0.02, 0.21, 0], 0.56, [0.10, 0.30, 1.0]],
+    [[0.06, 0.22, 0], 0.58, [0.30, 0.32, 1.0]],
+    [[0.04, 0.20, 0], 0.56, [0.22, 0.30, 1.0]],
+  ];
+
+  return {
+    K, deskLift: 0.14, deskZoom: 1.56, mobZoom: 1.24, stepBox: (typeof window !== "undefined" && window.innerWidth <= 860 ? 1.10 : 1.96),
+    closeup: "midshipPump", closeDir: [0.18, 0.26, 0.96], steps: PUMP_STEPS, hud: hud.el,
+    stepCam: (i) => { const c = (typeof window !== "undefined" && window.innerWidth <= 860 ? MCAMS : CAMS)[i]; return c && { target: c[0], r: c[1], dir: c[2] }; },
+    explode: {
+      pumperCab:        [-1.20, 0.18, 0],
+      pumperChassis:    [0, -0.34, 0],
+      waterTank:        [0.15, 0.36, -0.35],
+      midshipPump:      [-0.35, -0.10, 0.72],
+      pumpPanel:        [-0.45, 0.12, 1.12],
+      suctionHydrant:   [-0.35, -0.22, 1.32],
+      tankPiping:       [0.05, 0.32, 0.72],
+      primingPump:      [-0.78, -0.05, 0.92],
+      hoseBed:          [0.55, 0.92, 0],
+      crosslayNozzle:   [-0.38, 0.78, 0.78],
+      compartmentDoors: [0.88, -0.12, -0.82],
+      deckGun:          [-0.22, 1.15, 0],
+    },
+    animate(t) {
+      const s = pumpState(t);
+      fadeLb40(LABELS, s.st);
+      fitLabels40(LABELS, s.st, 32);
+
+      // Arrival motion
+      if (s.drive > 0.01) {
+        const shift = ((t * 3.6 * s.drive) % 1.10);
+        stripes.forEach((stMesh, idx) => {
+          const base = 0.10 + (Math.floor(idx / 2) - 4) * 1.10;
+          stMesh.position.x = base + shift;
+        });
+        for (const w of wheels) w.rotation.z = t * 6.5 * s.drive;
+      }
+
+      // Flashing roof light bar
+      const fl = Math.sin(t * 14) > 0;
+      lbR.material.emissiveIntensity = fl ? 1.2 : 0.15;
+      lbB.material.emissiveIntensity = fl ? 0.15 : 1.2;
+
+      // PTO & spinning two-stage impeller
+      ptoBox.scale.y = 1 + 0.08 * s.pto;
+      impellerGrp.rotation.z = -t * (0.4 + s.impellerRpm * 14.0);
+      voluteWater.visible = s.dischBar > 0.5 || s.prime > 0.2;
+      voluteWater.material.opacity = 0.22 + 0.54 * Math.min(1, s.dischBar / 10);
+
+      // Cutaway tank level
+      const scY = Math.max(0.08, s.level);
+      waterMesh.scale.y = scY;
+      waterMesh.position.y = 0.90 + 0.47 * scY;
+
+      // Pump panel levers & governor LED
+      levers[0].position.z = 0.95 + 0.08 * s.tankVal;
+      levers[1].position.z = 0.95 + 0.08 * s.crosslay;
+      levers[2].position.z = 0.95 + 0.08 * s.tankFill;
+      levers[3].position.z = 0.95 + 0.08 * s.deckElev;
+      govLED.material.color.setHex(s.dischBar > 2 ? 0x10b981 : 0x0284c7);
+
+      // Priming vent & tank-to-pump piping
+      primeVent.scale.y = 1 + 0.15 * Math.sin(t * 28) * s.prime;
+      ttpValve.rotation.x = s.tankVal * Math.PI * 0.5;
+      fillPulse.visible = s.tankFill > 0.05;
+      fillPulse.scale.y = 1 + 0.15 * Math.sin(t * 16);
+
+      // Crosslay hose & water jet
+      crossGrp.scale.setScalar(0.15 + 0.85 * s.crosslay);
+      crossGrp.visible = s.crosslay > 0.03;
+      crossJet.visible = s.crossFlow > 0.05;
+      if (crossJet.visible) crossJet.scale.set(1, 0.3 + 0.7 * s.crossFlow + 0.06 * Math.sin(t * 22), 1);
+
+      // Hydrant supply hose
+      hydrantHose.visible = s.hydrant > 0.03;
+      hydrantHose.scale.set(1, Math.max(0.05, s.hydrant), 1);
+
+      // Deck gun master stream
+      deckTurret.rotation.y = s.deckSweep;
+      deckBarrel.rotation.z = -0.18 + 0.38 * s.deckElev;
+      deckJet.visible = s.deckFlow > 0.05;
+      if (deckJet.visible) deckJet.scale.set(1, 0.25 + 0.75 * s.deckFlow + 0.05 * Math.sin(t * 20), 1);
+
+      // Step 6 drain puff
+      drainPuff.visible = s.drain > 0.05;
+
+      hud.draw(t);
+    }
   };
 }

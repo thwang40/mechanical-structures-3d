@@ -14908,5 +14908,80 @@
   "file": "placard-ex2.mp3",
   "text": "Every chemical transport truck must display legible placards on all four sides.",
   "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "hydrant-word.mp3",
+  "text": "hydrant",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hydrant-ex1.mp3",
+  "text": "Crew members coupled the yellow supply hose directly to the corner hydrant.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "hydrant-ex2.mp3",
+  "text": "An unobstructed hydrant allows a pumper to sustain master-stream flow indefinitely.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "pressurize-word.mp3",
+  "text": "pressurize",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pressurize-ex1.mp3",
+  "text": "Twin bronze impellers rapidly pressurize the pump volute to ten bar.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "pressurize-ex2.mp3",
+  "text": "Operators monitor the discharge gauge while they pressurize each attack hose line.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "apparatus-word.mp3",
+  "text": "apparatus",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "apparatus-ex1.mp3",
+  "text": "The municipal Type-1 pumper is the primary firefighting apparatus at every urban station.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "apparatus-ex2.mp3",
+  "text": "Technicians inspect every valve and gauge on the apparatus after each emergency call.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "priming-word.mp3",
+  "text": "priming",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "priming-ex1.mp3",
+  "text": "Without thorough priming, air pockets prevent a centrifugal fire pump from building pressure.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "priming-ex2.mp3",
+  "text": "A rotary-vane priming pump clears the suction line in under fifteen seconds.",
+  "voice": "en-US-GuyNeural"
+ },
+ {
+  "file": "douse-word.mp3",
+  "text": "douse",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "douse-ex1.mp3",
+  "text": "The roof deck gun pivoted to douse the collapsing warehouse roof from a safe distance.",
+  "voice": "en-US-AriaNeural"
+ },
+ {
+  "file": "douse-ex2.mp3",
+  "text": "Firefighters used the preconnected crosslay line to douse hotspots inside the stairwell.",
+  "voice": "en-US-GuyNeural"
  }
 ]

@@ -7812,7 +7812,7 @@ export const HUD_REGISTRY = {
   ladderTruck: makeLadderHud,
   boomPump: makeBoomPumpHud,
   towerCrane: makeTowerCraneHud,
-  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud, tankerTruck: makeTankerTruckHud,
+  articulatingLadder: makeArticLadderHud, roadRoller: makeRoadRollerHud, motorGrader: makeMotorGraderHud, towTruck: makeTowTruckHud, carCarrier: makeCarCarrierHud, rescueTruck: makeRescueTruckHud, airportFireTruck: makeAirportFireTruckHud, smokeExhaustTruck: makeSmokeExhaustTruckHud, amphibiousVehicle: makeAmphibiousVehicleHud, amphibiousBus: makeAmphibiousBusHud, aircraftTug: makeAircraftTugHud, farmTractor: makeFarmTractorHud, reeferTruck: makeReeferTruckHud, wingBodyTruck: makeWingBodyTruckHud, containerTruck: makeContainerTruckHud, extendableTrailer: makeExtendableTrailerHud, tankerTruck: makeTankerTruckHud, pumperFireEngine: makePumperFireEngineHud,
 };
 
 // ═══════════════ v60 Transportation Batch 2: disc brake & ABS, rack-and-pinion EPS steering, MacPherson strut ═══════════════
@@ -12706,3 +12706,173 @@ function paintTankerTruck(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
 }
 paintTankerTruck.cols = [0.36, 0.38, 0.26];
 export const makeTankerTruckHud = () => makeHud("tankerTruck", "tank-hud", "⛽", "Hide / show diagram", paintTankerTruck);
+
+
+/* ── v110: Municipal Type-1 Pumper Fire Engine (水箱消防車) HUD ── */
+export const PUMP_T = 36;
+export const PUMP_STEPS = [[0, 6], [6, 12], [12, 18], [18, 24], [24, 30], [30, 36]];
+const PUMP_COLS = ["#dc2626", "#0284c7", "#ea580c", "#059669", "#7c3aed", "#475569"];
+
+export function pumpState(t) {
+  const cyc = ((t % PUMP_T) + PUMP_T) % PUMP_T;
+  const st = Math.min(5, Math.floor(cyc / 6));
+  const u = (cyc - st * 6) / 6;
+  const sm = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+
+  let drive = 0, pto = 0, tankVal = 0, prime = 0, impellerRpm = 0;
+  let crosslay = 0, crossFlow = 0, hydrant = 0, tankFill = 0;
+  let deckElev = 0, deckSweep = 0, deckFlow = 0, drain = 0;
+  let level = 0.92, intakeBar = 0, dischBar = 0, flowLpm = 0;
+
+  if (st === 0) {
+    drive = Math.max(0, 1 - u * 1.9);
+    pto = sm((u - 0.5) / 0.35);
+    impellerRpm = pto * 0.25;
+    level = 0.92;
+  } else if (st === 1) {
+    pto = 1;
+    tankVal = sm(u / 0.35);
+    prime = u < 0.72 ? sm(u / 0.2) * (1 - sm((u - 0.55) / 0.2)) : 0;
+    impellerRpm = 0.25 + 0.65 * sm((u - 0.15) / 0.65);
+    dischBar = 10.2 * sm((u - 0.25) / 0.6);
+    level = 0.92;
+  } else if (st === 2) {
+    pto = 1; tankVal = 1; impellerRpm = 0.92;
+    crosslay = sm(u / 0.32);
+    crossFlow = sm((u - 0.22) / 0.2);
+    dischBar = 10.5;
+    flowLpm = Math.round(950 * crossFlow);
+    level = 0.92 - 0.36 * sm((u - 0.2) / 0.8);
+  } else if (st === 3) {
+    pto = 1; tankVal = 1; impellerRpm = 0.95;
+    crosslay = 1; crossFlow = 0.55;
+    hydrant = sm(u / 0.32);
+    tankFill = sm((u - 0.25) / 0.22);
+    intakeBar = 4.2 * hydrant;
+    dischBar = 10.8;
+    flowLpm = Math.round(520 + 1800 * tankFill);
+    level = 0.56 + 0.38 * sm((u - 0.28) / 0.7);
+  } else if (st === 4) {
+    pto = 1; tankVal = 1; impellerRpm = 1.0;
+    crosslay = 1 - sm(u / 0.25);
+    crossFlow = 0;
+    hydrant = 1; tankFill = 0.2;
+    deckElev = sm(u / 0.28);
+    deckSweep = Math.sin(u * Math.PI * 2.2) * 0.38;
+    deckFlow = sm((u - 0.18) / 0.18);
+    intakeBar = 4.4;
+    dischBar = 12.0;
+    flowLpm = Math.round(3800 * deckFlow);
+    level = 0.94 - 0.10 * deckFlow;
+  } else {
+    pto = 1 - sm((u - 0.55) / 0.35);
+    tankVal = 1 - sm(u / 0.35);
+    impellerRpm = (1 - sm(u / 0.5)) * 0.85;
+    hydrant = 1 - sm((u - 0.25) / 0.45);
+    deckElev = 1 - sm(u / 0.35);
+    drain = sm((u - 0.15) / 0.2) * (1 - sm((u - 0.6) / 0.25));
+    intakeBar = 4.0 * hydrant * (1 - sm(u / 0.3));
+    dischBar = 11.5 * (1 - sm(u / 0.42));
+    flowLpm = Math.round(280 * drain);
+    level = 0.84 + 0.08 * sm((u - 0.5) / 0.45);
+  }
+
+  return {
+    cyc, st, u, drive, pto, tankVal, prime, impellerRpm,
+    crosslay, crossFlow, hydrant, tankFill, deckElev, deckSweep, deckFlow, drain,
+    level, intakeBar, dischBar, flowLpm
+  };
+}
+
+function paintPumperFireEngine(g, W, H, tc, { C, fit, lg, small, cols, frame }) {
+  const s = pumpState(tc);
+  const accent = PUMP_COLS[s.st];
+  const fs = small ? 9.5 : 10.5, fs2 = small ? 8.5 : 9.2;
+  const l0 = lg === "zh-TW" ? "水箱與葉輪" : lg === "ja" ? "水槽・インペラ" : lg === "fr" ? "Cuve & Roue" : lg === "id" ? "Tangki & Impeler" : "Tank & Impeller";
+  const l1 = lg === "zh-TW" ? "泵浦面板與流量" : lg === "ja" ? "ポンプ盤・流量" : lg === "fr" ? "Panneau & Débit" : lg === "id" ? "Panel Pompa" : "Pump Panel & Flow";
+  const l2 = lg === "zh-TW" ? "目前步驟" : lg === "ja" ? "作動段階" : lg === "fr" ? "Étape active" : lg === "id" ? "Tahap Aktif" : "Active Stage";
+
+  g.save();
+  frame(0, s.st >= 1, l0, fs);
+  frame(1, s.st >= 1, l1, fs);
+  frame(2, false, l2, fs);
+
+  // Col 0: Baffled polypropylene tank + spinning impeller indicator
+  {
+    const [a, b] = cols[0], x0 = a + 8, w0 = b - a - 16;
+    const pct = Math.round(s.level * 100);
+    const liters = Math.round(s.level * 2800);
+    fit(pct + "% · " + liters + "L", x0, small ? 28 : 31, w0 * 0.62, fs2, true, "left", "#0284c7");
+    fit(s.pto > 0.5 ? "PTO ON" : "DRIVE", x0 + w0, small ? 28 : 31, w0 * 0.36, fs2, true, "right", s.pto > 0.5 ? "#dc2626" : C.mute);
+
+    const tx = x0, ty = small ? 35 : 39, tw = w0 * 0.60, th = H - ty - 10;
+    const fillH = Math.max(2, (th - 4) * s.level);
+    g.save();
+    g.beginPath(); g.roundRect(tx, ty, tw, th, 5); g.clip();
+    g.fillStyle = "rgba(148,163,184,0.14)"; g.fillRect(tx, ty, tw, th);
+    g.fillStyle = "#0ea5e9"; g.fillRect(tx, ty + th - fillH, tw, fillH);
+    g.strokeStyle = "#334155"; g.lineWidth = 1.1; g.setLineDash([3, 3]);
+    for (let i = 1; i <= 2; i++) {
+      const bx = tx + tw * (i / 3);
+      g.beginPath(); g.moveTo(bx, ty + 3); g.lineTo(bx, ty + th - 3); g.stroke();
+    }
+    g.setLineDash([]);
+    g.restore();
+    g.strokeStyle = "#475569"; g.lineWidth = 1.3;
+    g.beginPath(); g.roundRect(tx, ty, tw, th, 5); g.stroke();
+
+    const ix = tx + tw + (w0 - tw) * 0.54, iy = ty + th * 0.5, ir = Math.min((w0 - tw) * 0.38, th * 0.42);
+    g.strokeStyle = s.dischBar > 2 ? "#dc2626" : "#64748b"; g.lineWidth = 1.8;
+    g.beginPath(); g.arc(ix, iy, ir, 0, Math.PI * 2); g.stroke();
+    const ang = tc * (1.2 + s.impellerRpm * 10);
+    g.strokeStyle = "#d97706"; g.lineWidth = 1.8;
+    for (let k = 0; k < 6; k++) {
+      const al = ang + (k * Math.PI) / 3;
+      g.beginPath(); g.moveTo(ix, iy); g.lineTo(ix + Math.cos(al) * (ir - 3), iy + Math.sin(al) * (ir - 3)); g.stroke();
+    }
+    g.fillStyle = "#b45309"; g.beginPath(); g.arc(ix, iy, 2.8, 0, Math.PI * 2); g.fill();
+  }
+
+  // Col 1: 5 Pump Panel bars
+  {
+    const [a, b] = cols[1], x0 = a + 8, w = b - a - 16;
+    const pct = Math.round(s.level * 100);
+    const rows = [
+      ["Tank", s.level, pct + "%", "#0284c7"],
+      ["Intake", Math.min(1, s.intakeBar / 6), s.intakeBar.toFixed(1) + "b", "#059669"],
+      ["Disch.", Math.min(1, s.dischBar / 14), s.dischBar.toFixed(1) + "b", "#dc2626"],
+      ["Flow", Math.min(1, s.flowLpm / 4000), s.flowLpm + "L/m", "#ea580c"],
+      ["Prime", s.prime > 0.1 ? 0.9 : (s.dischBar > 2 ? 1 : 0), s.prime > 0.1 ? "AIR OUT" : (s.dischBar > 2 ? "PRIMED" : "IDLE"), "#7c3aed"],
+    ];
+    const topY = small ? 26 : 30, stepY = (H - topY - 18) / 5;
+    rows.forEach(([nm, frac, val, col], idx) => {
+      const ry = topY + idx * stepY;
+      fit(nm, x0, ry + 5, 34, fs2 - 0.5, false, "left", C.mute);
+      const bx = x0 + 36, bw = Math.max(24, w - 76);
+      g.fillStyle = "rgba(100,116,139,0.18)";
+      g.fillRect(bx, ry, bw, 5.5);
+      g.fillStyle = col;
+      g.fillRect(bx, ry, bw * Math.max(0, Math.min(1, frac)), 5.5);
+      fit(val, x0 + w, ry + 5, 38, fs2 - 0.5, true, "right", col);
+    });
+    fit(s.hydrant > 0.5 ? "HYDRANT ON" : "TANK SUPPLY", x0, H - 7, w * 0.52, fs2 - 0.5, true, "left", s.hydrant > 0.5 ? "#059669" : C.mute);
+    fit(s.dischBar > 2 ? "GOV LOCK" : "STANDBY", x0 + w, H - 7, w * 0.46, fs2 - 0.5, true, "right", s.dischBar > 2 ? "#dc2626" : C.mute);
+  }
+
+  // Col 2: Active Stage Pill & 6 Dots
+  {
+    const [a, b] = cols[2], cx = (a + b) / 2, pw = b - a - 14;
+    const pills = ["PTO ENGAGE", "PRIME PUMP", "CROSSLAY", "HYDRANT FILL", "DECK GUN", "DRAIN/STOW"];
+    g.strokeStyle = accent; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(cx - pw / 2, small ? 36 : 42, pw, 24, 6); g.stroke();
+    fit(pills[s.st], cx, (small ? 36 : 42) + 16, pw - 8, fs - 0.8, true, "center", accent);
+    const dotSpan = Math.min(pw - 8, 80), dx = dotSpan / 5;
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle = i === s.st ? accent : "rgba(100,116,139,0.28)";
+      g.beginPath(); g.arc(cx - dotSpan / 2 + i * dx, small ? 74 : 82, i === s.st ? 3.2 : 2.1, 0, Math.PI * 2); g.fill();
+    }
+  }
+  g.restore();
+}
+paintPumperFireEngine.cols = [0.36, 0.38, 0.26];
+export const makePumperFireEngineHud = () => makeHud("pumperFireEngine", "pump-hud", "🚒", "Hide / show diagram", paintPumperFireEngine);
